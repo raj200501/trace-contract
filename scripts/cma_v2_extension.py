@@ -1,4 +1,4 @@
-"""CMA-v2 extension E1 (differential execution on the fresh attempts) and the regeneration of the published analysis.
+"""CMA-v2's extension E1 (differential execution on the fresh attempts), its description E2, and the regeneration.
 
 CMA-v2 is a post hoc, exploratory analysis of the study's own labels (decision log D85; the published records are in
 ``results/analyses/mutation-audit-v2/``). Its harness, ``scripts/mutation_probe.py`` and
@@ -14,9 +14,20 @@ the lock, and changes none of those files:
   unchanged base) is stably ``same`` on it. A stable difference on a base-held group shows that an attempt behaves
   differently from both the unchanged base and the reference on inputs where those two agree. It does not by itself
   show that the attempt violates a requirement.
-* ``regenerate``: rebuild ``analysis/analysis.{json,md}`` and ``ext-dx-fresh/e1.{json,md}`` of the published directory
-  from committed records only, recording the check map's path relative to the repository. ``--check`` writes to a
-  temporary directory and compares the bytes with the committed files (exit 1 on a difference).
+* ``e2``: a description added after the Phase 1 metrics were seen (``ext-e2/e2.{json,md}``): per family, the generic
+  mutants and correction reverts (the pilot's excluded) with a stable DX difference on a base-held group, and each
+  label's (D19, IL) and gated source's verdict on each, read through the locked analysis code. It grades nothing.
+* ``dx-modules``: rebuild each task's generated DX probe modules (``record`` and ``compare``) with the committed probe
+  from the published ``dx/record.json``, and check their sha256 against the hashes recorded when they were generated
+  (``dx/record.json``, ``preflight.json``, ``prereg_lock.json``). The modules themselves are not published: each holds
+  the probe's snippets on one line, which contains common Python statements that are also code lines of a natural
+  task's patch or verifier, and the repository's scanner reports such lines outside the study's code directories.
+  ``--out DIR`` writes them, with each task's ``preflight.json`` and ``rn_spec.json``, into a directory that
+  ``dx-fresh --run`` accepts.
+* ``regenerate``: rebuild ``analysis/analysis.{json,md}``, ``ext-dx-fresh/e1.{json,md}`` and ``ext-e2/e2.{json,md}`` of
+  the published directory from committed records only, recording the check map's path relative to the repository.
+  ``--check`` writes to a temporary directory, compares the bytes with the committed files and also runs the
+  ``dx-modules`` check (exit 1 on a difference).
 
 Run from the repository root with ``PYTHONPATH=src``.
 """
@@ -24,7 +35,9 @@ from __future__ import annotations
 
 import argparse
 import filecmp
+import hashlib
 import json
+import shutil
 import sys
 import tempfile
 import time
@@ -46,6 +59,11 @@ PUBLISHED = "results/analyses/mutation-audit-v2"
 E1_SCHEMA = "tracecontract/cma-v2-e1/1"
 E1_TAG = ("Post hoc, exploratory extension E1 of CMA-v2, decided after Phase 0 was seen and before any Phase 1 metric "
           "was computed (deviations.md, Ext-1). Differential execution against the reference; no human labels.")
+E2_SCHEMA = "tracecontract/cma-v2-e2/1"
+E2_TAG = ("Post hoc description E2 of CMA-v2, added after the Phase 1 metrics were seen (deviations.md, Ext-2): the "
+          "generic mutants and correction reverts that change a base-held behaviour, and each label's and source's "
+          "verdict on them. It reads the run's records through the locked analysis code and changes no metric.")
+E2_COLUMNS = ("D19", "IL", "RN", "B1u", "B1a", "C1", "C2", "C3", "C4", "B2", "RC")
 INFRA = ("harness_exception", "environment_failure")
 
 
@@ -257,12 +275,161 @@ def write_e1(ext: Path, res: dict[str, Any]) -> None:
 
 
 # ---------------------------------------------------------------------------
+# e2: the constructed changes of base-held behaviour (a description of the run's records)
+# ---------------------------------------------------------------------------
+
+
+def rejects(it: dict[str, Any], col: str) -> str:
+    """``R``, ``A`` or ``Z``: a label's verdict (D19, IL: invalid is ``R``) or a source's stable cell."""
+    if col in ("D19", "IL"):
+        return {"valid": "A", "invalid": "R"}.get(it["d19" if col == "D19" else "il"] or "", "Z")
+    return it["all_cells"].get(col, "Z")
+
+
+def e2(repo: Path, run: Path, check_map: Path) -> dict[str, Any]:
+    """Per family, the generic mutants and correction reverts (the pilot's excluded) with a stable DX difference on a
+    base-held group, and each label's and gated source's verdict on them, from the locked analysis' item view."""
+    mp_ = maa.probe()
+    labels_mod = mp_._load_script("propose_labels")
+    cmap = maa.load_check_map(check_map)
+    fresh = maa.Run.read(repo / maa.FRESH / "results.jsonl")
+    regrade = maa.Run.read(repo / maa.REGRADE / "results.jsonl")
+    res: dict[str, Any] = {"schema": E2_SCHEMA, "tag": E2_TAG, "columns": list(E2_COLUMNS), "families": {}}
+    pooled: Counter = Counter()
+    for t in TASKS:
+        tdir = repo / "tasks" / t
+        info = maa.check_info(repo, t, fresh, regrade, cmap)
+        q = {k: bool(v["q"]) for k, v in info.items()}
+        rc_req = dict(maa.spec_checks(tdir).get("RC", []))
+        corr = sorted(r for r, v in maa.reference_requirements(tdir, t).items() if v["class"] == "correction")
+        view = maa.item_view(t, maa.load_task_run(run, t), q, rc_req, corr, labels_mod,
+                             {k: v["source"] for k, v in info.items()}, False,
+                             {k: v["agreed"] for k, v in info.items()})
+        items, gated = view["items"], set(view["gated"])
+        noop = next(it for it in items.values() if it["attrs"]["family"] == "noop")
+        base_held = sorted(g for g, st in noop["groups"].items() if st == "same")
+        pop = [it for it in items.values() if it["attrs"]["family"] in ("gm", "cr") and not it["attrs"].get("pilot")]
+        changed = sorted((it for it in pop if any(it["groups"].get(g) == "diff" for g in base_held)),
+                         key=lambda it: it["attrs"]["id"])
+        cols = [c for c in E2_COLUMNS if c in ("D19", "IL") or c in gated]
+        members = []
+        for it in changed:
+            v = {c: rejects(it, c) for c in cols}
+            members.append({
+                "id": it["attrs"]["id"], "family": it["attrs"]["family"],
+                "operator": it["attrs"].get("operator") or it["attrs"].get("kind"), "scope": it["attrs"].get("scope"),
+                "base_held_diff": sorted(g for g in base_held if it["groups"].get(g) == "diff"),
+                "other_diff": sorted(g for g, st in it["groups"].items() if st == "diff" and g not in base_held),
+                "verdicts": v, "rejected_by": [c for c in cols if v[c] == "R"],
+                "b1a_failing": it["failing_classed"].get("B1a", []), "class": it["class"]})
+        n = len(members)
+        fam = {
+            "base_held_groups": base_held, "n_generic": len(pop), "n_changed": n, "columns": cols,
+            "rejected": {c: sum(m["verdicts"][c] == "R" for m in members) for c in cols},
+            "no_stable_verdict": {c: sum(m["verdicts"][c] == "Z" for m in members) for c in cols},
+            "both_labels_accept": sum(m["verdicts"]["D19"] == "A" and m["verdicts"]["IL"] == "A" for m in members),
+            "rejected_by_none": sorted(m["id"] for m in members if not m["rejected_by"]),
+            "rejected_only_by_B1a": sorted(m["id"] for m in members if m["rejected_by"] == ["B1a"]),
+            "by_group": {g: sum(g in m["base_held_diff"] for m in members) for g in base_held},
+            "members": members}
+        res["families"][t] = fam
+        pooled["n_generic"] += len(pop)
+        pooled["n_changed"] += n
+        pooled["both_labels_accept"] += fam["both_labels_accept"]
+        pooled["rejected_by_none"] += len(fam["rejected_by_none"])
+        pooled["rejected_only_by_B1a"] += len(fam["rejected_only_by_B1a"])
+    res["pooled"] = dict(pooled)
+    return res
+
+
+def render_e2(res: dict[str, Any]) -> str:
+    md = ["# CMA-v2 description E2: generic mutants that change a base-held behaviour", "", res["tag"], "",
+          ("A group is base-held when the unchanged base (the core NOOP row) gives the reference's outputs on it in both "
+           "repeats. The rows are the generic mutants and correction reverts of the run (the pilot's excluded) with a "
+           "stable DX difference on at least one base-held group. A label rejects an item it labels invalid; a source "
+           "rejects an item on which it fails in both repeats. A difference from the reference does not by itself show "
+           "a requirement violation."), ""]
+    for t, f in res["families"].items():
+        md += [f"## {t}", "", f"* base-held groups: {', '.join(f['base_held_groups'])}",
+               (f"* generic mutants and correction reverts: {f['n_generic']}; changing a base-held behaviour: "
+                f"{f['n_changed']}; accepted by both labels: {f['both_labels_accept']}"),
+               (f"* rejected by no label and no source: {len(f['rejected_by_none'])}; rejected by B1a alone: "
+                f"{len(f['rejected_only_by_B1a'])}"), ""]
+        if f["n_changed"]:
+            md += ["| label or source | rejects |", "| --- | --- |"]
+            md += [f"| {c} | {f['rejected'][c]}/{f['n_changed']} |" for c in f["columns"]]
+            md += ["", "| item | base-held groups that differ | rejected by |", "| --- | --- | --- |"]
+            md += [f"| {m['id']} | {', '.join(m['base_held_diff'])} | {', '.join(m['rejected_by']) or 'none'} |"
+                   for m in f["members"]]
+            md.append("")
+    md += ["## Pooled (descriptive; counts by item, not independent observations)", ""]
+    md += [f"* {k}: {v}" for k, v in res["pooled"].items()]
+    return "\n".join(md) + "\n"
+
+
+def write_e2(ext: Path, res: dict[str, Any]) -> None:
+    ext.mkdir(parents=True, exist_ok=True)
+    (ext / "e2.json").write_text(json.dumps(res, indent=1, sort_keys=True, default=list) + "\n", encoding="utf-8")
+    (ext / "e2.md").write_text(render_e2(res), encoding="utf-8")
+
+
+# ---------------------------------------------------------------------------
+# dx-modules: the generated DX probe modules, rebuilt from the committed probe
+# ---------------------------------------------------------------------------
+
+
+def dx_module_texts(pub: Path, t: str) -> dict[str, str]:
+    """Task ``t``'s record and compare modules, rebuilt with the committed probe from the published ``dx/record.json``
+    (the compare module embeds the reference's recorded digests of each usable group)."""
+    rec = json.loads((pub / t / "dx" / "record.json").read_text(encoding="utf-8"))
+    usable = rec["usable"]
+    return {"record": mp.dx_module(t, "record", [g.gid for g in mp.DX_GROUPS[t]]),
+            "compare": mp.dx_module(t, "compare", usable, {g: rec["groups"][g]["digests"] for g in usable})}
+
+
+def dx_module_problems(pub: Path) -> list[str]:
+    """Each rebuilt module's sha256 against every hash recorded for it: ``dx/record.json`` (both modules),
+    ``preflight.json`` and ``prereg_lock.json`` (the compare module, which graded every DX row); also the lock's hash
+    of ``dx/record.json`` and the usable groups. Empty when everything matches."""
+    lock = json.loads((pub / "prereg_lock.json").read_text(encoding="utf-8"))
+    bad: list[str] = []
+    for t in TASKS:
+        rec_file = pub / t / "dx" / "record.json"
+        rec = json.loads(rec_file.read_text(encoding="utf-8"))
+        pf = json.loads((pub / t / "preflight.json").read_text(encoding="utf-8"))
+        lt = lock["tasks"][t]
+        if hashlib.sha256(rec_file.read_bytes()).hexdigest() != lt["dx_record_sha256"]:
+            bad.append(f"{t}: dx/record.json differs from the hash the lock recorded")
+        if not rec["usable"] == pf["dx"]["usable"] == lt["dx_usable"]:
+            bad.append(f"{t}: the usable DX groups differ between record.json, preflight.json and the lock")
+        got = {m: hashlib.sha256(s.encode("utf-8")).hexdigest() for m, s in dx_module_texts(pub, t).items()}
+        want = {"record": [rec["record_module_sha256"]],
+                "compare": [rec["compare_module_sha256"], pf["dx"]["compare_module_sha256"],
+                            lt["dx_compare_module_sha256"]]}
+        bad += [f"{t}: the rebuilt DX {m} module differs from a recorded hash" for m in want
+                if any(w != got[m] for w in want[m])]
+    return bad
+
+
+def write_dx_run(pub: Path, out: Path) -> None:
+    """Write the rebuilt modules, with each task's ``preflight.json``, ``rn_spec.json`` and ``dx/record.json``, into
+    ``out`` laid out as the run directory that ``mutation_probe.load_preflight`` reads."""
+    for t in TASKS:
+        for rel in ("preflight.json", "rn_spec.json", "dx/record.json"):
+            (out / t / rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(pub / t / rel, out / t / rel)
+        for mode, text in dx_module_texts(pub, t).items():
+            (out / t / "dx" / mode / "tests").mkdir(parents=True, exist_ok=True)
+            (out / t / "dx" / mode / "tests" / mp.DX_FILE).write_text(text, encoding="utf-8")
+
+
+# ---------------------------------------------------------------------------
 # regenerate: the published analysis from committed records
 # ---------------------------------------------------------------------------
 
 
 def regenerate(pub: Path, out: Path) -> None:
-    """Rebuild analysis/ and ext-dx-fresh/e1.* of a published CMA-v2 directory into ``out``."""
+    """Rebuild analysis/, ext-dx-fresh/e1.* and ext-e2/e2.* of a published CMA-v2 directory into ``out``."""
     cm = pub / "mapping" / "check_map.json"
     analysis: dict[str, Any] = {"schema": maa.SCHEMA, "tag": maa.TAG, "phase0": maa.phase0(REPO, cm)}
     analysis["phase0"]["check_map"] = cm.resolve().relative_to(REPO).as_posix()
@@ -272,18 +439,30 @@ def regenerate(pub: Path, out: Path) -> None:
     p0 = json.loads((out / "analysis" / "analysis.json").read_text(encoding="utf-8"))["phase0"]
     (out / "ext-dx-fresh").mkdir(parents=True, exist_ok=True)
     write_e1(out / "ext-dx-fresh", e1(REPO, pub, pub / "ext-dx-fresh", p0))
+    write_e2(out / "ext-e2", e2(REPO, pub, cm))
+
+
+REGENERATED = ("analysis/analysis.json", "analysis/analysis.md", "ext-dx-fresh/e1.json", "ext-dx-fresh/e1.md",
+               "ext-e2/e2.json", "ext-e2/e2.md")
 
 
 def check(pub: Path) -> int:
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp)
         regenerate(pub, out)
-        bad = [rel for rel in ("analysis/analysis.json", "analysis/analysis.md", "ext-dx-fresh/e1.json",
-                               "ext-dx-fresh/e1.md")
+        bad = [rel for rel in REGENERATED
                if not (pub / rel).is_file() or not filecmp.cmp(out / rel, pub / rel, shallow=False)]
     for rel in bad:
         print(f"differs from a regeneration: {pub / rel}")
     print("OK: the published analysis regenerates byte for byte" if not bad else f"{len(bad)} file(s) differ")
+    return max(1 if bad else 0, check_dx_modules(pub))
+
+
+def check_dx_modules(pub: Path) -> int:
+    bad = dx_module_problems(pub)
+    for b in bad:
+        print(b)
+    print("OK: every DX module rebuilds to its recorded hash" if not bad else f"{len(bad)} DX module problem(s)")
     return 1 if bad else 0
 
 
@@ -301,6 +480,12 @@ def main(argv: list[str] | None = None) -> int:
     e = sub.add_parser("e1", help="join the DX gradings with Phase 0 and fresh-v1's verdicts")
     e.add_argument("--run", required=True, help="the CMA-v2 run directory (with analysis/analysis.json)")
     e.add_argument("--ext", required=True, help="the directory with dx_fresh.jsonl; e1.json and e1.md go there")
+    e2p = sub.add_parser("e2", help="describe the generic mutants that change a base-held behaviour")
+    e2p.add_argument("--run", required=True, help="the CMA-v2 run directory (population/, results, mapping/)")
+    e2p.add_argument("--out", required=True, help="e2.json and e2.md go here")
+    x = sub.add_parser("dx-modules", help="rebuild the DX probe modules and check them against the recorded hashes")
+    x.add_argument("--dir", default=PUBLISHED)
+    x.add_argument("--out", help="also write a run directory with the rebuilt modules (for dx-fresh --run)")
     g = sub.add_parser("regenerate", help="rebuild the published analysis from committed records")
     g.add_argument("--dir", default=PUBLISHED)
     g.add_argument("--out", help="write here instead of into --dir")
@@ -315,7 +500,18 @@ def main(argv: list[str] | None = None) -> int:
         write_e1(ext, e1(REPO, Path(a.run), ext))
         print((ext / "e1.md").read_text(encoding="utf-8"))
         return 0
+    if a.cmd == "e2":
+        run = Path(a.run)
+        write_e2(Path(a.out), e2(REPO, run, run / "mapping" / "check_map.json"))
+        print((Path(a.out) / "e2.md").read_text(encoding="utf-8"))
+        return 0
     pub = (REPO / a.dir).resolve() if not Path(a.dir).is_absolute() else Path(a.dir)
+    if a.cmd == "dx-modules":
+        rc = check_dx_modules(pub)
+        if a.out and not rc:
+            write_dx_run(pub, Path(a.out))
+            print(f"wrote the run directory {a.out}")
+        return rc
     if a.check:
         return check(pub)
     regenerate(pub, Path(a.out).resolve() if a.out else pub)

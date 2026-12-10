@@ -1,8 +1,11 @@
 """scripts/cma_v2_extension.py: a group's stable status over two repeats, the stable statuses of the core DX rows, the
-join of extension E1 on a synthetic run, and its rendering.
+join of extension E1 on a synthetic run and its rendering, the verdict coding and rendering of description E2, the
+published E2 against the run's own records, the rebuilt DX probe modules against their recorded hashes (and a tampered
+record that must fail), and a tripwire that the committed CMA-v2 analysis, E1 and E2 regenerate byte for byte from their
+records.
 
-Offline: synthetic records in temporary directories, joined with the repository's committed fresh-v1 records. Nothing
-here runs Docker or a task's library.
+Offline: synthetic records in temporary directories, joined with the repository's committed fresh-v1 records; the last
+tests read the committed records in results/analyses/mutation-audit-v2/. Nothing here runs Docker or a task's library.
 """
 
 from __future__ import annotations
@@ -19,6 +22,8 @@ _spec = importlib.util.spec_from_file_location("cma_v2_extension", R / "scripts"
 ext = importlib.util.module_from_spec(_spec)
 sys.modules[_spec.name] = ext
 _spec.loader.exec_module(ext)
+
+PUBLISHED = R / ext.PUBLISHED
 
 
 @pytest.mark.parametrize(("vals", "want"), [
@@ -153,3 +158,99 @@ def test_e1_renders_every_family_and_the_pooled_counts(synthetic_e1):
         assert f"## {t}" in md
     assert "It does not by itself show a requirement violation." in md
     assert "## Pooled (descriptive; counts by attempt, not independent observations)" in md
+
+
+# ---------------------------------------------------------------- E2
+
+
+@pytest.mark.parametrize(("item", "col", "want"), [
+    ({"d19": "invalid", "il": "valid", "all_cells": {}}, "D19", "R"),
+    ({"d19": "valid", "il": "invalid", "all_cells": {}}, "IL", "R"),
+    ({"d19": "valid", "il": "valid", "all_cells": {"IL": "R"}}, "IL", "A"),  # IL is read as a label, not a cell
+    ({"d19": "ambiguous", "il": None, "all_cells": {}}, "D19", "Z"),
+    ({"d19": "valid", "il": None, "all_cells": {}}, "IL", "Z"),
+    ({"d19": "valid", "il": "valid", "all_cells": {"C3": "R", "B2": "A"}}, "C3", "R"),
+    ({"d19": "valid", "il": "valid", "all_cells": {"C3": "R", "B2": "A"}}, "B2", "A"),
+    ({"d19": "valid", "il": "valid", "all_cells": {"C3": "R"}}, "B1a", "Z"),
+])
+def test_e2_reads_labels_from_the_labels_and_sources_from_their_stable_cells(item, col, want):
+    assert ext.rejects(item, col) == want
+
+
+def test_e2_renders_each_family_and_the_pooled_counts():
+    member = {"id": "mut-x", "base_held_diff": ["shared"], "rejected_by": []}
+    fam = {"base_held_groups": ["shared"], "n_generic": 3, "n_changed": 1, "both_labels_accept": 1,
+           "rejected_by_none": ["mut-x"], "rejected_only_by_B1a": [], "columns": ["D19", "C3"],
+           "rejected": {"D19": 0, "C3": 0}, "members": [member]}
+    md = ext.render_e2({"tag": ext.E2_TAG, "families": {"CS-02": fam}, "pooled": {"n_changed": 1}})
+    assert md.startswith("# CMA-v2 description E2") and ext.E2_TAG in md
+    assert "| D19 | 0/1 |" in md and "| mut-x | shared | none |" in md and "* n_changed: 1" in md
+    assert "does not by itself show a requirement violation" in md
+
+
+def test_the_published_e2_agrees_with_the_runs_records():
+    """Each member's base-held differences are stable DX differences in the published records (in every graded repeat:
+    the plan grades some generic mutants once, §7.5), on groups the core NOOP row holds; the counts match the lists."""
+    e = json.loads((PUBLISHED / "ext-e2" / "e2.json").read_text(encoding="utf-8"))
+    assert e["schema"] == ext.E2_SCHEMA and set(e["families"]) == set(ext.TASKS)
+    for t, f in e["families"].items():
+        rows = ext.core_row_status(PUBLISHED, t)
+        assert f["base_held_groups"] == sorted(g for g, st in rows["noop"].items() if st == "same")
+        assert f["n_changed"] == len(f["members"])
+        dx: dict[str, dict[int, dict[str, str]]] = {}
+        for k in (1, 2):
+            for line in (PUBLISHED / t / f"results_r{k}.jsonl").read_text(encoding="utf-8").splitlines():
+                r = json.loads(line)
+                if r["short"] == "DX":
+                    dx.setdefault(r["candidate_id"], {})[k] = {g: v["status"] for g, v in (r.get("dx") or {}).items()}
+        for m in f["members"]:
+            got = {g for g in f["base_held_groups"]
+                   if ext.mp.dx_stable([dx[m["id"]][k].get(g, "Z") for k in sorted(dx[m["id"]])]) == "diff"}
+            assert got == set(m["base_held_diff"]) != set(), m["id"]
+        for c in f["columns"]:
+            assert f["rejected"][c] == sum(c in m["rejected_by"] for m in f["members"])
+        assert f["rejected_by_none"] == sorted(m["id"] for m in f["members"] if not m["rejected_by"])
+
+
+# ---------------------------------------------------------------- the DX probe modules
+
+
+def test_the_dx_modules_rebuild_to_the_hashes_recorded_when_they_were_generated(tmp_path):
+    """The modules are not published; the committed probe rebuilds both of each task from dx/record.json, and the
+    rebuilt run directory is one that ``load_preflight`` (which re-checks the compare module's hash) accepts."""
+    assert ext.dx_module_problems(PUBLISHED) == []
+    ext.write_dx_run(PUBLISHED, tmp_path)
+    for t in ext.TASKS:
+        prep = ext.mp.load_preflight(tmp_path, t)
+        assert prep.usable == json.loads((PUBLISHED / t / "preflight.json").read_text(encoding="utf-8"))["dx"]["usable"]
+        assert (tmp_path / t / "dx" / "record" / "tests" / ext.mp.DX_FILE).is_file()
+
+
+def test_a_changed_reference_digest_changes_the_rebuilt_compare_module(tmp_path):
+    """The compare module embeds the reference's recorded digests, so changing one in dx/record.json is reported."""
+    import shutil
+
+    for rel in ("prereg_lock.json", *(f"{t}/{f}" for t in ext.TASKS for f in ("preflight.json", "dx/record.json"))):
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(PUBLISHED / rel, tmp_path / rel)
+    rec_file = tmp_path / "CS-02" / "dx" / "record.json"
+    rec = json.loads(rec_file.read_text(encoding="utf-8"))
+    g = rec["usable"][0]
+    rec["groups"][g]["digests"][0] = "0" * len(rec["groups"][g]["digests"][0])
+    rec_file.write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8")
+    bad = ext.dx_module_problems(tmp_path)
+    assert "CS-02: the rebuilt DX compare module differs from a recorded hash" in bad
+    assert "CS-02: dx/record.json differs from the hash the lock recorded" in bad
+    assert not [b for b in bad if not b.startswith("CS-02")]
+
+
+# ---------------------------------------------------------------- the committed analysis
+
+
+def test_the_committed_cma_v2_analysis_regenerates_from_its_records(capsys):
+    """A tripwire: it fails when the harness, this script, the committed records of the run or of fresh-v1, or a task
+    file the analysis reads changes; the committed analysis is then regenerated (``regenerate``)."""
+    assert (PUBLISHED / "manifest.json").is_file()
+    assert ext.main(["regenerate", "--check"]) == 0
+    out = capsys.readouterr().out
+    assert "regenerates byte for byte" in out and "every DX module rebuilds to its recorded hash" in out

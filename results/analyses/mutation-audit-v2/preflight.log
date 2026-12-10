@@ -1,0 +1,12 @@
+== preflight CS-01 02:10:36
+CS-01: regression norm 726 checks; DX usable 7/7 groups
+rc=0
+== preflight CS-02 02:10:48
+CS-02: regression norm 227 checks; DX usable 13/13 groups
+rc=0
+== preflight CS-03 02:10:57
+CS-03: regression norm 455 checks; DX usable 8/8 groups
+rc=0
+== preflight CS-04 02:11:05
+CS-04: regression norm 771 checks; DX usable 8/8 groups
+rc=0

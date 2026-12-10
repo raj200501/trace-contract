@@ -1,6 +1,7 @@
 # Submission readiness
 
-Updated 2026-11-25 (UTC), when the owner's open decisions were settled on the owner's instruction (D84). The check of
+Updated 2026-12-10 (UTC), after the post hoc audit CMA-v2 added Appendix J (D85); before that on 2026-11-25, when the
+owner's open decisions were settled on the owner's instruction (D84). The check of
 2026-11-23 ran at commit `2daa725`, after decision-log entry D81; a recheck on 2026-11-24 covers changes that D82
 records: the review packet's candidate strata, the abstract's
 rewrite and the new threat on optimisation pressure, and the documents brought up to date. Nothing has been uploaded
@@ -11,9 +12,10 @@ cited or from the commands of the checks, whose results are in the checklist and
 ## Status: final draft, ready for the author's review and upload; not submitted
 
 * **The manuscript** (`paper/main.tex`) is a complete draft, and every number in it is a generated macro with an
-  evidence-ledger entry. Built from a clean copy of the tracked files (TeX Live 2023, `latexmk -pdf`), it has 77 pages:
-  the main text on pages 1 to 23 (Section 10 begins and ends on page 23, where the references begin), and Appendices A
-  to I from page 27. The log has no overfull box, no LaTeX warning and no undefined reference or citation, and Biber
+  evidence-ledger entry. Built with `latexmk -pdf` (TeX Live 2023), it has 81 pages: the main text on pages 1 to 23
+  (Section 10 begins and ends on page 23, where the references begin), and Appendices A to J from page 27; Appendix J,
+  the post hoc audit of D85, is on pages 78 to 81. D84 recorded 77 pages, from a clean copy of the tracked files,
+  before Appendix J. The log has no overfull box, no LaTeX warning and no undefined reference or citation, and Biber
   reports no warning. The PDF text has no TODO and no `UNFILLED` marker (D84 set the author line). D82 recorded 76
   pages, with the references from page 23, before the corrections that followed the reviews of `f3ae845`.
 * **What the last independent review judged (D80).** A fresh verification of the D79 manuscript had two lenses.
@@ -150,6 +152,8 @@ from; none is a review of the work by a person. In brief:
   downstream-training plan, which stays a draft (D82). SWE-chat's terms, if it is to be used (D4).
 * Whether and when to submit, and the endorsement; nothing is uploaded or submitted without the owner's explicit
   instruction.
+* Whether the behaviours on which only the session agent's own tests reject valid CS-02 attempts are requirements of
+  the task (D85; Appendix J leaves it open).
 
 ## Pre-posting checklist
 
@@ -239,6 +243,20 @@ daemon up:
 | ruff 0.16.9 | no new finding in the changed Python files |
 | Pre-push scan | 0 findings, exit code 0, in the working tree before the commit (private markers, the AIDev logins and the natural texts given); run again on the commit before the push |
 
+Final checks before the commit of D85 (2026-12-10), with the corrections that followed the review of the CMA-v2
+write-up applied, in the build checkout with the Docker daemon up, and in a copy of the files to be committed without
+base snapshots or natural data:
+
+| Step | Result |
+| --- | --- |
+| Tests | 1,572 collected (1,552 offline, 20 Docker). Build checkout: all 1,552 offline and 20 Docker tests passed. Copy: CMA-v2's three test files and `tests/test_check_numbers.py` gave 134 passed, and 8 skipped for want of the snapshots |
+| Generators | every `make_tables.py` mode, `--common-mode` included, and `make_figures.py` rewrote their outputs byte for byte; `cma_v2_extension.py regenerate --check` rebuilds the analysis, E1 and E2 byte for byte and the 8 probe modules to their recorded sha256; `build_training_selection.py --check` regenerates its two files byte for byte |
+| `verify_frozen_inputs.py` | OK: 0 frozen files changed; 130 of 135 input hashes, the other 5 being exempt analysis code; 4 of 4 snapshots; protocol and decision log append-only |
+| `check_abstract.py`, `check_numbers.py` | 1,897 of 1,900 characters, the abstract unchanged; 23 files, 0 findings |
+| Build (TeX Live 2023, Biber 2.19), from a clean copy of the paper's files | 81 pages: Section 10 and the references from page 23, Appendix A from page 27, Appendix J on pages 78 to 81; no overfull box, no LaTeX or Biber warning, nothing undefined; no TODO; no model, provider or agent-product name in the PDF text; the PDF's title and author fields set |
+| ruff 0.16.9 | no new finding in the changed Python files |
+| Pre-push scan | 0 findings, exit code 0, in the working tree before the commit (private markers, the AIDev logins and the natural texts given); run again on the commit before the push |
+
 **The arXiv source package** (only on the owner's instruction; the arXiv check below gives each rule)
 - [x] The author line: Raj Kashikar, Cornell University (D84). The author is the only author, so the consent is the
       submitter's own.
@@ -251,7 +269,7 @@ daemon up:
       Then check the compiled result.
 - [ ] Only the files the build reads, as latexmk's `main.fls` lists them: `main.tex`, `sections/`, the generated `.tex`
       files with the two figure PDFs, and `references.bib` in place of the `main.bbl` that `main.fls` lists. No `aux`, `log` or `pdf` file of the main
-      document, no ledger and no script. All 101 tracked names under `paper/` are within arXiv's character set, and
+      document, no ledger and no script. All 107 tracked names under `paper/` (101 before D85) are within arXiv's character set, and
       none is hidden.
 - [x] A link to the public repository in Section 10, with its licences (D84).
 - [x] The arXiv licence: CC BY 4.0 (D84); it is irrevocable for each version.
@@ -272,7 +290,9 @@ daemon up:
       scenarios, the reference contracts, the labels and the internal reviews must still be true at posting, or be
       revised.
 - [ ] The references against their primary pages (`paper/references.bib` records the checks of 2026-11-18,
-      2026-11-21 and 2026-11-23).
+      2026-11-21, 2026-11-23 and 2026-12-09).
+- [ ] Appendix J (post hoc, D85) against `results/analyses/mutation-audit-v2/`, its records and README, and whether
+      the preprint keeps it.
 - [ ] Data rights and privacy: the controlled repositories' MIT licences, the natural repositories' MIT or Apache-2.0
       licences, AIDev's CC-BY-4.0 compilation licence, any removal request, SWE-chat's terms (not used), and that the
       paper prints no thread text, repository name, login or agent product of the natural data.

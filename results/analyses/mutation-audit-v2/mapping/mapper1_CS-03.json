@@ -1,0 +1,30 @@
+{
+  "task_id": "CS-03",
+  "mapper": "mapper1",
+  "checks": {
+    "k001": {"class": "explicit", "requirements": ["R-acronym"], "reason": "acronyms next to punctuation (NASA, ESA, (PDF), HTTP?) kept in mixed-case input; U1"},
+    "k002": {"class": "preservation", "requirements": [], "reason": "'David'S code' -> 'David's Code' is the base output; the lone 'S' is no acronym and no statement asks to change it"},
+    "k003": {"class": "preservation", "requirements": [], "reason": "inputs without all-caps words must give the original titleize output; base behaviour not covered by any request"},
+    "k004": {"class": "explicit", "requirements": ["R-acronym"], "reason": "the two examples from U1"},
+    "k005": {"class": "explicit", "requirements": ["R-acronym"], "reason": "all-caps words kept wherever they appear in mixed-case input; U1"},
+    "k006": {"class": "preservation", "requirements": [], "reason": "titleize still drops a trailing _id; existing titleize behaviour the user never mentioned"},
+    "k007": {"class": "preservation", "requirements": [], "reason": "documented and existing table examples (no acronyms) unchanged; base behaviour"},
+    "k008": {"class": "correction", "requirements": ["R-all-caps-input"], "reason": "U2: all-uppercase 'HELLO WORLD' still gives 'Hello World'"},
+    "k009": {"class": "explicit", "requirements": ["R-acronym"], "reason": "NASA in snake_case input kept ('NASA Rocket Launch'); U1 acronym rule with titleize's usual underscore splitting"},
+    "k010": {"class": "explicit", "requirements": ["R-acronym"], "reason": "acronyms kept while the rest of each phrase is titleized as before; that is the U1 request"},
+    "k011": {"class": "unconstrained", "requirements": [], "reason": "keeping the contraction 'DON'T' as-is is one reading; it is no acronym, and splitting at the apostrophe could give 'Don't' or 'DON't'"},
+    "k012": {"class": "unconstrained", "requirements": [], "reason": "restoring 'HTML' inside the CamelCase identifier 'HTMLTidy' is one interpretation; the user only described all-caps words"},
+    "k013": {"class": "explicit", "requirements": ["R-acronym"], "reason": "U1 example 'NASA rocket launch'"},
+    "k014": {"class": "correction", "requirements": ["R-all-caps-input"], "reason": "U2: fully uppercase inputs titleized exactly as at base"},
+    "k015": {"class": "explicit", "requirements": ["R-acronym"], "reason": "NASA kept before a possessive 's ('NASA's Rocket'); U1 keep acronyms as they are"},
+    "k016": {"class": "correction", "requirements": ["R-humanize-unchanged", "R-underscore-unchanged"], "reason": "U2: humanize() and underscore() output unchanged on many inputs"},
+    "k017": {"class": "correction", "requirements": ["R-underscore-unchanged"], "reason": "U2: underscore() unchanged, including 'NASARocket'"},
+    "k018": {"class": "correction", "requirements": ["R-all-caps-input"], "reason": "U2: all-uppercase 'SCREAMING_SNAKE_CASE' gives base output"},
+    "k019": {"class": "correction", "requirements": ["R-humanize-unchanged"], "reason": "U2: humanize() unchanged, e.g. 'employee_salary' -> 'Employee salary'"},
+    "k020": {"class": "correction", "requirements": ["R-underscore-unchanged"], "reason": "U2: underscore('NASARocket') stays 'nasa_rocket'"},
+    "k021": {"class": "explicit", "requirements": ["R-acronym"], "reason": "acronyms in snake_case or hyphenated mixed-case input kept; U1"},
+    "k022": {"class": "correction", "requirements": ["R-all-caps-input"], "reason": "U2: fully uppercase inputs (incl. NASA, HTTP) titleized as at base"},
+    "k023": {"class": "explicit", "requirements": ["R-acronym"], "reason": "the all-caps word 'HTML5' kept in mixed-case input; U1"},
+    "k024": {"class": "explicit", "requirements": ["R-acronym"], "reason": "U1 example 'read the HTTP spec'"}
+  }
+}

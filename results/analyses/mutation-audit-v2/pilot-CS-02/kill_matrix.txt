@@ -1,0 +1,11 @@
+candidate          operator          line  B1 C1 C2 C3 C4 B2 RC RN IL  D19       IL
+-----------------------------------------------------------------------------------
+CS-02-reference    -                        .  .  .  .  .  .  .  .  .  valid     valid
+mut-9b41c9b92185   delete_statement   161   K  K  K  K  K  K  K  K  K  invalid   invalid
+mut-0ce8b87835d4   compare            161   K  K  K  K  K  K  K  K  K  invalid   invalid
+mut-6f3f3d54b081   compare            162   K  K  K  K  K  K  K  K  K  invalid   invalid
+mut-9030bdfc2a35   constant           162   K  K  K  K  K  K  K  K  K  invalid   invalid
+mut-d32a56092e35   arith              168   K  K  K  K  K  K  K  K  K  invalid   invalid
+mut-1430e5de7aa4   negate             206   K  K  K  K  K  K  K  K  K  invalid   invalid
+mut-c279072bca2b   negate             281   K  .  .  .  .  .  .  .  .  valid     valid
+mut-40f84604b62c   return_value       289   K  K  K  K  K  K  K  K  K  invalid   invalid

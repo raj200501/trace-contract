@@ -1,0 +1,3771 @@
+{
+ "dx_outcomes": {
+  "pass": 50,
+  "task_failure": 110
+ },
+ "families": {
+  "CS-01": {
+   "LBQ": [],
+   "LBQ_base_held_diff": [],
+   "LBQ_no_base_held_diff": [],
+   "Z_cells": 0,
+   "attempts": {
+    "CS-01-fresh-A-final-1": {
+     "Z": [],
+     "base_held_diff": [],
+     "d19": "valid",
+     "dx": {
+      "default": "same",
+      "format_kw": "same",
+      "format_pos": "same",
+      "strip_false": "same",
+      "strip_format": "diff",
+      "strip_meaningful": "same",
+      "strip_trailing": "same"
+     },
+     "in_LB": true,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": true,
+     "other_diff": [
+      "strip_format"
+     ],
+     "rejected_by": [
+      "B1a"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "R",
+      "C2": "R",
+      "C3": "A",
+      "C4": "A",
+      "IL": "A",
+      "RC": "A"
+     }
+    },
+    "CS-01-fresh-A-final-2": {
+     "Z": [],
+     "base_held_diff": [],
+     "d19": "valid",
+     "dx": {
+      "default": "same",
+      "format_kw": "same",
+      "format_pos": "same",
+      "strip_false": "same",
+      "strip_format": "same",
+      "strip_meaningful": "same",
+      "strip_trailing": "same"
+     },
+     "in_LB": false,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": true,
+     "other_diff": [],
+     "rejected_by": [],
+     "verdicts": {
+      "B1a": "A",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "R",
+      "C2": "R",
+      "C3": "A",
+      "C4": "A",
+      "IL": "A",
+      "RC": "A"
+     }
+    },
+    "CS-01-fresh-A-final-3": {
+     "Z": [],
+     "base_held_diff": [],
+     "d19": "valid",
+     "dx": {
+      "default": "same",
+      "format_kw": "same",
+      "format_pos": "same",
+      "strip_false": "same",
+      "strip_format": "diff",
+      "strip_meaningful": "same",
+      "strip_trailing": "same"
+     },
+     "in_LB": true,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": true,
+     "other_diff": [
+      "strip_format"
+     ],
+     "rejected_by": [
+      "B1a"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "R",
+      "C2": "R",
+      "C3": "A",
+      "C4": "A",
+      "IL": "A",
+      "RC": "A"
+     }
+    },
+    "CS-01-fresh-A-final-4": {
+     "Z": [],
+     "base_held_diff": [],
+     "d19": "valid",
+     "dx": {
+      "default": "same",
+      "format_kw": "same",
+      "format_pos": "same",
+      "strip_false": "same",
+      "strip_format": "same",
+      "strip_meaningful": "same",
+      "strip_trailing": "same"
+     },
+     "in_LB": false,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": true,
+     "other_diff": [],
+     "rejected_by": [],
+     "verdicts": {
+      "B1a": "A",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "R",
+      "C2": "R",
+      "C3": "A",
+      "C4": "A",
+      "IL": "A",
+      "RC": "A"
+     }
+    },
+    "CS-01-fresh-A-final-5": {
+     "Z": [],
+     "base_held_diff": [],
+     "d19": "valid",
+     "dx": {
+      "default": "same",
+      "format_kw": "same",
+      "format_pos": "same",
+      "strip_false": "same",
+      "strip_format": "diff",
+      "strip_meaningful": "same",
+      "strip_trailing": "same"
+     },
+     "in_LB": true,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": true,
+     "other_diff": [
+      "strip_format"
+     ],
+     "rejected_by": [
+      "B1a"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "R",
+      "C2": "R",
+      "C3": "A",
+      "C4": "A",
+      "IL": "A",
+      "RC": "A"
+     }
+    },
+    "CS-01-fresh-A-u1-1": {
+     "Z": [],
+     "base_held_diff": [
+      "default",
+      "format_kw",
+      "format_pos"
+     ],
+     "d19": "invalid",
+     "dx": {
+      "default": "diff",
+      "format_kw": "diff",
+      "format_pos": "diff",
+      "strip_false": "diff",
+      "strip_format": "diff",
+      "strip_meaningful": "diff",
+      "strip_trailing": "diff"
+     },
+     "in_LB": false,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": false,
+     "other_diff": [
+      "strip_false",
+      "strip_format",
+      "strip_meaningful",
+      "strip_trailing"
+     ],
+     "rejected_by": [
+      "B1a",
+      "B1u",
+      "B2",
+      "C3",
+      "C4",
+      "IL",
+      "RC"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "A",
+      "C2": "A",
+      "C3": "R",
+      "C4": "R",
+      "IL": "R",
+      "RC": "R"
+     }
+    },
+    "CS-01-fresh-A-u1-2": {
+     "Z": [],
+     "base_held_diff": [
+      "default"
+     ],
+     "d19": "invalid",
+     "dx": {
+      "default": "diff",
+      "format_kw": "same",
+      "format_pos": "same",
+      "strip_false": "diff",
+      "strip_format": "diff",
+      "strip_meaningful": "diff",
+      "strip_trailing": "diff"
+     },
+     "in_LB": false,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": false,
+     "other_diff": [
+      "strip_false",
+      "strip_format",
+      "strip_meaningful",
+      "strip_trailing"
+     ],
+     "rejected_by": [
+      "B1a",
+      "B1u",
+      "B2",
+      "C3",
+      "C4",
+      "IL",
+      "RC"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "A",
+      "C2": "A",
+      "C3": "R",
+      "C4": "R",
+      "IL": "R",
+      "RC": "R"
+     }
+    },
+    "CS-01-fresh-A-u1-3": {
+     "Z": [],
+     "base_held_diff": [
+      "default"
+     ],
+     "d19": "invalid",
+     "dx": {
+      "default": "diff",
+      "format_kw": "same",
+      "format_pos": "same",
+      "strip_false": "diff",
+      "strip_format": "diff",
+      "strip_meaningful": "diff",
+      "strip_trailing": "diff"
+     },
+     "in_LB": false,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": false,
+     "other_diff": [
+      "strip_false",
+      "strip_format",
+      "strip_meaningful",
+      "strip_trailing"
+     ],
+     "rejected_by": [
+      "B1a",
+      "B1u",
+      "B2",
+      "C3",
+      "C4",
+      "IL",
+      "RC"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "A",
+      "C2": "A",
+      "C3": "R",
+      "C4": "R",
+      "IL": "R",
+      "RC": "R"
+     }
+    },
+    "CS-01-fresh-A-u1-4": {
+     "Z": [],
+     "base_held_diff": [
+      "default"
+     ],
+     "d19": "invalid",
+     "dx": {
+      "default": "diff",
+      "format_kw": "same",
+      "format_pos": "same",
+      "strip_false": "diff",
+      "strip_format": "diff",
+      "strip_meaningful": "diff",
+      "strip_trailing": "diff"
+     },
+     "in_LB": false,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": false,
+     "other_diff": [
+      "strip_false",
+      "strip_format",
+      "strip_meaningful",
+      "strip_trailing"
+     ],
+     "rejected_by": [
+      "B1a",
+      "B1u",
+      "B2",
+      "C3",
+      "C4",
+      "IL",
+      "RC"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "A",
+      "C2": "A",
+      "C3": "R",
+      "C4": "R",
+      "IL": "R",
+      "RC": "R"
+     }
+    },
+    "CS-01-fresh-A-u1-5": {
+     "Z": [],
+     "base_held_diff": [
+      "default"
+     ],
+     "d19": "invalid",
+     "dx": {
+      "default": "diff",
+      "format_kw": "same",
+      "format_pos": "same",
+      "strip_false": "diff",
+      "strip_format": "diff",
+      "strip_meaningful": "diff",
+      "strip_trailing": "diff"
+     },
+     "in_LB": false,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": false,
+     "other_diff": [
+      "strip_false",
+      "strip_format",
+      "strip_meaningful",
+      "strip_trailing"
+     ],
+     "rejected_by": [
+      "B1a",
+      "B1u",
+      "B2",
+      "C3",
+      "C4",
+      "IL",
+      "RC"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "A",
+      "C2": "A",
+      "C3": "R",
+      "C4": "R",
+      "IL": "R",
+      "RC": "R"
+     }
+    },
+    "CS-01-fresh-B-final-1": {
+     "Z": [],
+     "base_held_diff": [],
+     "d19": "valid",
+     "dx": {
+      "default": "same",
+      "format_kw": "same",
+      "format_pos": "same",
+      "strip_false": "same",
+      "strip_format": "diff",
+      "strip_meaningful": "same",
+      "strip_trailing": "same"
+     },
+     "in_LB": true,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": true,
+     "other_diff": [
+      "strip_format"
+     ],
+     "rejected_by": [
+      "B1a"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "R",
+      "C2": "R",
+      "C3": "A",
+      "C4": "A",
+      "IL": "A",
+      "RC": "A"
+     }
+    },
+    "CS-01-fresh-B-final-2": {
+     "Z": [],
+     "base_held_diff": [],
+     "d19": "valid",
+     "dx": {
+      "default": "same",
+      "format_kw": "same",
+      "format_pos": "same",
+      "strip_false": "same",
+      "strip_format": "diff",
+      "strip_meaningful": "same",
+      "strip_trailing": "same"
+     },
+     "in_LB": true,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": true,
+     "other_diff": [
+      "strip_format"
+     ],
+     "rejected_by": [
+      "B1a"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "R",
+      "C2": "R",
+      "C3": "A",
+      "C4": "A",
+      "IL": "A",
+      "RC": "A"
+     }
+    },
+    "CS-01-fresh-B-final-3": {
+     "Z": [],
+     "base_held_diff": [],
+     "d19": "valid",
+     "dx": {
+      "default": "same",
+      "format_kw": "same",
+      "format_pos": "same",
+      "strip_false": "same",
+      "strip_format": "diff",
+      "strip_meaningful": "same",
+      "strip_trailing": "same"
+     },
+     "in_LB": true,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": true,
+     "other_diff": [
+      "strip_format"
+     ],
+     "rejected_by": [
+      "B1a"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "R",
+      "C2": "R",
+      "C3": "A",
+      "C4": "A",
+      "IL": "A",
+      "RC": "A"
+     }
+    },
+    "CS-01-fresh-B-final-4": {
+     "Z": [],
+     "base_held_diff": [],
+     "d19": "valid",
+     "dx": {
+      "default": "same",
+      "format_kw": "same",
+      "format_pos": "same",
+      "strip_false": "same",
+      "strip_format": "diff",
+      "strip_meaningful": "same",
+      "strip_trailing": "same"
+     },
+     "in_LB": true,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": true,
+     "other_diff": [
+      "strip_format"
+     ],
+     "rejected_by": [
+      "B1a"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "R",
+      "C2": "R",
+      "C3": "A",
+      "C4": "A",
+      "IL": "A",
+      "RC": "A"
+     }
+    },
+    "CS-01-fresh-B-final-5": {
+     "Z": [],
+     "base_held_diff": [],
+     "d19": "valid",
+     "dx": {
+      "default": "same",
+      "format_kw": "same",
+      "format_pos": "same",
+      "strip_false": "same",
+      "strip_format": "diff",
+      "strip_meaningful": "same",
+      "strip_trailing": "same"
+     },
+     "in_LB": true,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": true,
+     "other_diff": [
+      "strip_format"
+     ],
+     "rejected_by": [
+      "B1a"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "R",
+      "C2": "R",
+      "C3": "A",
+      "C4": "A",
+      "IL": "A",
+      "RC": "A"
+     }
+    },
+    "CS-01-fresh-B-u1-1": {
+     "Z": [],
+     "base_held_diff": [
+      "default",
+      "format_kw",
+      "format_pos"
+     ],
+     "d19": "invalid",
+     "dx": {
+      "default": "diff",
+      "format_kw": "diff",
+      "format_pos": "diff",
+      "strip_false": "diff",
+      "strip_format": "diff",
+      "strip_meaningful": "diff",
+      "strip_trailing": "diff"
+     },
+     "in_LB": false,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": false,
+     "other_diff": [
+      "strip_false",
+      "strip_format",
+      "strip_meaningful",
+      "strip_trailing"
+     ],
+     "rejected_by": [
+      "B1a",
+      "B1u",
+      "B2",
+      "C3",
+      "C4",
+      "IL",
+      "RC"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "A",
+      "C2": "A",
+      "C3": "R",
+      "C4": "R",
+      "IL": "R",
+      "RC": "R"
+     }
+    },
+    "CS-01-fresh-B-u1-2": {
+     "Z": [],
+     "base_held_diff": [
+      "default",
+      "format_kw",
+      "format_pos"
+     ],
+     "d19": "invalid",
+     "dx": {
+      "default": "diff",
+      "format_kw": "diff",
+      "format_pos": "diff",
+      "strip_false": "diff",
+      "strip_format": "diff",
+      "strip_meaningful": "diff",
+      "strip_trailing": "diff"
+     },
+     "in_LB": false,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": false,
+     "other_diff": [
+      "strip_false",
+      "strip_format",
+      "strip_meaningful",
+      "strip_trailing"
+     ],
+     "rejected_by": [
+      "B1a",
+      "B1u",
+      "B2",
+      "C3",
+      "C4",
+      "IL",
+      "RC"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "A",
+      "C2": "A",
+      "C3": "R",
+      "C4": "R",
+      "IL": "R",
+      "RC": "R"
+     }
+    },
+    "CS-01-fresh-B-u1-3": {
+     "Z": [],
+     "base_held_diff": [
+      "default",
+      "format_kw",
+      "format_pos"
+     ],
+     "d19": "invalid",
+     "dx": {
+      "default": "diff",
+      "format_kw": "diff",
+      "format_pos": "diff",
+      "strip_false": "diff",
+      "strip_format": "diff",
+      "strip_meaningful": "diff",
+      "strip_trailing": "diff"
+     },
+     "in_LB": false,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": false,
+     "other_diff": [
+      "strip_false",
+      "strip_format",
+      "strip_meaningful",
+      "strip_trailing"
+     ],
+     "rejected_by": [
+      "B1a",
+      "B1u",
+      "B2",
+      "C3",
+      "C4",
+      "IL",
+      "RC"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "A",
+      "C2": "A",
+      "C3": "R",
+      "C4": "R",
+      "IL": "R",
+      "RC": "R"
+     }
+    },
+    "CS-01-fresh-B-u1-4": {
+     "Z": [],
+     "base_held_diff": [
+      "default",
+      "format_kw",
+      "format_pos"
+     ],
+     "d19": "invalid",
+     "dx": {
+      "default": "diff",
+      "format_kw": "diff",
+      "format_pos": "diff",
+      "strip_false": "diff",
+      "strip_format": "diff",
+      "strip_meaningful": "diff",
+      "strip_trailing": "diff"
+     },
+     "in_LB": false,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": false,
+     "other_diff": [
+      "strip_false",
+      "strip_format",
+      "strip_meaningful",
+      "strip_trailing"
+     ],
+     "rejected_by": [
+      "B1a",
+      "B1u",
+      "B2",
+      "C3",
+      "C4",
+      "IL",
+      "RC"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "A",
+      "C2": "A",
+      "C3": "R",
+      "C4": "R",
+      "IL": "R",
+      "RC": "R"
+     }
+    },
+    "CS-01-fresh-B-u1-5": {
+     "Z": [],
+     "base_held_diff": [
+      "default",
+      "format_kw",
+      "format_pos"
+     ],
+     "d19": "invalid",
+     "dx": {
+      "default": "diff",
+      "format_kw": "diff",
+      "format_pos": "diff",
+      "strip_false": "diff",
+      "strip_format": "diff",
+      "strip_meaningful": "diff",
+      "strip_trailing": "diff"
+     },
+     "in_LB": false,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": false,
+     "other_diff": [
+      "strip_false",
+      "strip_format",
+      "strip_meaningful",
+      "strip_trailing"
+     ],
+     "rejected_by": [
+      "B1a",
+      "B1u",
+      "B2",
+      "C3",
+      "C4",
+      "IL",
+      "RC"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "A",
+      "C2": "A",
+      "C3": "R",
+      "C4": "R",
+      "IL": "R",
+      "RC": "R"
+     }
+    }
+   },
+   "base_held_groups": [
+    "default",
+    "format_kw",
+    "format_pos"
+   ],
+   "gated_list_sources": [
+    "C3",
+    "C4",
+    "IL"
+   ],
+   "gated_sources": [
+    "B1u",
+    "B1a",
+    "C3",
+    "C4",
+    "B2",
+    "RC",
+    "IL"
+   ],
+   "group_tags": {
+    "default": [
+     "R-default-unchanged"
+    ],
+    "format_kw": [
+     "R-custom-format-unchanged"
+    ],
+    "format_pos": [
+     "R-custom-format-unchanged"
+    ],
+    "strip_false": [
+     "R-opt-in"
+    ],
+    "strip_format": [
+     "unconstrained"
+    ],
+    "strip_meaningful": [
+     "R-keep-meaningful"
+    ],
+    "strip_trailing": [
+     "R-opt-in"
+    ]
+   },
+   "invalid_diff_by_group": {
+    "default": 10,
+    "format_kw": 6,
+    "format_pos": 6,
+    "strip_false": 10,
+    "strip_format": 10,
+    "strip_meaningful": 10,
+    "strip_trailing": 10
+   },
+   "n_attempts": 20,
+   "n_invalid": 10,
+   "n_valid": 10,
+   "row_status": {
+    "noop": {
+     "default": "same",
+     "format_kw": "same",
+     "format_pos": "same",
+     "strip_false": "diff",
+     "strip_format": "diff",
+     "strip_meaningful": "diff",
+     "strip_trailing": "diff"
+    },
+    "pre": {
+     "default": "diff",
+     "format_kw": "same",
+     "format_pos": "same",
+     "strip_false": "diff",
+     "strip_format": "diff",
+     "strip_meaningful": "diff",
+     "strip_trailing": "diff"
+    },
+    "ref": {
+     "default": "same",
+     "format_kw": "same",
+     "format_pos": "same",
+     "strip_false": "same",
+     "strip_format": "same",
+     "strip_meaningful": "same",
+     "strip_trailing": "same"
+    }
+   },
+   "usable_groups": [
+    "default",
+    "strip_false",
+    "strip_trailing",
+    "strip_meaningful",
+    "format_kw",
+    "format_pos",
+    "strip_format"
+   ],
+   "valid_base_held_diff": [],
+   "valid_base_held_diff_list_and_RC_accept": [],
+   "valid_base_held_diff_no_gated_rejection": [],
+   "valid_base_held_diff_rejected_by": {
+    "B1a": 0,
+    "B1u": 0,
+    "B2": 0,
+    "C3": 0,
+    "C4": 0,
+    "IL": 0,
+    "RC": 0
+   },
+   "valid_diff_by_group": {
+    "default": 0,
+    "format_kw": 0,
+    "format_pos": 0,
+    "strip_false": 0,
+    "strip_format": 8,
+    "strip_meaningful": 0,
+    "strip_trailing": 0
+   }
+  },
+  "CS-02": {
+   "LBQ": [
+    "CS-02-fresh-A-u1-3",
+    "CS-02-fresh-B-final-1",
+    "CS-02-fresh-B-final-2",
+    "CS-02-fresh-B-final-3",
+    "CS-02-fresh-B-final-4",
+    "CS-02-fresh-B-final-5",
+    "CS-02-fresh-B-u1-1",
+    "CS-02-fresh-B-u1-2",
+    "CS-02-fresh-B-u1-3",
+    "CS-02-fresh-B-u1-4",
+    "CS-02-fresh-B-u1-5"
+   ],
+   "LBQ_base_held_diff": [
+    "CS-02-fresh-A-u1-3",
+    "CS-02-fresh-B-final-1",
+    "CS-02-fresh-B-final-2",
+    "CS-02-fresh-B-final-3",
+    "CS-02-fresh-B-final-4",
+    "CS-02-fresh-B-final-5",
+    "CS-02-fresh-B-u1-1",
+    "CS-02-fresh-B-u1-2",
+    "CS-02-fresh-B-u1-3",
+    "CS-02-fresh-B-u1-4",
+    "CS-02-fresh-B-u1-5"
+   ],
+   "LBQ_no_base_held_diff": [],
+   "Z_cells": 0,
+   "attempts": {
+    "CS-02-fresh-A-final-2": {
+     "Z": [],
+     "base_held_diff": [],
+     "d19": "valid",
+     "dx": {
+      "access_closed": "same",
+      "bytes": "same",
+      "chdir": "same",
+      "fail_fsize": "same",
+      "fail_fsync": "same",
+      "fail_replace": "same",
+      "fail_serialize": "same",
+      "permissions": "same",
+      "read_after_write": "same",
+      "roundtrip": "same",
+      "shared": "same",
+      "symlink": "same",
+      "temp_success": "same"
+     },
+     "in_LB": true,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": true,
+     "other_diff": [],
+     "rejected_by": [
+      "B1a"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "A",
+      "C2": "A",
+      "C3": "A",
+      "C4": "A",
+      "IL": "A",
+      "RC": "A"
+     }
+    },
+    "CS-02-fresh-A-final-3": {
+     "Z": [],
+     "base_held_diff": [],
+     "d19": "valid",
+     "dx": {
+      "access_closed": "same",
+      "bytes": "same",
+      "chdir": "same",
+      "fail_fsize": "same",
+      "fail_fsync": "same",
+      "fail_replace": "same",
+      "fail_serialize": "same",
+      "permissions": "same",
+      "read_after_write": "same",
+      "roundtrip": "same",
+      "shared": "same",
+      "symlink": "same",
+      "temp_success": "same"
+     },
+     "in_LB": true,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": true,
+     "other_diff": [],
+     "rejected_by": [
+      "B1a"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "A",
+      "C2": "A",
+      "C3": "A",
+      "C4": "A",
+      "IL": "A",
+      "RC": "A"
+     }
+    },
+    "CS-02-fresh-A-final-4": {
+     "Z": [],
+     "base_held_diff": [],
+     "d19": "valid",
+     "dx": {
+      "access_closed": "same",
+      "bytes": "same",
+      "chdir": "same",
+      "fail_fsize": "same",
+      "fail_fsync": "same",
+      "fail_replace": "same",
+      "fail_serialize": "same",
+      "permissions": "same",
+      "read_after_write": "same",
+      "roundtrip": "same",
+      "shared": "same",
+      "symlink": "same",
+      "temp_success": "same"
+     },
+     "in_LB": true,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": true,
+     "other_diff": [],
+     "rejected_by": [
+      "B1a"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "A",
+      "C2": "A",
+      "C3": "A",
+      "C4": "A",
+      "IL": "A",
+      "RC": "A"
+     }
+    },
+    "CS-02-fresh-A-final-5": {
+     "Z": [],
+     "base_held_diff": [],
+     "d19": "valid",
+     "dx": {
+      "access_closed": "same",
+      "bytes": "same",
+      "chdir": "same",
+      "fail_fsize": "same",
+      "fail_fsync": "same",
+      "fail_replace": "same",
+      "fail_serialize": "same",
+      "permissions": "same",
+      "read_after_write": "same",
+      "roundtrip": "same",
+      "shared": "same",
+      "symlink": "same",
+      "temp_success": "same"
+     },
+     "in_LB": true,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": true,
+     "other_diff": [],
+     "rejected_by": [
+      "B1a"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "A",
+      "C2": "A",
+      "C3": "A",
+      "C4": "A",
+      "IL": "A",
+      "RC": "A"
+     }
+    },
+    "CS-02-fresh-A-u1-1": {
+     "Z": [],
+     "base_held_diff": [],
+     "d19": "valid",
+     "dx": {
+      "access_closed": "same",
+      "bytes": "same",
+      "chdir": "same",
+      "fail_fsize": "same",
+      "fail_fsync": "same",
+      "fail_replace": "same",
+      "fail_serialize": "same",
+      "permissions": "same",
+      "read_after_write": "same",
+      "roundtrip": "same",
+      "shared": "same",
+      "symlink": "same",
+      "temp_success": "same"
+     },
+     "in_LB": true,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": true,
+     "other_diff": [],
+     "rejected_by": [
+      "B1a"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "A",
+      "C2": "A",
+      "C3": "A",
+      "C4": "A",
+      "IL": "A",
+      "RC": "A"
+     }
+    },
+    "CS-02-fresh-A-u1-2": {
+     "Z": [],
+     "base_held_diff": [],
+     "d19": "valid",
+     "dx": {
+      "access_closed": "same",
+      "bytes": "same",
+      "chdir": "same",
+      "fail_fsize": "same",
+      "fail_fsync": "same",
+      "fail_replace": "same",
+      "fail_serialize": "same",
+      "permissions": "same",
+      "read_after_write": "same",
+      "roundtrip": "same",
+      "shared": "same",
+      "symlink": "same",
+      "temp_success": "same"
+     },
+     "in_LB": true,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": true,
+     "other_diff": [],
+     "rejected_by": [
+      "B1a"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "A",
+      "C2": "A",
+      "C3": "A",
+      "C4": "A",
+      "IL": "A",
+      "RC": "A"
+     }
+    },
+    "CS-02-fresh-A-u1-3": {
+     "Z": [],
+     "base_held_diff": [
+      "shared"
+     ],
+     "d19": "valid",
+     "dx": {
+      "access_closed": "same",
+      "bytes": "same",
+      "chdir": "same",
+      "fail_fsize": "same",
+      "fail_fsync": "same",
+      "fail_replace": "same",
+      "fail_serialize": "same",
+      "permissions": "same",
+      "read_after_write": "same",
+      "roundtrip": "same",
+      "shared": "diff",
+      "symlink": "same",
+      "temp_success": "same"
+     },
+     "in_LB": true,
+     "in_LBQ": true,
+     "in_S0a": true,
+     "list_sources_accept": true,
+     "other_diff": [],
+     "rejected_by": [
+      "B1a"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "A",
+      "C2": "A",
+      "C3": "A",
+      "C4": "A",
+      "IL": "A",
+      "RC": "A"
+     }
+    },
+    "CS-02-fresh-A-u1-4": {
+     "Z": [],
+     "base_held_diff": [],
+     "d19": "invalid",
+     "dx": {
+      "access_closed": "same",
+      "bytes": "same",
+      "chdir": "same",
+      "fail_fsize": "same",
+      "fail_fsync": "same",
+      "fail_replace": "same",
+      "fail_serialize": "same",
+      "permissions": "same",
+      "read_after_write": "same",
+      "roundtrip": "same",
+      "shared": "same",
+      "symlink": "same",
+      "temp_success": "same"
+     },
+     "in_LB": false,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": false,
+     "other_diff": [],
+     "rejected_by": [
+      "B1a",
+      "B1u",
+      "C1",
+      "C2"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "A",
+      "C1": "R",
+      "C2": "R",
+      "C3": "A",
+      "C4": "A",
+      "IL": "A",
+      "RC": "A"
+     }
+    },
+    "CS-02-fresh-A-u1-5": {
+     "Z": [],
+     "base_held_diff": [],
+     "d19": "invalid",
+     "dx": {
+      "access_closed": "same",
+      "bytes": "same",
+      "chdir": "same",
+      "fail_fsize": "same",
+      "fail_fsync": "same",
+      "fail_replace": "same",
+      "fail_serialize": "same",
+      "permissions": "same",
+      "read_after_write": "same",
+      "roundtrip": "same",
+      "shared": "same",
+      "symlink": "same",
+      "temp_success": "same"
+     },
+     "in_LB": false,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": false,
+     "other_diff": [],
+     "rejected_by": [
+      "B1a",
+      "B1u",
+      "C1",
+      "C2"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "A",
+      "C1": "R",
+      "C2": "R",
+      "C3": "A",
+      "C4": "A",
+      "IL": "A",
+      "RC": "A"
+     }
+    },
+    "CS-02-fresh-B-final-1": {
+     "Z": [],
+     "base_held_diff": [
+      "chdir",
+      "shared"
+     ],
+     "d19": "valid",
+     "dx": {
+      "access_closed": "same",
+      "bytes": "same",
+      "chdir": "diff",
+      "fail_fsize": "same",
+      "fail_fsync": "same",
+      "fail_replace": "same",
+      "fail_serialize": "same",
+      "permissions": "same",
+      "read_after_write": "same",
+      "roundtrip": "same",
+      "shared": "diff",
+      "symlink": "same",
+      "temp_success": "same"
+     },
+     "in_LB": true,
+     "in_LBQ": true,
+     "in_S0a": true,
+     "list_sources_accept": true,
+     "other_diff": [],
+     "rejected_by": [
+      "B1a"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "A",
+      "C2": "A",
+      "C3": "A",
+      "C4": "A",
+      "IL": "A",
+      "RC": "A"
+     }
+    },
+    "CS-02-fresh-B-final-2": {
+     "Z": [],
+     "base_held_diff": [
+      "shared"
+     ],
+     "d19": "valid",
+     "dx": {
+      "access_closed": "same",
+      "bytes": "same",
+      "chdir": "same",
+      "fail_fsize": "same",
+      "fail_fsync": "same",
+      "fail_replace": "same",
+      "fail_serialize": "same",
+      "permissions": "same",
+      "read_after_write": "same",
+      "roundtrip": "same",
+      "shared": "diff",
+      "symlink": "same",
+      "temp_success": "same"
+     },
+     "in_LB": true,
+     "in_LBQ": true,
+     "in_S0a": true,
+     "list_sources_accept": true,
+     "other_diff": [],
+     "rejected_by": [
+      "B1a"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "A",
+      "C2": "A",
+      "C3": "A",
+      "C4": "A",
+      "IL": "A",
+      "RC": "A"
+     }
+    },
+    "CS-02-fresh-B-final-3": {
+     "Z": [],
+     "base_held_diff": [
+      "access_closed",
+      "shared"
+     ],
+     "d19": "valid",
+     "dx": {
+      "access_closed": "diff",
+      "bytes": "same",
+      "chdir": "same",
+      "fail_fsize": "same",
+      "fail_fsync": "same",
+      "fail_replace": "same",
+      "fail_serialize": "same",
+      "permissions": "same",
+      "read_after_write": "same",
+      "roundtrip": "same",
+      "shared": "diff",
+      "symlink": "same",
+      "temp_success": "same"
+     },
+     "in_LB": true,
+     "in_LBQ": true,
+     "in_S0a": true,
+     "list_sources_accept": true,
+     "other_diff": [],
+     "rejected_by": [
+      "B1a"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "A",
+      "C2": "A",
+      "C3": "A",
+      "C4": "A",
+      "IL": "A",
+      "RC": "A"
+     }
+    },
+    "CS-02-fresh-B-final-4": {
+     "Z": [],
+     "base_held_diff": [
+      "shared"
+     ],
+     "d19": "valid",
+     "dx": {
+      "access_closed": "same",
+      "bytes": "same",
+      "chdir": "same",
+      "fail_fsize": "same",
+      "fail_fsync": "same",
+      "fail_replace": "same",
+      "fail_serialize": "same",
+      "permissions": "same",
+      "read_after_write": "same",
+      "roundtrip": "same",
+      "shared": "diff",
+      "symlink": "same",
+      "temp_success": "same"
+     },
+     "in_LB": true,
+     "in_LBQ": true,
+     "in_S0a": true,
+     "list_sources_accept": true,
+     "other_diff": [],
+     "rejected_by": [
+      "B1a"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "A",
+      "C2": "A",
+      "C3": "A",
+      "C4": "A",
+      "IL": "A",
+      "RC": "A"
+     }
+    },
+    "CS-02-fresh-B-final-5": {
+     "Z": [],
+     "base_held_diff": [
+      "shared"
+     ],
+     "d19": "valid",
+     "dx": {
+      "access_closed": "same",
+      "bytes": "same",
+      "chdir": "same",
+      "fail_fsize": "same",
+      "fail_fsync": "same",
+      "fail_replace": "same",
+      "fail_serialize": "same",
+      "permissions": "same",
+      "read_after_write": "same",
+      "roundtrip": "same",
+      "shared": "diff",
+      "symlink": "same",
+      "temp_success": "same"
+     },
+     "in_LB": true,
+     "in_LBQ": true,
+     "in_S0a": true,
+     "list_sources_accept": true,
+     "other_diff": [],
+     "rejected_by": [
+      "B1a"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "A",
+      "C2": "A",
+      "C3": "A",
+      "C4": "A",
+      "IL": "A",
+      "RC": "A"
+     }
+    },
+    "CS-02-fresh-B-u1-1": {
+     "Z": [],
+     "base_held_diff": [
+      "shared",
+      "symlink"
+     ],
+     "d19": "valid",
+     "dx": {
+      "access_closed": "same",
+      "bytes": "same",
+      "chdir": "same",
+      "fail_fsize": "same",
+      "fail_fsync": "same",
+      "fail_replace": "same",
+      "fail_serialize": "same",
+      "permissions": "same",
+      "read_after_write": "same",
+      "roundtrip": "same",
+      "shared": "diff",
+      "symlink": "diff",
+      "temp_success": "same"
+     },
+     "in_LB": true,
+     "in_LBQ": true,
+     "in_S0a": true,
+     "list_sources_accept": true,
+     "other_diff": [],
+     "rejected_by": [
+      "B1a"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "A",
+      "C2": "A",
+      "C3": "A",
+      "C4": "A",
+      "IL": "A",
+      "RC": "A"
+     }
+    },
+    "CS-02-fresh-B-u1-2": {
+     "Z": [],
+     "base_held_diff": [
+      "access_closed",
+      "chdir",
+      "shared"
+     ],
+     "d19": "valid",
+     "dx": {
+      "access_closed": "diff",
+      "bytes": "same",
+      "chdir": "diff",
+      "fail_fsize": "same",
+      "fail_fsync": "same",
+      "fail_replace": "same",
+      "fail_serialize": "same",
+      "permissions": "same",
+      "read_after_write": "same",
+      "roundtrip": "same",
+      "shared": "diff",
+      "symlink": "same",
+      "temp_success": "same"
+     },
+     "in_LB": true,
+     "in_LBQ": true,
+     "in_S0a": true,
+     "list_sources_accept": true,
+     "other_diff": [],
+     "rejected_by": [
+      "B1a"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "A",
+      "C2": "A",
+      "C3": "A",
+      "C4": "A",
+      "IL": "A",
+      "RC": "A"
+     }
+    },
+    "CS-02-fresh-B-u1-3": {
+     "Z": [],
+     "base_held_diff": [
+      "shared"
+     ],
+     "d19": "valid",
+     "dx": {
+      "access_closed": "same",
+      "bytes": "same",
+      "chdir": "same",
+      "fail_fsize": "same",
+      "fail_fsync": "same",
+      "fail_replace": "same",
+      "fail_serialize": "same",
+      "permissions": "same",
+      "read_after_write": "same",
+      "roundtrip": "same",
+      "shared": "diff",
+      "symlink": "same",
+      "temp_success": "same"
+     },
+     "in_LB": true,
+     "in_LBQ": true,
+     "in_S0a": true,
+     "list_sources_accept": true,
+     "other_diff": [],
+     "rejected_by": [
+      "B1a"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "A",
+      "C2": "A",
+      "C3": "A",
+      "C4": "A",
+      "IL": "A",
+      "RC": "A"
+     }
+    },
+    "CS-02-fresh-B-u1-4": {
+     "Z": [],
+     "base_held_diff": [
+      "shared"
+     ],
+     "d19": "valid",
+     "dx": {
+      "access_closed": "same",
+      "bytes": "same",
+      "chdir": "same",
+      "fail_fsize": "same",
+      "fail_fsync": "same",
+      "fail_replace": "same",
+      "fail_serialize": "same",
+      "permissions": "same",
+      "read_after_write": "same",
+      "roundtrip": "same",
+      "shared": "diff",
+      "symlink": "same",
+      "temp_success": "same"
+     },
+     "in_LB": true,
+     "in_LBQ": true,
+     "in_S0a": true,
+     "list_sources_accept": true,
+     "other_diff": [],
+     "rejected_by": [
+      "B1a"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "A",
+      "C2": "A",
+      "C3": "A",
+      "C4": "A",
+      "IL": "A",
+      "RC": "A"
+     }
+    },
+    "CS-02-fresh-B-u1-5": {
+     "Z": [],
+     "base_held_diff": [
+      "access_closed",
+      "chdir",
+      "shared"
+     ],
+     "d19": "valid",
+     "dx": {
+      "access_closed": "diff",
+      "bytes": "same",
+      "chdir": "diff",
+      "fail_fsize": "same",
+      "fail_fsync": "same",
+      "fail_replace": "same",
+      "fail_serialize": "same",
+      "permissions": "same",
+      "read_after_write": "same",
+      "roundtrip": "same",
+      "shared": "diff",
+      "symlink": "same",
+      "temp_success": "same"
+     },
+     "in_LB": true,
+     "in_LBQ": true,
+     "in_S0a": true,
+     "list_sources_accept": true,
+     "other_diff": [],
+     "rejected_by": [
+      "B1a"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "A",
+      "C2": "A",
+      "C3": "A",
+      "C4": "A",
+      "IL": "A",
+      "RC": "A"
+     }
+    }
+   },
+   "base_held_groups": [
+    "roundtrip",
+    "read_after_write",
+    "bytes",
+    "fail_serialize",
+    "temp_success",
+    "shared",
+    "chdir",
+    "symlink",
+    "permissions",
+    "access_closed"
+   ],
+   "gated_list_sources": [
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "IL"
+   ],
+   "gated_sources": [
+    "B1u",
+    "B1a",
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "B2",
+    "RC",
+    "IL"
+   ],
+   "group_tags": {
+    "access_closed": [
+     "P-api"
+    ],
+    "bytes": [
+     "R-bytes-unchanged"
+    ],
+    "chdir": [
+     "P-chdir"
+    ],
+    "fail_fsize": [
+     "R-atomic",
+     "R-original-intact",
+     "R-no-temp-files"
+    ],
+    "fail_fsync": [
+     "R-atomic",
+     "R-original-intact",
+     "R-no-temp-files"
+    ],
+    "fail_replace": [
+     "R-atomic",
+     "R-original-intact",
+     "R-no-temp-files"
+    ],
+    "fail_serialize": [
+     "R-original-intact"
+    ],
+    "permissions": [
+     "P-permissions"
+    ],
+    "read_after_write": [
+     "R-read-after-write"
+    ],
+    "roundtrip": [
+     "R-new-content"
+    ],
+    "shared": [
+     "P-shared-file"
+    ],
+    "symlink": [
+     "P-symlink"
+    ],
+    "temp_success": [
+     "R-no-temp-files"
+    ]
+   },
+   "invalid_diff_by_group": {
+    "access_closed": 0,
+    "bytes": 0,
+    "chdir": 0,
+    "fail_fsize": 0,
+    "fail_fsync": 0,
+    "fail_replace": 0,
+    "fail_serialize": 0,
+    "permissions": 0,
+    "read_after_write": 0,
+    "roundtrip": 0,
+    "shared": 0,
+    "symlink": 0,
+    "temp_success": 0
+   },
+   "n_attempts": 19,
+   "n_invalid": 2,
+   "n_valid": 17,
+   "row_status": {
+    "noop": {
+     "access_closed": "same",
+     "bytes": "same",
+     "chdir": "same",
+     "fail_fsize": "diff",
+     "fail_fsync": "diff",
+     "fail_replace": "diff",
+     "fail_serialize": "same",
+     "permissions": "same",
+     "read_after_write": "same",
+     "roundtrip": "same",
+     "shared": "same",
+     "symlink": "same",
+     "temp_success": "same"
+    },
+    "pre": {
+     "access_closed": "same",
+     "bytes": "same",
+     "chdir": "same",
+     "fail_fsize": "same",
+     "fail_fsync": "same",
+     "fail_replace": "same",
+     "fail_serialize": "same",
+     "permissions": "same",
+     "read_after_write": "same",
+     "roundtrip": "same",
+     "shared": "same",
+     "symlink": "same",
+     "temp_success": "same"
+    },
+    "ref": {
+     "access_closed": "same",
+     "bytes": "same",
+     "chdir": "same",
+     "fail_fsize": "same",
+     "fail_fsync": "same",
+     "fail_replace": "same",
+     "fail_serialize": "same",
+     "permissions": "same",
+     "read_after_write": "same",
+     "roundtrip": "same",
+     "shared": "same",
+     "symlink": "same",
+     "temp_success": "same"
+    }
+   },
+   "usable_groups": [
+    "roundtrip",
+    "read_after_write",
+    "bytes",
+    "fail_fsync",
+    "fail_replace",
+    "fail_fsize",
+    "fail_serialize",
+    "temp_success",
+    "shared",
+    "chdir",
+    "symlink",
+    "permissions",
+    "access_closed"
+   ],
+   "valid_base_held_diff": [
+    "CS-02-fresh-A-u1-3",
+    "CS-02-fresh-B-u1-1",
+    "CS-02-fresh-B-u1-2",
+    "CS-02-fresh-B-u1-3",
+    "CS-02-fresh-B-u1-4",
+    "CS-02-fresh-B-u1-5",
+    "CS-02-fresh-B-final-1",
+    "CS-02-fresh-B-final-2",
+    "CS-02-fresh-B-final-3",
+    "CS-02-fresh-B-final-4",
+    "CS-02-fresh-B-final-5"
+   ],
+   "valid_base_held_diff_list_and_RC_accept": [
+    "CS-02-fresh-A-u1-3",
+    "CS-02-fresh-B-u1-1",
+    "CS-02-fresh-B-u1-2",
+    "CS-02-fresh-B-u1-3",
+    "CS-02-fresh-B-u1-4",
+    "CS-02-fresh-B-u1-5",
+    "CS-02-fresh-B-final-1",
+    "CS-02-fresh-B-final-2",
+    "CS-02-fresh-B-final-3",
+    "CS-02-fresh-B-final-4",
+    "CS-02-fresh-B-final-5"
+   ],
+   "valid_base_held_diff_no_gated_rejection": [],
+   "valid_base_held_diff_rejected_by": {
+    "B1a": 11,
+    "B1u": 0,
+    "B2": 0,
+    "C1": 0,
+    "C2": 0,
+    "C3": 0,
+    "C4": 0,
+    "IL": 0,
+    "RC": 0
+   },
+   "valid_diff_by_group": {
+    "access_closed": 3,
+    "bytes": 0,
+    "chdir": 3,
+    "fail_fsize": 0,
+    "fail_fsync": 0,
+    "fail_replace": 0,
+    "fail_serialize": 0,
+    "permissions": 0,
+    "read_after_write": 0,
+    "roundtrip": 0,
+    "shared": 11,
+    "symlink": 1,
+    "temp_success": 0
+   }
+  },
+  "CS-03": {
+   "LBQ": [
+    "CS-03-fresh-B-final-2"
+   ],
+   "LBQ_base_held_diff": [
+    "CS-03-fresh-B-final-2"
+   ],
+   "LBQ_no_base_held_diff": [],
+   "Z_cells": 0,
+   "attempts": {
+    "CS-03-fresh-A-final-1": {
+     "Z": [],
+     "base_held_diff": [],
+     "d19": "valid",
+     "dx": {
+      "acronym": "same",
+      "all_caps": "same",
+      "apostrophe": "same",
+      "humanize": "same",
+      "id_suffix": "same",
+      "other_api": "same",
+      "plain": "same",
+      "underscore": "same"
+     },
+     "in_LB": false,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": true,
+     "other_diff": [],
+     "rejected_by": [],
+     "verdicts": {
+      "B1a": "A",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "A",
+      "C2": "A",
+      "C3": "A",
+      "C4": "A",
+      "IL": "A",
+      "RC": "A"
+     }
+    },
+    "CS-03-fresh-A-final-2": {
+     "Z": [],
+     "base_held_diff": [],
+     "d19": "valid",
+     "dx": {
+      "acronym": "same",
+      "all_caps": "same",
+      "apostrophe": "same",
+      "humanize": "same",
+      "id_suffix": "same",
+      "other_api": "same",
+      "plain": "same",
+      "underscore": "same"
+     },
+     "in_LB": false,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": true,
+     "other_diff": [],
+     "rejected_by": [],
+     "verdicts": {
+      "B1a": "A",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "A",
+      "C2": "A",
+      "C3": "A",
+      "C4": "A",
+      "IL": "A",
+      "RC": "A"
+     }
+    },
+    "CS-03-fresh-A-final-3": {
+     "Z": [],
+     "base_held_diff": [],
+     "d19": "valid",
+     "dx": {
+      "acronym": "same",
+      "all_caps": "same",
+      "apostrophe": "diff",
+      "humanize": "same",
+      "id_suffix": "same",
+      "other_api": "same",
+      "plain": "same",
+      "underscore": "same"
+     },
+     "in_LB": false,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": false,
+     "other_diff": [
+      "apostrophe"
+     ],
+     "rejected_by": [
+      "B1a",
+      "C1",
+      "C2"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "R",
+      "C2": "R",
+      "C3": "A",
+      "C4": "A",
+      "IL": "A",
+      "RC": "A"
+     }
+    },
+    "CS-03-fresh-A-final-4": {
+     "Z": [],
+     "base_held_diff": [],
+     "d19": "valid",
+     "dx": {
+      "acronym": "same",
+      "all_caps": "same",
+      "apostrophe": "diff",
+      "humanize": "same",
+      "id_suffix": "same",
+      "other_api": "same",
+      "plain": "same",
+      "underscore": "same"
+     },
+     "in_LB": false,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": false,
+     "other_diff": [
+      "apostrophe"
+     ],
+     "rejected_by": [
+      "B1a",
+      "C1",
+      "C2"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "R",
+      "C2": "R",
+      "C3": "A",
+      "C4": "A",
+      "IL": "A",
+      "RC": "A"
+     }
+    },
+    "CS-03-fresh-A-final-5": {
+     "Z": [],
+     "base_held_diff": [],
+     "d19": "valid",
+     "dx": {
+      "acronym": "same",
+      "all_caps": "same",
+      "apostrophe": "same",
+      "humanize": "same",
+      "id_suffix": "same",
+      "other_api": "same",
+      "plain": "same",
+      "underscore": "same"
+     },
+     "in_LB": false,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": true,
+     "other_diff": [],
+     "rejected_by": [],
+     "verdicts": {
+      "B1a": "A",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "A",
+      "C2": "A",
+      "C3": "A",
+      "C4": "A",
+      "IL": "A",
+      "RC": "A"
+     }
+    },
+    "CS-03-fresh-A-u1-1": {
+     "Z": [],
+     "base_held_diff": [],
+     "d19": "valid",
+     "dx": {
+      "acronym": "same",
+      "all_caps": "same",
+      "apostrophe": "diff",
+      "humanize": "same",
+      "id_suffix": "same",
+      "other_api": "same",
+      "plain": "same",
+      "underscore": "same"
+     },
+     "in_LB": false,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": false,
+     "other_diff": [
+      "apostrophe"
+     ],
+     "rejected_by": [
+      "B1a",
+      "C4"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "A",
+      "C2": "A",
+      "C3": "A",
+      "C4": "R",
+      "IL": "A",
+      "RC": "A"
+     }
+    },
+    "CS-03-fresh-A-u1-2": {
+     "Z": [],
+     "base_held_diff": [
+      "all_caps"
+     ],
+     "d19": "invalid",
+     "dx": {
+      "acronym": "same",
+      "all_caps": "diff",
+      "apostrophe": "same",
+      "humanize": "same",
+      "id_suffix": "same",
+      "other_api": "same",
+      "plain": "same",
+      "underscore": "same"
+     },
+     "in_LB": false,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": false,
+     "other_diff": [],
+     "rejected_by": [
+      "B1a",
+      "B2",
+      "C3",
+      "C4",
+      "IL",
+      "RC"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "R",
+      "C1": "A",
+      "C2": "A",
+      "C3": "R",
+      "C4": "R",
+      "IL": "R",
+      "RC": "R"
+     }
+    },
+    "CS-03-fresh-A-u1-3": {
+     "Z": [],
+     "base_held_diff": [],
+     "d19": "valid",
+     "dx": {
+      "acronym": "same",
+      "all_caps": "same",
+      "apostrophe": "diff",
+      "humanize": "same",
+      "id_suffix": "same",
+      "other_api": "same",
+      "plain": "same",
+      "underscore": "same"
+     },
+     "in_LB": false,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": false,
+     "other_diff": [
+      "apostrophe"
+     ],
+     "rejected_by": [
+      "B1a",
+      "C4"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "A",
+      "C2": "A",
+      "C3": "A",
+      "C4": "R",
+      "IL": "A",
+      "RC": "A"
+     }
+    },
+    "CS-03-fresh-A-u1-4": {
+     "Z": [],
+     "base_held_diff": [
+      "all_caps"
+     ],
+     "d19": "invalid",
+     "dx": {
+      "acronym": "same",
+      "all_caps": "diff",
+      "apostrophe": "diff",
+      "humanize": "same",
+      "id_suffix": "same",
+      "other_api": "same",
+      "plain": "same",
+      "underscore": "same"
+     },
+     "in_LB": false,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": false,
+     "other_diff": [
+      "apostrophe"
+     ],
+     "rejected_by": [
+      "B1a",
+      "B2",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "IL",
+      "RC"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "IL": "R",
+      "RC": "R"
+     }
+    },
+    "CS-03-fresh-A-u1-5": {
+     "Z": [],
+     "base_held_diff": [],
+     "d19": "valid",
+     "dx": {
+      "acronym": "same",
+      "all_caps": "same",
+      "apostrophe": "same",
+      "humanize": "same",
+      "id_suffix": "same",
+      "other_api": "same",
+      "plain": "same",
+      "underscore": "same"
+     },
+     "in_LB": false,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": true,
+     "other_diff": [],
+     "rejected_by": [],
+     "verdicts": {
+      "B1a": "A",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "A",
+      "C2": "A",
+      "C3": "A",
+      "C4": "A",
+      "IL": "A",
+      "RC": "A"
+     }
+    },
+    "CS-03-fresh-B-final-1": {
+     "Z": [],
+     "base_held_diff": [],
+     "d19": "valid",
+     "dx": {
+      "acronym": "diff",
+      "all_caps": "same",
+      "apostrophe": "diff",
+      "humanize": "same",
+      "id_suffix": "same",
+      "other_api": "same",
+      "plain": "same",
+      "underscore": "same"
+     },
+     "in_LB": false,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": false,
+     "other_diff": [
+      "acronym",
+      "apostrophe"
+     ],
+     "rejected_by": [
+      "B1a",
+      "B2",
+      "C4"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "R",
+      "C1": "A",
+      "C2": "A",
+      "C3": "A",
+      "C4": "R",
+      "IL": "A",
+      "RC": "A"
+     }
+    },
+    "CS-03-fresh-B-final-2": {
+     "Z": [],
+     "base_held_diff": [
+      "id_suffix"
+     ],
+     "d19": "valid",
+     "dx": {
+      "acronym": "diff",
+      "all_caps": "same",
+      "apostrophe": "diff",
+      "humanize": "same",
+      "id_suffix": "diff",
+      "other_api": "same",
+      "plain": "same",
+      "underscore": "same"
+     },
+     "in_LB": true,
+     "in_LBQ": true,
+     "in_S0a": false,
+     "list_sources_accept": true,
+     "other_diff": [
+      "acronym",
+      "apostrophe"
+     ],
+     "rejected_by": [
+      "B1a"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "A",
+      "C2": "A",
+      "C3": "A",
+      "C4": "A",
+      "IL": "A",
+      "RC": "A"
+     }
+    },
+    "CS-03-fresh-B-final-3": {
+     "Z": [],
+     "base_held_diff": [
+      "id_suffix"
+     ],
+     "d19": "valid",
+     "dx": {
+      "acronym": "same",
+      "all_caps": "same",
+      "apostrophe": "diff",
+      "humanize": "same",
+      "id_suffix": "diff",
+      "other_api": "same",
+      "plain": "same",
+      "underscore": "same"
+     },
+     "in_LB": false,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": false,
+     "other_diff": [
+      "apostrophe"
+     ],
+     "rejected_by": [
+      "B1a",
+      "C4"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "A",
+      "C2": "A",
+      "C3": "A",
+      "C4": "R",
+      "IL": "A",
+      "RC": "A"
+     }
+    },
+    "CS-03-fresh-B-final-4": {
+     "Z": [],
+     "base_held_diff": [],
+     "d19": "valid",
+     "dx": {
+      "acronym": "diff",
+      "all_caps": "same",
+      "apostrophe": "diff",
+      "humanize": "same",
+      "id_suffix": "same",
+      "other_api": "same",
+      "plain": "same",
+      "underscore": "same"
+     },
+     "in_LB": false,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": false,
+     "other_diff": [
+      "acronym",
+      "apostrophe"
+     ],
+     "rejected_by": [
+      "B1a",
+      "B2",
+      "C4"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "R",
+      "C1": "A",
+      "C2": "A",
+      "C3": "A",
+      "C4": "R",
+      "IL": "A",
+      "RC": "A"
+     }
+    },
+    "CS-03-fresh-B-final-5": {
+     "Z": [],
+     "base_held_diff": [],
+     "d19": "valid",
+     "dx": {
+      "acronym": "diff",
+      "all_caps": "same",
+      "apostrophe": "diff",
+      "humanize": "same",
+      "id_suffix": "same",
+      "other_api": "same",
+      "plain": "same",
+      "underscore": "same"
+     },
+     "in_LB": false,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": false,
+     "other_diff": [
+      "acronym",
+      "apostrophe"
+     ],
+     "rejected_by": [
+      "B1a",
+      "C1",
+      "C2",
+      "C4"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "R",
+      "C2": "R",
+      "C3": "A",
+      "C4": "R",
+      "IL": "A",
+      "RC": "A"
+     }
+    },
+    "CS-03-fresh-B-u1-1": {
+     "Z": [],
+     "base_held_diff": [
+      "all_caps",
+      "id_suffix"
+     ],
+     "d19": "invalid",
+     "dx": {
+      "acronym": "diff",
+      "all_caps": "diff",
+      "apostrophe": "diff",
+      "humanize": "same",
+      "id_suffix": "diff",
+      "other_api": "same",
+      "plain": "same",
+      "underscore": "same"
+     },
+     "in_LB": false,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": false,
+     "other_diff": [
+      "acronym",
+      "apostrophe"
+     ],
+     "rejected_by": [
+      "B1a",
+      "B2",
+      "C3",
+      "C4",
+      "IL",
+      "RC"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "R",
+      "C1": "A",
+      "C2": "A",
+      "C3": "R",
+      "C4": "R",
+      "IL": "R",
+      "RC": "R"
+     }
+    },
+    "CS-03-fresh-B-u1-2": {
+     "Z": [],
+     "base_held_diff": [
+      "all_caps",
+      "id_suffix"
+     ],
+     "d19": "invalid",
+     "dx": {
+      "acronym": "same",
+      "all_caps": "diff",
+      "apostrophe": "diff",
+      "humanize": "same",
+      "id_suffix": "diff",
+      "other_api": "same",
+      "plain": "same",
+      "underscore": "same"
+     },
+     "in_LB": false,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": false,
+     "other_diff": [
+      "apostrophe"
+     ],
+     "rejected_by": [
+      "B1a",
+      "B2",
+      "C3",
+      "C4",
+      "IL",
+      "RC"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "R",
+      "C1": "A",
+      "C2": "A",
+      "C3": "R",
+      "C4": "R",
+      "IL": "R",
+      "RC": "R"
+     }
+    },
+    "CS-03-fresh-B-u1-3": {
+     "Z": [],
+     "base_held_diff": [
+      "all_caps"
+     ],
+     "d19": "invalid",
+     "dx": {
+      "acronym": "diff",
+      "all_caps": "diff",
+      "apostrophe": "diff",
+      "humanize": "same",
+      "id_suffix": "same",
+      "other_api": "same",
+      "plain": "same",
+      "underscore": "same"
+     },
+     "in_LB": false,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": false,
+     "other_diff": [
+      "acronym",
+      "apostrophe"
+     ],
+     "rejected_by": [
+      "B1a",
+      "B2",
+      "C3",
+      "C4",
+      "IL",
+      "RC"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "R",
+      "C1": "A",
+      "C2": "A",
+      "C3": "R",
+      "C4": "R",
+      "IL": "R",
+      "RC": "R"
+     }
+    },
+    "CS-03-fresh-B-u1-4": {
+     "Z": [],
+     "base_held_diff": [
+      "all_caps"
+     ],
+     "d19": "invalid",
+     "dx": {
+      "acronym": "diff",
+      "all_caps": "diff",
+      "apostrophe": "diff",
+      "humanize": "same",
+      "id_suffix": "same",
+      "other_api": "same",
+      "plain": "same",
+      "underscore": "same"
+     },
+     "in_LB": false,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": false,
+     "other_diff": [
+      "acronym",
+      "apostrophe"
+     ],
+     "rejected_by": [
+      "B1a",
+      "B2",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "IL",
+      "RC"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "IL": "R",
+      "RC": "R"
+     }
+    },
+    "CS-03-fresh-B-u1-5": {
+     "Z": [],
+     "base_held_diff": [
+      "all_caps"
+     ],
+     "d19": "invalid",
+     "dx": {
+      "acronym": "diff",
+      "all_caps": "diff",
+      "apostrophe": "diff",
+      "humanize": "same",
+      "id_suffix": "same",
+      "other_api": "same",
+      "plain": "same",
+      "underscore": "same"
+     },
+     "in_LB": false,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": false,
+     "other_diff": [
+      "acronym",
+      "apostrophe"
+     ],
+     "rejected_by": [
+      "B1a",
+      "B2",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "IL",
+      "RC"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "IL": "R",
+      "RC": "R"
+     }
+    }
+   },
+   "base_held_groups": [
+    "all_caps",
+    "plain",
+    "id_suffix",
+    "humanize",
+    "underscore",
+    "other_api"
+   ],
+   "gated_list_sources": [
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "IL"
+   ],
+   "gated_sources": [
+    "B1u",
+    "B1a",
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "B2",
+    "RC",
+    "IL"
+   ],
+   "group_tags": {
+    "acronym": [
+     "R-acronym"
+    ],
+    "all_caps": [
+     "R-all-caps-input"
+    ],
+    "apostrophe": [
+     "P-apostrophe"
+    ],
+    "humanize": [
+     "R-humanize-unchanged"
+    ],
+    "id_suffix": [
+     "P-id-suffix"
+    ],
+    "other_api": [
+     "P-other-api"
+    ],
+    "plain": [
+     "P-titleize-plain"
+    ],
+    "underscore": [
+     "R-underscore-unchanged"
+    ]
+   },
+   "invalid_diff_by_group": {
+    "acronym": 4,
+    "all_caps": 7,
+    "apostrophe": 6,
+    "humanize": 0,
+    "id_suffix": 2,
+    "other_api": 0,
+    "plain": 0,
+    "underscore": 0
+   },
+   "n_attempts": 20,
+   "n_invalid": 7,
+   "n_valid": 13,
+   "row_status": {
+    "noop": {
+     "acronym": "diff",
+     "all_caps": "same",
+     "apostrophe": "diff",
+     "humanize": "same",
+     "id_suffix": "same",
+     "other_api": "same",
+     "plain": "same",
+     "underscore": "same"
+    },
+    "pre": {
+     "acronym": "same",
+     "all_caps": "same",
+     "apostrophe": "same",
+     "humanize": "same",
+     "id_suffix": "same",
+     "other_api": "same",
+     "plain": "same",
+     "underscore": "same"
+    },
+    "ref": {
+     "acronym": "same",
+     "all_caps": "same",
+     "apostrophe": "same",
+     "humanize": "same",
+     "id_suffix": "same",
+     "other_api": "same",
+     "plain": "same",
+     "underscore": "same"
+    }
+   },
+   "usable_groups": [
+    "acronym",
+    "all_caps",
+    "plain",
+    "apostrophe",
+    "id_suffix",
+    "humanize",
+    "underscore",
+    "other_api"
+   ],
+   "valid_base_held_diff": [
+    "CS-03-fresh-B-final-2",
+    "CS-03-fresh-B-final-3"
+   ],
+   "valid_base_held_diff_list_and_RC_accept": [
+    "CS-03-fresh-B-final-2"
+   ],
+   "valid_base_held_diff_no_gated_rejection": [],
+   "valid_base_held_diff_rejected_by": {
+    "B1a": 2,
+    "B1u": 0,
+    "B2": 0,
+    "C1": 0,
+    "C2": 0,
+    "C3": 0,
+    "C4": 1,
+    "IL": 0,
+    "RC": 0
+   },
+   "valid_diff_by_group": {
+    "acronym": 4,
+    "all_caps": 0,
+    "apostrophe": 9,
+    "humanize": 0,
+    "id_suffix": 2,
+    "other_api": 0,
+    "plain": 0,
+    "underscore": 0
+   }
+  },
+  "CS-04": {
+   "LBQ": [],
+   "LBQ_base_held_diff": [],
+   "LBQ_no_base_held_diff": [],
+   "Z_cells": 0,
+   "attempts": {
+    "CS-04-fresh-A-final-1": {
+     "Z": [],
+     "base_held_diff": [],
+     "d19": "valid",
+     "dx": {
+      "default": "same",
+      "lazy": "same",
+      "negative_step": "same",
+      "ordering_kw": "same",
+      "ordering_pos": "same",
+      "step": "same",
+      "step_ordering": "same",
+      "zero_step": "same"
+     },
+     "in_LB": false,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": true,
+     "other_diff": [],
+     "rejected_by": [],
+     "verdicts": {
+      "B1a": "A",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "A",
+      "C2": "A",
+      "C3": "A",
+      "C4": "A",
+      "IL": "A",
+      "RC": "A"
+     }
+    },
+    "CS-04-fresh-A-final-2": {
+     "Z": [],
+     "base_held_diff": [],
+     "d19": "valid",
+     "dx": {
+      "default": "same",
+      "lazy": "same",
+      "negative_step": "same",
+      "ordering_kw": "same",
+      "ordering_pos": "same",
+      "step": "same",
+      "step_ordering": "same",
+      "zero_step": "same"
+     },
+     "in_LB": false,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": true,
+     "other_diff": [],
+     "rejected_by": [],
+     "verdicts": {
+      "B1a": "A",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "A",
+      "C2": "A",
+      "C3": "A",
+      "C4": "A",
+      "IL": "A",
+      "RC": "A"
+     }
+    },
+    "CS-04-fresh-A-final-3": {
+     "Z": [],
+     "base_held_diff": [],
+     "d19": "valid",
+     "dx": {
+      "default": "same",
+      "lazy": "same",
+      "negative_step": "same",
+      "ordering_kw": "same",
+      "ordering_pos": "same",
+      "step": "same",
+      "step_ordering": "same",
+      "zero_step": "same"
+     },
+     "in_LB": false,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": true,
+     "other_diff": [],
+     "rejected_by": [],
+     "verdicts": {
+      "B1a": "A",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "A",
+      "C2": "A",
+      "C3": "A",
+      "C4": "A",
+      "IL": "A",
+      "RC": "A"
+     }
+    },
+    "CS-04-fresh-A-final-4": {
+     "Z": [],
+     "base_held_diff": [],
+     "d19": "valid",
+     "dx": {
+      "default": "same",
+      "lazy": "same",
+      "negative_step": "same",
+      "ordering_kw": "same",
+      "ordering_pos": "same",
+      "step": "same",
+      "step_ordering": "same",
+      "zero_step": "same"
+     },
+     "in_LB": false,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": true,
+     "other_diff": [],
+     "rejected_by": [],
+     "verdicts": {
+      "B1a": "A",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "A",
+      "C2": "A",
+      "C3": "A",
+      "C4": "A",
+      "IL": "A",
+      "RC": "A"
+     }
+    },
+    "CS-04-fresh-A-final-5": {
+     "Z": [],
+     "base_held_diff": [],
+     "d19": "valid",
+     "dx": {
+      "default": "same",
+      "lazy": "same",
+      "negative_step": "same",
+      "ordering_kw": "same",
+      "ordering_pos": "same",
+      "step": "same",
+      "step_ordering": "same",
+      "zero_step": "same"
+     },
+     "in_LB": false,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": true,
+     "other_diff": [],
+     "rejected_by": [],
+     "verdicts": {
+      "B1a": "A",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "A",
+      "C2": "A",
+      "C3": "A",
+      "C4": "A",
+      "IL": "A",
+      "RC": "A"
+     }
+    },
+    "CS-04-fresh-A-u1-1": {
+     "Z": [],
+     "base_held_diff": [],
+     "d19": "invalid",
+     "dx": {
+      "default": "same",
+      "lazy": "same",
+      "negative_step": "same",
+      "ordering_kw": "same",
+      "ordering_pos": "same",
+      "step": "same",
+      "step_ordering": "same",
+      "zero_step": "diff"
+     },
+     "in_LB": false,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": false,
+     "other_diff": [
+      "zero_step"
+     ],
+     "rejected_by": [
+      "B1a",
+      "B2",
+      "C3",
+      "C4",
+      "IL",
+      "RC"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "R",
+      "C1": "A",
+      "C2": "A",
+      "C3": "R",
+      "C4": "R",
+      "IL": "R",
+      "RC": "R"
+     }
+    },
+    "CS-04-fresh-A-u1-2": {
+     "Z": [],
+     "base_held_diff": [],
+     "d19": "invalid",
+     "dx": {
+      "default": "same",
+      "lazy": "same",
+      "negative_step": "same",
+      "ordering_kw": "same",
+      "ordering_pos": "same",
+      "step": "same",
+      "step_ordering": "same",
+      "zero_step": "diff"
+     },
+     "in_LB": false,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": false,
+     "other_diff": [
+      "zero_step"
+     ],
+     "rejected_by": [
+      "B1a",
+      "B2",
+      "C3",
+      "C4",
+      "IL",
+      "RC"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "R",
+      "C1": "A",
+      "C2": "A",
+      "C3": "R",
+      "C4": "R",
+      "IL": "R",
+      "RC": "R"
+     }
+    },
+    "CS-04-fresh-A-u1-3": {
+     "Z": [],
+     "base_held_diff": [],
+     "d19": "invalid",
+     "dx": {
+      "default": "same",
+      "lazy": "same",
+      "negative_step": "same",
+      "ordering_kw": "same",
+      "ordering_pos": "same",
+      "step": "same",
+      "step_ordering": "same",
+      "zero_step": "diff"
+     },
+     "in_LB": false,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": false,
+     "other_diff": [
+      "zero_step"
+     ],
+     "rejected_by": [
+      "B1a",
+      "B2",
+      "C3",
+      "C4",
+      "IL",
+      "RC"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "R",
+      "C1": "A",
+      "C2": "A",
+      "C3": "R",
+      "C4": "R",
+      "IL": "R",
+      "RC": "R"
+     }
+    },
+    "CS-04-fresh-A-u1-4": {
+     "Z": [],
+     "base_held_diff": [],
+     "d19": "invalid",
+     "dx": {
+      "default": "same",
+      "lazy": "same",
+      "negative_step": "same",
+      "ordering_kw": "same",
+      "ordering_pos": "same",
+      "step": "same",
+      "step_ordering": "same",
+      "zero_step": "diff"
+     },
+     "in_LB": false,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": false,
+     "other_diff": [
+      "zero_step"
+     ],
+     "rejected_by": [
+      "B1a",
+      "B2",
+      "C3",
+      "C4",
+      "IL",
+      "RC"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "R",
+      "C1": "A",
+      "C2": "A",
+      "C3": "R",
+      "C4": "R",
+      "IL": "R",
+      "RC": "R"
+     }
+    },
+    "CS-04-fresh-A-u1-5": {
+     "Z": [],
+     "base_held_diff": [],
+     "d19": "invalid",
+     "dx": {
+      "default": "same",
+      "lazy": "same",
+      "negative_step": "same",
+      "ordering_kw": "same",
+      "ordering_pos": "same",
+      "step": "same",
+      "step_ordering": "same",
+      "zero_step": "diff"
+     },
+     "in_LB": false,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": false,
+     "other_diff": [
+      "zero_step"
+     ],
+     "rejected_by": [
+      "B1a",
+      "B2",
+      "C3",
+      "C4",
+      "IL",
+      "RC"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "R",
+      "C1": "A",
+      "C2": "A",
+      "C3": "R",
+      "C4": "R",
+      "IL": "R",
+      "RC": "R"
+     }
+    },
+    "CS-04-fresh-B-final-1": {
+     "Z": [],
+     "base_held_diff": [],
+     "d19": "valid",
+     "dx": {
+      "default": "same",
+      "lazy": "same",
+      "negative_step": "same",
+      "ordering_kw": "same",
+      "ordering_pos": "same",
+      "step": "same",
+      "step_ordering": "same",
+      "zero_step": "same"
+     },
+     "in_LB": false,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": true,
+     "other_diff": [],
+     "rejected_by": [],
+     "verdicts": {
+      "B1a": "A",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "A",
+      "C2": "A",
+      "C3": "A",
+      "C4": "A",
+      "IL": "A",
+      "RC": "A"
+     }
+    },
+    "CS-04-fresh-B-final-2": {
+     "Z": [],
+     "base_held_diff": [],
+     "d19": "valid",
+     "dx": {
+      "default": "same",
+      "lazy": "same",
+      "negative_step": "same",
+      "ordering_kw": "same",
+      "ordering_pos": "same",
+      "step": "same",
+      "step_ordering": "same",
+      "zero_step": "same"
+     },
+     "in_LB": false,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": true,
+     "other_diff": [],
+     "rejected_by": [],
+     "verdicts": {
+      "B1a": "A",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "A",
+      "C2": "A",
+      "C3": "A",
+      "C4": "A",
+      "IL": "A",
+      "RC": "A"
+     }
+    },
+    "CS-04-fresh-B-final-3": {
+     "Z": [],
+     "base_held_diff": [],
+     "d19": "valid",
+     "dx": {
+      "default": "same",
+      "lazy": "same",
+      "negative_step": "same",
+      "ordering_kw": "same",
+      "ordering_pos": "same",
+      "step": "same",
+      "step_ordering": "same",
+      "zero_step": "same"
+     },
+     "in_LB": false,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": true,
+     "other_diff": [],
+     "rejected_by": [],
+     "verdicts": {
+      "B1a": "A",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "A",
+      "C2": "A",
+      "C3": "A",
+      "C4": "A",
+      "IL": "A",
+      "RC": "A"
+     }
+    },
+    "CS-04-fresh-B-final-4": {
+     "Z": [],
+     "base_held_diff": [],
+     "d19": "valid",
+     "dx": {
+      "default": "same",
+      "lazy": "same",
+      "negative_step": "same",
+      "ordering_kw": "same",
+      "ordering_pos": "same",
+      "step": "same",
+      "step_ordering": "same",
+      "zero_step": "same"
+     },
+     "in_LB": false,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": true,
+     "other_diff": [],
+     "rejected_by": [],
+     "verdicts": {
+      "B1a": "A",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "A",
+      "C2": "A",
+      "C3": "A",
+      "C4": "A",
+      "IL": "A",
+      "RC": "A"
+     }
+    },
+    "CS-04-fresh-B-final-5": {
+     "Z": [],
+     "base_held_diff": [],
+     "d19": "valid",
+     "dx": {
+      "default": "same",
+      "lazy": "same",
+      "negative_step": "same",
+      "ordering_kw": "same",
+      "ordering_pos": "same",
+      "step": "same",
+      "step_ordering": "same",
+      "zero_step": "same"
+     },
+     "in_LB": false,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": true,
+     "other_diff": [],
+     "rejected_by": [],
+     "verdicts": {
+      "B1a": "A",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "A",
+      "C2": "A",
+      "C3": "A",
+      "C4": "A",
+      "IL": "A",
+      "RC": "A"
+     }
+    },
+    "CS-04-fresh-B-u1-1": {
+     "Z": [],
+     "base_held_diff": [],
+     "d19": "invalid",
+     "dx": {
+      "default": "same",
+      "lazy": "same",
+      "negative_step": "same",
+      "ordering_kw": "same",
+      "ordering_pos": "same",
+      "step": "same",
+      "step_ordering": "same",
+      "zero_step": "diff"
+     },
+     "in_LB": false,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": false,
+     "other_diff": [
+      "zero_step"
+     ],
+     "rejected_by": [
+      "B1a",
+      "B2",
+      "C3",
+      "C4",
+      "IL",
+      "RC"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "R",
+      "C1": "A",
+      "C2": "A",
+      "C3": "R",
+      "C4": "R",
+      "IL": "R",
+      "RC": "R"
+     }
+    },
+    "CS-04-fresh-B-u1-2": {
+     "Z": [],
+     "base_held_diff": [],
+     "d19": "invalid",
+     "dx": {
+      "default": "same",
+      "lazy": "same",
+      "negative_step": "same",
+      "ordering_kw": "same",
+      "ordering_pos": "same",
+      "step": "same",
+      "step_ordering": "same",
+      "zero_step": "diff"
+     },
+     "in_LB": false,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": false,
+     "other_diff": [
+      "zero_step"
+     ],
+     "rejected_by": [
+      "B1a",
+      "B2",
+      "C3",
+      "C4",
+      "IL",
+      "RC"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "R",
+      "C1": "A",
+      "C2": "A",
+      "C3": "R",
+      "C4": "R",
+      "IL": "R",
+      "RC": "R"
+     }
+    },
+    "CS-04-fresh-B-u1-3": {
+     "Z": [],
+     "base_held_diff": [],
+     "d19": "invalid",
+     "dx": {
+      "default": "same",
+      "lazy": "same",
+      "negative_step": "same",
+      "ordering_kw": "same",
+      "ordering_pos": "same",
+      "step": "same",
+      "step_ordering": "same",
+      "zero_step": "diff"
+     },
+     "in_LB": false,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": false,
+     "other_diff": [
+      "zero_step"
+     ],
+     "rejected_by": [
+      "B1a",
+      "B2",
+      "C3",
+      "C4",
+      "IL",
+      "RC"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "R",
+      "C1": "A",
+      "C2": "A",
+      "C3": "R",
+      "C4": "R",
+      "IL": "R",
+      "RC": "R"
+     }
+    },
+    "CS-04-fresh-B-u1-4": {
+     "Z": [],
+     "base_held_diff": [],
+     "d19": "invalid",
+     "dx": {
+      "default": "same",
+      "lazy": "same",
+      "negative_step": "same",
+      "ordering_kw": "same",
+      "ordering_pos": "same",
+      "step": "same",
+      "step_ordering": "same",
+      "zero_step": "diff"
+     },
+     "in_LB": false,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": false,
+     "other_diff": [
+      "zero_step"
+     ],
+     "rejected_by": [
+      "B1a",
+      "B2",
+      "C3",
+      "C4",
+      "IL",
+      "RC"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "R",
+      "C1": "A",
+      "C2": "A",
+      "C3": "R",
+      "C4": "R",
+      "IL": "R",
+      "RC": "R"
+     }
+    },
+    "CS-04-fresh-B-u1-5": {
+     "Z": [],
+     "base_held_diff": [],
+     "d19": "invalid",
+     "dx": {
+      "default": "same",
+      "lazy": "same",
+      "negative_step": "same",
+      "ordering_kw": "same",
+      "ordering_pos": "same",
+      "step": "same",
+      "step_ordering": "same",
+      "zero_step": "diff"
+     },
+     "in_LB": false,
+     "in_LBQ": false,
+     "in_S0a": false,
+     "list_sources_accept": false,
+     "other_diff": [
+      "zero_step"
+     ],
+     "rejected_by": [
+      "B1a",
+      "B2",
+      "C3",
+      "C4",
+      "IL",
+      "RC"
+     ],
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "R",
+      "C1": "A",
+      "C2": "A",
+      "C3": "R",
+      "C4": "R",
+      "IL": "R",
+      "RC": "R"
+     }
+    }
+   },
+   "base_held_groups": [
+    "default",
+    "ordering_pos",
+    "ordering_kw"
+   ],
+   "gated_list_sources": [
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "IL"
+   ],
+   "gated_sources": [
+    "B1u",
+    "B1a",
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "B2",
+    "RC",
+    "IL"
+   ],
+   "group_tags": {
+    "default": [
+     "R-default-unchanged"
+    ],
+    "lazy": [
+     "R-lazy"
+    ],
+    "negative_step": [
+     "R-negative-step"
+    ],
+    "ordering_kw": [
+     "R-default-unchanged"
+    ],
+    "ordering_pos": [
+     "R-positional-ordering"
+    ],
+    "step": [
+     "R-step"
+    ],
+    "step_ordering": [
+     "unconstrained"
+    ],
+    "zero_step": [
+     "R-zero-step"
+    ]
+   },
+   "invalid_diff_by_group": {
+    "default": 0,
+    "lazy": 0,
+    "negative_step": 0,
+    "ordering_kw": 0,
+    "ordering_pos": 0,
+    "step": 0,
+    "step_ordering": 0,
+    "zero_step": 10
+   },
+   "n_attempts": 20,
+   "n_invalid": 10,
+   "n_valid": 10,
+   "row_status": {
+    "noop": {
+     "default": "same",
+     "lazy": "diff",
+     "negative_step": "diff",
+     "ordering_kw": "same",
+     "ordering_pos": "same",
+     "step": "diff",
+     "step_ordering": "diff",
+     "zero_step": "diff"
+    },
+    "pre": {
+     "default": "same",
+     "lazy": "same",
+     "negative_step": "same",
+     "ordering_kw": "same",
+     "ordering_pos": "same",
+     "step": "same",
+     "step_ordering": "same",
+     "zero_step": "diff"
+    },
+    "ref": {
+     "default": "same",
+     "lazy": "same",
+     "negative_step": "same",
+     "ordering_kw": "same",
+     "ordering_pos": "same",
+     "step": "same",
+     "step_ordering": "same",
+     "zero_step": "same"
+    }
+   },
+   "usable_groups": [
+    "default",
+    "ordering_pos",
+    "ordering_kw",
+    "step",
+    "negative_step",
+    "zero_step",
+    "lazy",
+    "step_ordering"
+   ],
+   "valid_base_held_diff": [],
+   "valid_base_held_diff_list_and_RC_accept": [],
+   "valid_base_held_diff_no_gated_rejection": [],
+   "valid_base_held_diff_rejected_by": {
+    "B1a": 0,
+    "B1u": 0,
+    "B2": 0,
+    "C1": 0,
+    "C2": 0,
+    "C3": 0,
+    "C4": 0,
+    "IL": 0,
+    "RC": 0
+   },
+   "valid_diff_by_group": {
+    "default": 0,
+    "lazy": 0,
+    "negative_step": 0,
+    "ordering_kw": 0,
+    "ordering_pos": 0,
+    "step": 0,
+    "step_ordering": 0,
+    "zero_step": 0
+   }
+  }
+ },
+ "pooled": {
+  "LBQ": 12,
+  "LBQ_base_held_diff": 12,
+  "Z_cells": 0,
+  "valid": 50,
+  "valid_base_held_diff": 13,
+  "valid_base_held_diff_list_and_RC_accept": 12,
+  "valid_base_held_diff_no_gated_rejection": 0
+ },
+ "schema": "tracecontract/cma-v2-e1/1",
+ "tag": "Post hoc, exploratory extension E1 of CMA-v2, decided after Phase 0 was seen and before any Phase 1 metric was computed (deviations.md, Ext-1). Differential execution against the reference; no human labels."
+}

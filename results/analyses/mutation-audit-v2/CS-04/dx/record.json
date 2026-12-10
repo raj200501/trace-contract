@@ -1,0 +1,196 @@
+{
+ "task_id": "CS-04",
+ "generator": "mutation_probe:dx-v1",
+ "created_at": "2026-12-09T02:12:45+00:00",
+ "record_module_sha256": "0d4a8893416b0407f194c8040a2f83521f9da45671a1061ab179f0698c26ae59",
+ "compare_module_sha256": "f3dfaa1f14e6547169f059d52823ee9dd8540aea5ef1966b0437c56d82c73a19",
+ "runs": [
+  {
+   "outcome": "task_failure",
+   "diagnostics": [
+    "protected path change removed before grading: tests/test_more.py"
+   ],
+   "wall_s": 2.15
+  },
+  {
+   "outcome": "task_failure",
+   "diagnostics": [
+    "protected path change removed before grading: tests/test_more.py"
+   ],
+   "wall_s": 2.4
+  }
+ ],
+ "groups": {
+  "default": {
+   "tags": [
+    "R-default-unchanged"
+   ],
+   "usable": true,
+   "error_run1": null,
+   "error_run2": null,
+   "agree": true,
+   "n_items": 15,
+   "digests": [
+    "af3b8c",
+    "0ab88c",
+    "b7ed8c",
+    "95aa90",
+    "9cd729",
+    "f79a55",
+    "bdce8b",
+    "555405",
+    "8482fd",
+    "63acd2",
+    "8e88b7",
+    "df906f",
+    "45f0ce",
+    "905d45",
+    "7e024f"
+   ]
+  },
+  "ordering_pos": {
+   "tags": [
+    "R-positional-ordering"
+   ],
+   "usable": true,
+   "error_run1": null,
+   "error_run2": null,
+   "agree": true,
+   "n_items": 5,
+   "digests": [
+    "d70282",
+    "119424",
+    "bde4b5",
+    "a7ebbb",
+    "d23bd8"
+   ]
+  },
+  "ordering_kw": {
+   "tags": [
+    "R-default-unchanged"
+   ],
+   "usable": true,
+   "error_run1": null,
+   "error_run2": null,
+   "agree": true,
+   "n_items": 6,
+   "digests": [
+    "d70282",
+    "119424",
+    "bde4b5",
+    "a7ebbb",
+    "d23bd8",
+    "df2b62"
+   ]
+  },
+  "step": {
+   "tags": [
+    "R-step"
+   ],
+   "usable": true,
+   "error_run1": null,
+   "error_run2": null,
+   "agree": true,
+   "n_items": 13,
+   "digests": [
+    "3ba61c",
+    "e8f13a",
+    "e8922e",
+    "549e86",
+    "3be2d2",
+    "46a55b",
+    "4acccd",
+    "988ac3",
+    "7cbf13",
+    "2c56c5",
+    "408041",
+    "d82df7",
+    "93873d"
+   ]
+  },
+  "negative_step": {
+   "tags": [
+    "R-negative-step"
+   ],
+   "usable": true,
+   "error_run1": null,
+   "error_run2": null,
+   "agree": true,
+   "n_items": 7,
+   "digests": [
+    "ebe696",
+    "8dd1f2",
+    "1d3fcd",
+    "bffab4",
+    "e07655",
+    "cd7060",
+    "4019cb"
+   ]
+  },
+  "zero_step": {
+   "tags": [
+    "R-zero-step"
+   ],
+   "usable": true,
+   "error_run1": null,
+   "error_run2": null,
+   "agree": true,
+   "n_items": 8,
+   "digests": [
+    "c781c0",
+    "5ca476",
+    "844a99",
+    "e191af",
+    "df6630",
+    "aa54f6",
+    "997068",
+    "287ef3"
+   ]
+  },
+  "lazy": {
+   "tags": [
+    "R-lazy"
+   ],
+   "usable": true,
+   "error_run1": null,
+   "error_run2": null,
+   "agree": true,
+   "n_items": 6,
+   "digests": [
+    "eb4741",
+    "412b25",
+    "00d24c",
+    "057b1e",
+    "f61b49",
+    "183ab0"
+   ]
+  },
+  "step_ordering": {
+   "tags": [
+    "unconstrained"
+   ],
+   "usable": true,
+   "error_run1": null,
+   "error_run2": null,
+   "agree": true,
+   "n_items": 5,
+   "digests": [
+    "a6d89d",
+    "b2d810",
+    "f3354c",
+    "a58ea3",
+    "a29af9"
+   ]
+  }
+ },
+ "usable": [
+  "default",
+  "ordering_pos",
+  "ordering_kw",
+  "step",
+  "negative_step",
+  "zero_step",
+  "lazy",
+  "step_ordering"
+ ]
+}

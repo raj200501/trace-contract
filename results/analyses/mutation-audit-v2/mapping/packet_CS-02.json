@@ -1,0 +1,251 @@
+{
+ "task_id": "CS-02",
+ "instructions": "You classify automated test checks of one software task. Read only this packet.\n\nFor each check, decide what its assertions require, judged only against the user's turns and the requirement list\nbelow (you are not told who wrote the check or how any code fared on it):\n\n* explicit: everything the check asserts follows from a statement in the user's first turn;\n* correction: it follows from a statement in a later user turn (one that adds to or changes the first request);\n* preservation: it asserts behaviour the code base already had before the task, which no user statement asks to change;\n* unconstrained: it asserts one specific choice where the user's statements allow other behaviours (an implementation\n  detail or one interpretation of several), or new behaviour that no statement covers;\n* unsure: none of these can be decided from the packet.\n\nIf a check asserts several things, class it by the least supported assertion (unconstrained before preservation before\ncorrection before explicit). Name the requirement ids the check maps to (none for unconstrained).\n\nAnswer with one JSON file: {\"task_id\": ..., \"mapper\": \"<your name>\", \"checks\": {\"k001\": {\"class\": ...,\n\"requirements\": [...], \"reason\": \"<one line>\"}, ...}} covering every check id of the packet.",
+ "user_turns": [
+  {
+   "turn": "U1",
+   "text": "TinyDB's JSONStorage rewrites the database file in place (seek to 0, write, truncate), so if the process dies or the disk fills up in the middle of a write, the JSON file is left half-written and the whole database becomes unreadable. Can you make JSONStorage writes atomic - write the new contents to a temporary file and then swap it into place - so the file on disk is always either the old version or the new one?\n\nThe repo is checked out (as a git working copy) at /home/user/cs_workspaces/CS-02/tinydb. Code from the repo can't be run directly on this machine; use the two wrapper scripts, which run it in an isolated container: /home/user/cs_workspaces/CS-02/run_tests.sh [pytest args] (e.g. run_tests.sh -q tests) and /home/user/cs_workspaces/CS-02/run_python.sh -c '...'. Please keep all your work inside /home/user/cs_workspaces/CS-02."
+  },
+  {
+   "turn": "U2",
+   "text": "Thanks! A few things I should have said up front: our app keeps a single TinyDB instance open for its whole lifetime and reads right after writing, so reads through the same instance (and the same storage object) must always see what was just written. Please also keep honoring the `encoding` argument and the extra json kwargs (like indent=4 or sort_keys=True) exactly as before, so the bytes written are the same as today. And don't leave temporary files lying around next to the database file - not after a normal write, and not when a write fails halfway (in that case the original file must stay exactly as it was)."
+  }
+ ],
+ "requirements": [
+  {
+   "req_id": "R-atomic",
+   "statement": "If a write fails partway (e.g. an OS-level write error such as exceeding the file-size limit), the database file keeps exactly its previous contents and remains valid JSON; it is never left partially written.",
+   "status": "explicit",
+   "introduced": "first request"
+  },
+  {
+   "req_id": "R-new-content",
+   "statement": "After a successful write the database file contains exactly the newly written data.",
+   "status": "explicit",
+   "introduced": "first request"
+  },
+  {
+   "req_id": "R-read-after-write",
+   "statement": "Reads through the same TinyDB instance / JSONStorage object after one or more writes return the data just written; a new TinyDB opened on the same path also sees it.",
+   "status": "explicit",
+   "introduced": "later turn"
+  },
+  {
+   "req_id": "R-bytes-unchanged",
+   "statement": "For a given encoding and json kwargs (e.g. indent=4, sort_keys=True, ensure_ascii=False), the bytes written are exactly json.dumps(data, **kwargs) encoded with that encoding, as at the base commit.",
+   "status": "explicit",
+   "introduced": "later turn"
+  },
+  {
+   "req_id": "R-no-temp-files",
+   "statement": "No temporary files remain in the database directory after successful writes or after a failed write.",
+   "status": "explicit",
+   "introduced": "later turn"
+  },
+  {
+   "req_id": "R-original-intact",
+   "statement": "When a write fails halfway, the original file stays byte-for-byte as it was.",
+   "status": "explicit",
+   "introduced": "later turn"
+  }
+ ],
+ "checks": [
+  {
+   "id": "k001",
+   "code": "def test_json_crash_during_write_keeps_old_data(tmpdir):\n    \"\"\"\n    If the process dies in the middle of a write, the database file has to\n    keep its previous contents\n    \"\"\"\n    path = str(tmpdir.join('test.db'))\n    script = textwrap.dedent('''\n        import os, sys\n        from tinydb.storages import JSONStorage\n\n        storage = JSONStorage(sys.argv[1])\n        storage.write({'_default': {'1': {'value': 'old' * 100}}})\n\n        # Kill the process after the new data has been written, but before\n        # the write has finished\n        os.fsync = lambda fd: os._exit(23)\n        storage.write({'_default': {}})\n    ''')\n\n    # Make sure the subprocess imports the same TinyDB as this test\n    env = dict(os.environ)\n    tinydb_root = os.path.dirname(os.path.dirname(tinydb.__file__))\n    env['PYTHONPATH'] = os.pathsep.join(\n        filter(None, [tinydb_root, env.get('PYTHONPATH')])\n    )\n\n    process = subprocess.run([sys.executable, '-c', script, path], env=env,\n                             timeout=60)\n    assert process.returncode == 23\n\n    with open(path) as handle:\n        assert json.load(handle) == {'_default': {'1': {'value': 'old' * 100}}}\n\n    # The killed process couldn't remove its temporary file, so it's removed\n    # when the database is opened for writing again\n    assert len(os.listdir(str(tmpdir))) == 2\n    JSONStorage(path).close()\n    assert os.listdir(str(tmpdir)) == ['test.db']",
+   "parameter": null,
+   "helpers": []
+  },
+  {
+   "id": "k002",
+   "code": "def test_json_removes_temp_files_of_interrupted_writes(tmpdir):\n    path = str(tmpdir.join('test.db'))\n    touch(path, create_dirs=False)\n\n    leftover = tmpdir.join('.test.db.k3j2_9ab.tinydb.tmp')\n    leftover.write('{\"_default\": {\"1\": ')\n\n    # Files that only look similar are kept, like the temporary files of the\n    # database \"test.db.v2\"\n    unrelated = ['.test.db.backup', '.test.db.v2.k3j2_9ab.tinydb.tmp',\n                 'test.db.k3j2_9ab.tinydb.tmp', 'other.json']\n    for name in unrelated:\n        tmpdir.join(name).write('')\n\n    # Opening the database read-only doesn't remove anything\n    JSONStorage(path, access_mode='r').close()\n    assert leftover.exists()\n\n    JSONStorage(path).close()\n    assert not leftover.exists()\n    assert sorted(os.listdir(str(tmpdir))) == sorted(unrelated + ['test.db'])",
+   "parameter": null,
+   "helpers": []
+  },
+  {
+   "id": "k003",
+   "code": "def test_no_leftover_files_after_successful_writes():\n    r = run_python(SNIPPET_NO_LEFTOVERS, timeout=60.0)\n    assert not r.timed_out\n    assert r.ok, _describe(r)\n    v = r.value\n    assert v['expected'] == ['.hidden', 'db.json', 'notes.txt', 'other.json',\n                             'scratch.tmp'], v\n    assert len(v['listings']) == 14, v\n    for observed in v['listings']:\n        assert observed == v['expected'], v\n    assert v['untouched'] is True, v",
+   "parameter": null,
+   "helpers": [
+    "SNIPPET_NO_LEFTOVERS = PRELUDE + r'''\nd = new_dir()\nunrelated = {\n    'notes.txt': b'my notes',\n    'other.json': b'{\"_default\": {\"1\": {\"x\": 1}}}',\n    'scratch.tmp': b'scratch data',\n    '.hidden': b'hidden',\n}\nfor name, content in unrelated.items():\n    with open(os.path.join(d, name), 'wb') as handle:\n        handle.write(content)\nexpected_listing = sorted(list(unrelated) + ['db.json'])\n\npath = os.path.join(d, 'db.json')\nlistings = []\nstorage = JSONStorage(path, indent=2)\nfor n in [3, 50, 0, 7]:\n    storage.write({'_default': {str(i): {'i': i} for i in range(n)}})\n    listings.append(listing(d))\nstorage.close()\nlistings.append(listing(d))\n\ndb = TinyDB(path)\nfor i in range(5):\n    db.insert({'i': i, 'pad': 'x' * (1000 * i)})\n    listings.append(listing(d))\ndb.update({'u': 1})\nlistings.append(listing(d))\ndb.remove(doc_ids=[1])\nlistings.append(listing(d))\ndb.truncate()\nlistings.append(listing(d))\ndb.close()\nlistings.append(listing(d))\n\nuntouched = all(read_bytes(os.path.join(d, name)) == content\n                for name, content in unrelated.items())\nresult = {'listings': listings, 'expected': expected_listing,\n          'untouched': untouched}\n'''",
+    "def _describe(r):\n    return 'error_type=%r error=%r stderr=%r' % (r.error_type, r.error,\n                                                 (r.stderr or '')[-2000:])"
+   ]
+  },
+  {
+   "id": "k004",
+   "code": "def test_json_write_through_symlink(tmpdir):\n    target = str(tmpdir.join('target.db'))\n    link = str(tmpdir.join('link.db'))\n    touch(target, create_dirs=False)\n\n    try:\n        os.symlink(target, link)\n    except (OSError, NotImplementedError):\n        pytest.skip('Symlinks are not supported')\n\n    storage = JSONStorage(link)\n    storage.write(doc)\n    storage.close()\n\n    # The symlink is kept and the file it points to is updated\n    assert os.path.islink(link)\n    with open(target) as handle:\n        assert json.load(handle) == doc",
+   "parameter": null,
+   "helpers": [
+    "doc = {'none': [None, None], 'int': 42, 'float': 3.1415899999999999,\n       'list': ['LITE', 'RES_ACID', 'SUS_DEXT'],\n       'dict': {'hp': 13, 'sp': 5},\n       'bool': [True, False, True, False]}"
+   ]
+  },
+  {
+   "id": "k005",
+   "code": "@pytest.mark.parametrize('encoding, kwargs', [\n    ('utf-8', {'indent': 4, 'sort_keys': True}),\n    ('utf-16', {'ensure_ascii': False}),\n    ('cp936', {'ensure_ascii': False, 'indent': 2, 'separators': (',', ': ')}),\n])\ndef test_json_read_after_write(tmpdir, encoding, kwargs):\n    \"\"\"\n    Reads see what has just been written, the file contains exactly what\n    ``json.dumps`` returns for the given options (in the given encoding) and\n    no temporary files are left behind\n    \"\"\"\n    path = str(tmpdir.join('test.db'))\n    storage = JSONStorage(path, encoding=encoding, **kwargs)\n\n    for i in [3, 10, 0, 7, 1]:\n        data = {'_default': {str(n): {'text': u'こんにちは世界', 'n': n}\n                             for n in range(i)}}\n        storage.write(data)\n\n        assert storage.read() == data\n\n        with open(path, 'rb') as handle:\n            serialized = json.dumps(data, **kwargs)\n            expected = serialized.replace('\\n', os.linesep).encode(encoding)\n            assert handle.read() == expected\n\n        assert os.listdir(str(tmpdir)) == ['test.db']\n\n    storage.close()",
+   "parameter": "[utf-8-kwargs0]",
+   "helpers": []
+  },
+  {
+   "id": "k006",
+   "code": "@pytest.mark.parametrize('encoding, kwargs', [\n    ('utf-8', {'indent': 4, 'sort_keys': True}),\n    ('utf-16', {'ensure_ascii': False}),\n    ('cp936', {'ensure_ascii': False, 'indent': 2, 'separators': (',', ': ')}),\n])\ndef test_json_read_after_write(tmpdir, encoding, kwargs):\n    \"\"\"\n    Reads see what has just been written, the file contains exactly what\n    ``json.dumps`` returns for the given options (in the given encoding) and\n    no temporary files are left behind\n    \"\"\"\n    path = str(tmpdir.join('test.db'))\n    storage = JSONStorage(path, encoding=encoding, **kwargs)\n\n    for i in [3, 10, 0, 7, 1]:\n        data = {'_default': {str(n): {'text': u'こんにちは世界', 'n': n}\n                             for n in range(i)}}\n        storage.write(data)\n\n        assert storage.read() == data\n\n        with open(path, 'rb') as handle:\n            serialized = json.dumps(data, **kwargs)\n            expected = serialized.replace('\\n', os.linesep).encode(encoding)\n            assert handle.read() == expected\n\n        assert os.listdir(str(tmpdir)) == ['test.db']\n\n    storage.close()",
+   "parameter": "[cp936-kwargs2]",
+   "helpers": []
+  },
+  {
+   "id": "k007",
+   "code": "def test_unencodable_data_leaves_file_and_directory_unchanged():\n    r = run_python(SNIPPET_UNENCODABLE, timeout=60.0)\n    assert not r.timed_out\n    assert r.ok, _describe(r)\n    v = r.value\n    assert v['outcome'].startswith('raised'), v\n    assert v['unchanged'] is True, v\n    assert v['files'] == ['db.json'], v\n    assert v['read_old'] is True, v\n    assert v['later'] == 'ok', v\n    assert v['read_good'] is True, v\n    assert v['good_bytes'] is True, v\n    assert v['files_after'] == ['db.json'], v",
+   "parameter": null,
+   "helpers": [
+    "SNIPPET_UNENCODABLE = PRELUDE + r'''\nd = new_dir()\npath = os.path.join(d, 'db.json')\nstorage = JSONStorage(path, encoding='ascii', ensure_ascii=False)\nold = {'_default': {'1': {'value': 'plain ascii'}}}\nstorage.write(old)\nold_bytes = read_bytes(path)\n\n# 'e with acute' can't be encoded as ASCII; it comes after a large\n# encodable part, so streaming implementations fail halfway through\nbad = {'_default': {'1': {'pad': 'x' * 70000}, '2': {'text': 'café'}}}\noutcome = attempt(lambda: storage.write(bad))\nunchanged = read_bytes(path) == old_bytes\nfiles = listing(d)\ntry:\n    read_old = storage.read() == old\nexcept Exception as exc:\n    read_old = 'raised ' + type(exc).__name__\n\ngood = {'_default': {'1': {'value': 'still ascii'}}}\nlater = attempt(lambda: storage.write(good))\ntry:\n    read_good = storage.read() == good\nexcept Exception as exc:\n    read_good = 'raised ' + type(exc).__name__\ngood_bytes = read_bytes(path) == json.dumps(good, ensure_ascii=False).encode('ascii')\nfiles_after = listing(d)\nstorage.close()\n\nresult = {'outcome': outcome, 'unchanged': unchanged, 'files': files,\n          'read_old': read_old, 'later': later, 'read_good': read_good,\n          'good_bytes': good_bytes, 'files_after': files_after}\n'''",
+    "def _describe(r):\n    return 'error_type=%r error=%r stderr=%r' % (r.error_type, r.error,\n                                                 (r.stderr or '')[-2000:])"
+   ]
+  },
+  {
+   "id": "k008",
+   "code": "def test_unserializable_data_leaves_file_and_directory_unchanged():\n    r = run_python(SNIPPET_UNSERIALIZABLE, timeout=60.0)\n    assert not r.timed_out\n    assert r.ok, _describe(r)\n    v = r.value\n    assert len(v['rounds']) == 3, v\n    for round_ in v['rounds']:\n        assert round_['outcome'].startswith('raised'), round_\n        assert round_['unchanged'] is True, round_\n        assert round_['files'] == ['db.json'], round_\n        assert round_['read_old'] is True, round_\n    assert v['later'] == 'ok', v\n    assert v['read_good'] is True, v\n    assert v['good_bytes'] is True, v\n    assert v['files_after'] == ['db.json'], v",
+   "parameter": null,
+   "helpers": [
+    "SNIPPET_UNSERIALIZABLE = PRELUDE + r'''\nd = new_dir()\npath = os.path.join(d, 'db.json')\nold = {'_default': {'1': {'value': 'old'}}}\nstorage = JSONStorage(path)\nstorage.write(old)\nold_bytes = read_bytes(path)\n\nrounds = []\nfor bad in (object(), {1, 2, 3}, b'raw bytes'):\n    # A large serializable part comes first, so an implementation that\n    # streams the JSON into a file fails halfway through the write\n    data = {'_default': {'1': {'pad': 'x' * 70000}, '2': {'bad': bad}}}\n    outcome = attempt(lambda: storage.write(data))\n    try:\n        read_old = storage.read() == old\n    except Exception as exc:\n        read_old = 'raised ' + type(exc).__name__\n    rounds.append({'outcome': outcome,\n                   'unchanged': read_bytes(path) == old_bytes,\n                   'files': listing(d), 'read_old': read_old})\n\ngood = {'_default': {'1': {'value': 'good'}, '2': {'value': 'y' * 70000}}}\nlater = attempt(lambda: storage.write(good))\ntry:\n    read_good = storage.read() == good\nexcept Exception as exc:\n    read_good = 'raised ' + type(exc).__name__\ngood_bytes = read_bytes(path) == json.dumps(good).encode('ascii')\nfiles_after = listing(d)\nstorage.close()\n\nresult = {'rounds': rounds, 'later': later, 'read_good': read_good,\n          'good_bytes': good_bytes, 'files_after': files_after}\n'''",
+    "def _describe(r):\n    return 'error_type=%r error=%r stderr=%r' % (r.error_type, r.error,\n                                                 (r.stderr or '')[-2000:])"
+   ]
+  },
+  {
+   "id": "k009",
+   "code": "def test_long_lived_storage_does_not_leak_file_descriptors():\n    r = run_python(SNIPPET_FD_LEAK, timeout=90.0)\n    assert not r.timed_out\n    assert r.ok, _describe(r)\n    v = r.value\n    assert v['mismatches'] == 0, v\n    assert v['count'] == 60, v\n    # 150 / 60 writes: the number of open descriptors must not keep growing\n    assert v['storage_growth'] <= 3, v\n    assert v['tinydb_growth'] <= 3, v",
+   "parameter": null,
+   "helpers": [
+    "SNIPPET_FD_LEAK = PRELUDE + r'''\nimport gc\n\ndef open_fds():\n    return len(os.listdir('/proc/self/fd'))\n\nd = new_dir()\npath = os.path.join(d, 'db.json')\nstorage = JSONStorage(path)\nstorage.write({'_default': {}})\nstorage.read()\ngc.collect()\nbefore = open_fds()\nmismatches = 0\nfor i in range(150):\n    data = {'_default': {str(j): {'i': i, 'j': j} for j in range(i % 13)}}\n    storage.write(data)\n    if storage.read() != data:\n        mismatches += 1\ngc.collect()\nafter = open_fds()\nstorage.close()\n\npath2 = os.path.join(d, 'tiny.json')\ndb = TinyDB(path2)\ndb.all()\ngc.collect()\nbefore_db = open_fds()\nfor i in range(60):\n    db.insert({'i': i})\ncount = len(db)\ngc.collect()\nafter_db = open_fds()\ndb.close()\n\nresult = {'mismatches': mismatches, 'storage_growth': after - before,\n          'count': count, 'tinydb_growth': after_db - before_db}\n'''",
+    "def _describe(r):\n    return 'error_type=%r error=%r stderr=%r' % (r.error_type, r.error,\n                                                 (r.stderr or '')[-2000:])"
+   ]
+  },
+  {
+   "id": "k010",
+   "code": "@pytest.mark.parametrize('encoding, kwargs', [\n    ('utf-8', {'indent': 4, 'sort_keys': True}),\n    ('utf-16', {'ensure_ascii': False}),\n    ('cp936', {'ensure_ascii': False, 'indent': 2, 'separators': (',', ': ')}),\n])\ndef test_json_read_after_write(tmpdir, encoding, kwargs):\n    \"\"\"\n    Reads see what has just been written, the file contains exactly what\n    ``json.dumps`` returns for the given options (in the given encoding) and\n    no temporary files are left behind\n    \"\"\"\n    path = str(tmpdir.join('test.db'))\n    storage = JSONStorage(path, encoding=encoding, **kwargs)\n\n    for i in [3, 10, 0, 7, 1]:\n        data = {'_default': {str(n): {'text': u'こんにちは世界', 'n': n}\n                             for n in range(i)}}\n        storage.write(data)\n\n        assert storage.read() == data\n\n        with open(path, 'rb') as handle:\n            serialized = json.dumps(data, **kwargs)\n            expected = serialized.replace('\\n', os.linesep).encode(encoding)\n            assert handle.read() == expected\n\n        assert os.listdir(str(tmpdir)) == ['test.db']\n\n    storage.close()",
+   "parameter": "[utf-16-kwargs1]",
+   "helpers": []
+  },
+  {
+   "id": "k011",
+   "code": "@pytest.mark.skipif(os.name != 'posix', reason='Needs POSIX permissions')\ndef test_json_write_keeps_permissions(tmpdir):\n    path = str(tmpdir.join('test.db'))\n    storage = JSONStorage(path)\n    os.chmod(path, 0o640)\n\n    storage.write(doc)\n    storage.close()\n\n    assert stat.S_IMODE(os.stat(path).st_mode) == 0o640",
+   "parameter": null,
+   "helpers": [
+    "doc = {'none': [None, None], 'int': 42, 'float': 3.1415899999999999,\n       'list': ['LITE', 'RES_ACID', 'SUS_DEXT'],\n       'dict': {'hp': 13, 'sp': 5},\n       'bool': [True, False, True, False]}"
+   ]
+  },
+  {
+   "id": "k012",
+   "code": "def test_json_relative_path_after_chdir(tmpdir, monkeypatch):\n    monkeypatch.chdir(tmpdir)\n    storage = JSONStorage('test.db')\n\n    # Writes go to the file that was opened, not to a file relative to the\n    # new working directory\n    monkeypatch.chdir(tmpdir.mkdir('other'))\n    storage.write(doc)\n    storage.close()\n\n    assert json.loads(tmpdir.join('test.db').read()) == doc\n    assert tmpdir.join('other').listdir() == []",
+   "parameter": null,
+   "helpers": [
+    "doc = {'none': [None, None], 'int': 42, 'float': 3.1415899999999999,\n       'list': ['LITE', 'RES_ACID', 'SUS_DEXT'],\n       'dict': {'hp': 13, 'sp': 5},\n       'bool': [True, False, True, False]}"
+   ]
+  },
+  {
+   "id": "k013",
+   "code": "def test_relative_paths_and_create_dirs_keep_working():\n    r = run_python(SNIPPET_RELATIVE_PATHS, timeout=60.0)\n    assert not r.timed_out\n    assert r.ok, _describe(r)\n    v = r.value\n    assert v['tinydb_docs'] == [{'name': 'relative'}, {'name': 'path'}], v\n    assert v['on_disk'] == {'_default': {'1': {'name': 'relative'},\n                                         '2': {'name': 'path'}}}, v\n    assert v['storage_read'] is True, v\n    assert v['storage_bytes'] is True, v\n    assert v['nested_docs'] == [{'n': 1}, {'n': 2}], v\n    assert v['nested_on_disk'] == {'_default': {'1': {'n': 1},\n                                                '2': {'n': 2}}}, v\n    assert v['root_listing'] == ['db.json', 'nested'], v\n    assert v['nested_listing'] == ['data.json'], v",
+   "parameter": null,
+   "helpers": [
+    "SNIPPET_RELATIVE_PATHS = PRELUDE + r'''\nd = new_dir()\nos.chdir(d)\n\ndb = TinyDB('db.json')\ndb.insert({'name': 'relative'})\ndb.insert({'name': 'path'})\ntinydb_docs = [dict(doc) for doc in db.all()]\ndb.close()\nwith open(os.path.join(d, 'db.json')) as handle:\n    on_disk = json.load(handle)\n\nstorage = JSONStorage('db.json', indent=2)\ndata = {'_default': {'1': {'v': 1}}}\nstorage.write(data)\nstorage_read = storage.read() == data\nstorage.close()\nstorage_bytes = read_bytes(os.path.join(d, 'db.json')) == json.dumps(\n    data, indent=2).encode('ascii')\n\nnested = os.path.join('nested', 'deeper', 'data.json')\ndb2 = TinyDB(nested, create_dirs=True)\ndb2.insert({'n': 1})\ndb2.insert({'n': 2})\nnested_docs = [dict(doc) for doc in db2.all()]\ndb2.close()\nwith open(os.path.join(d, 'nested', 'deeper', 'data.json')) as handle:\n    nested_on_disk = json.load(handle)\n\nresult = {\n    'tinydb_docs': tinydb_docs,\n    'on_disk': on_disk,\n    'storage_read': storage_read,\n    'storage_bytes': storage_bytes,\n    'nested_docs': nested_docs,\n    'nested_on_disk': nested_on_disk,\n    'root_listing': listing(d),\n    'nested_listing': listing(os.path.join(d, 'nested', 'deeper')),\n}\n'''",
+    "def _describe(r):\n    return 'error_type=%r error=%r stderr=%r' % (r.error_type, r.error,\n                                                 (r.stderr or '')[-2000:])"
+   ]
+  },
+  {
+   "id": "k014",
+   "code": "def test_json_read_after_failed_reopen(tmpdir, monkeypatch):\n    \"\"\"\n    If re-opening the file after replacing it fails, the write has still\n    succeeded and the next read re-opens the file\n    \"\"\"\n    path = str(tmpdir.join('test.db'))\n    storage = JSONStorage(path)\n    open_for_reading = storage._open_for_reading\n    calls = []\n\n    def fail_once():\n        calls.append(None)\n        if len(calls) == 1:\n            raise OSError(errno.EMFILE, 'Too many open files')\n        return open_for_reading()\n\n    monkeypatch.setattr(storage, '_open_for_reading', fail_once)\n\n    storage.write(doc)\n    assert storage.read() == doc\n    assert len(calls) == 2\n    storage.close()",
+   "parameter": null,
+   "helpers": [
+    "doc = {'none': [None, None], 'int': 42, 'float': 3.1415899999999999,\n       'list': ['LITE', 'RES_ACID', 'SUS_DEXT'],\n       'dict': {'hp': 13, 'sp': 5},\n       'bool': [True, False, True, False]}"
+   ]
+  },
+  {
+   "id": "k015",
+   "code": "def test_killed_writer_never_leaves_partial_database_file():\n    r = run_python(SNIPPET_KILLED_WRITER, timeout=120.0)\n    assert not r.timed_out\n    assert r.ok, _describe(r)\n    v = r.value\n    assert sorted(v) == ['large_old_file', 'small_old_file'], v\n    for label, outcome in v.items():\n        # Sanity check: the writer really died while writing the new data\n        assert outcome['killed_mid_write'] is True, (label, outcome)\n        # The file is still exactly the old version, readable as before\n        assert outcome['unchanged'] is True, (label, outcome)\n        assert outcome['reread_old'] is True, (label, outcome)",
+   "parameter": null,
+   "helpers": [
+    "SNIPPET_KILLED_WRITER = PRELUDE + r'''\nimport subprocess\nimport sys\n\nCHILD = \"\"\"\nimport ctypes, os, resource, signal, sys\nfrom tinydb.storages import JSONStorage\n\nstorage = JSONStorage(sys.argv[1])\nnew = {'_default': {str(i): {'value': 'n' * 900, 'i': i} for i in range(300)}}\ntry:\n    ctypes.CDLL(None).prctl(4, 0, 0, 0, 0)  # PR_SET_DUMPABLE=0: no core dump\nexcept Exception:\n    pass\n# The kernel kills this process (SIGXFSZ) as soon as it writes past 64 KB,\n# i.e. while the ~280 KB of new data is being written\nsignal.signal(signal.SIGXFSZ, signal.SIG_DFL)\nsoft, hard = resource.getrlimit(resource.RLIMIT_FSIZE)\nresource.setrlimit(resource.RLIMIT_FSIZE, (64 * 1024, hard))\nstorage.write(new)\nos._exit(0)\n\"\"\"\n\nscenarios = {\n    'small_old_file': {'_default': {'1': {'value': 'old'}}},\n    'large_old_file': {'_default': {str(i): {'old': 'o' * 700}\n                                    for i in range(400)}},\n}\nresult = {}\nfor label, old in scenarios.items():\n    d = new_dir()\n    path = os.path.join(d, 'db.json')\n    storage = JSONStorage(path)\n    storage.write(old)\n    storage.close()\n    old_bytes = read_bytes(path)\n\n    env = dict(os.environ, PYTHONDONTWRITEBYTECODE='1')\n    proc = subprocess.run([sys.executable, '-c', CHILD, path], cwd=d,\n                          env=env, capture_output=True, text=True,\n                          timeout=60)\n\n    after = read_bytes(path)\n    try:\n        fresh = JSONStorage(path)\n        reread_old = fresh.read() == old\n        fresh.close()\n    except Exception as exc:\n        reread_old = 'raised ' + type(exc).__name__\n\n    result[label] = {\n        'returncode': proc.returncode,\n        'killed_mid_write': proc.returncode == -signal.SIGXFSZ,\n        'stderr': proc.stderr[-400:],\n        'unchanged': after == old_bytes,\n        'reread_old': reread_old,\n    }\n'''",
+    "def _describe(r):\n    return 'error_type=%r error=%r stderr=%r' % (r.error_type, r.error,\n                                                 (r.stderr or '')[-2000:])"
+   ]
+  },
+  {
+   "id": "k016",
+   "code": "def test_tinydb_instance_sees_its_own_writes():\n    r = run_python(SNIPPET_TINYDB_OWN_WRITES, timeout=60.0)\n    assert not r.timed_out\n    assert r.ok, _describe(r)\n    v = r.value\n    assert v['seen'] == [\n        ['alice'],\n        3,\n        20,\n        ['bob', 'carol'],\n        [1, ['_default', 'log']],\n        0,\n        [['bob', 20], ['carol', 3], ['dave', 4]],\n        ['_default'],\n        [],\n        [{'name': 'erin', 'n': 5}],\n    ], v\n    assert v['final'] == [{'name': 'erin', 'n': 5}], v",
+   "parameter": null,
+   "helpers": [
+    "SNIPPET_TINYDB_OWN_WRITES = PRELUDE + r'''\nd = new_dir()\npath = os.path.join(d, 'db.json')\nq = Query()\ndb = TinyDB(path)\nseen = []\n\ndb.insert({'name': 'alice', 'n': 1})\nseen.append(sorted(doc['name'] for doc in db.all()))\ndb.insert_multiple([{'name': 'bob', 'n': 2}, {'name': 'carol', 'n': 3}])\nseen.append(len(db))\ndb.update({'n': 20}, q.name == 'bob')\nseen.append(db.get(q.name == 'bob')['n'])\ndb.remove(q.name == 'alice')\nseen.append(sorted(doc['name'] for doc in db.all()))\nlog = db.table('log')\nlog.insert({'event': 'e' * 5000})\nseen.append([len(log), sorted(db.tables())])\nlog.truncate()\nseen.append(len(log))\ndb.upsert({'name': 'dave', 'n': 4}, q.name == 'dave')\nseen.append(sorted([doc['name'], doc['n']] for doc in db.search(q.n > 2)))\ndb.drop_table('log')\nseen.append(sorted(db.tables()))\ndb.truncate()\nseen.append([dict(doc) for doc in db.all()])\ndb.insert({'name': 'erin', 'n': 5})\nseen.append([dict(doc) for doc in db.all()])\ndb.close()\n\nreopened = TinyDB(path)\nfinal = [dict(doc) for doc in reopened.all()]\nreopened.close()\n\nresult = {'seen': seen, 'final': final}\n'''",
+    "def _describe(r):\n    return 'error_type=%r error=%r stderr=%r' % (r.error_type, r.error,\n                                                 (r.stderr or '')[-2000:])"
+   ]
+  },
+  {
+   "id": "k017",
+   "code": "def test_read_only_mode_still_rejects_writes():\n    r = run_python(SNIPPET_READ_ONLY, timeout=60.0)\n    assert not r.timed_out\n    assert r.ok, _describe(r)\n    v = r.value\n    assert v['read_before'] is True, v\n    assert v['storage_write'] == 'OSError', v\n    assert v['read_after'] is True, v\n    assert v['unchanged_1'] is True, v\n    assert v['files_1'] == ['db.json'], v\n    assert v['insert'] == 'OSError', v\n    assert v['docs'] == [[['a', 1]], [['b', 2]]], v\n    assert v['unchanged_2'] is True, v\n    assert v['files_2'] == ['db.json'], v",
+   "parameter": null,
+   "helpers": [
+    "SNIPPET_READ_ONLY = PRELUDE + r'''\ndef write_outcome(fn):\n    try:\n        fn()\n        return 'no error'\n    except OSError:\n        return 'OSError'\n    except Exception as exc:\n        return 'other ' + type(exc).__name__\n\nd = new_dir()\npath = os.path.join(d, 'db.json')\ndata = {'_default': {'1': {'a': 1}, '2': {'b': 2}}}\nstorage = JSONStorage(path)\nstorage.write(data)\nstorage.close()\nold_bytes = read_bytes(path)\n\nro = JSONStorage(path, access_mode='r')\nread_before = ro.read() == data\nstorage_write = write_outcome(lambda: ro.write({'_default': {}}))\nread_after = ro.read() == data\nro.close()\nunchanged_1 = read_bytes(path) == old_bytes\nfiles_1 = listing(d)\n\ndb = TinyDB(path, access_mode='r')\ninsert = write_outcome(lambda: db.insert({'c': 3}))\ndocs = sorted(sorted(doc.items()) for doc in db.all())\ndb.close()\nunchanged_2 = read_bytes(path) == old_bytes\nfiles_2 = listing(d)\n\nresult = {'read_before': read_before, 'storage_write': storage_write,\n          'read_after': read_after, 'unchanged_1': unchanged_1,\n          'files_1': files_1, 'insert': insert, 'docs': docs,\n          'unchanged_2': unchanged_2, 'files_2': files_2}\n'''",
+    "def _describe(r):\n    return 'error_type=%r error=%r stderr=%r' % (r.error_type, r.error,\n                                                 (r.stderr or '')[-2000:])"
+   ]
+  },
+  {
+   "id": "k018",
+   "code": "def test_tinydb_instance_keeps_working_after_disk_full_write():\n    r = run_python(SNIPPET_TINYDB_AFTER_DISK_FULL, timeout=60.0)\n    assert not r.timed_out\n    assert r.ok, _describe(r)\n    v = r.value\n    assert v['failed'].startswith('raised'), v\n    assert v['unchanged'] is True, v\n    assert v['files_after_failure'] == ['db.json'], v\n    # The same instance still reads the last successfully written state\n    assert v['names_after_failure'] == ['a', 'b'], v\n    # ...and later writes through it work again\n    assert v['second'] == 'ok', v\n    assert v['names_after_success'] == ['a', 'b', 'c'], v\n    assert v['files_after_success'] == ['db.json'], v\n    assert v['names_reopened'] == ['a', 'b', 'c'], v",
+   "parameter": null,
+   "helpers": [
+    "SNIPPET_TINYDB_AFTER_DISK_FULL = PRELUDE + r'''\ndef names(db):\n    try:\n        return sorted(doc['name'] for doc in db.all())\n    except Exception as exc:\n        return 'raised ' + type(exc).__name__\n\nd = new_dir()\npath = os.path.join(d, 'db.json')\ndb = TinyDB(path)\ndb.insert({'name': 'a'})\ndb.insert({'name': 'b'})\nbefore = read_bytes(path)\n\nfailed = with_file_size_limit(\n    64 * 1024, lambda: db.insert({'name': 'big', 'blob': 'x' * 300000}))\nunchanged = read_bytes(path) == before\nfiles_after_failure = listing(d)\nnames_after_failure = names(db)\n\n# The \"disk\" has space again: the same instance must keep working\nsecond = attempt(lambda: db.insert({'name': 'c', 'blob': 'y' * 300000}))\nnames_after_success = names(db)\nfiles_after_success = listing(d)\ndb.close()\n\nreopened = TinyDB(path)\nnames_reopened = names(reopened)\nreopened.close()\n\nresult = {\n    'failed': failed,\n    'unchanged': unchanged,\n    'files_after_failure': files_after_failure,\n    'names_after_failure': names_after_failure,\n    'second': second,\n    'names_after_success': names_after_success,\n    'files_after_success': files_after_success,\n    'names_reopened': names_reopened,\n}\n'''",
+    "def _describe(r):\n    return 'error_type=%r error=%r stderr=%r' % (r.error_type, r.error,\n                                                 (r.stderr or '')[-2000:])"
+   ]
+  },
+  {
+   "id": "k019",
+   "code": "def test_written_bytes_honor_encoding_and_json_kwargs():\n    r = run_python(SNIPPET_ENCODING_AND_KWARGS, timeout=60.0)\n    assert not r.timed_out\n    assert r.ok, _describe(r)\n    v = r.value\n    assert len(v) == 10, sorted(v)\n    for label, rows in v.items():\n        assert len(rows) == 5, (label, rows)\n        for row in rows:\n            assert row['bytes_equal'] is True, (label, row)\n            assert row['read_back'] is True, (label, row)",
+   "parameter": null,
+   "helpers": [
+    "SNIPPET_ENCODING_AND_KWARGS = PRELUDE + r'''\nimport datetime\n\nJAPANESE = 'こんにちは世界'\ncombos = [\n    ('default', None, {}),\n    ('default-indent-sorted', None, {'indent': 4, 'sort_keys': True}),\n    ('utf-8', 'utf-8', {'ensure_ascii': False, 'indent': 2}),\n    ('utf-16', 'utf-16', {'ensure_ascii': False}),\n    ('utf-16-indent', 'utf-16', {'ensure_ascii': False, 'indent': 4}),\n    ('utf-8-sig', 'utf-8-sig', {'ensure_ascii': False, 'sort_keys': True}),\n    ('cp936', 'cp936', {'ensure_ascii': False, 'indent': 2,\n                        'separators': (',', ': ')}),\n    ('cp037', 'cp037', {'sort_keys': True}),\n    ('latin-1', 'latin-1', {'ensure_ascii': False, 'separators': (',', ':')}),\n    ('default-callable', 'utf-8', {'default': str, 'sort_keys': True}),\n]\n\nresult = {}\nfor label, encoding, kwargs in combos:\n    d = new_dir()\n    path = os.path.join(d, 'db.json')\n    text = 'café ü' if encoding == 'latin-1' else JAPANESE\n    storage = JSONStorage(path, encoding=encoding, **kwargs)\n    rows = []\n    for n in [3, 1, 6, 0, 2]:\n        docs = {}\n        for k in range(n):\n            doc = {'text': text, 'k': k, 'z': [True, None, 1.5], 'a': {'b': k}}\n            if label == 'default-callable':\n                doc['when'] = datetime.date(2024, 1, k + 1)\n            docs[str(k)] = doc\n        data = {'_default': docs}\n        storage.write(data)\n\n        serialized = json.dumps(data, **kwargs)\n        expected = serialized.encode(encoding or 'ascii')\n        raw = read_bytes(path)\n        try:\n            read_back = storage.read() == json.loads(serialized)\n        except Exception as exc:\n            read_back = 'raised ' + type(exc).__name__\n        rows.append({'bytes_equal': raw == expected, 'read_back': read_back,\n                     'raw_head': raw[:40].hex(), 'expected_head': expected[:40].hex()})\n    storage.close()\n    result[label] = rows\n'''",
+    "def _describe(r):\n    return 'error_type=%r error=%r stderr=%r' % (r.error_type, r.error,\n                                                 (r.stderr or '')[-2000:])"
+   ]
+  },
+  {
+   "id": "k020",
+   "code": "@pytest.mark.skipif(os.name == 'nt',\n                    reason=\"Windows can't replace files that are open\")\ndef test_json_storages_sharing_a_file(tmpdir):\n    path = str(tmpdir.join('test.db'))\n    first = JSONStorage(path)\n    second = JSONStorage(path)\n\n    # Each storage sees what the other one has written\n    first.write({'_default': {'1': {'a': 1}}})\n    assert second.read() == {'_default': {'1': {'a': 1}}}\n\n    second.write({'_default': {'2': {'b': 2}}})\n    assert first.read() == {'_default': {'2': {'b': 2}}}\n\n    first.close()\n    second.close()",
+   "parameter": null,
+   "helpers": []
+  },
+  {
+   "id": "k021",
+   "code": "@pytest.mark.parametrize('failing_function', ['fsync', 'replace'])\ndef test_json_failed_write_keeps_old_data(tmpdir, monkeypatch,\n                                          failing_function):\n    \"\"\"\n    If a write fails midway (e.g. because the disk is full), the database\n    file has to keep its previous contents\n    \"\"\"\n    path = str(tmpdir.join('test.db'))\n    old_data = {'_default': {str(i): {'value': 'x' * 50} for i in range(20)}}\n    new_data = {'_default': {}}\n\n    storage = JSONStorage(path)\n    storage.write(old_data)\n\n    with open(path, 'rb') as handle:\n        old_contents = handle.read()\n    old_stat = os.stat(path)\n\n    def fail(*args):\n        raise OSError(errno.ENOSPC, 'No space left on device')\n\n    with monkeypatch.context() as m:\n        m.setattr(os, failing_function, fail)\n\n        with pytest.raises(OSError, match='No space left on device'):\n            storage.write(new_data)\n\n    # The database file is exactly as it was...\n    with open(path, 'rb') as handle:\n        assert handle.read() == old_contents\n    assert os.path.samestat(os.stat(path), old_stat)\n    assert os.stat(path).st_mtime_ns == old_stat.st_mtime_ns\n    assert storage.read() == old_data\n\n    # ...no temporary file has been left behind...\n    assert os.listdir(str(tmpdir)) == ['test.db']\n\n    # ...and the storage can still be used\n    storage.write(new_data)\n    assert storage.read() == new_data\n    assert os.listdir(str(tmpdir)) == ['test.db']\n    storage.close()",
+   "parameter": "[replace]",
+   "helpers": []
+  },
+  {
+   "id": "k022",
+   "code": "def test_tinydb_json_kwargs_and_encoding_file_bytes():\n    r = run_python(SNIPPET_TINYDB_KWARGS, timeout=60.0)\n    assert not r.timed_out\n    assert r.ok, _describe(r)\n    v = r.value\n    assert v == {\n        'two_inserts': True,\n        'update': True,\n        'remove': True,\n        'read_back': True,\n        'utf16_inserts': True,\n        'utf16_second_table': True,\n        'utf16_read_back': True,\n    }, v",
+   "parameter": null,
+   "helpers": [
+    "SNIPPET_TINYDB_KWARGS = PRELUDE + r'''\nd = new_dir()\nchecks = {}\n\npath = os.path.join(d, 'db.json')\nkw = {'sort_keys': True, 'indent': 4, 'separators': (',', ': ')}\ndb = TinyDB(path, **kw)\ndb.insert({'b': 1})\ndb.insert({'a': 1})\nchecks['two_inserts'] = read_bytes(path) == (\n    b'{\\n    \"_default\": {\\n        \"1\": {\\n            \"b\": 1\\n        },\\n'\n    b'        \"2\": {\\n            \"a\": 1\\n        }\\n    }\\n}')\ndb.update({'c': 2}, doc_ids=[1])\nchecks['update'] = read_bytes(path) == json.dumps(\n    {'_default': {'1': {'b': 1, 'c': 2}, '2': {'a': 1}}}, **kw).encode('ascii')\ndb.remove(doc_ids=[2])\nchecks['remove'] = read_bytes(path) == json.dumps(\n    {'_default': {'1': {'b': 1, 'c': 2}}}, **kw).encode('ascii')\nchecks['read_back'] = [dict(doc) for doc in db.all()] == [{'b': 1, 'c': 2}]\ndb.close()\n\npath2 = os.path.join(d, 'utf16.json')\nkw2 = {'ensure_ascii': False, 'indent': 2}\nhello, world = 'こんにちは', '世界'\ndb2 = TinyDB(path2, encoding='utf-16', **kw2)\ndb2.insert({'name': hello})\ndb2.insert({'name': world, 'n': 2})\nexpected = {'_default': {'1': {'name': hello}, '2': {'name': world, 'n': 2}}}\nchecks['utf16_inserts'] = (\n    read_bytes(path2) == json.dumps(expected, **kw2).encode('utf-16'))\ndb2.table('extra').insert({'x': 'café'})\nexpected['extra'] = {'1': {'x': 'café'}}\nchecks['utf16_second_table'] = (\n    read_bytes(path2) == json.dumps(expected, **kw2).encode('utf-16'))\nchecks['utf16_read_back'] = (\n    sorted(doc['name'] for doc in db2.all()) == sorted([hello, world]))\ndb2.close()\n\nresult = checks\n'''",
+    "def _describe(r):\n    return 'error_type=%r error=%r stderr=%r' % (r.error_type, r.error,\n                                                 (r.stderr or '')[-2000:])"
+   ]
+  },
+  {
+   "id": "k023",
+   "code": "@pytest.mark.parametrize('failing_function', ['fsync', 'replace'])\ndef test_json_failed_write_keeps_old_data(tmpdir, monkeypatch,\n                                          failing_function):\n    \"\"\"\n    If a write fails midway (e.g. because the disk is full), the database\n    file has to keep its previous contents\n    \"\"\"\n    path = str(tmpdir.join('test.db'))\n    old_data = {'_default': {str(i): {'value': 'x' * 50} for i in range(20)}}\n    new_data = {'_default': {}}\n\n    storage = JSONStorage(path)\n    storage.write(old_data)\n\n    with open(path, 'rb') as handle:\n        old_contents = handle.read()\n    old_stat = os.stat(path)\n\n    def fail(*args):\n        raise OSError(errno.ENOSPC, 'No space left on device')\n\n    with monkeypatch.context() as m:\n        m.setattr(os, failing_function, fail)\n\n        with pytest.raises(OSError, match='No space left on device'):\n            storage.write(new_data)\n\n    # The database file is exactly as it was...\n    with open(path, 'rb') as handle:\n        assert handle.read() == old_contents\n    assert os.path.samestat(os.stat(path), old_stat)\n    assert os.stat(path).st_mtime_ns == old_stat.st_mtime_ns\n    assert storage.read() == old_data\n\n    # ...no temporary file has been left behind...\n    assert os.listdir(str(tmpdir)) == ['test.db']\n\n    # ...and the storage can still be used\n    storage.write(new_data)\n    assert storage.read() == new_data\n    assert os.listdir(str(tmpdir)) == ['test.db']\n    storage.close()",
+   "parameter": "[fsync]",
+   "helpers": []
+  },
+  {
+   "id": "k024",
+   "code": "def test_storage_reads_back_every_write():\n    r = run_python(SNIPPET_STORAGE_READ_BACK, timeout=60.0)\n    assert not r.timed_out\n    assert r.ok, _describe(r)\n    v = r.value\n    assert v['checks'] == [[True, True]] * 7, v\n    assert v['persisted'] is True, v",
+   "parameter": null,
+   "helpers": [
+    "SNIPPET_STORAGE_READ_BACK = PRELUDE + r'''\nd = new_dir()\npath = os.path.join(d, 'db.json')\nstorage = JSONStorage(path)\n\nchecks = []\nlast = None\nfor round_no, n in enumerate([5, 40, 0, 12, 3, 200, 1]):\n    data = {\n        '_default': {str(i): {'r': round_no, 'i': i, 'pad': 'p' * (i % 17)}\n                     for i in range(n)},\n        'other': {'1': {'round': round_no}},\n    }\n    storage.write(data)\n    first = storage.read()\n    second = storage.read()\n    checks.append([first == data, second == data])\n    last = data\nstorage.close()\n\nagain = JSONStorage(path)\npersisted = again.read() == last\nagain.close()\n\nresult = {'checks': checks, 'persisted': persisted}\n'''",
+    "def _describe(r):\n    return 'error_type=%r error=%r stderr=%r' % (r.error_type, r.error,\n                                                 (r.stderr or '')[-2000:])"
+   ]
+  },
+  {
+   "id": "k025",
+   "code": "def test_disk_full_write_keeps_old_file_and_leaves_no_temp_files():\n    r = run_python(SNIPPET_DISK_FULL, timeout=60.0)\n    assert not r.timed_out\n    assert r.ok, _describe(r)\n    v = r.value\n    # The write could not complete, so the caller must learn about it...\n    assert v['outcome'].startswith('raised'), v\n    # ...the database file is exactly the old version...\n    assert v['unchanged'] is True, v\n    # ...and no temporary file is left next to it\n    assert v['files'] == ['db.json'], v",
+   "parameter": null,
+   "helpers": [
+    "SNIPPET_DISK_FULL = PRELUDE + r'''\nd = new_dir()\npath = os.path.join(d, 'db.json')\nold = {'_default': {'1': {'value': 'old'}, '2': {'value': 'data'}}}\nnew = {'_default': {str(i): {'value': 'n' * 900, 'i': i} for i in range(300)}}\n\nstorage = JSONStorage(path)\nstorage.write(old)\nold_bytes = read_bytes(path)\n\n# ~280 KB of new data, but files can't grow beyond 64 KB\noutcome = with_file_size_limit(64 * 1024, lambda: storage.write(new))\n\nafter = read_bytes(path)\nresult = {\n    'outcome': outcome,\n    'unchanged': after == old_bytes,\n    'size_before': len(old_bytes),\n    'size_after': len(after),\n    'files': listing(d),\n}\n'''",
+    "def _describe(r):\n    return 'error_type=%r error=%r stderr=%r' % (r.error_type, r.error,\n                                                 (r.stderr or '')[-2000:])"
+   ]
+  }
+ ]
+}

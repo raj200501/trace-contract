@@ -1,0 +1,36 @@
+{
+ "task_id": "CS-02",
+ "created_at": "2026-12-09T02:10:57+00:00",
+ "code_revision": "797d62c4145390516ada8df392ad7735fc6386e6",
+ "harness_version": "tc-harness/0.3.5",
+ "image": {
+  "tag": "tc-env:801a26fad4c5e101",
+  "id": "sha256:035acd7634f10312c8ef4d6e206cfe978165ebd11bcf5ab9d17e097d794edc21"
+ },
+ "regression_norm": {
+  "reference_runs": 2,
+  "n_checks": 227,
+  "n_not_passing_in_every_reference_run": 0,
+  "not_passing_in_every_reference_run": []
+ },
+ "dx": {
+  "usable": [
+   "roundtrip",
+   "read_after_write",
+   "bytes",
+   "fail_fsync",
+   "fail_replace",
+   "fail_fsize",
+   "fail_serialize",
+   "temp_success",
+   "shared",
+   "chdir",
+   "symlink",
+   "permissions",
+   "access_closed"
+  ],
+  "not_usable": [],
+  "compare_module_sha256": "d3d89e417b649cffeed4a27ccdef08720751cba3bdcfa30388afaecfe396643f"
+ },
+ "wall_s": 9.2
+}

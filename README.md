@@ -62,6 +62,17 @@ and 50 valid (run `fresh-v1`).
    addressing commit and the valid alternatives included, in NP-03, NP-05 and NP-18, and the repository tests pass the
    unchanged base in NP-03, NP-05, NP-19 and NP-20. In NP-04 and NP-19 the correction-aware verifiers accept near
    misses that break a correction requirement.
+7. **The labels and the requirement-list verifiers accept some of the same changes** (CMA-v2, a post hoc, exploratory
+   audit; paper Appendix J). 11 of CS-02's 17 valid attempts change a behaviour that the base and the reference share (a
+   storage sees the writes of another storage opened on the same file); both labels (D19 and the independent labeler)
+   and every requirement-list verifier (C1 to C4) accept all 11, and only the tests that the session agent added reject
+   them. Differential execution against the reference finds the same 11, but its probes of this behaviour were chosen
+   from the names of those tests, so it corroborates them rather than finding the 11 independently. Among CS-02's
+   generic mutants, both labels accept 8 such changes, the list verifiers accept all 8, the agent's tests reject 4 and
+   nothing rejects the other 4. In CS-03 the direction reverses: the labels accept 9 changes that C1, C2 and B2 reject.
+   One family and one behaviour, which all 11 attempts change, carry the pattern; every witness and probe is
+   model-written; and whether those behaviours are requirements of the task (the user keeps a single TinyDB instance
+   open; the shared-file test opens two storages on one file) is the owner's adjudication, which is open.
 
 **What this does not show.** By the study's procedure, one model family of one provider wrote the scenarios, the
 verifiers and the labels (for several roles no record holds the model's identifier, so the release cannot confirm
@@ -79,7 +90,7 @@ them. See [Limitations](#limitations).
 
 Sources: `results/runs/fresh-v1/analysis.md`, `results/runs/natural-pr-v1/analysis.md`, and the paper's generated
 numbers (`paper/generated/*/numbers.tex`, each value listed with its file and field in `paper/evidence_ledger_*.md`);
-paper Sections 3 and 5.
+paper Sections 3 and 5; for item 7, `results/analyses/mutation-audit-v2/README.md` and paper Appendix J.
 
 ## What is in the repository
 
@@ -112,11 +123,18 @@ paper Sections 3 and 5.
   it. Its tested data step (`scripts/build_training_selection.py`, `configs/downstream/`) lists what each verifier
   would admit from the recorded fresh attempts (`results/analyses/fresh-v1-training-selection/`): a post hoc
   illustration that measures no training value.
-* **Tests:** 1,465 (1,445 offline, 20 Docker). On 2026-11-25 all of them passed in the build checkout; in a clone
+* **A post hoc audit of the labels' blind spots** (CMA-v2, `results/analyses/mutation-audit-v2/`, D85): a plan frozen
+  and a lock written before any grading other than an earlier 8-mutant pilot's; constructed violations,
+  semantics-preserving variants, correction reverts and generic mutants of each reference, graded by every source and
+  by differential execution against the reference (the generic mutants a second time only where the plan's rule
+  asks); the probe (`scripts/mutation_probe.py`), the analysis (`scripts/mutation_audit_analysis.py`) and the later
+  extensions (`scripts/cma_v2_extension.py`), whose `regenerate --check` rebuilds the published analysis from the
+  records byte for byte. It is exploratory, not a protocol amendment, and changes no run.
+* **Tests:** 1,572 (1,552 offline, 20 Docker). On 2026-12-10 all of them passed in the build checkout; in a clone
   with the base snapshots built, 9 offline tests skip, since they need the unpublished natural data; in a fresh clone,
-  before the snapshots are built, 14 more skip.
+  before the snapshots are built, 22 more skip (14 before CMA-v2, and 8 of its probe's tests).
 * **Records:** a protocol hashed and logged locally before each run it governs (`experiments/protocol.md`; not a
-  formal preregistration), a decision log (D1 to D84), run manifests with code revisions, image identifiers and
+  formal preregistration), a decision log (D1 to D85), run manifests with code revisions, image identifiers and
   hashes, and the prompts that produced the model-written artifacts (`experiments/prompts/`).
 
 ## Quick start
@@ -143,9 +161,9 @@ byte, so `git status` stays empty.
 
 ## Lessons for building verifiers from traces
 
-What the study supports, on its four controlled families and six natural case studies, with model-proposed labels.
-Each item names its evidence and its caveat; section, table and figure numbers refer to the draft that
-`paper/main.tex` builds.
+What the study supports, on its four controlled families and six natural case studies, with model-proposed labels; item
+9 comes instead from a post hoc, exploratory audit, which suggests it without testing it. Each item names its evidence
+and its caveat; section, table and figure numbers refer to the draft that `paper/main.tex` builds.
 
 1. **Grade every generated verifier on the reference solution and on a no-op before you use it.** A verifier that
    fails the reference is wrong about the task, and one that gives every candidate the same outcome cannot tell
@@ -194,6 +212,14 @@ Each item names its evidence and its caveat; section, table and figure numbers r
    App. C, D51, D52 and `results/harbor_validation/tc-harbor-export-0.3.0/summary.json`). *Caveat:*
    within one call, code that the snippet runs still controls what that call reports, and the in-process B1 baseline
    can be forged.
+9. **Give the label rule a witness that is not written from the stated requirements.** *Evidence:* in a post hoc
+   audit, the labels and every requirement-list verifier accept the 11 valid CS-02 attempts that change a behaviour
+   the base and the reference share, which only the session agent's added tests reject; differential execution
+   against the reference, on inputs where the base and the reference agree, finds exactly those 11, with probes
+   chosen from the names of those tests (Appendix J; `results/analyses/mutation-audit-v2/`). *Caveat:* one family and
+   one behaviour, model-written witnesses and probes, and a difference from the base is not by itself a violation:
+   in CS-03 the labels accept changes that C1, C2 and B2 reject, and the same probe flags a reading of the request
+   to keep acronyms.
 
 ## Limitations
 
@@ -211,6 +237,13 @@ Each item names its evidence and its caveat; section, table and figure numbers r
   that define the labels (written by the study's AI agent, the same model as the session agent), the sessions,
   contracts, verifiers, candidates, label proposals, checks and both requirement mappers. For several roles no record
   holds the model's identifier, so the release cannot confirm this (paper Table 1).
+* **The labels and the requirement-list verifiers render the same requirements.** D19's reference checks and the
+  independent labeler are written from the reference contracts, and C1 to C4 from requirement lists reconstructed from
+  the first request (C1, C2) or the whole session (C3, C4), which for C3 and C4 cover every reference requirement. Where
+  the requirements, and the base's upstream tests that D19's regression norm keeps, omit a behaviour, they can be blind
+  to it together. A post hoc audit finds such changes in CS-02, accepted by all of them and rejected only by the session
+  agent's own tests or by nothing (Appendix J; `results/analyses/mutation-audit-v2/`). Whether those behaviours are
+  requirements of the task is the owner's adjudication, which is open.
 * **Four task families,** so all rates are descriptive.
 * **Repository-test baseline (B1):** it imports candidate code into its reporting process, so an adversarial candidate
   can forge its report. A characterisation probe in the test suite shows this. B1 also includes tests that the session
@@ -353,6 +386,34 @@ Both are from `fresh-v1`; the quotes are exact excerpts of the scenario files (`
     breaking a correction requirement; of these, only NP-04's eval-nm-2 breaks no correction requirement that their
     contract covers.
 * **Still to come:** the extension's replay, its families, and their own run, `natural-pr-v2` (protocol §20).
+
+### A post hoc audit of the labels' blind spots (CMA-v2)
+
+Post hoc and exploratory (not pre-specified; D85; paper Appendix J). D19's reference checks (RC) and the independent
+labeler (IL) are written from the reference contracts, D19's regression norm (RN) holds the base's upstream tests that
+pass on the reference, and the requirement-list verifiers C1 to C4 are written from requirement lists reconstructed
+from the first request (C1, C2) or the whole session (C3, C4). CMA-v2 asks where the labels and those verifiers accept
+the same change, and what rejects it. It was designed after an 8-mutant CS-02 pilot had been graded and after a review
+of its first plan had counted the CS-02 attempts that Phase 0 below counts; its plan was frozen, and its lock written,
+before any other grading. It graded 3,680 pairs in two repeats (the generic mutants a second time only where the
+plan's rule asks), each a pass or a task failure.
+
+* **Phase 0 (primary, recorded data).** Of the valid `fresh-v1` attempts, those accepted by every requirement-list
+  source (C1 to C4, IL) but failed by a check that two blind mappers tie to a user statement or to behaviour the base
+  and the reference share: 0 of 10, 11 of 17, 1 of 13 and 0 of 10 (CS-01 to CS-04). Every such witness is
+  model-written; the CS-02 ones are the session agent's own tests, and the CS-03 one is disputed.
+* **Differential execution on the fresh attempts.** The 11 valid CS-02 attempts that change a behaviour the base and
+  the reference share are exactly Phase 0's 11; the probed behaviours were chosen from the names of the session
+  agent's tests, so this corroborates Phase 0 rather than finding the 11 independently. In CS-03 two valid attempts
+  differ on such an input, `titleize("user_ID")`, in a way that is one reading of the request to keep acronyms.
+* **Generic mutants.** Of the 158 generic mutants and correction reverts outside the pilot, 93 change a base-held
+  behaviour. In CS-02 both labels accept 8 of 34, every requirement-list verifier accepts them too, the agent's tests
+  reject 4 and nothing rejects 4 (they change what reading from or writing to a closed storage does). In CS-03 the
+  labels accept 9 of 29, which C1, C2 and B2 all reject (C3 and C4, 6 of them).
+* **Limits.** One family, one behaviour (all 11 attempts fail the session agent's shared-file test, and 10 of them come
+  from one configuration), model-written witnesses and probes, and no human label; the CS-02 user keeps a single TinyDB
+  instance open, while the shared-file test opens two storages on one file. The records, the deviations from the plan
+  and the commands are in `results/analyses/mutation-audit-v2/README.md`.
 
 ### Construction pilot (`pilot-v0.3.3`), a development study since protocol v0.7
 
@@ -561,11 +622,11 @@ uv venv --python 3.13 .venv && uv pip install --python .venv/bin/python -c const
 ```
 
 `.venv/bin/python -m pytest --collect-only -q` lists the tests, all of them only with a reachable Docker daemon: without
-one, `tests/test_sandbox_isolation.py` is skipped whole at collection, and 19 fewer are listed. It lists 1,465: 1,445
-offline and 20 Docker. In a fresh clone 23 offline tests skip: 14 until the base snapshots are built (next block),
-and 9 that need the git-ignored natural data (`data/natural/`), which is not published. On 2026-11-25, in a clone with
-the snapshots built, 1,436 offline tests passed and 9 skipped; in the build checkout, which holds the natural data,
-all 1,445 offline tests and the 20 Docker tests passed (D84).
+one, `tests/test_sandbox_isolation.py` is skipped whole at collection, and 19 fewer are listed. It lists 1,572: 1,552
+offline and 20 Docker. In a fresh clone 31 offline tests skip: 22 until the base snapshots are built (next block; 8 of
+them are CMA-v2's probe tests), and 9 that need the git-ignored natural data (`data/natural/`), which is not published.
+On 2026-11-25, in a clone with the snapshots built, 1,436 offline tests passed and 9 skipped (D84). On 2026-12-10, in
+the build checkout, which holds the natural data, all 1,552 offline tests and the 20 Docker tests passed (D85).
 
 ### Tasks, grading and runs
 
@@ -648,6 +709,10 @@ re-analysis reads the frozen run and the task records without changing them, and
 `results/analyses/pilot-v0.3.3-exploratory/`, `paper/generated/exploratory/` and
 `paper/evidence_ledger_exploratory.md`; every table it writes is marked post hoc and exploratory.
 
+```bash
+PYTHONPATH=src .venv/bin/python scripts/cma_v2_extension.py regenerate --check   # CMA-v2 (D85): its analysis, E1 and E2 rebuild from the records byte for byte, and its probe modules to their recorded hashes
+```
+
 ### The paper's numbers, tables and figures
 
 ```bash
@@ -659,6 +724,7 @@ re-analysis reads the frozen run and the task records without changing them, and
 .venv/bin/python paper/make_tables.py --pilot-numbers results/runs/pilot-v0.3.3                                         # the construction pilot's numbers
 .venv/bin/python paper/make_tables.py --design                                                                          # design constants and the protocol amendments (needs the full history)
 .venv/bin/python paper/make_tables.py --natural-run results/runs/natural-pr-v1                                          # the natural case studies
+.venv/bin/python paper/make_tables.py --common-mode results/analyses/mutation-audit-v2                                  # Appendix J, the post hoc label audit (D85)
 .venv/bin/python paper/make_figures.py results/runs/fresh-v1                                                            # Figures 1 and 2 (needs pdflatex with TikZ)
 .venv/bin/python paper/check_numbers.py                                                                                 # every number in the text is a generated macro
 .venv/bin/python scripts/check_abstract.py                                                                              # the abstract's length without TeX markup (at most 1,900 characters)
@@ -754,11 +820,12 @@ experiments/         protocol.md (amendments up to v0.12, §20), precision_plan_
 configs/             the downstream plan's data-step configuration (configs/downstream/), applied post hoc to fresh-v1
 results/runs/<id>/   manifest, raw results, analysis, comparisons, report (logs are local only); the natural run as
                      identifiers, hashes and outcomes
-results/analyses/    post hoc, exploratory re-analyses of frozen runs
+results/analyses/    post hoc, exploratory re-analyses of frozen runs, and CMA-v2, the post hoc audit of the labels
+                     (mutation-audit-v2/)
 results/harbor_validation/  recorded Harbor validation outputs (fixture task)
 scripts/             label proposals, construction checks, review queues, duplicates, preflight, run comparison,
                      publication scan, frozen-input check, exploratory re-analysis, natural-data screening and
-                     publication, agent workspaces, abstract check, training selection
+                     publication, agent workspaces, abstract check, training selection, the label audit
 docs/                research brief, decision log, data card, annotation guide, internal review, status docs
 THIRD_PARTY_LICENSES/ licence notices of the redistributed upstream code
 paper/               LaTeX manuscript, bibliography checked by model agents, table and figure generators, number

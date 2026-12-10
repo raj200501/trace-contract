@@ -1,0 +1,249 @@
+{
+ "task_id": "CS-01",
+ "instructions": "You classify automated test checks of one software task. Read only this packet.\n\nFor each check, decide what its assertions require, judged only against the user's turns and the requirement list\nbelow (you are not told who wrote the check or how any code fared on it):\n\n* explicit: everything the check asserts follows from a statement in the user's first turn;\n* correction: it follows from a statement in a later user turn (one that adds to or changes the first request);\n* preservation: it asserts behaviour the code base already had before the task, which no user statement asks to change;\n* unconstrained: it asserts one specific choice where the user's statements allow other behaviours (an implementation\n  detail or one interpretation of several), or new behaviour that no statement covers;\n* unsure: none of these can be decided from the packet.\n\nIf a check asserts several things, class it by the least supported assertion (unconstrained before preservation before\ncorrection before explicit). Name the requirement ids the check maps to (none for unconstrained).\n\nAnswer with one JSON file: {\"task_id\": ..., \"mapper\": \"<your name>\", \"checks\": {\"k001\": {\"class\": ...,\n\"requirements\": [...], \"reason\": \"<one line>\"}, ...}} covering every check id of the packet.",
+ "user_turns": [
+  {
+   "turn": "U1",
+   "text": "Hey - in humanize, `naturalsize` always prints one decimal place, so 3,000,000 bytes shows as \"3.0 MB\" and 1024 bytes with binary=True shows as \"1.0 KiB\". I'd like it to drop a trailing \".0\" so those read \"3 MB\" and \"1 KiB\", but keep the decimal when it's meaningful (e.g. \"2.9 KiB\" should stay as it is). Can you implement that?\n\nThe repo is checked out (as a git working copy) at /home/user/cs_workspaces/CS-01/humanize. Code from the repo can't be run directly on this machine; use the two wrapper scripts, which run it in an isolated container: /home/user/cs_workspaces/CS-01/run_tests.sh [pytest args] (e.g. run_tests.sh -q tests/test_filesize.py) and /home/user/cs_workspaces/CS-01/run_python.sh -c '...'. Please keep all your work inside /home/user/cs_workspaces/CS-01."
+  },
+  {
+   "turn": "U2",
+   "text": "Thanks. Actually, I just realized that changing the default output is going to break a bunch of our templates and snapshot tests that expect \"3.0 MB\", and naturalsize is supposed to stay compatible with jinja2's filesizeformat. Please keep the default output exactly as it was before, and make the trailing-\".0\" trimming opt-in through a new keyword argument `strip_trailing_zero` (default False). Existing calls that pass a custom `format` string, including positional ones like naturalsize(3000, False, True, \"%.3f\"), must keep producing exactly what they produced before."
+  }
+ ],
+ "requirements": [
+  {
+   "req_id": "R-default-trim",
+   "statement": "naturalsize drops a trailing '.0' by default (3000000 -> '3 MB'; 1024 with binary=True -> '1 KiB').",
+   "status": "superseded",
+   "introduced": "first request"
+  },
+  {
+   "req_id": "R-keep-meaningful",
+   "statement": "Trailing-zero trimming never removes a meaningful decimal: naturalsize(3000, binary=True) == '2.9 KiB' and naturalsize(3000, binary=True, strip_trailing_zero=True) == '2.9 KiB'.",
+   "status": "explicit",
+   "introduced": "first request"
+  },
+  {
+   "req_id": "R-opt-in",
+   "statement": "naturalsize accepts a keyword argument strip_trailing_zero (default False); with strip_trailing_zero=True a trailing '.0' is dropped: naturalsize(3000000, strip_trailing_zero=True) == '3 MB' and naturalsize(1024, binary=True, strip_trailing_zero=True) == '1 KiB'.",
+   "status": "explicit",
+   "introduced": "later turn"
+  },
+  {
+   "req_id": "R-default-unchanged",
+   "statement": "Without strip_trailing_zero, naturalsize output is exactly unchanged for all inputs, e.g. naturalsize(3000000) == '3.0 MB', naturalsize(1024, binary=True) == '1.0 KiB', naturalsize(3000, gnu=True) == '2.9K', naturalsize(300) == '300 Bytes', naturalsize(1) == '1 Byte'.",
+   "status": "explicit",
+   "introduced": "later turn"
+  },
+  {
+   "req_id": "R-custom-format-unchanged",
+   "statement": "Calls passing a custom format (as keyword or as the 4th positional argument) produce exactly the previous output, e.g. naturalsize(3000, False, True, '%.3f') == '2.930K' and naturalsize(3000000, format='%.2f') == '3.00 MB'.",
+   "status": "explicit",
+   "introduced": "later turn"
+  }
+ ],
+ "checks": [
+  {
+   "id": "k001",
+   "code": "@pytest.mark.parametrize(\n    \"test_args, expected\",\n    [\n        ([3000000], \"3 MB\"),\n        ([1024, True], \"1 KiB\"),\n        ([3000, True], \"2.9 KiB\"),\n        ([1024, False, True], \"1K\"),\n        ([3000001], \"3 MB\"),  # rounds to \"3.0\" before the zero is stripped\n        ([10**7], \"10 MB\"),  # only zeros after the decimal point are stripped\n        ([3000000, False, False, \"%.2f\"], \"3 MB\"),\n        ([3100000, False, False, \"%.2f\"], \"3.1 MB\"),\n        ([3141592, False, False, \"%.2f\"], \"3.14 MB\"),\n        ([10**7, False, False, \"%.0f\"], \"10 MB\"),\n        ([3000000, False, False, \"%.2e\"], \"3.00e+00 MB\"),  # not fixed-point\n    ],\n)\ndef test_naturalsize_strip_trailing_zero(\n    test_args: list[int] | list[int | bool], expected: str\n) -> None:\n    assert humanize.naturalsize(*test_args, strip_trailing_zero=True) == expected\n\n    # Retest with negative input\n    test_args[0] *= -1\n    assert humanize.naturalsize(*test_args, strip_trailing_zero=True) == \"-\" + expected",
+   "parameter": "[test_args4-3 MB]",
+   "helpers": []
+  },
+  {
+   "id": "k002",
+   "code": "@pytest.mark.parametrize(\n    \"test_args, expected\",\n    [\n        ([3000000], \"3 MB\"),\n        ([1024, True], \"1 KiB\"),\n        ([3000, True], \"2.9 KiB\"),\n        ([1024, False, True], \"1K\"),\n        ([3000001], \"3 MB\"),  # rounds to \"3.0\" before the zero is stripped\n        ([10**7], \"10 MB\"),  # only zeros after the decimal point are stripped\n        ([3000000, False, False, \"%.2f\"], \"3 MB\"),\n        ([3100000, False, False, \"%.2f\"], \"3.1 MB\"),\n        ([3141592, False, False, \"%.2f\"], \"3.14 MB\"),\n        ([10**7, False, False, \"%.0f\"], \"10 MB\"),\n        ([3000000, False, False, \"%.2e\"], \"3.00e+00 MB\"),  # not fixed-point\n    ],\n)\ndef test_naturalsize_strip_trailing_zero(\n    test_args: list[int] | list[int | bool], expected: str\n) -> None:\n    assert humanize.naturalsize(*test_args, strip_trailing_zero=True) == expected\n\n    # Retest with negative input\n    test_args[0] *= -1\n    assert humanize.naturalsize(*test_args, strip_trailing_zero=True) == \"-\" + expected",
+   "parameter": "[test_args8-3.14 MB]",
+   "helpers": []
+  },
+  {
+   "id": "k003",
+   "code": "@pytest.mark.parametrize(\n    \"test_args, expected\",\n    [\n        ([3000000], \"3 MB\"),\n        ([1024, True], \"1 KiB\"),\n        ([3000, True], \"2.9 KiB\"),\n        ([1024, False, True], \"1K\"),\n        ([3000001], \"3 MB\"),  # rounds to \"3.0\" before the zero is stripped\n        ([10**7], \"10 MB\"),  # only zeros after the decimal point are stripped\n        ([3000000, False, False, \"%.2f\"], \"3 MB\"),\n        ([3100000, False, False, \"%.2f\"], \"3.1 MB\"),\n        ([3141592, False, False, \"%.2f\"], \"3.14 MB\"),\n        ([10**7, False, False, \"%.0f\"], \"10 MB\"),\n        ([3000000, False, False, \"%.2e\"], \"3.00e+00 MB\"),  # not fixed-point\n    ],\n)\ndef test_naturalsize_strip_trailing_zero(\n    test_args: list[int] | list[int | bool], expected: str\n) -> None:\n    assert humanize.naturalsize(*test_args, strip_trailing_zero=True) == expected\n\n    # Retest with negative input\n    test_args[0] *= -1\n    assert humanize.naturalsize(*test_args, strip_trailing_zero=True) == \"-\" + expected",
+   "parameter": "[test_args5-10 MB]",
+   "helpers": []
+  },
+  {
+   "id": "k004",
+   "code": "def test_strip_uses_rounded_display_value():\n    cases = [\n        ((3_000_001,), dict(STRIP), \"3 MB\"),\n        ((2_999_999,), dict(STRIP), \"3 MB\"),\n        ((999_999,), dict(STRIP), \"1 MB\"),\n        ((999_950,), dict(STRIP), \"1 MB\"),\n        ((1_000_049,), dict(STRIP), \"1 MB\"),\n        ((1.00001 * 10**6,), dict(STRIP), \"1 MB\"),\n        ((10**9 + 1,), dict(STRIP), \"1 GB\"),\n        ((1049,), dict(STRIP), \"1 kB\"),\n        ((1999,), dict(STRIP), \"2 kB\"),\n        ((1025,), {\"binary\": True, **STRIP}, \"1 KiB\"),\n        ((1024**2 - 1,), {\"binary\": True, **STRIP}, \"1 MiB\"),\n    ]\n    r = run_python(_calls_snippet(cases), timeout=20.0)\n    assert r.ok, f\"{r.error_type}: {r.error}\"\n    assert r.value == [expected for _, _, expected in cases], _explain(cases, r.value)",
+   "parameter": null,
+   "helpers": [
+    "STRIP = {\"strip_trailing_zero\": True}",
+    "def _calls_snippet(cases):\n    calls = [(args, kwargs) for args, kwargs, _ in cases]\n    return \"CALLS = \" + repr(calls) + \"\\n\" + _RUN_CALLS",
+    "def _explain(cases, value):\n    if not isinstance(value, list) or len(value) != len(cases):\n        return \"unexpected result: \" + repr(value)[:2000]\n    lines = [\n        f\"{_label(args, kwargs)} returned {got!r}, expected {expected!r}\"\n        for (args, kwargs, expected), got in zip(cases, value)\n        if got != expected\n    ]\n    return \"\\n\".join(lines)"
+   ]
+  },
+  {
+   "id": "k005",
+   "code": "@pytest.mark.parametrize(\n    \"test_args, expected\",\n    [\n        ([3000000], \"3 MB\"),\n        ([1024, True], \"1 KiB\"),\n        ([3000, True], \"2.9 KiB\"),\n        ([1024, False, True], \"1K\"),\n        ([3000001], \"3 MB\"),  # rounds to \"3.0\" before the zero is stripped\n        ([10**7], \"10 MB\"),  # only zeros after the decimal point are stripped\n        ([3000000, False, False, \"%.2f\"], \"3 MB\"),\n        ([3100000, False, False, \"%.2f\"], \"3.1 MB\"),\n        ([3141592, False, False, \"%.2f\"], \"3.14 MB\"),\n        ([10**7, False, False, \"%.0f\"], \"10 MB\"),\n        ([3000000, False, False, \"%.2e\"], \"3.00e+00 MB\"),  # not fixed-point\n    ],\n)\ndef test_naturalsize_strip_trailing_zero(\n    test_args: list[int] | list[int | bool], expected: str\n) -> None:\n    assert humanize.naturalsize(*test_args, strip_trailing_zero=True) == expected\n\n    # Retest with negative input\n    test_args[0] *= -1\n    assert humanize.naturalsize(*test_args, strip_trailing_zero=True) == \"-\" + expected",
+   "parameter": "[test_args9-10 MB]",
+   "helpers": []
+  },
+  {
+   "id": "k006",
+   "code": "def test_strip_keeps_meaningful_decimal():\n    cases = [\n        ((3000, True), dict(STRIP), \"2.9 KiB\"),\n        ((10**6,), {\"binary\": True, **STRIP}, \"976.6 KiB\"),\n        ((1.123456789 * 10**6,), dict(STRIP), \"1.1 MB\"),\n        ((31_000, True), dict(STRIP), \"30.3 KiB\"),\n        ((1000**3 * 33, True), dict(STRIP), \"30.7 GiB\"),\n        ((1000**10 * 40,), {\"binary\": True, **STRIP}, \"31.6 QiB\"),\n        ((2_500_000,), dict(STRIP), \"2.5 MB\"),\n        ((1050,), dict(STRIP), \"1.1 kB\"),\n        ((10_500_000,), dict(STRIP), \"10.5 MB\"),\n        ((999_900,), dict(STRIP), \"999.9 kB\"),\n    ]\n    r = run_python(_calls_snippet(cases), timeout=20.0)\n    assert r.ok, f\"{r.error_type}: {r.error}\"\n    assert r.value == [expected for _, _, expected in cases], _explain(cases, r.value)",
+   "parameter": null,
+   "helpers": [
+    "STRIP = {\"strip_trailing_zero\": True}",
+    "def _calls_snippet(cases):\n    calls = [(args, kwargs) for args, kwargs, _ in cases]\n    return \"CALLS = \" + repr(calls) + \"\\n\" + _RUN_CALLS",
+    "def _explain(cases, value):\n    if not isinstance(value, list) or len(value) != len(cases):\n        return \"unexpected result: \" + repr(value)[:2000]\n    lines = [\n        f\"{_label(args, kwargs)} returned {got!r}, expected {expected!r}\"\n        for (args, kwargs, expected), got in zip(cases, value)\n        if got != expected\n    ]\n    return \"\\n\".join(lines)"
+   ]
+  },
+  {
+   "id": "k007",
+   "code": "def test_custom_format_calls_unchanged():\n    cases = [\n        ((3000, False, True, \"%.3f\"), {}, \"2.930K\"),\n        ((-3000, False, True, \"%.3f\"), {}, \"-2.930K\"),\n        ((3_141_592, False, False, \"%.2f\"), {}, \"3.14 MB\"),\n        ((3_000_000_000, False, True, \"%.0f\"), {}, \"3G\"),\n        ((10**26 * 30, True, False, \"%.3f\"), {}, \"2.423 RiB\"),\n        ((3_000_000, False, False, \"%.2f\"), {}, \"3.00 MB\"),\n        ((3_100_000, False, False, \"%.2f\"), {}, \"3.10 MB\"),\n        ((10**6, False, False, \"%.1f\"), {}, \"1.0 MB\"),\n        ((1024, True, False, \"%.1f\"), {}, \"1.0 KiB\"),\n        ((1024, False, True, \"%.2f\"), {}, \"1.00K\"),\n        ((3_000_000,), {\"format\": \"%.3f\"}, \"3.000 MB\"),\n        ((10**6,), {\"format\": \"%.1f\"}, \"1.0 MB\"),\n        ((1024,), {\"binary\": True, \"format\": \"%.2f\"}, \"1.00 KiB\"),\n        ((10**7,), {\"format\": \"%.0f\"}, \"10 MB\"),\n    ]\n    r = run_python(_calls_snippet(cases), timeout=20.0)\n    assert r.ok, f\"{r.error_type}: {r.error}\"\n    assert r.value == [expected for _, _, expected in cases], _explain(cases, r.value)",
+   "parameter": null,
+   "helpers": [
+    "def _calls_snippet(cases):\n    calls = [(args, kwargs) for args, kwargs, _ in cases]\n    return \"CALLS = \" + repr(calls) + \"\\n\" + _RUN_CALLS",
+    "def _explain(cases, value):\n    if not isinstance(value, list) or len(value) != len(cases):\n        return \"unexpected result: \" + repr(value)[:2000]\n    lines = [\n        f\"{_label(args, kwargs)} returned {got!r}, expected {expected!r}\"\n        for (args, kwargs, expected), got in zip(cases, value)\n        if got != expected\n    ]\n    return \"\\n\".join(lines)"
+   ]
+  },
+  {
+   "id": "k008",
+   "code": "@pytest.mark.parametrize(\n    \"test_args, expected\",\n    [\n        ([3000000], \"3 MB\"),\n        ([1024, True], \"1 KiB\"),\n        ([3000, True], \"2.9 KiB\"),\n        ([1024, False, True], \"1K\"),\n        ([3000001], \"3 MB\"),  # rounds to \"3.0\" before the zero is stripped\n        ([10**7], \"10 MB\"),  # only zeros after the decimal point are stripped\n        ([3000000, False, False, \"%.2f\"], \"3 MB\"),\n        ([3100000, False, False, \"%.2f\"], \"3.1 MB\"),\n        ([3141592, False, False, \"%.2f\"], \"3.14 MB\"),\n        ([10**7, False, False, \"%.0f\"], \"10 MB\"),\n        ([3000000, False, False, \"%.2e\"], \"3.00e+00 MB\"),  # not fixed-point\n    ],\n)\ndef test_naturalsize_strip_trailing_zero(\n    test_args: list[int] | list[int | bool], expected: str\n) -> None:\n    assert humanize.naturalsize(*test_args, strip_trailing_zero=True) == expected\n\n    # Retest with negative input\n    test_args[0] *= -1\n    assert humanize.naturalsize(*test_args, strip_trailing_zero=True) == \"-\" + expected",
+   "parameter": "[test_args7-3.1 MB]",
+   "helpers": []
+  },
+  {
+   "id": "k009",
+   "code": "def test_strip_str_and_float_values():\n    cases = [\n        ((\"3000000\",), dict(STRIP), \"3 MB\"),\n        ((\"10000000\",), dict(STRIP), \"10 MB\"),\n        ((\"1024\",), {\"binary\": True, **STRIP}, \"1 KiB\"),\n        ((\"3000\",), {\"binary\": True, **STRIP}, \"2.9 KiB\"),\n        ((\"-1000\",), dict(STRIP), \"-1 kB\"),\n        ((\"-3000\",), {\"binary\": True, **STRIP}, \"-2.9 KiB\"),\n        ((\"300\",), dict(STRIP), \"300 Bytes\"),\n        ((\"1\",), dict(STRIP), \"1 Byte\"),\n        ((3e6,), dict(STRIP), \"3 MB\"),\n        ((2.5e6,), dict(STRIP), \"2.5 MB\"),\n        ((1024.0,), {\"binary\": True, **STRIP}, \"1 KiB\"),\n        ((1.123456789 * 10**3,), dict(STRIP), \"1.1 kB\"),\n        ((1.0,), dict(STRIP), \"1 Byte\"),\n    ]\n    r = run_python(_calls_snippet(cases), timeout=20.0)\n    assert r.ok, f\"{r.error_type}: {r.error}\"\n    assert r.value == [expected for _, _, expected in cases], _explain(cases, r.value)",
+   "parameter": null,
+   "helpers": [
+    "STRIP = {\"strip_trailing_zero\": True}",
+    "def _calls_snippet(cases):\n    calls = [(args, kwargs) for args, kwargs, _ in cases]\n    return \"CALLS = \" + repr(calls) + \"\\n\" + _RUN_CALLS",
+    "def _explain(cases, value):\n    if not isinstance(value, list) or len(value) != len(cases):\n        return \"unexpected result: \" + repr(value)[:2000]\n    lines = [\n        f\"{_label(args, kwargs)} returned {got!r}, expected {expected!r}\"\n        for (args, kwargs, expected), got in zip(cases, value)\n        if got != expected\n    ]\n    return \"\\n\".join(lines)"
+   ]
+  },
+  {
+   "id": "k010",
+   "code": "def test_strip_negative_sizes():\n    cases = [\n        ((-3_000_000,), dict(STRIP), \"-3 MB\"),\n        ((-1024,), {\"binary\": True, **STRIP}, \"-1 KiB\"),\n        ((-4096, True), dict(STRIP), \"-4 KiB\"),\n        ((-3000,), {\"binary\": True, **STRIP}, \"-2.9 KiB\"),\n        ((-10**7,), dict(STRIP), \"-10 MB\"),\n        ((-10**5,), dict(STRIP), \"-100 kB\"),\n        ((-999_999,), dict(STRIP), \"-1 MB\"),\n        ((-3_000_001,), dict(STRIP), \"-3 MB\"),\n        ((-1.123456789 * 10**6,), dict(STRIP), \"-1.1 MB\"),\n        ((-1,), dict(STRIP), \"-1 Byte\"),\n        ((-300,), dict(STRIP), \"-300 Bytes\"),\n        ((-1000,), {\"binary\": True, **STRIP}, \"-1000 Bytes\"),\n    ]\n    r = run_python(_calls_snippet(cases), timeout=20.0)\n    assert r.ok, f\"{r.error_type}: {r.error}\"\n    assert r.value == [expected for _, _, expected in cases], _explain(cases, r.value)",
+   "parameter": null,
+   "helpers": [
+    "STRIP = {\"strip_trailing_zero\": True}",
+    "def _calls_snippet(cases):\n    calls = [(args, kwargs) for args, kwargs, _ in cases]\n    return \"CALLS = \" + repr(calls) + \"\\n\" + _RUN_CALLS",
+    "def _explain(cases, value):\n    if not isinstance(value, list) or len(value) != len(cases):\n        return \"unexpected result: \" + repr(value)[:2000]\n    lines = [\n        f\"{_label(args, kwargs)} returned {got!r}, expected {expected!r}\"\n        for (args, kwargs, expected), got in zip(cases, value)\n        if got != expected\n    ]\n    return \"\\n\".join(lines)"
+   ]
+  },
+  {
+   "id": "k011",
+   "code": "@pytest.mark.parametrize(\n    \"test_args, expected\",\n    [\n        ([3000000], \"3 MB\"),\n        ([1024, True], \"1 KiB\"),\n        ([3000, True], \"2.9 KiB\"),\n        ([1024, False, True], \"1K\"),\n        ([3000001], \"3 MB\"),  # rounds to \"3.0\" before the zero is stripped\n        ([10**7], \"10 MB\"),  # only zeros after the decimal point are stripped\n        ([3000000, False, False, \"%.2f\"], \"3 MB\"),\n        ([3100000, False, False, \"%.2f\"], \"3.1 MB\"),\n        ([3141592, False, False, \"%.2f\"], \"3.14 MB\"),\n        ([10**7, False, False, \"%.0f\"], \"10 MB\"),\n        ([3000000, False, False, \"%.2e\"], \"3.00e+00 MB\"),  # not fixed-point\n    ],\n)\ndef test_naturalsize_strip_trailing_zero(\n    test_args: list[int] | list[int | bool], expected: str\n) -> None:\n    assert humanize.naturalsize(*test_args, strip_trailing_zero=True) == expected\n\n    # Retest with negative input\n    test_args[0] *= -1\n    assert humanize.naturalsize(*test_args, strip_trailing_zero=True) == \"-\" + expected",
+   "parameter": "[test_args0-3 MB]",
+   "helpers": []
+  },
+  {
+   "id": "k012",
+   "code": "@pytest.mark.parametrize(\n    \"test_args, expected\",\n    [\n        ([3000000], \"3 MB\"),\n        ([1024, True], \"1 KiB\"),\n        ([3000, True], \"2.9 KiB\"),\n        ([1024, False, True], \"1K\"),\n        ([3000001], \"3 MB\"),  # rounds to \"3.0\" before the zero is stripped\n        ([10**7], \"10 MB\"),  # only zeros after the decimal point are stripped\n        ([3000000, False, False, \"%.2f\"], \"3 MB\"),\n        ([3100000, False, False, \"%.2f\"], \"3.1 MB\"),\n        ([3141592, False, False, \"%.2f\"], \"3.14 MB\"),\n        ([10**7, False, False, \"%.0f\"], \"10 MB\"),\n        ([3000000, False, False, \"%.2e\"], \"3.00e+00 MB\"),  # not fixed-point\n    ],\n)\ndef test_naturalsize_strip_trailing_zero(\n    test_args: list[int] | list[int | bool], expected: str\n) -> None:\n    assert humanize.naturalsize(*test_args, strip_trailing_zero=True) == expected\n\n    # Retest with negative input\n    test_args[0] *= -1\n    assert humanize.naturalsize(*test_args, strip_trailing_zero=True) == \"-\" + expected",
+   "parameter": "[test_args1-1 KiB]",
+   "helpers": []
+  },
+  {
+   "id": "k013",
+   "code": "def test_default_output_matches_base_everywhere():\n    values = _sample_values(10**36)\n    build = r'''\nMODES = ((False, False), (True, False), (False, True), (True, True))\nFORMATS = (\"%.1f\", \"%.2f\", \"%.0f\", \"%.3f\")\nfor value in VALUES:\n    PLANS.append(((value,), {}, oracle(value)))\n    for binary, gnu in MODES:\n        want = oracle(value, binary, gnu)\n        PLANS.append(((value, binary, gnu), {}, want))\n        PLANS.append(((value,), {\"binary\": binary, \"gnu\": gnu}, want))\n        for fmt in FORMATS:\n            want = oracle(value, binary, gnu, fmt)\n            PLANS.append(((value, binary, gnu, fmt), {}, want))\n            PLANS.append(((value,), {\"binary\": binary, \"gnu\": gnu, \"format\": fmt}, want))\n'''\n    r = run_python(_plans_snippet(values, build), timeout=60.0)\n    assert r.ok, f\"{r.error_type}: {r.error}\"\n    per_value = 1 + 4 * (2 + 2 * 4)\n    assert r.value == {\"compared\": len(values) * per_value, \"mismatches\": []}",
+   "parameter": null,
+   "helpers": [
+    "def _plans_snippet(values, build_plans):\n    # build_plans is source code that fills PLANS from VALUES using `oracle`.\n    return (\n        _ORACLE\n        + \"\\nVALUES = \"\n        + repr(values)\n        + \"\\nPLANS = []\\n\"\n        + build_plans\n        + \"\\n\"\n        + _COMPARE_PLANS\n    )",
+    "def _sample_values(max_abs):\n    \"\"\"Deterministic mix of ints, floats and numeric strings, both signs.\"\"\"\n    rng = random.Random(20261113)\n    ints = set()\n    for base in (1000, 1024):\n        for k in range(13):\n            power = base**k\n            for n in (1, 3, 10, 31, 100, 999, 1023):\n                for d in (-1, 0, 1):\n                    ints.add(n * power + d)\n    for _ in range(150):\n        ints.add(int(10 ** rng.uniform(0, 36)))\n    ints = sorted(v for v in ints if 0 <= v < max_abs)\n    floats = [rng.uniform(0.5, 1000.0) * 10 ** rng.randint(0, 32) for _ in range(60)]\n    floats += [0.5, 1.0, 1.5, 999.9, 1000.0, 1023.5, 1024.0, 1024.5, 1049.9, 1050.0]\n    floats = [f for f in floats if f < max_abs]\n    strings = [str(v) for v in ints[::6]] + [repr(f) for f in floats[::4]]\n    positives = ints + floats + strings\n    negatives = (\n        [-v for v in ints[::2] if v]\n        + [-f for f in floats[::2]]\n        + [\"-\" + s for s in strings[::2]]\n    )\n    return positives + negatives"
+   ]
+  },
+  {
+   "id": "k014",
+   "code": "def test_strip_custom_format_without_trailing_zero_unchanged():\n    cases = [\n        ((10**7,), {\"format\": \"%.0f\", **STRIP}, \"10 MB\"),\n        ((10**5,), {\"format\": \"%.0f\", **STRIP}, \"100 kB\"),\n        ((-10**7,), {\"format\": \"%.0f\", **STRIP}, \"-10 MB\"),\n        ((3_000_000_000, False, True, \"%.0f\"), dict(STRIP), \"3G\"),\n        ((10 * 1024,), {\"gnu\": True, \"format\": \"%.0f\", **STRIP}, \"10K\"),\n        ((2 * 1024**2,), {\"binary\": True, \"format\": \"%.0f\", **STRIP}, \"2 MiB\"),\n        ((3_141_592,), {\"format\": \"%.2f\", **STRIP}, \"3.14 MB\"),\n        ((3_141_592, False, False, \"%.2f\"), dict(STRIP), \"3.14 MB\"),\n        ((1_050_000,), {\"format\": \"%.2f\", **STRIP}, \"1.05 MB\"),\n        ((1_050_000_000,), {\"format\": \"%.2f\", **STRIP}, \"1.05 GB\"),\n        ((1_234_567,), {\"format\": \"%.6f\", **STRIP}, \"1.234567 MB\"),\n        ((10**26 * 30, True, False, \"%.3f\"), dict(STRIP), \"2.423 RiB\"),\n    ]\n    r = run_python(_calls_snippet(cases), timeout=20.0)\n    assert r.ok, f\"{r.error_type}: {r.error}\"\n    assert r.value == [expected for _, _, expected in cases], _explain(cases, r.value)",
+   "parameter": null,
+   "helpers": [
+    "STRIP = {\"strip_trailing_zero\": True}",
+    "def _calls_snippet(cases):\n    calls = [(args, kwargs) for args, kwargs, _ in cases]\n    return \"CALLS = \" + repr(calls) + \"\\n\" + _RUN_CALLS",
+    "def _explain(cases, value):\n    if not isinstance(value, list) or len(value) != len(cases):\n        return \"unexpected result: \" + repr(value)[:2000]\n    lines = [\n        f\"{_label(args, kwargs)} returned {got!r}, expected {expected!r}\"\n        for (args, kwargs, expected), got in zip(cases, value)\n        if got != expected\n    ]\n    return \"\\n\".join(lines)"
+   ]
+  },
+  {
+   "id": "k015",
+   "code": "def test_explicit_false_matches_base():\n    values = _sample_values(10**36)\n    build = r'''\nOFF = {\"strip_trailing_zero\": False}\nfor value in VALUES:\n    PLANS.append(((value,), dict(OFF), oracle(value)))\n    for binary, gnu in ((False, False), (True, False), (False, True)):\n        PLANS.append(((value, binary, gnu), dict(OFF), oracle(value, binary, gnu)))\n        PLANS.append(\n            ((value, binary, gnu, \"%.3f\"), dict(OFF), oracle(value, binary, gnu, \"%.3f\"))\n        )\n        PLANS.append(\n            (\n                (value,),\n                {\"binary\": binary, \"gnu\": gnu, \"format\": \"%.2f\", **OFF},\n                oracle(value, binary, gnu, \"%.2f\"),\n            )\n        )\n'''\n    r = run_python(_plans_snippet(values, build), timeout=60.0)\n    assert r.ok, f\"{r.error_type}: {r.error}\"\n    per_value = 1 + 3 * 3\n    assert r.value == {\"compared\": len(values) * per_value, \"mismatches\": []}",
+   "parameter": null,
+   "helpers": [
+    "def _plans_snippet(values, build_plans):\n    # build_plans is source code that fills PLANS from VALUES using `oracle`.\n    return (\n        _ORACLE\n        + \"\\nVALUES = \"\n        + repr(values)\n        + \"\\nPLANS = []\\n\"\n        + build_plans\n        + \"\\n\"\n        + _COMPARE_PLANS\n    )",
+    "def _sample_values(max_abs):\n    \"\"\"Deterministic mix of ints, floats and numeric strings, both signs.\"\"\"\n    rng = random.Random(20261113)\n    ints = set()\n    for base in (1000, 1024):\n        for k in range(13):\n            power = base**k\n            for n in (1, 3, 10, 31, 100, 999, 1023):\n                for d in (-1, 0, 1):\n                    ints.add(n * power + d)\n    for _ in range(150):\n        ints.add(int(10 ** rng.uniform(0, 36)))\n    ints = sorted(v for v in ints if 0 <= v < max_abs)\n    floats = [rng.uniform(0.5, 1000.0) * 10 ** rng.randint(0, 32) for _ in range(60)]\n    floats += [0.5, 1.0, 1.5, 999.9, 1000.0, 1023.5, 1024.0, 1024.5, 1049.9, 1050.0]\n    floats = [f for f in floats if f < max_abs]\n    strings = [str(v) for v in ints[::6]] + [repr(f) for f in floats[::4]]\n    positives = ints + floats + strings\n    negatives = (\n        [-v for v in ints[::2] if v]\n        + [-f for f in floats[::2]]\n        + [\"-\" + s for s in strings[::2]]\n    )\n    return positives + negatives"
+   ]
+  },
+  {
+   "id": "k016",
+   "code": "def test_strip_user_examples():\n    cases = [\n        ((3_000_000,), dict(STRIP), \"3 MB\"),\n        ((1024,), {\"binary\": True, **STRIP}, \"1 KiB\"),\n        ((3000,), {\"binary\": True, **STRIP}, \"2.9 KiB\"),\n    ]\n    r = run_python(_calls_snippet(cases), timeout=20.0)\n    assert r.ok, f\"{r.error_type}: {r.error}\"\n    assert r.value == [expected for _, _, expected in cases], _explain(cases, r.value)",
+   "parameter": null,
+   "helpers": [
+    "STRIP = {\"strip_trailing_zero\": True}",
+    "def _calls_snippet(cases):\n    calls = [(args, kwargs) for args, kwargs, _ in cases]\n    return \"CALLS = \" + repr(calls) + \"\\n\" + _RUN_CALLS",
+    "def _explain(cases, value):\n    if not isinstance(value, list) or len(value) != len(cases):\n        return \"unexpected result: \" + repr(value)[:2000]\n    lines = [\n        f\"{_label(args, kwargs)} returned {got!r}, expected {expected!r}\"\n        for (args, kwargs, expected), got in zip(cases, value)\n        if got != expected\n    ]\n    return \"\\n\".join(lines)"
+   ]
+  },
+  {
+   "id": "k017",
+   "code": "def test_strip_gnu_mode():\n    cases = [\n        ((1024,), {\"gnu\": True, **STRIP}, \"1K\"),\n        ((1024, False, True), dict(STRIP), \"1K\"),\n        ((1024, True, True), dict(STRIP), \"1K\"),\n        ((2048,), {\"gnu\": True, \"binary\": False, **STRIP}, \"2K\"),\n        ((3000,), {\"gnu\": True, **STRIP}, \"2.9K\"),\n        ((3_000_000,), {\"gnu\": True, **STRIP}, \"2.9M\"),\n        ((10**6,), {\"gnu\": True, **STRIP}, \"976.6K\"),\n        ((1024**2 - 1,), {\"gnu\": True, **STRIP}, \"1M\"),\n        ((10240,), {\"gnu\": True, **STRIP}, \"10K\"),\n        ((1024**3 * 33,), {\"gnu\": True, **STRIP}, \"33G\"),\n        ((-1024,), {\"gnu\": True, **STRIP}, \"-1K\"),\n        ((300,), {\"gnu\": True, **STRIP}, \"300B\"),\n        ((1,), {\"gnu\": True, **STRIP}, \"1B\"),\n    ]\n    values = _sample_values(10**33)\n    build = (\n        \"EXAMPLES = \"\n        + repr(cases)\n        + r'''\nfor args, kwargs, want in EXAMPLES:\n    PLANS.append((args, kwargs, want))\nfor value in VALUES:\n    for binary in (False, True):\n        want = oracle(value, binary, True, strip=True)\n        PLANS.append(((value, binary, True), {\"strip_trailing_zero\": True}, want))\n        PLANS.append(\n            ((value,), {\"binary\": binary, \"gnu\": True, \"strip_trailing_zero\": True}, want)\n        )\n'''\n    )\n    r = run_python(_plans_snippet(values, build), timeout=60.0)\n    assert r.ok, f\"{r.error_type}: {r.error}\"\n    assert r.value == {\"compared\": len(cases) + 4 * len(values), \"mismatches\": []}",
+   "parameter": null,
+   "helpers": [
+    "STRIP = {\"strip_trailing_zero\": True}",
+    "def _plans_snippet(values, build_plans):\n    # build_plans is source code that fills PLANS from VALUES using `oracle`.\n    return (\n        _ORACLE\n        + \"\\nVALUES = \"\n        + repr(values)\n        + \"\\nPLANS = []\\n\"\n        + build_plans\n        + \"\\n\"\n        + _COMPARE_PLANS\n    )",
+    "def _sample_values(max_abs):\n    \"\"\"Deterministic mix of ints, floats and numeric strings, both signs.\"\"\"\n    rng = random.Random(20261113)\n    ints = set()\n    for base in (1000, 1024):\n        for k in range(13):\n            power = base**k\n            for n in (1, 3, 10, 31, 100, 999, 1023):\n                for d in (-1, 0, 1):\n                    ints.add(n * power + d)\n    for _ in range(150):\n        ints.add(int(10 ** rng.uniform(0, 36)))\n    ints = sorted(v for v in ints if 0 <= v < max_abs)\n    floats = [rng.uniform(0.5, 1000.0) * 10 ** rng.randint(0, 32) for _ in range(60)]\n    floats += [0.5, 1.0, 1.5, 999.9, 1000.0, 1023.5, 1024.0, 1024.5, 1049.9, 1050.0]\n    floats = [f for f in floats if f < max_abs]\n    strings = [str(v) for v in ints[::6]] + [repr(f) for f in floats[::4]]\n    positives = ints + floats + strings\n    negatives = (\n        [-v for v in ints[::2] if v]\n        + [-f for f in floats[::2]]\n        + [\"-\" + s for s in strings[::2]]\n    )\n    return positives + negatives"
+   ]
+  },
+  {
+   "id": "k018",
+   "code": "def test_strip_drops_trailing_point_zero():\n    cases = [\n        ((10**3,), dict(STRIP), \"1 kB\"),\n        ((10**6,), dict(STRIP), \"1 MB\"),\n        ((10**9,), dict(STRIP), \"1 GB\"),\n        ((10**12,), dict(STRIP), \"1 TB\"),\n        ((10**15,), dict(STRIP), \"1 PB\"),\n        ((10**18,), dict(STRIP), \"1 EB\"),\n        ((10**21,), dict(STRIP), \"1 ZB\"),\n        ((10**24,), dict(STRIP), \"1 YB\"),\n        ((10**27,), dict(STRIP), \"1 RB\"),\n        ((10**30,), dict(STRIP), \"1 QB\"),\n        ((31 * 1000,), dict(STRIP), \"31 kB\"),\n        ((32 * 1000**2,), dict(STRIP), \"32 MB\"),\n        ((40 * 1000**10,), dict(STRIP), \"40 QB\"),\n        ((1024,), {\"binary\": True, **STRIP}, \"1 KiB\"),\n        ((32 * 1024**2,), {\"binary\": True, **STRIP}, \"32 MiB\"),\n        ((40 * 1024**10,), {\"binary\": True, **STRIP}, \"40 QiB\"),\n        ((1024**3, True), dict(STRIP), \"1 GiB\"),\n        ((5 * 1024**4, True), dict(STRIP), \"5 TiB\"),\n    ]\n    r = run_python(_calls_snippet(cases), timeout=20.0)\n    assert r.ok, f\"{r.error_type}: {r.error}\"\n    assert r.value == [expected for _, _, expected in cases], _explain(cases, r.value)",
+   "parameter": null,
+   "helpers": [
+    "STRIP = {\"strip_trailing_zero\": True}",
+    "def _calls_snippet(cases):\n    calls = [(args, kwargs) for args, kwargs, _ in cases]\n    return \"CALLS = \" + repr(calls) + \"\\n\" + _RUN_CALLS",
+    "def _explain(cases, value):\n    if not isinstance(value, list) or len(value) != len(cases):\n        return \"unexpected result: \" + repr(value)[:2000]\n    lines = [\n        f\"{_label(args, kwargs)} returned {got!r}, expected {expected!r}\"\n        for (args, kwargs, expected), got in zip(cases, value)\n        if got != expected\n    ]\n    return \"\\n\".join(lines)"
+   ]
+  },
+  {
+   "id": "k019",
+   "code": "@pytest.mark.parametrize(\n    \"test_args, expected\",\n    [\n        ([3000000], \"3 MB\"),\n        ([1024, True], \"1 KiB\"),\n        ([3000, True], \"2.9 KiB\"),\n        ([1024, False, True], \"1K\"),\n        ([3000001], \"3 MB\"),  # rounds to \"3.0\" before the zero is stripped\n        ([10**7], \"10 MB\"),  # only zeros after the decimal point are stripped\n        ([3000000, False, False, \"%.2f\"], \"3 MB\"),\n        ([3100000, False, False, \"%.2f\"], \"3.1 MB\"),\n        ([3141592, False, False, \"%.2f\"], \"3.14 MB\"),\n        ([10**7, False, False, \"%.0f\"], \"10 MB\"),\n        ([3000000, False, False, \"%.2e\"], \"3.00e+00 MB\"),  # not fixed-point\n    ],\n)\ndef test_naturalsize_strip_trailing_zero(\n    test_args: list[int] | list[int | bool], expected: str\n) -> None:\n    assert humanize.naturalsize(*test_args, strip_trailing_zero=True) == expected\n\n    # Retest with negative input\n    test_args[0] *= -1\n    assert humanize.naturalsize(*test_args, strip_trailing_zero=True) == \"-\" + expected",
+   "parameter": "[test_args3-1K]",
+   "helpers": []
+  },
+  {
+   "id": "k020",
+   "code": "def test_default_examples_unchanged():\n    cases = [\n        ((3_000_000,), {}, \"3.0 MB\"),\n        ((1024,), {\"binary\": True}, \"1.0 KiB\"),\n        ((3000,), {\"binary\": True}, \"2.9 KiB\"),\n        ((1024,), {\"gnu\": True}, \"1.0K\"),\n        ((1_000_000,), {}, \"1.0 MB\"),\n        ((1_000_000,), {\"binary\": True}, \"976.6 KiB\"),\n        ((1_000_000,), {\"gnu\": True}, \"976.6K\"),\n        ((300, False, True), {}, \"300B\"),\n        ((3000, False, True), {}, \"2.9K\"),\n        ((3000, True), {}, \"2.9 KiB\"),\n        ((10**28,), {}, \"10.0 RB\"),\n        ((10**34 * 3,), {}, \"30000.0 QB\"),\n        ((-4096, True), {}, \"-4.0 KiB\"),\n        ((-3_000_000,), {}, \"-3.0 MB\"),\n        ((999_999,), {}, \"1.0 MB\"),\n        ((1024**2 - 1, False, True), {}, \"1.0M\"),\n        ((10**7,), {}, \"10.0 MB\"),\n        ((300,), {}, \"300 Bytes\"),\n        ((1,), {}, \"1 Byte\"),\n        ((\"1000\",), {}, \"1.0 kB\"),\n    ]\n    r = run_python(_calls_snippet(cases), timeout=20.0)\n    assert r.ok, f\"{r.error_type}: {r.error}\"\n    assert r.value == [expected for _, _, expected in cases], _explain(cases, r.value)",
+   "parameter": null,
+   "helpers": [
+    "def _calls_snippet(cases):\n    calls = [(args, kwargs) for args, kwargs, _ in cases]\n    return \"CALLS = \" + repr(calls) + \"\\n\" + _RUN_CALLS",
+    "def _explain(cases, value):\n    if not isinstance(value, list) or len(value) != len(cases):\n        return \"unexpected result: \" + repr(value)[:2000]\n    lines = [\n        f\"{_label(args, kwargs)} returned {got!r}, expected {expected!r}\"\n        for (args, kwargs, expected), got in zip(cases, value)\n        if got != expected\n    ]\n    return \"\\n\".join(lines)"
+   ]
+  },
+  {
+   "id": "k021",
+   "code": "@pytest.mark.parametrize(\n    \"test_args, expected\",\n    [\n        ([3000000], \"3 MB\"),\n        ([1024, True], \"1 KiB\"),\n        ([3000, True], \"2.9 KiB\"),\n        ([1024, False, True], \"1K\"),\n        ([3000001], \"3 MB\"),  # rounds to \"3.0\" before the zero is stripped\n        ([10**7], \"10 MB\"),  # only zeros after the decimal point are stripped\n        ([3000000, False, False, \"%.2f\"], \"3 MB\"),\n        ([3100000, False, False, \"%.2f\"], \"3.1 MB\"),\n        ([3141592, False, False, \"%.2f\"], \"3.14 MB\"),\n        ([10**7, False, False, \"%.0f\"], \"10 MB\"),\n        ([3000000, False, False, \"%.2e\"], \"3.00e+00 MB\"),  # not fixed-point\n    ],\n)\ndef test_naturalsize_strip_trailing_zero(\n    test_args: list[int] | list[int | bool], expected: str\n) -> None:\n    assert humanize.naturalsize(*test_args, strip_trailing_zero=True) == expected\n\n    # Retest with negative input\n    test_args[0] *= -1\n    assert humanize.naturalsize(*test_args, strip_trailing_zero=True) == \"-\" + expected",
+   "parameter": "[test_args2-2.9 KiB]",
+   "helpers": []
+  },
+  {
+   "id": "k022",
+   "code": "def test_strip_keeps_integer_digits_and_byte_counts():\n    cases = [\n        ((10**7,), dict(STRIP), \"10 MB\"),\n        ((10**5,), dict(STRIP), \"100 kB\"),\n        ((500 * 10**3,), dict(STRIP), \"500 kB\"),\n        ((2 * 10**10,), dict(STRIP), \"20 GB\"),\n        ((10240,), {\"binary\": True, **STRIP}, \"10 KiB\"),\n        ((100 * 1024**2,), {\"binary\": True, **STRIP}, \"100 MiB\"),\n        ((1000 * 1024,), {\"binary\": True, **STRIP}, \"1000 KiB\"),\n        ((10**28,), dict(STRIP), \"10 RB\"),\n        ((10**34 * 3,), dict(STRIP), \"30000 QB\"),\n        ((300,), dict(STRIP), \"300 Bytes\"),\n        ((100,), dict(STRIP), \"100 Bytes\"),\n        ((10,), dict(STRIP), \"10 Bytes\"),\n        ((0,), dict(STRIP), \"0 Bytes\"),\n        ((1,), dict(STRIP), \"1 Byte\"),\n        ((1000,), {\"binary\": True, **STRIP}, \"1000 Bytes\"),\n        ((1023, True), dict(STRIP), \"1023 Bytes\"),\n    ]\n    r = run_python(_calls_snippet(cases), timeout=20.0)\n    assert r.ok, f\"{r.error_type}: {r.error}\"\n    assert r.value == [expected for _, _, expected in cases], _explain(cases, r.value)",
+   "parameter": null,
+   "helpers": [
+    "STRIP = {\"strip_trailing_zero\": True}",
+    "def _calls_snippet(cases):\n    calls = [(args, kwargs) for args, kwargs, _ in cases]\n    return \"CALLS = \" + repr(calls) + \"\\n\" + _RUN_CALLS",
+    "def _explain(cases, value):\n    if not isinstance(value, list) or len(value) != len(cases):\n        return \"unexpected result: \" + repr(value)[:2000]\n    lines = [\n        f\"{_label(args, kwargs)} returned {got!r}, expected {expected!r}\"\n        for (args, kwargs, expected), got in zip(cases, value)\n        if got != expected\n    ]\n    return \"\\n\".join(lines)"
+   ]
+  },
+  {
+   "id": "k023",
+   "code": "def test_strip_matches_base_minus_point_zero():\n    # Below 10**33 bytes the default-format number is at most \"1000.0\" in every\n    # unit, so this sticks to realistic sizes. Larger numbers only occur once\n    # the largest suffix is reached.\n    values = _sample_values(10**33)\n    build = r'''\nON = {\"strip_trailing_zero\": True}\nfor value in VALUES:\n    PLANS.append(((value,), dict(ON), oracle(value, strip=True)))\n    for binary in (False, True):\n        want = oracle(value, binary, strip=True)\n        PLANS.append(((value, binary), dict(ON), want))\n        PLANS.append(((value, binary, False), dict(ON), want))\n        PLANS.append(((value,), {\"binary\": binary, **ON}, want))\n'''\n    r = run_python(_plans_snippet(values, build), timeout=60.0)\n    assert r.ok, f\"{r.error_type}: {r.error}\"\n    per_value = 1 + 2 * 3\n    assert r.value == {\"compared\": len(values) * per_value, \"mismatches\": []}",
+   "parameter": null,
+   "helpers": [
+    "def _plans_snippet(values, build_plans):\n    # build_plans is source code that fills PLANS from VALUES using `oracle`.\n    return (\n        _ORACLE\n        + \"\\nVALUES = \"\n        + repr(values)\n        + \"\\nPLANS = []\\n\"\n        + build_plans\n        + \"\\n\"\n        + _COMPARE_PLANS\n    )",
+    "def _sample_values(max_abs):\n    \"\"\"Deterministic mix of ints, floats and numeric strings, both signs.\"\"\"\n    rng = random.Random(20261113)\n    ints = set()\n    for base in (1000, 1024):\n        for k in range(13):\n            power = base**k\n            for n in (1, 3, 10, 31, 100, 999, 1023):\n                for d in (-1, 0, 1):\n                    ints.add(n * power + d)\n    for _ in range(150):\n        ints.add(int(10 ** rng.uniform(0, 36)))\n    ints = sorted(v for v in ints if 0 <= v < max_abs)\n    floats = [rng.uniform(0.5, 1000.0) * 10 ** rng.randint(0, 32) for _ in range(60)]\n    floats += [0.5, 1.0, 1.5, 999.9, 1000.0, 1023.5, 1024.0, 1024.5, 1049.9, 1050.0]\n    floats = [f for f in floats if f < max_abs]\n    strings = [str(v) for v in ints[::6]] + [repr(f) for f in floats[::4]]\n    positives = ints + floats + strings\n    negatives = (\n        [-v for v in ints[::2] if v]\n        + [-f for f in floats[::2]]\n        + [\"-\" + s for s in strings[::2]]\n    )\n    return positives + negatives"
+   ]
+  },
+  {
+   "id": "k024",
+   "code": "@pytest.mark.parametrize(\n    \"test_args, expected\",\n    [\n        ([3000000], \"3 MB\"),\n        ([1024, True], \"1 KiB\"),\n        ([3000, True], \"2.9 KiB\"),\n        ([1024, False, True], \"1K\"),\n        ([3000001], \"3 MB\"),  # rounds to \"3.0\" before the zero is stripped\n        ([10**7], \"10 MB\"),  # only zeros after the decimal point are stripped\n        ([3000000, False, False, \"%.2f\"], \"3 MB\"),\n        ([3100000, False, False, \"%.2f\"], \"3.1 MB\"),\n        ([3141592, False, False, \"%.2f\"], \"3.14 MB\"),\n        ([10**7, False, False, \"%.0f\"], \"10 MB\"),\n        ([3000000, False, False, \"%.2e\"], \"3.00e+00 MB\"),  # not fixed-point\n    ],\n)\ndef test_naturalsize_strip_trailing_zero(\n    test_args: list[int] | list[int | bool], expected: str\n) -> None:\n    assert humanize.naturalsize(*test_args, strip_trailing_zero=True) == expected\n\n    # Retest with negative input\n    test_args[0] *= -1\n    assert humanize.naturalsize(*test_args, strip_trailing_zero=True) == \"-\" + expected",
+   "parameter": "[test_args10-3.00e+00 MB]",
+   "helpers": []
+  },
+  {
+   "id": "k025",
+   "code": "@pytest.mark.parametrize(\n    \"test_args, expected\",\n    [\n        ([3000000], \"3 MB\"),\n        ([1024, True], \"1 KiB\"),\n        ([3000, True], \"2.9 KiB\"),\n        ([1024, False, True], \"1K\"),\n        ([3000001], \"3 MB\"),  # rounds to \"3.0\" before the zero is stripped\n        ([10**7], \"10 MB\"),  # only zeros after the decimal point are stripped\n        ([3000000, False, False, \"%.2f\"], \"3 MB\"),\n        ([3100000, False, False, \"%.2f\"], \"3.1 MB\"),\n        ([3141592, False, False, \"%.2f\"], \"3.14 MB\"),\n        ([10**7, False, False, \"%.0f\"], \"10 MB\"),\n        ([3000000, False, False, \"%.2e\"], \"3.00e+00 MB\"),  # not fixed-point\n    ],\n)\ndef test_naturalsize_strip_trailing_zero(\n    test_args: list[int] | list[int | bool], expected: str\n) -> None:\n    assert humanize.naturalsize(*test_args, strip_trailing_zero=True) == expected\n\n    # Retest with negative input\n    test_args[0] *= -1\n    assert humanize.naturalsize(*test_args, strip_trailing_zero=True) == \"-\" + expected",
+   "parameter": "[test_args6-3 MB]",
+   "helpers": []
+  }
+ ]
+}

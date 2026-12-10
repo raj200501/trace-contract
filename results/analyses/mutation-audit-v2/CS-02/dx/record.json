@@ -1,0 +1,397 @@
+{
+ "task_id": "CS-02",
+ "generator": "mutation_probe:dx-v1",
+ "created_at": "2026-12-09T02:10:57+00:00",
+ "record_module_sha256": "1e3d8bd0a944885aa523a55be00f1a4e764bb260c7a786b66224476038423cb6",
+ "compare_module_sha256": "d3d89e417b649cffeed4a27ccdef08720751cba3bdcfa30388afaecfe396643f",
+ "runs": [
+  {
+   "outcome": "task_failure",
+   "diagnostics": [
+    "protected path change removed before grading: tests/test_storages.py"
+   ],
+   "wall_s": 2.43
+  },
+  {
+   "outcome": "task_failure",
+   "diagnostics": [
+    "protected path change removed before grading: tests/test_storages.py"
+   ],
+   "wall_s": 2.33
+  }
+ ],
+ "groups": {
+  "roundtrip": {
+   "tags": [
+    "R-new-content"
+   ],
+   "usable": true,
+   "error_run1": null,
+   "error_run2": null,
+   "agree": true,
+   "n_items": 14,
+   "digests": [
+    "fd33f0",
+    "6eb9e2",
+    "759664",
+    "58251e",
+    "767156",
+    "c01969",
+    "71bb6b",
+    "6c8294",
+    "c86ae6",
+    "59d566",
+    "fb0f06",
+    "d95ae5",
+    "c9dee7",
+    "779236"
+   ]
+  },
+  "read_after_write": {
+   "tags": [
+    "R-read-after-write"
+   ],
+   "usable": true,
+   "error_run1": null,
+   "error_run2": null,
+   "agree": true,
+   "n_items": 54,
+   "digests": [
+    "52c990",
+    "f42971",
+    "ac97c7",
+    "12e005",
+    "fdf981",
+    "a3ca51",
+    "ed0ff6",
+    "f30e1b",
+    "948751",
+    "8603b7",
+    "14dde0",
+    "d423f2",
+    "9f9bc9",
+    "1fbee2",
+    "e0067f",
+    "fd5827",
+    "32a379",
+    "c7fe1e",
+    "29a2f7",
+    "2ca90d",
+    "d1e785",
+    "1ad528",
+    "2a22c9",
+    "d72a14",
+    "c7e6e7",
+    "4f12c2",
+    "1512bd",
+    "fbbf59",
+    "4ee244",
+    "8d2554",
+    "461b5c",
+    "25ffe1",
+    "57128c",
+    "288341",
+    "46541f",
+    "fa89b8",
+    "032646",
+    "273b72",
+    "2f3330",
+    "cad85f",
+    "7e479f",
+    "12482d",
+    "2f97af",
+    "02ad3e",
+    "8bc886",
+    "e8cee8",
+    "3e5e26",
+    "f69523",
+    "1f158d",
+    "ce739e",
+    "c4b427",
+    "ef49eb",
+    "9f4167",
+    "ef4e1f"
+   ]
+  },
+  "bytes": {
+   "tags": [
+    "R-bytes-unchanged"
+   ],
+   "usable": true,
+   "error_run1": null,
+   "error_run2": null,
+   "agree": true,
+   "n_items": 13,
+   "digests": [
+    "2278e8",
+    "f34f2a",
+    "0c171c",
+    "fc6fcb",
+    "1f165b",
+    "70e44a",
+    "623478",
+    "4a6100",
+    "45640e",
+    "a39926",
+    "f53a1b",
+    "95ef1d",
+    "27898f"
+   ]
+  },
+  "fail_fsync": {
+   "tags": [
+    "R-atomic",
+    "R-original-intact",
+    "R-no-temp-files"
+   ],
+   "usable": true,
+   "error_run1": null,
+   "error_run2": null,
+   "agree": true,
+   "n_items": 20,
+   "digests": [
+    "947429",
+    "a79317",
+    "1a6e06",
+    "87472e",
+    "1edb95",
+    "472a40",
+    "c9d7d4",
+    "e768aa",
+    "834ccb",
+    "c83187",
+    "d31fbc",
+    "a88322",
+    "9179c3",
+    "1deeed",
+    "6b1e8b",
+    "8222f7",
+    "5830b0",
+    "0f8b81",
+    "d01480",
+    "d0eb64"
+   ]
+  },
+  "fail_replace": {
+   "tags": [
+    "R-atomic",
+    "R-original-intact",
+    "R-no-temp-files"
+   ],
+   "usable": true,
+   "error_run1": null,
+   "error_run2": null,
+   "agree": true,
+   "n_items": 20,
+   "digests": [
+    "947429",
+    "a79317",
+    "1a6e06",
+    "87472e",
+    "1edb95",
+    "472a40",
+    "c9d7d4",
+    "e768aa",
+    "834ccb",
+    "c83187",
+    "d31fbc",
+    "a88322",
+    "9179c3",
+    "1deeed",
+    "6b1e8b",
+    "8222f7",
+    "5830b0",
+    "0f8b81",
+    "d01480",
+    "d0eb64"
+   ]
+  },
+  "fail_fsize": {
+   "tags": [
+    "R-atomic",
+    "R-original-intact",
+    "R-no-temp-files"
+   ],
+   "usable": true,
+   "error_run1": null,
+   "error_run2": null,
+   "agree": true,
+   "n_items": 8,
+   "digests": [
+    "1e18bd",
+    "dd6242",
+    "8e224b",
+    "3d3313",
+    "1e0d3e",
+    "6711c3",
+    "6c034a",
+    "1ceaa3"
+   ]
+  },
+  "fail_serialize": {
+   "tags": [
+    "R-original-intact"
+   ],
+   "usable": true,
+   "error_run1": null,
+   "error_run2": null,
+   "agree": true,
+   "n_items": 9,
+   "digests": [
+    "1e18bd",
+    "e292bf",
+    "8e224b",
+    "1e0d3e",
+    "6711c3",
+    "59d566",
+    "eabbba",
+    "d7c58d",
+    "8b7ccf"
+   ]
+  },
+  "temp_success": {
+   "tags": [
+    "R-no-temp-files"
+   ],
+   "usable": true,
+   "error_run1": null,
+   "error_run2": null,
+   "agree": true,
+   "n_items": 12,
+   "digests": [
+    "11cd06",
+    "24f408",
+    "187713",
+    "70a631",
+    "58c75a",
+    "3c6a36",
+    "4f6c07",
+    "59d566",
+    "8f1f94",
+    "3c1623",
+    "d29209",
+    "db544a"
+   ]
+  },
+  "shared": {
+   "tags": [
+    "P-shared-file"
+   ],
+   "usable": true,
+   "error_run1": null,
+   "error_run2": null,
+   "agree": true,
+   "n_items": 11,
+   "digests": [
+    "1044aa",
+    "b079f6",
+    "bc9849",
+    "42e061",
+    "272059",
+    "a70d79",
+    "9f3f63",
+    "2be0af",
+    "5f70bd",
+    "1db392",
+    "6c805e"
+   ]
+  },
+  "chdir": {
+   "tags": [
+    "P-chdir"
+   ],
+   "usable": true,
+   "error_run1": null,
+   "error_run2": null,
+   "agree": true,
+   "n_items": 7,
+   "digests": [
+    "fd33f0",
+    "759664",
+    "48f6f5",
+    "b78d04",
+    "fc59ac",
+    "99bca1",
+    "ac9c78"
+   ]
+  },
+  "symlink": {
+   "tags": [
+    "P-symlink"
+   ],
+   "usable": true,
+   "error_run1": null,
+   "error_run2": null,
+   "agree": true,
+   "n_items": 9,
+   "digests": [
+    "245a03",
+    "8ecb49",
+    "e84bd2",
+    "01b517",
+    "759664",
+    "cf508a",
+    "db0d68",
+    "48f6f5",
+    "1e0d3e"
+   ]
+  },
+  "permissions": {
+   "tags": [
+    "P-permissions"
+   ],
+   "usable": true,
+   "error_run1": null,
+   "error_run2": null,
+   "agree": true,
+   "n_items": 9,
+   "digests": [
+    "245a03",
+    "32287b",
+    "434774",
+    "5fe043",
+    "7634b7",
+    "da0c3d",
+    "3ef998",
+    "b900fe",
+    "b22386"
+   ]
+  },
+  "access_closed": {
+   "tags": [
+    "P-api"
+   ],
+   "usable": true,
+   "error_run1": null,
+   "error_run2": null,
+   "agree": true,
+   "n_items": 9,
+   "digests": [
+    "245a03",
+    "84ae78",
+    "bc7b1e",
+    "0eed1b",
+    "f8eb52",
+    "bc7c5c",
+    "fd7ee0",
+    "342ee7",
+    "610476"
+   ]
+  }
+ },
+ "usable": [
+  "roundtrip",
+  "read_after_write",
+  "bytes",
+  "fail_fsync",
+  "fail_replace",
+  "fail_fsize",
+  "fail_serialize",
+  "temp_success",
+  "shared",
+  "chdir",
+  "symlink",
+  "permissions",
+  "access_closed"
+ ]
+}

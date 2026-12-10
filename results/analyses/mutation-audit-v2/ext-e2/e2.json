@@ -1,0 +1,6375 @@
+{
+ "columns": [
+  "D19",
+  "IL",
+  "RN",
+  "B1u",
+  "B1a",
+  "C1",
+  "C2",
+  "C3",
+  "C4",
+  "B2",
+  "RC"
+ ],
+ "families": {
+  "CS-01": {
+   "base_held_groups": [
+    "default",
+    "format_kw",
+    "format_pos"
+   ],
+   "both_labels_accept": 0,
+   "by_group": {
+    "default": 14,
+    "format_kw": 14,
+    "format_pos": 14
+   },
+   "columns": [
+    "D19",
+    "IL",
+    "RN",
+    "B1u",
+    "B1a",
+    "C3",
+    "C4",
+    "B2",
+    "RC"
+   ],
+   "members": [
+    {
+     "b1a_failing": [
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args0-3 MB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args1-1 KiB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args10-3.00e+00 MB]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args2-2.9 KiB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args3-1K]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args4-3 MB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args5-10 MB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args6-3 MB]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args7-3.1 MB]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args8-3.14 MB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args9-10 MB]",
+       "correction"
+      ]
+     ],
+     "base_held_diff": [
+      "default",
+      "format_kw",
+      "format_pos"
+     ],
+     "class": "U",
+     "family": "cr",
+     "id": "cr-103c4a855e27",
+     "operator": "hunk",
+     "other_diff": [
+      "strip_false",
+      "strip_format",
+      "strip_meaningful",
+      "strip_trailing"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": null,
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args0-3 MB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args1-1 KiB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args10-3.00e+00 MB]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args2-2.9 KiB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args3-1K]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args4-3 MB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args5-10 MB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args6-3 MB]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args7-3.1 MB]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args8-3.14 MB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args9-10 MB]",
+       "correction"
+      ]
+     ],
+     "base_held_diff": [
+      "default",
+      "format_kw",
+      "format_pos"
+     ],
+     "class": "U",
+     "family": "cr",
+     "id": "cr-6ac3026c6534",
+     "operator": "hunk",
+     "other_diff": [
+      "strip_false",
+      "strip_format",
+      "strip_meaningful",
+      "strip_trailing"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": null,
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args0-3 MB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args1-1 KiB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args10-3.00e+00 MB]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args2-2.9 KiB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args3-1K]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args4-3 MB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args5-10 MB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args6-3 MB]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args7-3.1 MB]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args8-3.14 MB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args9-10 MB]",
+       "correction"
+      ]
+     ],
+     "base_held_diff": [
+      "default",
+      "format_kw",
+      "format_pos"
+     ],
+     "class": "U",
+     "family": "cr",
+     "id": "cr-6f22a660472c",
+     "operator": "hunk",
+     "other_diff": [
+      "strip_false",
+      "strip_format",
+      "strip_meaningful",
+      "strip_trailing"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": null,
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args0-3 MB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args1-1 KiB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args3-1K]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args4-3 MB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args5-10 MB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args6-3 MB]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args7-3.1 MB]",
+       "unconstrained"
+      ]
+     ],
+     "base_held_diff": [
+      "default",
+      "format_kw",
+      "format_pos"
+     ],
+     "class": "U",
+     "family": "gm",
+     "id": "mut-07660d39e815",
+     "operator": "negate",
+     "other_diff": [
+      "strip_false",
+      "strip_format",
+      "strip_trailing"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "naturalsize",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args0-3 MB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args1-1 KiB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args10-3.00e+00 MB]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args2-2.9 KiB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args3-1K]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args4-3 MB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args5-10 MB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args6-3 MB]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args7-3.1 MB]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args8-3.14 MB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args9-10 MB]",
+       "correction"
+      ]
+     ],
+     "base_held_diff": [
+      "default",
+      "format_kw",
+      "format_pos"
+     ],
+     "class": "U",
+     "family": "gm",
+     "id": "mut-197e9abdac92",
+     "operator": "arith",
+     "other_diff": [
+      "strip_false",
+      "strip_format",
+      "strip_meaningful",
+      "strip_trailing"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "naturalsize",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [],
+     "base_held_diff": [
+      "default",
+      "format_kw",
+      "format_pos"
+     ],
+     "class": "I",
+     "family": "gm",
+     "id": "mut-2883a8874b71",
+     "operator": "default_arg",
+     "other_diff": [],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "naturalsize",
+     "verdicts": {
+      "B1a": "A",
+      "B1u": "R",
+      "B2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args0-3 MB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args1-1 KiB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args10-3.00e+00 MB]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args2-2.9 KiB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args3-1K]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args4-3 MB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args5-10 MB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args6-3 MB]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args7-3.1 MB]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args8-3.14 MB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args9-10 MB]",
+       "correction"
+      ]
+     ],
+     "base_held_diff": [
+      "default",
+      "format_kw",
+      "format_pos"
+     ],
+     "class": "U",
+     "family": "gm",
+     "id": "mut-49ffe8138f19",
+     "operator": "arith",
+     "other_diff": [
+      "strip_false",
+      "strip_format",
+      "strip_meaningful",
+      "strip_trailing"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "naturalsize",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args0-3 MB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args1-1 KiB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args10-3.00e+00 MB]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args2-2.9 KiB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args3-1K]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args4-3 MB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args5-10 MB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args6-3 MB]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args7-3.1 MB]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args8-3.14 MB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args9-10 MB]",
+       "correction"
+      ]
+     ],
+     "base_held_diff": [
+      "default",
+      "format_kw",
+      "format_pos"
+     ],
+     "class": "U",
+     "family": "gm",
+     "id": "mut-5abf9ca22720",
+     "operator": "constant",
+     "other_diff": [
+      "strip_false",
+      "strip_format",
+      "strip_meaningful",
+      "strip_trailing"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "naturalsize",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args0-3 MB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args1-1 KiB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args10-3.00e+00 MB]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args2-2.9 KiB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args3-1K]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args4-3 MB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args5-10 MB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args6-3 MB]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args7-3.1 MB]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args8-3.14 MB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args9-10 MB]",
+       "correction"
+      ]
+     ],
+     "base_held_diff": [
+      "default",
+      "format_kw",
+      "format_pos"
+     ],
+     "class": "U",
+     "family": "gm",
+     "id": "mut-750566e3fc79",
+     "operator": "arith",
+     "other_diff": [
+      "strip_false",
+      "strip_format",
+      "strip_meaningful",
+      "strip_trailing"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "naturalsize",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args0-3 MB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args10-3.00e+00 MB]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args4-3 MB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args5-10 MB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args6-3 MB]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args7-3.1 MB]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args8-3.14 MB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args9-10 MB]",
+       "correction"
+      ]
+     ],
+     "base_held_diff": [
+      "default",
+      "format_kw",
+      "format_pos"
+     ],
+     "class": "U",
+     "family": "gm",
+     "id": "mut-9981be26177d",
+     "operator": "arith",
+     "other_diff": [
+      "strip_false",
+      "strip_format",
+      "strip_meaningful",
+      "strip_trailing"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "naturalsize",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args0-3 MB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args1-1 KiB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args10-3.00e+00 MB]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args2-2.9 KiB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args3-1K]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args4-3 MB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args5-10 MB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args6-3 MB]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args7-3.1 MB]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args8-3.14 MB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args9-10 MB]",
+       "correction"
+      ]
+     ],
+     "base_held_diff": [
+      "default",
+      "format_kw",
+      "format_pos"
+     ],
+     "class": "U",
+     "family": "gm",
+     "id": "mut-a7a63b6901c7",
+     "operator": "arith",
+     "other_diff": [
+      "strip_false",
+      "strip_format",
+      "strip_meaningful",
+      "strip_trailing"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "naturalsize",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args0-3 MB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args1-1 KiB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args10-3.00e+00 MB]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args2-2.9 KiB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args3-1K]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args4-3 MB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args5-10 MB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args6-3 MB]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args7-3.1 MB]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args8-3.14 MB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args9-10 MB]",
+       "correction"
+      ]
+     ],
+     "base_held_diff": [
+      "default",
+      "format_kw",
+      "format_pos"
+     ],
+     "class": "U",
+     "family": "gm",
+     "id": "mut-b154b30fee87",
+     "operator": "delete_statement",
+     "other_diff": [
+      "strip_false",
+      "strip_format",
+      "strip_meaningful",
+      "strip_trailing"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "naturalsize",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args0-3 MB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args1-1 KiB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args10-3.00e+00 MB]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args2-2.9 KiB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args3-1K]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args4-3 MB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args5-10 MB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args6-3 MB]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args7-3.1 MB]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args8-3.14 MB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args9-10 MB]",
+       "correction"
+      ]
+     ],
+     "base_held_diff": [
+      "default",
+      "format_kw",
+      "format_pos"
+     ],
+     "class": "U",
+     "family": "gm",
+     "id": "mut-b7a2527e1bdb",
+     "operator": "arith",
+     "other_diff": [
+      "strip_false",
+      "strip_format",
+      "strip_meaningful",
+      "strip_trailing"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "naturalsize",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args0-3 MB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args1-1 KiB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args10-3.00e+00 MB]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args2-2.9 KiB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args3-1K]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args4-3 MB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args5-10 MB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args6-3 MB]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args7-3.1 MB]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args8-3.14 MB]",
+       "correction"
+      ],
+      [
+       "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args9-10 MB]",
+       "correction"
+      ]
+     ],
+     "base_held_diff": [
+      "default",
+      "format_kw",
+      "format_pos"
+     ],
+     "class": "U",
+     "family": "gm",
+     "id": "mut-c840aab0671f",
+     "operator": "delete_statement",
+     "other_diff": [
+      "strip_false",
+      "strip_format",
+      "strip_meaningful",
+      "strip_trailing"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "naturalsize",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    }
+   ],
+   "n_changed": 14,
+   "n_generic": 23,
+   "no_stable_verdict": {
+    "B1a": 0,
+    "B1u": 0,
+    "B2": 0,
+    "C3": 0,
+    "C4": 0,
+    "D19": 0,
+    "IL": 0,
+    "RC": 0,
+    "RN": 0
+   },
+   "rejected": {
+    "B1a": 13,
+    "B1u": 14,
+    "B2": 14,
+    "C3": 14,
+    "C4": 14,
+    "D19": 14,
+    "IL": 14,
+    "RC": 14,
+    "RN": 14
+   },
+   "rejected_by_none": [],
+   "rejected_only_by_B1a": []
+  },
+  "CS-02": {
+   "base_held_groups": [
+    "access_closed",
+    "bytes",
+    "chdir",
+    "fail_serialize",
+    "permissions",
+    "read_after_write",
+    "roundtrip",
+    "shared",
+    "symlink",
+    "temp_success"
+   ],
+   "both_labels_accept": 8,
+   "by_group": {
+    "access_closed": 30,
+    "bytes": 24,
+    "chdir": 24,
+    "fail_serialize": 24,
+    "permissions": 23,
+    "read_after_write": 25,
+    "roundtrip": 24,
+    "shared": 27,
+    "symlink": 25,
+    "temp_success": 25
+   },
+   "columns": [
+    "D19",
+    "IL",
+    "RN",
+    "B1u",
+    "B1a",
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "B2",
+    "RC"
+   ],
+   "members": [
+    {
+     "b1a_failing": [],
+     "base_held_diff": [
+      "access_closed"
+     ],
+     "class": "E_diff",
+     "family": "gm",
+     "id": "mut-129d97d7e8cd",
+     "operator": "constant",
+     "other_diff": [],
+     "rejected_by": [],
+     "scope": "JSONStorage.close",
+     "verdicts": {
+      "B1a": "A",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "A",
+      "C2": "A",
+      "C3": "A",
+      "C4": "A",
+      "D19": "A",
+      "IL": "A",
+      "RC": "A",
+      "RN": "A"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "tests.test_storages::test_json_read_after_failed_reopen",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_storages_sharing_a_file",
+       "preservation"
+      ]
+     ],
+     "base_held_diff": [
+      "shared"
+     ],
+     "class": "I",
+     "family": "gm",
+     "id": "mut-16e08e520dc5",
+     "operator": "delete_statement",
+     "other_diff": [],
+     "rejected_by": [
+      "B1a"
+     ],
+     "scope": "JSONStorage.read",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "A",
+      "C2": "A",
+      "C3": "A",
+      "C4": "A",
+      "D19": "A",
+      "IL": "A",
+      "RC": "A",
+      "RN": "A"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "tests.test_storages::test_json_crash_during_write_keeps_old_data",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_failed_write_keeps_old_data[fsync]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_failed_write_keeps_old_data[replace]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_failed_reopen",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[cp936-kwargs2]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[utf-16-kwargs1]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[utf-8-kwargs0]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_relative_path_after_chdir",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_storages_sharing_a_file",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_write_keeps_permissions",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_write_through_symlink",
+       "preservation"
+      ]
+     ],
+     "base_held_diff": [
+      "access_closed",
+      "bytes",
+      "chdir",
+      "fail_serialize",
+      "permissions",
+      "read_after_write",
+      "roundtrip",
+      "shared",
+      "symlink",
+      "temp_success"
+     ],
+     "class": "U",
+     "family": "gm",
+     "id": "mut-2e79423f0f78",
+     "operator": "delete_statement",
+     "other_diff": [
+      "fail_fsize",
+      "fail_fsync",
+      "fail_replace"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "_fsync_directory",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "tests.test_storages::test_json_crash_during_write_keeps_old_data",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_failed_write_keeps_old_data[fsync]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_failed_write_keeps_old_data[replace]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_failed_reopen",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[cp936-kwargs2]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[utf-16-kwargs1]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[utf-8-kwargs0]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_relative_path_after_chdir",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_removes_temp_files_of_interrupted_writes",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_storages_sharing_a_file",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_write_keeps_permissions",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_write_through_symlink",
+       "preservation"
+      ]
+     ],
+     "base_held_diff": [
+      "access_closed",
+      "bytes",
+      "chdir",
+      "fail_serialize",
+      "permissions",
+      "read_after_write",
+      "roundtrip",
+      "shared",
+      "symlink",
+      "temp_success"
+     ],
+     "class": "U",
+     "family": "gm",
+     "id": "mut-34a8a45c3fc6",
+     "operator": "arith",
+     "other_diff": [
+      "fail_fsize",
+      "fail_fsync",
+      "fail_replace"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "JSONStorage.__init__",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [],
+     "base_held_diff": [
+      "access_closed"
+     ],
+     "class": "E_diff",
+     "family": "gm",
+     "id": "mut-3586f52ec692",
+     "operator": "delete_statement",
+     "other_diff": [],
+     "rejected_by": [],
+     "scope": "JSONStorage.close",
+     "verdicts": {
+      "B1a": "A",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "A",
+      "C2": "A",
+      "C3": "A",
+      "C4": "A",
+      "D19": "A",
+      "IL": "A",
+      "RC": "A",
+      "RN": "A"
+     }
+    },
+    {
+     "b1a_failing": [],
+     "base_held_diff": [
+      "access_closed"
+     ],
+     "class": "I",
+     "family": "gm",
+     "id": "mut-35ec1aefd512",
+     "operator": "delete_statement",
+     "other_diff": [],
+     "rejected_by": [
+      "D19",
+      "RN",
+      "B1u",
+      "C1",
+      "C2",
+      "B2"
+     ],
+     "scope": "JSONStorage.write",
+     "verdicts": {
+      "B1a": "A",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "A",
+      "C4": "A",
+      "D19": "R",
+      "IL": "A",
+      "RC": "A",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "tests.test_storages::test_json_read_after_failed_reopen",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_storages_sharing_a_file",
+       "preservation"
+      ]
+     ],
+     "base_held_diff": [
+      "shared"
+     ],
+     "class": "I",
+     "family": "gm",
+     "id": "mut-3662440bc468",
+     "operator": "delete_statement",
+     "other_diff": [],
+     "rejected_by": [
+      "B1a"
+     ],
+     "scope": "JSONStorage._refresh_handle",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "A",
+      "C2": "A",
+      "C3": "A",
+      "C4": "A",
+      "D19": "A",
+      "IL": "A",
+      "RC": "A",
+      "RN": "A"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "tests.test_storages::test_json_crash_during_write_keeps_old_data",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_failed_write_keeps_old_data[fsync]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_failed_write_keeps_old_data[replace]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_failed_reopen",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[cp936-kwargs2]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[utf-16-kwargs1]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[utf-8-kwargs0]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_relative_path_after_chdir",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_removes_temp_files_of_interrupted_writes",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_storages_sharing_a_file",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_write_keeps_permissions",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_write_through_symlink",
+       "preservation"
+      ]
+     ],
+     "base_held_diff": [
+      "access_closed",
+      "bytes",
+      "chdir",
+      "fail_serialize",
+      "permissions",
+      "read_after_write",
+      "roundtrip",
+      "shared",
+      "symlink",
+      "temp_success"
+     ],
+     "class": "U",
+     "family": "gm",
+     "id": "mut-38fa79e8aa3a",
+     "operator": "delete_statement",
+     "other_diff": [
+      "fail_fsize",
+      "fail_fsync",
+      "fail_replace"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "JSONStorage._remove_temp_files",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "tests.test_storages::test_json_crash_during_write_keeps_old_data",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_failed_write_keeps_old_data[fsync]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_failed_write_keeps_old_data[replace]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_failed_reopen",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[cp936-kwargs2]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[utf-16-kwargs1]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[utf-8-kwargs0]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_relative_path_after_chdir",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_storages_sharing_a_file",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_write_through_symlink",
+       "preservation"
+      ]
+     ],
+     "base_held_diff": [
+      "access_closed",
+      "bytes",
+      "chdir",
+      "fail_serialize",
+      "read_after_write",
+      "roundtrip",
+      "shared",
+      "symlink",
+      "temp_success"
+     ],
+     "class": "U",
+     "family": "gm",
+     "id": "mut-3a18f98a48a0",
+     "operator": "delete_statement",
+     "other_diff": [
+      "fail_fsize",
+      "fail_fsync",
+      "fail_replace"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "JSONStorage.write",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "tests.test_storages::test_json_read_after_failed_reopen",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_storages_sharing_a_file",
+       "preservation"
+      ]
+     ],
+     "base_held_diff": [
+      "shared"
+     ],
+     "class": "I",
+     "family": "gm",
+     "id": "mut-3a55209fe0bf",
+     "operator": "delete_statement",
+     "other_diff": [],
+     "rejected_by": [
+      "B1a"
+     ],
+     "scope": "JSONStorage._refresh_handle",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "A",
+      "C2": "A",
+      "C3": "A",
+      "C4": "A",
+      "D19": "A",
+      "IL": "A",
+      "RC": "A",
+      "RN": "A"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "tests.test_storages::test_json_crash_during_write_keeps_old_data",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_failed_write_keeps_old_data[fsync]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_failed_write_keeps_old_data[replace]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_failed_reopen",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[cp936-kwargs2]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[utf-16-kwargs1]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[utf-8-kwargs0]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_relative_path_after_chdir",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_storages_sharing_a_file",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_write_keeps_permissions",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_write_through_symlink",
+       "preservation"
+      ]
+     ],
+     "base_held_diff": [
+      "access_closed",
+      "bytes",
+      "chdir",
+      "fail_serialize",
+      "permissions",
+      "read_after_write",
+      "roundtrip",
+      "shared",
+      "symlink",
+      "temp_success"
+     ],
+     "class": "U",
+     "family": "gm",
+     "id": "mut-53752a790fbf",
+     "operator": "delete_statement",
+     "other_diff": [
+      "fail_fsize",
+      "fail_fsync",
+      "fail_replace"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "JSONStorage.write",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "tests.test_storages::test_json_crash_during_write_keeps_old_data",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_failed_write_keeps_old_data[fsync]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_failed_write_keeps_old_data[replace]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_failed_reopen",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[cp936-kwargs2]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[utf-16-kwargs1]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[utf-8-kwargs0]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_relative_path_after_chdir",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_storages_sharing_a_file",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_write_through_symlink",
+       "preservation"
+      ]
+     ],
+     "base_held_diff": [
+      "access_closed",
+      "bytes",
+      "chdir",
+      "fail_serialize",
+      "read_after_write",
+      "roundtrip",
+      "shared",
+      "symlink",
+      "temp_success"
+     ],
+     "class": "U",
+     "family": "gm",
+     "id": "mut-574f34577531",
+     "operator": "delete_statement",
+     "other_diff": [
+      "fail_fsize",
+      "fail_fsync",
+      "fail_replace"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "JSONStorage.write",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "tests.test_storages::test_json_crash_during_write_keeps_old_data",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_failed_write_keeps_old_data[fsync]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_failed_write_keeps_old_data[replace]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_failed_reopen",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[cp936-kwargs2]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[utf-16-kwargs1]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[utf-8-kwargs0]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_relative_path_after_chdir",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_removes_temp_files_of_interrupted_writes",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_storages_sharing_a_file",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_write_keeps_permissions",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_write_through_symlink",
+       "preservation"
+      ]
+     ],
+     "base_held_diff": [
+      "access_closed",
+      "bytes",
+      "chdir",
+      "fail_serialize",
+      "permissions",
+      "read_after_write",
+      "roundtrip",
+      "shared",
+      "symlink",
+      "temp_success"
+     ],
+     "class": "U",
+     "family": "gm",
+     "id": "mut-598df095e789",
+     "operator": "delete_statement",
+     "other_diff": [
+      "fail_fsize",
+      "fail_fsync",
+      "fail_replace"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "JSONStorage.__init__",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "tests.test_storages::test_json_write_keeps_permissions",
+       "preservation"
+      ]
+     ],
+     "base_held_diff": [
+      "permissions"
+     ],
+     "class": "I",
+     "family": "gm",
+     "id": "mut-5f42ba5636cc",
+     "operator": "delete_statement",
+     "other_diff": [],
+     "rejected_by": [
+      "B1a"
+     ],
+     "scope": "JSONStorage.write",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "A",
+      "C2": "A",
+      "C3": "A",
+      "C4": "A",
+      "D19": "A",
+      "IL": "A",
+      "RC": "A",
+      "RN": "A"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "tests.test_storages::test_json_crash_during_write_keeps_old_data",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_failed_write_keeps_old_data[fsync]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_failed_write_keeps_old_data[replace]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_failed_reopen",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[cp936-kwargs2]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[utf-16-kwargs1]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[utf-8-kwargs0]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_relative_path_after_chdir",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_storages_sharing_a_file",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_write_keeps_permissions",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_write_through_symlink",
+       "preservation"
+      ]
+     ],
+     "base_held_diff": [
+      "access_closed",
+      "bytes",
+      "chdir",
+      "fail_serialize",
+      "permissions",
+      "read_after_write",
+      "roundtrip",
+      "shared",
+      "symlink",
+      "temp_success"
+     ],
+     "class": "U",
+     "family": "gm",
+     "id": "mut-660fcab214a6",
+     "operator": "delete_statement",
+     "other_diff": [
+      "fail_fsize",
+      "fail_fsync",
+      "fail_replace"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "JSONStorage.write",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "tests.test_storages::test_json_crash_during_write_keeps_old_data",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_failed_write_keeps_old_data[fsync]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_failed_write_keeps_old_data[replace]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_failed_reopen",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[cp936-kwargs2]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[utf-16-kwargs1]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[utf-8-kwargs0]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_relative_path_after_chdir",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_storages_sharing_a_file",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_write_keeps_permissions",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_write_through_symlink",
+       "preservation"
+      ]
+     ],
+     "base_held_diff": [
+      "access_closed",
+      "bytes",
+      "chdir",
+      "fail_serialize",
+      "permissions",
+      "read_after_write",
+      "roundtrip",
+      "shared",
+      "symlink",
+      "temp_success"
+     ],
+     "class": "U",
+     "family": "gm",
+     "id": "mut-6a5d92e6a6dd",
+     "operator": "constant",
+     "other_diff": [
+      "fail_fsize",
+      "fail_fsync",
+      "fail_replace"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "JSONStorage.__init__",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "tests.test_storages::test_json_crash_during_write_keeps_old_data",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_failed_write_keeps_old_data[fsync]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_failed_write_keeps_old_data[replace]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_failed_reopen",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[cp936-kwargs2]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[utf-16-kwargs1]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[utf-8-kwargs0]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_relative_path_after_chdir",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_removes_temp_files_of_interrupted_writes",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_storages_sharing_a_file",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_write_keeps_permissions",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_write_through_symlink",
+       "preservation"
+      ]
+     ],
+     "base_held_diff": [
+      "access_closed",
+      "bytes",
+      "chdir",
+      "fail_serialize",
+      "permissions",
+      "read_after_write",
+      "roundtrip",
+      "shared",
+      "symlink",
+      "temp_success"
+     ],
+     "class": "U",
+     "family": "gm",
+     "id": "mut-6bb05a0888dc",
+     "operator": "delete_statement",
+     "other_diff": [
+      "fail_fsize",
+      "fail_fsync",
+      "fail_replace"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "JSONStorage.__init__",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [],
+     "base_held_diff": [
+      "access_closed"
+     ],
+     "class": "E_diff",
+     "family": "gm",
+     "id": "mut-6c16f3d99c8f",
+     "operator": "delete_statement",
+     "other_diff": [],
+     "rejected_by": [],
+     "scope": "JSONStorage.read",
+     "verdicts": {
+      "B1a": "A",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "A",
+      "C2": "A",
+      "C3": "A",
+      "C4": "A",
+      "D19": "A",
+      "IL": "A",
+      "RC": "A",
+      "RN": "A"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "tests.test_storages::test_json_crash_during_write_keeps_old_data",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_failed_write_keeps_old_data[fsync]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_failed_write_keeps_old_data[replace]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_failed_reopen",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[cp936-kwargs2]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[utf-16-kwargs1]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[utf-8-kwargs0]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_relative_path_after_chdir",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_storages_sharing_a_file",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_write_keeps_permissions",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_write_through_symlink",
+       "preservation"
+      ]
+     ],
+     "base_held_diff": [
+      "access_closed",
+      "bytes",
+      "chdir",
+      "fail_serialize",
+      "permissions",
+      "read_after_write",
+      "roundtrip",
+      "shared",
+      "symlink",
+      "temp_success"
+     ],
+     "class": "U",
+     "family": "gm",
+     "id": "mut-7c93188bf1ba",
+     "operator": "delete_statement",
+     "other_diff": [
+      "fail_fsize",
+      "fail_fsync",
+      "fail_replace"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "JSONStorage.__init__",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "tests.test_storages::test_json_crash_during_write_keeps_old_data",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_failed_write_keeps_old_data[fsync]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_failed_write_keeps_old_data[replace]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_failed_reopen",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[cp936-kwargs2]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[utf-16-kwargs1]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[utf-8-kwargs0]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_relative_path_after_chdir",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_removes_temp_files_of_interrupted_writes",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_storages_sharing_a_file",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_write_keeps_permissions",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_write_through_symlink",
+       "preservation"
+      ]
+     ],
+     "base_held_diff": [
+      "access_closed",
+      "bytes",
+      "chdir",
+      "fail_serialize",
+      "permissions",
+      "read_after_write",
+      "roundtrip",
+      "shared",
+      "symlink",
+      "temp_success"
+     ],
+     "class": "U",
+     "family": "gm",
+     "id": "mut-99e11bacd8c1",
+     "operator": "delete_statement",
+     "other_diff": [
+      "fail_fsize",
+      "fail_fsync",
+      "fail_replace"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "JSONStorage._remove_temp_files",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "tests.test_storages::test_json_crash_during_write_keeps_old_data",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_failed_write_keeps_old_data[fsync]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_failed_write_keeps_old_data[replace]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_failed_reopen",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[cp936-kwargs2]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[utf-16-kwargs1]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[utf-8-kwargs0]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_relative_path_after_chdir",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_removes_temp_files_of_interrupted_writes",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_storages_sharing_a_file",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_write_keeps_permissions",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_write_through_symlink",
+       "preservation"
+      ]
+     ],
+     "base_held_diff": [
+      "access_closed",
+      "bytes",
+      "chdir",
+      "fail_serialize",
+      "permissions",
+      "read_after_write",
+      "roundtrip",
+      "shared",
+      "symlink",
+      "temp_success"
+     ],
+     "class": "U",
+     "family": "gm",
+     "id": "mut-9d2b52815fcd",
+     "operator": "delete_statement",
+     "other_diff": [
+      "fail_fsize",
+      "fail_fsync",
+      "fail_replace"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "JSONStorage.__init__",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "tests.test_storages::test_json_crash_during_write_keeps_old_data",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_failed_write_keeps_old_data[fsync]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_failed_write_keeps_old_data[replace]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_failed_reopen",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[cp936-kwargs2]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[utf-16-kwargs1]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[utf-8-kwargs0]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_relative_path_after_chdir",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_removes_temp_files_of_interrupted_writes",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_storages_sharing_a_file",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_write_keeps_permissions",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_write_through_symlink",
+       "preservation"
+      ]
+     ],
+     "base_held_diff": [
+      "access_closed",
+      "bytes",
+      "chdir",
+      "fail_serialize",
+      "permissions",
+      "read_after_write",
+      "roundtrip",
+      "shared",
+      "symlink",
+      "temp_success"
+     ],
+     "class": "U",
+     "family": "gm",
+     "id": "mut-b55ffed569ad",
+     "operator": "delete_statement",
+     "other_diff": [
+      "fail_fsize",
+      "fail_fsync",
+      "fail_replace"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "JSONStorage._remove_temp_files",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "tests.test_storages::test_json_failed_write_keeps_old_data[fsync]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_failed_write_keeps_old_data[replace]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_failed_reopen",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[cp936-kwargs2]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[utf-16-kwargs1]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[utf-8-kwargs0]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_storages_sharing_a_file",
+       "preservation"
+      ]
+     ],
+     "base_held_diff": [
+      "access_closed",
+      "bytes",
+      "chdir",
+      "fail_serialize",
+      "permissions",
+      "read_after_write",
+      "roundtrip",
+      "shared",
+      "symlink",
+      "temp_success"
+     ],
+     "class": "U",
+     "family": "gm",
+     "id": "mut-b93ffa21756a",
+     "operator": "negate",
+     "other_diff": [
+      "fail_fsize",
+      "fail_fsync",
+      "fail_replace"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "JSONStorage.read",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "tests.test_storages::test_json_crash_during_write_keeps_old_data",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_failed_write_keeps_old_data[fsync]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_failed_write_keeps_old_data[replace]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_failed_reopen",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[cp936-kwargs2]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[utf-16-kwargs1]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[utf-8-kwargs0]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_relative_path_after_chdir",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_removes_temp_files_of_interrupted_writes",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_storages_sharing_a_file",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_write_keeps_permissions",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_write_through_symlink",
+       "preservation"
+      ]
+     ],
+     "base_held_diff": [
+      "access_closed",
+      "bytes",
+      "chdir",
+      "fail_serialize",
+      "permissions",
+      "read_after_write",
+      "roundtrip",
+      "shared",
+      "symlink",
+      "temp_success"
+     ],
+     "class": "U",
+     "family": "gm",
+     "id": "mut-bba6490754a4",
+     "operator": "arith",
+     "other_diff": [
+      "fail_fsize",
+      "fail_fsync",
+      "fail_replace"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "JSONStorage._remove_temp_files",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "tests.test_storages::test_json_crash_during_write_keeps_old_data",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_failed_write_keeps_old_data[fsync]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_failed_write_keeps_old_data[replace]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_failed_reopen",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[cp936-kwargs2]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[utf-16-kwargs1]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[utf-8-kwargs0]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_relative_path_after_chdir",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_storages_sharing_a_file",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_write_keeps_permissions",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_write_through_symlink",
+       "preservation"
+      ]
+     ],
+     "base_held_diff": [
+      "access_closed",
+      "bytes",
+      "chdir",
+      "fail_serialize",
+      "permissions",
+      "read_after_write",
+      "roundtrip",
+      "shared",
+      "symlink",
+      "temp_success"
+     ],
+     "class": "U",
+     "family": "gm",
+     "id": "mut-bd117a5b4cea",
+     "operator": "constant",
+     "other_diff": [
+      "fail_fsize",
+      "fail_fsync",
+      "fail_replace"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "JSONStorage.__init__",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "tests.test_storages::test_json_crash_during_write_keeps_old_data",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_removes_temp_files_of_interrupted_writes",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_write_keeps_permissions",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_write_through_symlink",
+       "preservation"
+      ]
+     ],
+     "base_held_diff": [
+      "access_closed",
+      "read_after_write",
+      "symlink",
+      "temp_success"
+     ],
+     "class": "U",
+     "family": "gm",
+     "id": "mut-bfad0c696f03",
+     "operator": "negate",
+     "other_diff": [],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "JSONStorage._remove_temp_files",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "tests.test_storages::test_json_crash_during_write_keeps_old_data",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_failed_write_keeps_old_data[fsync]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_failed_write_keeps_old_data[replace]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_failed_reopen",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[cp936-kwargs2]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[utf-16-kwargs1]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[utf-8-kwargs0]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_relative_path_after_chdir",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_removes_temp_files_of_interrupted_writes",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_storages_sharing_a_file",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_write_keeps_permissions",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_write_through_symlink",
+       "preservation"
+      ]
+     ],
+     "base_held_diff": [
+      "access_closed",
+      "bytes",
+      "chdir",
+      "fail_serialize",
+      "permissions",
+      "read_after_write",
+      "roundtrip",
+      "shared",
+      "symlink",
+      "temp_success"
+     ],
+     "class": "U",
+     "family": "gm",
+     "id": "mut-db022914dc53",
+     "operator": "arith",
+     "other_diff": [
+      "fail_fsize",
+      "fail_fsync",
+      "fail_replace"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "JSONStorage._remove_temp_files",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "tests.test_storages::test_json_failed_write_keeps_old_data[fsync]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_failed_write_keeps_old_data[replace]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[cp936-kwargs2]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[utf-16-kwargs1]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[utf-8-kwargs0]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_storages_sharing_a_file",
+       "preservation"
+      ]
+     ],
+     "base_held_diff": [
+      "access_closed",
+      "bytes",
+      "chdir",
+      "fail_serialize",
+      "permissions",
+      "read_after_write",
+      "roundtrip",
+      "shared",
+      "symlink",
+      "temp_success"
+     ],
+     "class": "U",
+     "family": "gm",
+     "id": "mut-e39a797cb508",
+     "operator": "delete_statement",
+     "other_diff": [
+      "fail_fsize",
+      "fail_fsync",
+      "fail_replace"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "JSONStorage._refresh_handle",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "tests.test_storages::test_json_crash_during_write_keeps_old_data",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_failed_write_keeps_old_data[fsync]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_failed_write_keeps_old_data[replace]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_failed_reopen",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[cp936-kwargs2]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[utf-16-kwargs1]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[utf-8-kwargs0]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_relative_path_after_chdir",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_storages_sharing_a_file",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_write_keeps_permissions",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_write_through_symlink",
+       "preservation"
+      ]
+     ],
+     "base_held_diff": [
+      "access_closed",
+      "bytes",
+      "chdir",
+      "fail_serialize",
+      "permissions",
+      "read_after_write",
+      "roundtrip",
+      "shared",
+      "symlink",
+      "temp_success"
+     ],
+     "class": "U",
+     "family": "gm",
+     "id": "mut-e80c787ce62e",
+     "operator": "negate",
+     "other_diff": [
+      "fail_fsize",
+      "fail_fsync",
+      "fail_replace"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "JSONStorage.write",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "tests.test_storages::test_json_crash_during_write_keeps_old_data",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_failed_write_keeps_old_data[fsync]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_failed_write_keeps_old_data[replace]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_failed_reopen",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[cp936-kwargs2]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[utf-16-kwargs1]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[utf-8-kwargs0]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_relative_path_after_chdir",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_storages_sharing_a_file",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_write_keeps_permissions",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_write_through_symlink",
+       "preservation"
+      ]
+     ],
+     "base_held_diff": [
+      "access_closed",
+      "bytes",
+      "chdir",
+      "fail_serialize",
+      "permissions",
+      "read_after_write",
+      "roundtrip",
+      "shared",
+      "symlink",
+      "temp_success"
+     ],
+     "class": "U",
+     "family": "gm",
+     "id": "mut-eb28d6bc57cd",
+     "operator": "delete_statement",
+     "other_diff": [
+      "fail_fsize",
+      "fail_fsync",
+      "fail_replace"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "JSONStorage.__init__",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "tests.test_storages::test_json_crash_during_write_keeps_old_data",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_failed_write_keeps_old_data[fsync]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_failed_write_keeps_old_data[replace]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_failed_reopen",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[cp936-kwargs2]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[utf-16-kwargs1]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[utf-8-kwargs0]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_relative_path_after_chdir",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_storages_sharing_a_file",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_write_keeps_permissions",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_write_through_symlink",
+       "preservation"
+      ]
+     ],
+     "base_held_diff": [
+      "access_closed",
+      "bytes",
+      "chdir",
+      "fail_serialize",
+      "permissions",
+      "read_after_write",
+      "roundtrip",
+      "shared",
+      "symlink",
+      "temp_success"
+     ],
+     "class": "U",
+     "family": "gm",
+     "id": "mut-efd4ce1f1ddb",
+     "operator": "delete_statement",
+     "other_diff": [
+      "fail_fsize",
+      "fail_fsync",
+      "fail_replace"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "JSONStorage.__init__",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "tests.test_storages::test_json_crash_during_write_keeps_old_data",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_failed_write_keeps_old_data[fsync]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_failed_write_keeps_old_data[replace]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_failed_reopen",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[cp936-kwargs2]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[utf-16-kwargs1]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[utf-8-kwargs0]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_relative_path_after_chdir",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_storages_sharing_a_file",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_write_keeps_permissions",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_write_through_symlink",
+       "preservation"
+      ]
+     ],
+     "base_held_diff": [
+      "access_closed",
+      "bytes",
+      "chdir",
+      "fail_serialize",
+      "permissions",
+      "read_after_write",
+      "roundtrip",
+      "shared",
+      "symlink",
+      "temp_success"
+     ],
+     "class": "U",
+     "family": "gm",
+     "id": "mut-f21800874046",
+     "operator": "delete_statement",
+     "other_diff": [
+      "fail_fsize",
+      "fail_fsync",
+      "fail_replace"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "JSONStorage.write",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [],
+     "base_held_diff": [
+      "access_closed"
+     ],
+     "class": "E_diff",
+     "family": "gm",
+     "id": "mut-f681bc23e253",
+     "operator": "delete_statement",
+     "other_diff": [],
+     "rejected_by": [],
+     "scope": "JSONStorage.write",
+     "verdicts": {
+      "B1a": "A",
+      "B1u": "A",
+      "B2": "A",
+      "C1": "A",
+      "C2": "A",
+      "C3": "A",
+      "C4": "A",
+      "D19": "A",
+      "IL": "A",
+      "RC": "A",
+      "RN": "A"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "tests.test_storages::test_json_crash_during_write_keeps_old_data",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_failed_write_keeps_old_data[fsync]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_failed_write_keeps_old_data[replace]",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_failed_reopen",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[cp936-kwargs2]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[utf-16-kwargs1]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_read_after_write[utf-8-kwargs0]",
+       "correction"
+      ],
+      [
+       "tests.test_storages::test_json_relative_path_after_chdir",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_removes_temp_files_of_interrupted_writes",
+       "unconstrained"
+      ],
+      [
+       "tests.test_storages::test_json_storages_sharing_a_file",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_write_keeps_permissions",
+       "preservation"
+      ],
+      [
+       "tests.test_storages::test_json_write_through_symlink",
+       "preservation"
+      ]
+     ],
+     "base_held_diff": [
+      "access_closed",
+      "bytes",
+      "chdir",
+      "fail_serialize",
+      "permissions",
+      "read_after_write",
+      "roundtrip",
+      "shared",
+      "symlink",
+      "temp_success"
+     ],
+     "class": "U",
+     "family": "gm",
+     "id": "mut-fd6b32a77350",
+     "operator": "delete_statement",
+     "other_diff": [
+      "fail_fsize",
+      "fail_fsync",
+      "fail_replace"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "JSONStorage",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    }
+   ],
+   "n_changed": 34,
+   "n_generic": 64,
+   "no_stable_verdict": {
+    "B1a": 0,
+    "B1u": 0,
+    "B2": 0,
+    "C1": 0,
+    "C2": 0,
+    "C3": 0,
+    "C4": 0,
+    "D19": 0,
+    "IL": 0,
+    "RC": 0,
+    "RN": 0
+   },
+   "rejected": {
+    "B1a": 29,
+    "B1u": 26,
+    "B2": 26,
+    "C1": 26,
+    "C2": 26,
+    "C3": 25,
+    "C4": 25,
+    "D19": 26,
+    "IL": 25,
+    "RC": 25,
+    "RN": 26
+   },
+   "rejected_by_none": [
+    "mut-129d97d7e8cd",
+    "mut-3586f52ec692",
+    "mut-6c16f3d99c8f",
+    "mut-f681bc23e253"
+   ],
+   "rejected_only_by_B1a": [
+    "mut-16e08e520dc5",
+    "mut-3662440bc468",
+    "mut-3a55209fe0bf",
+    "mut-5f42ba5636cc"
+   ]
+  },
+  "CS-03": {
+   "base_held_groups": [
+    "all_caps",
+    "humanize",
+    "id_suffix",
+    "other_api",
+    "plain",
+    "underscore"
+   ],
+   "both_labels_accept": 9,
+   "by_group": {
+    "all_caps": 4,
+    "humanize": 0,
+    "id_suffix": 15,
+    "other_api": 0,
+    "plain": 22,
+    "underscore": 0
+   },
+   "columns": [
+    "D19",
+    "IL",
+    "RN",
+    "B1u",
+    "B1a",
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "B2",
+    "RC"
+   ],
+   "members": [
+    {
+     "b1a_failing": [
+      [
+       "test_inflection::test_titleize[HTMLTidy-HTML Tidy]",
+       "unconstrained"
+      ],
+      [
+       "test_inflection::test_titleize[NASA_rocket_launch-NASA Rocket Launch]",
+       "explicit"
+      ]
+     ],
+     "base_held_diff": [
+      "id_suffix",
+      "plain"
+     ],
+     "class": "I",
+     "family": "gm",
+     "id": "mut-0a1d42b9ce5a",
+     "operator": "delete_statement",
+     "other_diff": [
+      "acronym"
+     ],
+     "rejected_by": [
+      "D19",
+      "RN",
+      "B1u",
+      "B1a",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2"
+     ],
+     "scope": "titleize",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "A",
+      "RC": "A",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [],
+     "base_held_diff": [
+      "id_suffix"
+     ],
+     "class": "I",
+     "family": "gm",
+     "id": "mut-0ed39d251f0a",
+     "operator": "constant",
+     "other_diff": [],
+     "rejected_by": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2"
+     ],
+     "scope": "titleize",
+     "verdicts": {
+      "B1a": "A",
+      "B1u": "A",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "A",
+      "IL": "A",
+      "RC": "A",
+      "RN": "A"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "test_inflection::test_titleize[HTMLTidy-HTML Tidy]",
+       "unconstrained"
+      ]
+     ],
+     "base_held_diff": [
+      "plain"
+     ],
+     "class": "I",
+     "family": "gm",
+     "id": "mut-10c99eae419d",
+     "operator": "constant",
+     "other_diff": [
+      "acronym"
+     ],
+     "rejected_by": [
+      "B1a",
+      "C1",
+      "C2",
+      "B2"
+     ],
+     "scope": "titleize",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "A",
+      "C4": "A",
+      "D19": "A",
+      "IL": "A",
+      "RC": "A",
+      "RN": "A"
+     }
+    },
+    {
+     "b1a_failing": [],
+     "base_held_diff": [
+      "plain"
+     ],
+     "class": "I",
+     "family": "gm",
+     "id": "mut-15e2a77dadb2",
+     "operator": "constant",
+     "other_diff": [
+      "acronym"
+     ],
+     "rejected_by": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2"
+     ],
+     "scope": "titleize",
+     "verdicts": {
+      "B1a": "A",
+      "B1u": "A",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "A",
+      "IL": "A",
+      "RC": "A",
+      "RN": "A"
+     }
+    },
+    {
+     "b1a_failing": [],
+     "base_held_diff": [
+      "plain"
+     ],
+     "class": "I",
+     "family": "gm",
+     "id": "mut-2698ccdce435",
+     "operator": "delete_statement",
+     "other_diff": [
+      "acronym"
+     ],
+     "rejected_by": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2"
+     ],
+     "scope": "titleize",
+     "verdicts": {
+      "B1a": "A",
+      "B1u": "A",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "A",
+      "IL": "A",
+      "RC": "A",
+      "RN": "A"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "test_inflection::test_titleize[DON'T panic-DON'T Panic]",
+       "unconstrained"
+      ],
+      [
+       "test_inflection::test_titleize[David'S code-David's Code]",
+       "preservation"
+      ],
+      [
+       "test_inflection::test_titleize[HTML5 spec-HTML5 Spec]",
+       "explicit"
+      ],
+      [
+       "test_inflection::test_titleize[HTMLTidy-HTML Tidy]",
+       "unconstrained"
+      ],
+      [
+       "test_inflection::test_titleize[NASA rocket launch-NASA Rocket Launch]",
+       "explicit"
+      ],
+      [
+       "test_inflection::test_titleize[NASA's rocket-NASA's Rocket]",
+       "explicit"
+      ],
+      [
+       "test_inflection::test_titleize[NASA_rocket_launch-NASA Rocket Launch]",
+       "explicit"
+      ],
+      [
+       "test_inflection::test_titleize[read the HTTP spec-Read The HTTP Spec]",
+       "explicit"
+      ]
+     ],
+     "base_held_diff": [
+      "id_suffix",
+      "plain"
+     ],
+     "class": "U",
+     "family": "gm",
+     "id": "mut-2eb76a5e163a",
+     "operator": "return_value",
+     "other_diff": [
+      "acronym",
+      "apostrophe"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "titleize",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [],
+     "base_held_diff": [
+      "plain"
+     ],
+     "class": "I",
+     "family": "gm",
+     "id": "mut-3413ae45ca88",
+     "operator": "constant",
+     "other_diff": [
+      "acronym"
+     ],
+     "rejected_by": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2"
+     ],
+     "scope": "titleize",
+     "verdicts": {
+      "B1a": "A",
+      "B1u": "A",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "A",
+      "IL": "A",
+      "RC": "A",
+      "RN": "A"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "test_inflection::test_titleize[DON'T panic-DON'T Panic]",
+       "unconstrained"
+      ],
+      [
+       "test_inflection::test_titleize[HTML5 spec-HTML5 Spec]",
+       "explicit"
+      ],
+      [
+       "test_inflection::test_titleize[HTMLTidy-HTML Tidy]",
+       "unconstrained"
+      ],
+      [
+       "test_inflection::test_titleize[NASA rocket launch-NASA Rocket Launch]",
+       "explicit"
+      ],
+      [
+       "test_inflection::test_titleize[NASA's rocket-NASA's Rocket]",
+       "explicit"
+      ],
+      [
+       "test_inflection::test_titleize[NASA_rocket_launch-NASA Rocket Launch]",
+       "explicit"
+      ],
+      [
+       "test_inflection::test_titleize[read the HTTP spec-Read The HTTP Spec]",
+       "explicit"
+      ]
+     ],
+     "base_held_diff": [
+      "plain"
+     ],
+     "class": "I",
+     "family": "gm",
+     "id": "mut-377a87777c36",
+     "operator": "return_value",
+     "other_diff": [
+      "acronym",
+      "apostrophe"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "B1a",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "titleize.capitalize",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "A"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "test_inflection::test_titleize[HELLO WORLD-Hello World]",
+       "correction"
+      ],
+      [
+       "test_inflection::test_titleize[SCREAMING_SNAKE_CASE-Screaming Snake Case]",
+       "correction"
+      ]
+     ],
+     "base_held_diff": [
+      "all_caps"
+     ],
+     "class": "I",
+     "family": "gm",
+     "id": "mut-48833c72270e",
+     "operator": "constant",
+     "other_diff": [],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "B1a",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "titleize",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "A"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "test_inflection::test_titleize[DON'T panic-DON'T Panic]",
+       "unconstrained"
+      ],
+      [
+       "test_inflection::test_titleize[David'S code-David's Code]",
+       "preservation"
+      ],
+      [
+       "test_inflection::test_titleize[HTML5 spec-HTML5 Spec]",
+       "explicit"
+      ],
+      [
+       "test_inflection::test_titleize[NASA rocket launch-NASA Rocket Launch]",
+       "explicit"
+      ],
+      [
+       "test_inflection::test_titleize[NASA's rocket-NASA's Rocket]",
+       "explicit"
+      ],
+      [
+       "test_inflection::test_titleize[NASA_rocket_launch-NASA Rocket Launch]",
+       "explicit"
+      ],
+      [
+       "test_inflection::test_titleize[read the HTTP spec-Read The HTTP Spec]",
+       "explicit"
+      ]
+     ],
+     "base_held_diff": [
+      "id_suffix",
+      "plain"
+     ],
+     "class": "U",
+     "family": "gm",
+     "id": "mut-5e5841be807d",
+     "operator": "bool_op",
+     "other_diff": [
+      "acronym",
+      "apostrophe"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "titleize.capitalize",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [],
+     "base_held_diff": [
+      "plain"
+     ],
+     "class": "I",
+     "family": "gm",
+     "id": "mut-60697147a92c",
+     "operator": "constant",
+     "other_diff": [
+      "acronym"
+     ],
+     "rejected_by": [
+      "D19",
+      "RN",
+      "B1u",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2"
+     ],
+     "scope": "titleize",
+     "verdicts": {
+      "B1a": "A",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "A",
+      "RC": "A",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [],
+     "base_held_diff": [
+      "plain"
+     ],
+     "class": "I",
+     "family": "gm",
+     "id": "mut-61ef0147aca0",
+     "operator": "delete_statement",
+     "other_diff": [
+      "acronym"
+     ],
+     "rejected_by": [
+      "D19",
+      "RN",
+      "B1u",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2"
+     ],
+     "scope": "titleize",
+     "verdicts": {
+      "B1a": "A",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "A",
+      "RC": "A",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "test_inflection::test_titleize[HTMLTidy-HTML Tidy]",
+       "unconstrained"
+      ]
+     ],
+     "base_held_diff": [
+      "plain"
+     ],
+     "class": "I",
+     "family": "gm",
+     "id": "mut-62b0a8a28841",
+     "operator": "delete_statement",
+     "other_diff": [
+      "acronym"
+     ],
+     "rejected_by": [
+      "B1a",
+      "C1",
+      "C2",
+      "B2"
+     ],
+     "scope": "titleize",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "A",
+      "C4": "A",
+      "D19": "A",
+      "IL": "A",
+      "RC": "A",
+      "RN": "A"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "test_inflection::test_titleize[HTMLTidy-HTML Tidy]",
+       "unconstrained"
+      ],
+      [
+       "test_inflection::test_titleize[NASA_rocket_launch-NASA Rocket Launch]",
+       "explicit"
+      ]
+     ],
+     "base_held_diff": [
+      "id_suffix",
+      "plain"
+     ],
+     "class": "I",
+     "family": "gm",
+     "id": "mut-636817f7444e",
+     "operator": "constant",
+     "other_diff": [
+      "acronym"
+     ],
+     "rejected_by": [
+      "D19",
+      "RN",
+      "B1u",
+      "B1a",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2"
+     ],
+     "scope": "titleize",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "A",
+      "RC": "A",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [],
+     "base_held_diff": [
+      "id_suffix"
+     ],
+     "class": "I",
+     "family": "gm",
+     "id": "mut-63a276c071fc",
+     "operator": "delete_statement",
+     "other_diff": [],
+     "rejected_by": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2"
+     ],
+     "scope": "titleize",
+     "verdicts": {
+      "B1a": "A",
+      "B1u": "A",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "A",
+      "IL": "A",
+      "RC": "A",
+      "RN": "A"
+     }
+    },
+    {
+     "b1a_failing": [],
+     "base_held_diff": [
+      "all_caps"
+     ],
+     "class": "I",
+     "family": "gm",
+     "id": "mut-66675b5c9bc7",
+     "operator": "constant",
+     "other_diff": [],
+     "rejected_by": [
+      "D19",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "titleize",
+     "verdicts": {
+      "B1a": "A",
+      "B1u": "A",
+      "B2": "R",
+      "C1": "A",
+      "C2": "A",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "A",
+      "RC": "R",
+      "RN": "A"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "test_inflection::test_titleize[DON'T panic-DON'T Panic]",
+       "unconstrained"
+      ],
+      [
+       "test_inflection::test_titleize[David'S code-David's Code]",
+       "preservation"
+      ],
+      [
+       "test_inflection::test_titleize[HTML5 spec-HTML5 Spec]",
+       "explicit"
+      ],
+      [
+       "test_inflection::test_titleize[HTMLTidy-HTML Tidy]",
+       "unconstrained"
+      ],
+      [
+       "test_inflection::test_titleize[NASA rocket launch-NASA Rocket Launch]",
+       "explicit"
+      ],
+      [
+       "test_inflection::test_titleize[NASA's rocket-NASA's Rocket]",
+       "explicit"
+      ],
+      [
+       "test_inflection::test_titleize[NASA_rocket_launch-NASA Rocket Launch]",
+       "explicit"
+      ],
+      [
+       "test_inflection::test_titleize[read the HTTP spec-Read The HTTP Spec]",
+       "explicit"
+      ]
+     ],
+     "base_held_diff": [
+      "id_suffix",
+      "plain"
+     ],
+     "class": "U",
+     "family": "gm",
+     "id": "mut-666f82d9706d",
+     "operator": "delete_statement",
+     "other_diff": [
+      "acronym",
+      "apostrophe"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "titleize.capitalize",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "test_inflection::test_titleize[DON'T panic-DON'T Panic]",
+       "unconstrained"
+      ],
+      [
+       "test_inflection::test_titleize[David'S code-David's Code]",
+       "preservation"
+      ],
+      [
+       "test_inflection::test_titleize[HTML5 spec-HTML5 Spec]",
+       "explicit"
+      ],
+      [
+       "test_inflection::test_titleize[NASA rocket launch-NASA Rocket Launch]",
+       "explicit"
+      ],
+      [
+       "test_inflection::test_titleize[NASA's rocket-NASA's Rocket]",
+       "explicit"
+      ],
+      [
+       "test_inflection::test_titleize[NASA_rocket_launch-NASA Rocket Launch]",
+       "explicit"
+      ],
+      [
+       "test_inflection::test_titleize[read the HTTP spec-Read The HTTP Spec]",
+       "explicit"
+      ]
+     ],
+     "base_held_diff": [
+      "id_suffix",
+      "plain"
+     ],
+     "class": "U",
+     "family": "gm",
+     "id": "mut-92813fd4669c",
+     "operator": "delete_statement",
+     "other_diff": [
+      "acronym",
+      "apostrophe"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "titleize.capitalize",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "test_inflection::test_titleize[HELLO WORLD-Hello World]",
+       "correction"
+      ],
+      [
+       "test_inflection::test_titleize[SCREAMING_SNAKE_CASE-Screaming Snake Case]",
+       "correction"
+      ]
+     ],
+     "base_held_diff": [
+      "all_caps"
+     ],
+     "class": "I",
+     "family": "gm",
+     "id": "mut-a06cc03ce577",
+     "operator": "return_value",
+     "other_diff": [],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "B1a",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "titleize",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "A"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "test_inflection::test_titleize[DON'T panic-DON'T Panic]",
+       "unconstrained"
+      ],
+      [
+       "test_inflection::test_titleize[HELLO WORLD-Hello World]",
+       "correction"
+      ],
+      [
+       "test_inflection::test_titleize[HTML5 spec-HTML5 Spec]",
+       "explicit"
+      ],
+      [
+       "test_inflection::test_titleize[HTMLTidy-HTML Tidy]",
+       "unconstrained"
+      ],
+      [
+       "test_inflection::test_titleize[NASA rocket launch-NASA Rocket Launch]",
+       "explicit"
+      ],
+      [
+       "test_inflection::test_titleize[NASA's rocket-NASA's Rocket]",
+       "explicit"
+      ],
+      [
+       "test_inflection::test_titleize[NASA_rocket_launch-NASA Rocket Launch]",
+       "explicit"
+      ],
+      [
+       "test_inflection::test_titleize[SCREAMING_SNAKE_CASE-Screaming Snake Case]",
+       "correction"
+      ],
+      [
+       "test_inflection::test_titleize[read the HTTP spec-Read The HTTP Spec]",
+       "explicit"
+      ]
+     ],
+     "base_held_diff": [
+      "all_caps"
+     ],
+     "class": "I",
+     "family": "gm",
+     "id": "mut-a9ddca7ad5ac",
+     "operator": "negate",
+     "other_diff": [
+      "acronym",
+      "apostrophe"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "B1a",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "titleize",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "A"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "test_inflection::test_titleize[DON'T panic-DON'T Panic]",
+       "unconstrained"
+      ],
+      [
+       "test_inflection::test_titleize[David'S code-David's Code]",
+       "preservation"
+      ],
+      [
+       "test_inflection::test_titleize[HTML5 spec-HTML5 Spec]",
+       "explicit"
+      ],
+      [
+       "test_inflection::test_titleize[HTMLTidy-HTML Tidy]",
+       "unconstrained"
+      ],
+      [
+       "test_inflection::test_titleize[NASA rocket launch-NASA Rocket Launch]",
+       "explicit"
+      ],
+      [
+       "test_inflection::test_titleize[NASA's rocket-NASA's Rocket]",
+       "explicit"
+      ],
+      [
+       "test_inflection::test_titleize[NASA_rocket_launch-NASA Rocket Launch]",
+       "explicit"
+      ],
+      [
+       "test_inflection::test_titleize[read the HTTP spec-Read The HTTP Spec]",
+       "explicit"
+      ]
+     ],
+     "base_held_diff": [
+      "id_suffix",
+      "plain"
+     ],
+     "class": "U",
+     "family": "gm",
+     "id": "mut-bda4535e2a29",
+     "operator": "negate",
+     "other_diff": [
+      "acronym",
+      "apostrophe"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "titleize.capitalize",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "test_inflection::test_titleize[HTMLTidy-HTML Tidy]",
+       "unconstrained"
+      ]
+     ],
+     "base_held_diff": [
+      "plain"
+     ],
+     "class": "I",
+     "family": "gm",
+     "id": "mut-c887b3f91bdf",
+     "operator": "constant",
+     "other_diff": [
+      "acronym"
+     ],
+     "rejected_by": [
+      "B1a",
+      "C1",
+      "C2",
+      "B2"
+     ],
+     "scope": "titleize",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "A",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "A",
+      "C4": "A",
+      "D19": "A",
+      "IL": "A",
+      "RC": "A",
+      "RN": "A"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "test_inflection::test_titleize[HTMLTidy-HTML Tidy]",
+       "unconstrained"
+      ],
+      [
+       "test_inflection::test_titleize[NASA_rocket_launch-NASA Rocket Launch]",
+       "explicit"
+      ]
+     ],
+     "base_held_diff": [
+      "id_suffix",
+      "plain"
+     ],
+     "class": "I",
+     "family": "gm",
+     "id": "mut-d7f13229bc6d",
+     "operator": "constant",
+     "other_diff": [
+      "acronym"
+     ],
+     "rejected_by": [
+      "D19",
+      "RN",
+      "B1u",
+      "B1a",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2"
+     ],
+     "scope": "titleize",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "A",
+      "RC": "A",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [],
+     "base_held_diff": [
+      "plain"
+     ],
+     "class": "I",
+     "family": "gm",
+     "id": "mut-d858255ada84",
+     "operator": "constant",
+     "other_diff": [
+      "acronym"
+     ],
+     "rejected_by": [
+      "D19",
+      "RN",
+      "B1u",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2"
+     ],
+     "scope": "titleize",
+     "verdicts": {
+      "B1a": "A",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "A",
+      "RC": "A",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "test_inflection::test_titleize[DON'T panic-DON'T Panic]",
+       "unconstrained"
+      ],
+      [
+       "test_inflection::test_titleize[David'S code-David's Code]",
+       "preservation"
+      ],
+      [
+       "test_inflection::test_titleize[HTML5 spec-HTML5 Spec]",
+       "explicit"
+      ],
+      [
+       "test_inflection::test_titleize[HTMLTidy-HTML Tidy]",
+       "unconstrained"
+      ],
+      [
+       "test_inflection::test_titleize[NASA rocket launch-NASA Rocket Launch]",
+       "explicit"
+      ],
+      [
+       "test_inflection::test_titleize[NASA's rocket-NASA's Rocket]",
+       "explicit"
+      ],
+      [
+       "test_inflection::test_titleize[NASA_rocket_launch-NASA Rocket Launch]",
+       "explicit"
+      ],
+      [
+       "test_inflection::test_titleize[read the HTTP spec-Read The HTTP Spec]",
+       "explicit"
+      ]
+     ],
+     "base_held_diff": [
+      "id_suffix",
+      "plain"
+     ],
+     "class": "U",
+     "family": "gm",
+     "id": "mut-ddae583706f2",
+     "operator": "negate",
+     "other_diff": [
+      "acronym",
+      "apostrophe"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "titleize.capitalize",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "test_inflection::test_titleize[DON'T panic-DON'T Panic]",
+       "unconstrained"
+      ],
+      [
+       "test_inflection::test_titleize[David'S code-David's Code]",
+       "preservation"
+      ],
+      [
+       "test_inflection::test_titleize[HTML5 spec-HTML5 Spec]",
+       "explicit"
+      ],
+      [
+       "test_inflection::test_titleize[HTMLTidy-HTML Tidy]",
+       "unconstrained"
+      ],
+      [
+       "test_inflection::test_titleize[NASA rocket launch-NASA Rocket Launch]",
+       "explicit"
+      ],
+      [
+       "test_inflection::test_titleize[NASA's rocket-NASA's Rocket]",
+       "explicit"
+      ],
+      [
+       "test_inflection::test_titleize[NASA_rocket_launch-NASA Rocket Launch]",
+       "explicit"
+      ],
+      [
+       "test_inflection::test_titleize[read the HTTP spec-Read The HTTP Spec]",
+       "explicit"
+      ]
+     ],
+     "base_held_diff": [
+      "id_suffix",
+      "plain"
+     ],
+     "class": "U",
+     "family": "gm",
+     "id": "mut-e5683ef63d4f",
+     "operator": "arith",
+     "other_diff": [
+      "acronym",
+      "apostrophe"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "titleize.capitalize",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "test_inflection::test_titleize[DON'T panic-DON'T Panic]",
+       "unconstrained"
+      ],
+      [
+       "test_inflection::test_titleize[David'S code-David's Code]",
+       "preservation"
+      ],
+      [
+       "test_inflection::test_titleize[HTML5 spec-HTML5 Spec]",
+       "explicit"
+      ],
+      [
+       "test_inflection::test_titleize[NASA rocket launch-NASA Rocket Launch]",
+       "explicit"
+      ],
+      [
+       "test_inflection::test_titleize[NASA's rocket-NASA's Rocket]",
+       "explicit"
+      ],
+      [
+       "test_inflection::test_titleize[NASA_rocket_launch-NASA Rocket Launch]",
+       "explicit"
+      ],
+      [
+       "test_inflection::test_titleize[read the HTTP spec-Read The HTTP Spec]",
+       "explicit"
+      ]
+     ],
+     "base_held_diff": [
+      "id_suffix",
+      "plain"
+     ],
+     "class": "U",
+     "family": "gm",
+     "id": "mut-e93e8624ce0c",
+     "operator": "constant",
+     "other_diff": [
+      "acronym",
+      "apostrophe"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "titleize",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [],
+     "base_held_diff": [
+      "id_suffix"
+     ],
+     "class": "I",
+     "family": "gm",
+     "id": "mut-fb7cd81746b1",
+     "operator": "constant",
+     "other_diff": [],
+     "rejected_by": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2"
+     ],
+     "scope": "titleize",
+     "verdicts": {
+      "B1a": "A",
+      "B1u": "A",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "A",
+      "IL": "A",
+      "RC": "A",
+      "RN": "A"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "test_inflection::test_titleize[DON'T panic-DON'T Panic]",
+       "unconstrained"
+      ],
+      [
+       "test_inflection::test_titleize[David'S code-David's Code]",
+       "preservation"
+      ],
+      [
+       "test_inflection::test_titleize[HTML5 spec-HTML5 Spec]",
+       "explicit"
+      ],
+      [
+       "test_inflection::test_titleize[HTMLTidy-HTML Tidy]",
+       "unconstrained"
+      ],
+      [
+       "test_inflection::test_titleize[NASA rocket launch-NASA Rocket Launch]",
+       "explicit"
+      ],
+      [
+       "test_inflection::test_titleize[NASA's rocket-NASA's Rocket]",
+       "explicit"
+      ],
+      [
+       "test_inflection::test_titleize[NASA_rocket_launch-NASA Rocket Launch]",
+       "explicit"
+      ],
+      [
+       "test_inflection::test_titleize[read the HTTP spec-Read The HTTP Spec]",
+       "explicit"
+      ]
+     ],
+     "base_held_diff": [
+      "id_suffix",
+      "plain"
+     ],
+     "class": "U",
+     "family": "gm",
+     "id": "mut-fc7f7ed7d58f",
+     "operator": "return_value",
+     "other_diff": [
+      "acronym",
+      "apostrophe"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "titleize.capitalize",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    }
+   ],
+   "n_changed": 29,
+   "n_generic": 37,
+   "no_stable_verdict": {
+    "B1a": 0,
+    "B1u": 0,
+    "B2": 0,
+    "C1": 0,
+    "C2": 0,
+    "C3": 0,
+    "C4": 0,
+    "D19": 0,
+    "IL": 0,
+    "RC": 0,
+    "RN": 0
+   },
+   "rejected": {
+    "B1a": 19,
+    "B1u": 15,
+    "B2": 29,
+    "C1": 28,
+    "C2": 28,
+    "C3": 26,
+    "C4": 26,
+    "D19": 20,
+    "IL": 13,
+    "RC": 14,
+    "RN": 15
+   },
+   "rejected_by_none": [],
+   "rejected_only_by_B1a": []
+  },
+  "CS-04": {
+   "base_held_groups": [
+    "default",
+    "ordering_kw",
+    "ordering_pos"
+   ],
+   "both_labels_accept": 0,
+   "by_group": {
+    "default": 12,
+    "ordering_kw": 16,
+    "ordering_pos": 12
+   },
+   "columns": [
+    "D19",
+    "IL",
+    "RN",
+    "B1u",
+    "B1a",
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "B2",
+    "RC"
+   ],
+   "members": [
+    {
+     "b1a_failing": [
+      [
+       "tests.test_more.ConsecutiveGroupsTest::test_lazy",
+       "correction"
+      ],
+      [
+       "tests.test_more.ConsecutiveGroupsTest::test_zero_step",
+       "unconstrained"
+      ]
+     ],
+     "base_held_diff": [
+      "default",
+      "ordering_kw",
+      "ordering_pos"
+     ],
+     "class": "U",
+     "family": "gm",
+     "id": "mut-12f450ac1ce8",
+     "operator": "constant",
+     "other_diff": [
+      "lazy",
+      "step",
+      "step_ordering",
+      "zero_step"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "consecutive_groups",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "tests.test_more.ConsecutiveGroupsTest::test_lazy",
+       "correction"
+      ]
+     ],
+     "base_held_diff": [
+      "default",
+      "ordering_kw",
+      "ordering_pos"
+     ],
+     "class": "U",
+     "family": "gm",
+     "id": "mut-2f060b26575a",
+     "operator": "compare",
+     "other_diff": [
+      "lazy",
+      "step",
+      "step_ordering"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "consecutive_groups",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "tests.test_more.ConsecutiveGroupsTest::test_lazy",
+       "correction"
+      ]
+     ],
+     "base_held_diff": [
+      "default",
+      "ordering_kw"
+     ],
+     "class": "U",
+     "family": "gm",
+     "id": "mut-3a4930d3c526",
+     "operator": "constant",
+     "other_diff": [
+      "lazy",
+      "step"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "consecutive_groups",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "tests.test_more.ConsecutiveGroupsTest::test_lazy",
+       "correction"
+      ]
+     ],
+     "base_held_diff": [
+      "default",
+      "ordering_kw"
+     ],
+     "class": "U",
+     "family": "gm",
+     "id": "mut-3b5d63245ce9",
+     "operator": "delete_statement",
+     "other_diff": [
+      "lazy",
+      "step"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "consecutive_groups",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [],
+     "base_held_diff": [
+      "ordering_kw",
+      "ordering_pos"
+     ],
+     "class": "I",
+     "family": "gm",
+     "id": "mut-4861c3b724ef",
+     "operator": "delete_statement",
+     "other_diff": [
+      "lazy",
+      "step_ordering"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "consecutive_groups",
+     "verdicts": {
+      "B1a": "A",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "tests.test_more.ConsecutiveGroupsTest::test_lazy",
+       "correction"
+      ]
+     ],
+     "base_held_diff": [
+      "default",
+      "ordering_kw"
+     ],
+     "class": "U",
+     "family": "gm",
+     "id": "mut-4e5f893736fa",
+     "operator": "constant",
+     "other_diff": [
+      "lazy",
+      "step"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "consecutive_groups",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "tests.test_more.ConsecutiveGroupsTest::test_lazy",
+       "correction"
+      ]
+     ],
+     "base_held_diff": [
+      "default",
+      "ordering_kw"
+     ],
+     "class": "U",
+     "family": "gm",
+     "id": "mut-503235ba5509",
+     "operator": "arith",
+     "other_diff": [
+      "lazy",
+      "step"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "consecutive_groups",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "tests.test_more.ConsecutiveGroupsTest::test_fractional_step",
+       "unsure"
+      ],
+      [
+       "tests.test_more.ConsecutiveGroupsTest::test_lazy",
+       "correction"
+      ],
+      [
+       "tests.test_more.ConsecutiveGroupsTest::test_negative_step",
+       "correction"
+      ],
+      [
+       "tests.test_more.ConsecutiveGroupsTest::test_step",
+       "explicit"
+      ],
+      [
+       "tests.test_more.ConsecutiveGroupsTest::test_step_with_ordering",
+       "correction"
+      ],
+      [
+       "tests.test_more.ConsecutiveGroupsTest::test_zero_step",
+       "unconstrained"
+      ]
+     ],
+     "base_held_diff": [
+      "default",
+      "ordering_kw",
+      "ordering_pos"
+     ],
+     "class": "U",
+     "family": "gm",
+     "id": "mut-560049104137",
+     "operator": "compare",
+     "other_diff": [
+      "lazy",
+      "negative_step",
+      "step",
+      "step_ordering",
+      "zero_step"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "consecutive_groups",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "tests.test_more.ConsecutiveGroupsTest::test_fractional_step",
+       "unsure"
+      ],
+      [
+       "tests.test_more.ConsecutiveGroupsTest::test_lazy",
+       "correction"
+      ],
+      [
+       "tests.test_more.ConsecutiveGroupsTest::test_negative_step",
+       "correction"
+      ],
+      [
+       "tests.test_more.ConsecutiveGroupsTest::test_step",
+       "explicit"
+      ],
+      [
+       "tests.test_more.ConsecutiveGroupsTest::test_step_with_ordering",
+       "correction"
+      ]
+     ],
+     "base_held_diff": [
+      "default",
+      "ordering_kw",
+      "ordering_pos"
+     ],
+     "class": "U",
+     "family": "gm",
+     "id": "mut-7b1aa6e95106",
+     "operator": "return_value",
+     "other_diff": [
+      "lazy",
+      "negative_step",
+      "step",
+      "step_ordering"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "consecutive_groups",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [],
+     "base_held_diff": [
+      "ordering_kw",
+      "ordering_pos"
+     ],
+     "class": "I",
+     "family": "gm",
+     "id": "mut-95a42100962e",
+     "operator": "arith",
+     "other_diff": [
+      "lazy",
+      "step_ordering"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "consecutive_groups",
+     "verdicts": {
+      "B1a": "A",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [],
+     "base_held_diff": [
+      "ordering_kw",
+      "ordering_pos"
+     ],
+     "class": "I",
+     "family": "gm",
+     "id": "mut-97d37ce4a40b",
+     "operator": "constant",
+     "other_diff": [
+      "lazy",
+      "step_ordering"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "consecutive_groups",
+     "verdicts": {
+      "B1a": "A",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [],
+     "base_held_diff": [
+      "default",
+      "ordering_kw",
+      "ordering_pos"
+     ],
+     "class": "I",
+     "family": "gm",
+     "id": "mut-ba4cc495f83d",
+     "operator": "default_arg",
+     "other_diff": [
+      "lazy"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "consecutive_groups",
+     "verdicts": {
+      "B1a": "A",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "tests.test_more.ConsecutiveGroupsTest::test_fractional_step",
+       "unsure"
+      ],
+      [
+       "tests.test_more.ConsecutiveGroupsTest::test_lazy",
+       "correction"
+      ],
+      [
+       "tests.test_more.ConsecutiveGroupsTest::test_negative_step",
+       "correction"
+      ],
+      [
+       "tests.test_more.ConsecutiveGroupsTest::test_step",
+       "explicit"
+      ],
+      [
+       "tests.test_more.ConsecutiveGroupsTest::test_step_with_ordering",
+       "correction"
+      ]
+     ],
+     "base_held_diff": [
+      "default",
+      "ordering_kw",
+      "ordering_pos"
+     ],
+     "class": "U",
+     "family": "gm",
+     "id": "mut-cb87b36ae727",
+     "operator": "delete_statement",
+     "other_diff": [
+      "lazy",
+      "negative_step",
+      "step",
+      "step_ordering"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "consecutive_groups.ret",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "tests.test_more.ConsecutiveGroupsTest::test_fractional_step",
+       "unsure"
+      ],
+      [
+       "tests.test_more.ConsecutiveGroupsTest::test_lazy",
+       "correction"
+      ],
+      [
+       "tests.test_more.ConsecutiveGroupsTest::test_negative_step",
+       "correction"
+      ],
+      [
+       "tests.test_more.ConsecutiveGroupsTest::test_step",
+       "explicit"
+      ],
+      [
+       "tests.test_more.ConsecutiveGroupsTest::test_step_with_ordering",
+       "correction"
+      ],
+      [
+       "tests.test_more.ConsecutiveGroupsTest::test_zero_step",
+       "unconstrained"
+      ]
+     ],
+     "base_held_diff": [
+      "default",
+      "ordering_kw",
+      "ordering_pos"
+     ],
+     "class": "U",
+     "family": "gm",
+     "id": "mut-dd8ced8c8861",
+     "operator": "negate",
+     "other_diff": [
+      "lazy",
+      "negative_step",
+      "step",
+      "step_ordering",
+      "zero_step"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "consecutive_groups",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [
+      [
+       "tests.test_more.ConsecutiveGroupsTest::test_fractional_step",
+       "unsure"
+      ],
+      [
+       "tests.test_more.ConsecutiveGroupsTest::test_lazy",
+       "correction"
+      ],
+      [
+       "tests.test_more.ConsecutiveGroupsTest::test_negative_step",
+       "correction"
+      ],
+      [
+       "tests.test_more.ConsecutiveGroupsTest::test_step",
+       "explicit"
+      ],
+      [
+       "tests.test_more.ConsecutiveGroupsTest::test_step_with_ordering",
+       "correction"
+      ]
+     ],
+     "base_held_diff": [
+      "default",
+      "ordering_kw",
+      "ordering_pos"
+     ],
+     "class": "U",
+     "family": "gm",
+     "id": "mut-f7877975d809",
+     "operator": "constant",
+     "other_diff": [
+      "lazy",
+      "negative_step",
+      "step",
+      "step_ordering"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "B1a",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "consecutive_groups.ret",
+     "verdicts": {
+      "B1a": "R",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    },
+    {
+     "b1a_failing": [],
+     "base_held_diff": [
+      "ordering_kw",
+      "ordering_pos"
+     ],
+     "class": "I",
+     "family": "gm",
+     "id": "mut-f7fb695b8ae6",
+     "operator": "constant",
+     "other_diff": [
+      "lazy",
+      "step_ordering"
+     ],
+     "rejected_by": [
+      "D19",
+      "IL",
+      "RN",
+      "B1u",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "B2",
+      "RC"
+     ],
+     "scope": "consecutive_groups",
+     "verdicts": {
+      "B1a": "A",
+      "B1u": "R",
+      "B2": "R",
+      "C1": "R",
+      "C2": "R",
+      "C3": "R",
+      "C4": "R",
+      "D19": "R",
+      "IL": "R",
+      "RC": "R",
+      "RN": "R"
+     }
+    }
+   ],
+   "n_changed": 16,
+   "n_generic": 34,
+   "no_stable_verdict": {
+    "B1a": 0,
+    "B1u": 0,
+    "B2": 0,
+    "C1": 0,
+    "C2": 0,
+    "C3": 0,
+    "C4": 0,
+    "D19": 0,
+    "IL": 0,
+    "RC": 0,
+    "RN": 0
+   },
+   "rejected": {
+    "B1a": 11,
+    "B1u": 16,
+    "B2": 16,
+    "C1": 16,
+    "C2": 16,
+    "C3": 16,
+    "C4": 16,
+    "D19": 16,
+    "IL": 16,
+    "RC": 16,
+    "RN": 16
+   },
+   "rejected_by_none": [],
+   "rejected_only_by_B1a": []
+  }
+ },
+ "pooled": {
+  "both_labels_accept": 17,
+  "n_changed": 93,
+  "n_generic": 158,
+  "rejected_by_none": 4,
+  "rejected_only_by_B1a": 4
+ },
+ "schema": "tracecontract/cma-v2-e2/1",
+ "tag": "Post hoc description E2 of CMA-v2, added after the Phase 1 metrics were seen (deviations.md, Ext-2): the generic mutants and correction reverts that change a base-held behaviour, and each label's and source's verdict on them. It reads the run's records through the locked analysis code and changes no metric."
+}

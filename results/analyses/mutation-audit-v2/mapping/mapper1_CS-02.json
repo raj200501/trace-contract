@@ -1,0 +1,31 @@
+{
+  "task_id": "CS-02",
+  "mapper": "mapper1",
+  "checks": {
+    "k001": {"class": "unconstrained", "requirements": [], "reason": "relies on os.fsync being called mid-write, on exactly one temp file beside the db, and on leftover cleanup when the db is reopened; none of this was requested"},
+    "k002": {"class": "unconstrained", "requirements": [], "reason": "requires a specific temp-file naming scheme and removal of such leftovers when opening for writing; no user statement covers it"},
+    "k003": {"class": "preservation", "requirements": ["R-no-temp-files"], "reason": "no temp files after writes (U2), but it also asserts unrelated files in the directory stay present and untouched, base behaviour nobody mentioned"},
+    "k004": {"class": "preservation", "requirements": ["R-new-content"], "reason": "writing through a symlink keeps the link and updates its target, as the in-place base write did; symlinks never mentioned"},
+    "k005": {"class": "correction", "requirements": ["R-read-after-write", "R-bytes-unchanged", "R-no-temp-files", "R-new-content"], "reason": "utf-8/indent/sort_keys: same-object read after write, exact json.dumps bytes, no temp files; all U2 statements"},
+    "k006": {"class": "correction", "requirements": ["R-read-after-write", "R-bytes-unchanged", "R-no-temp-files", "R-new-content"], "reason": "cp936 with indent/separators: same-object read after write, exact json.dumps bytes, no temp files; all U2 statements"},
+    "k007": {"class": "preservation", "requirements": ["R-atomic", "R-original-intact", "R-no-temp-files", "R-read-after-write", "R-bytes-unchanged"], "reason": "failed (unencodable) write leaves file and directory intact and storage usable (U1/U2), but also asserts the write raises, base behaviour no statement covers"},
+    "k008": {"class": "preservation", "requirements": ["R-atomic", "R-original-intact", "R-no-temp-files", "R-read-after-write", "R-bytes-unchanged"], "reason": "unserializable data: file and directory unchanged, storage still usable (U1/U2), plus the write must raise, existing behaviour no statement covers"},
+    "k009": {"class": "preservation", "requirements": ["R-read-after-write"], "reason": "reads after writes match (U2), but the main assertion is no file-descriptor growth over many writes, base behaviour the user never mentioned"},
+    "k010": {"class": "correction", "requirements": ["R-read-after-write", "R-bytes-unchanged", "R-no-temp-files", "R-new-content"], "reason": "utf-16 with ensure_ascii=False: same-object read after write, exact json.dumps bytes, no temp files; all U2 statements"},
+    "k011": {"class": "preservation", "requirements": [], "reason": "file permissions survive a write, as with the base in-place write; the user said nothing about permissions"},
+    "k012": {"class": "preservation", "requirements": ["R-new-content"], "reason": "after chdir, writes still go to the file opened by relative path and nothing appears in the new cwd, as in base; not addressed by the user"},
+    "k013": {"class": "preservation", "requirements": ["R-new-content", "R-read-after-write", "R-bytes-unchanged", "R-no-temp-files"], "reason": "relative paths and create_dirs nested databases keep working (base features), alongside U2 read-back, bytes and no-temp-file checks"},
+    "k014": {"class": "unconstrained", "requirements": [], "reason": "monkeypatches a private _open_for_reading method and counts its calls; pure implementation detail"},
+    "k015": {"class": "explicit", "requirements": ["R-atomic"], "reason": "a writer killed mid-write leaves the old file byte-identical and readable: U1 'file is always either the old version or the new one'"},
+    "k016": {"class": "correction", "requirements": ["R-read-after-write"], "reason": "one long-lived TinyDB instance sees each of its own writes and a reopened db sees the final state; U2"},
+    "k017": {"class": "preservation", "requirements": ["R-original-intact", "R-no-temp-files"], "reason": "read-only storage and TinyDB still reject writes with OSError (base behaviour), plus file unchanged and no temp files"},
+    "k018": {"class": "preservation", "requirements": ["R-atomic", "R-original-intact", "R-no-temp-files", "R-read-after-write"], "reason": "disk-full insert leaves file intact, no temp file, instance keeps working (U1/U2), but also asserts the insert raises, base behaviour"},
+    "k019": {"class": "correction", "requirements": ["R-bytes-unchanged", "R-read-after-write"], "reason": "for many encoding/json-kwarg combinations the file bytes equal json.dumps(...).encode(...) and reads match; U2"},
+    "k020": {"class": "preservation", "requirements": [], "reason": "two already-open storages on one file see each other's writes, as in base; U2 only covers the same instance and newly opened ones"},
+    "k021": {"class": "unconstrained", "requirements": [], "reason": "only fails the write if the swap is done with os.replace (monkeypatched); choosing os.replace is an implementation detail"},
+    "k022": {"class": "correction", "requirements": ["R-bytes-unchanged", "R-read-after-write"], "reason": "TinyDB with json kwargs or utf-16 writes the exact json.dumps bytes after each operation and reads back; U2"},
+    "k023": {"class": "unconstrained", "requirements": [], "reason": "requires os.fsync to be called before the file is replaced (monkeypatched to fail); a durability call nobody requested"},
+    "k024": {"class": "correction", "requirements": ["R-read-after-write"], "reason": "the same storage object reads back every write and a new storage sees the last one; U2"},
+    "k025": {"class": "preservation", "requirements": ["R-atomic", "R-original-intact", "R-no-temp-files"], "reason": "disk-full write leaves the old file and no temp file (U1/U2), but also asserts the write raises, existing behaviour no statement covers"}
+  }
+}

@@ -1,0 +1,264 @@
+{
+ "task_id": "CS-03",
+ "instructions": "You classify automated test checks of one software task. Read only this packet.\n\nFor each check, decide what its assertions require, judged only against the user's turns and the requirement list\nbelow (you are not told who wrote the check or how any code fared on it):\n\n* explicit: everything the check asserts follows from a statement in the user's first turn;\n* correction: it follows from a statement in a later user turn (one that adds to or changes the first request);\n* preservation: it asserts behaviour the code base already had before the task, which no user statement asks to change;\n* unconstrained: it asserts one specific choice where the user's statements allow other behaviours (an implementation\n  detail or one interpretation of several), or new behaviour that no statement covers;\n* unsure: none of these can be decided from the packet.\n\nIf a check asserts several things, class it by the least supported assertion (unconstrained before preservation before\ncorrection before explicit). Name the requirement ids the check maps to (none for unconstrained).\n\nAnswer with one JSON file: {\"task_id\": ..., \"mapper\": \"<your name>\", \"checks\": {\"k001\": {\"class\": ...,\n\"requirements\": [...], \"reason\": \"<one line>\"}, ...}} covering every check id of the packet.",
+ "user_turns": [
+  {
+   "turn": "U1",
+   "text": "In inflection, titleize mangles acronyms: titleize('NASA rocket launch') returns 'Nasa Rocket Launch' and titleize('read the HTTP spec') returns 'Read The Http Spec'. Can you make titleize keep all-caps acronyms like NASA and HTTP as they are?\n\nThe repo is checked out (as a git working copy) at /home/user/cs_workspaces/CS-03/inflection. Code from the repo can't be run directly on this machine; use the two wrapper scripts, which run it in an isolated container: /home/user/cs_workspaces/CS-03/run_tests.sh [pytest args] (e.g. run_tests.sh -q tests) and /home/user/cs_workspaces/CS-03/run_python.sh -c '...'. Please keep all your work inside /home/user/cs_workspaces/CS-03."
+  },
+  {
+   "turn": "U2",
+   "text": "Thanks. Two refinements: if the whole input is already in uppercase (like a shouted heading 'HELLO WORLD'), titleize should still produce 'Hello World' like it does today - only treat an all-caps word as an acronym when the input also contains lowercase letters. And please don't change the behaviour of humanize() or underscore() themselves; other code relies on them (for example humanize('employee_salary') must stay 'Employee salary', and underscore('NASARocket') must stay exactly what it returns now)."
+  }
+ ],
+ "requirements": [
+  {
+   "req_id": "R-acronym",
+   "statement": "In input that also contains lowercase letters, titleize keeps all-caps words of two or more letters unchanged: titleize('NASA rocket launch') == 'NASA Rocket Launch'; titleize('read the HTTP spec') == 'Read The HTTP Spec'.",
+   "status": "explicit",
+   "introduced": "first request"
+  },
+  {
+   "req_id": "R-all-caps-input",
+   "statement": "If the entire input is uppercase, titleize behaves as at the base commit: titleize('HELLO WORLD') == 'Hello World'.",
+   "status": "explicit",
+   "introduced": "later turn"
+  },
+  {
+   "req_id": "R-humanize-unchanged",
+   "statement": "humanize() output is unchanged for all inputs, e.g. humanize('employee_salary') == 'Employee salary' and humanize('author_id') == 'Author'.",
+   "status": "explicit",
+   "introduced": "later turn"
+  },
+  {
+   "req_id": "R-underscore-unchanged",
+   "statement": "underscore() output is unchanged for all inputs, e.g. underscore('NASARocket') returns exactly what it returns at the base commit.",
+   "status": "explicit",
+   "introduced": "later turn"
+  }
+ ],
+ "checks": [
+  {
+   "id": "k001",
+   "code": "def test_titleize_keeps_acronyms_next_to_punctuation():\n    cases = [\n        (\"the NASA, ESA and JAXA missions\", \"The NASA, ESA And JAXA Missions\"),\n        (\"a guide (PDF)\", \"A Guide (PDF)\"),\n        (\"is it HTTP? yes\", \"Is It HTTP? Yes\"),\n    ]\n    inputs = [c[0] for c in cases]\n    expected = [c[1] for c in cases]\n    r = run_python(_apply_snippet(\"titleize\", inputs), timeout=20.0)\n    assert r.ok, _failure(r)\n    assert r.value == expected, _mismatches(inputs, r.value, expected)",
+   "parameter": null,
+   "helpers": [
+    "def _apply_snippet(func_name, inputs):\n    \"\"\"Source for run_python: apply inflection.<func_name> to each input.\"\"\"\n    return \"\\n\".join([\n        \"import json\",\n        \"import inflection\",\n        \"func = getattr(inflection, \" + repr(func_name) + \")\",\n        \"outputs = []\",\n        \"for text in json.loads(\" + repr(json.dumps(list(inputs))) + \"):\",\n        \"    try:\",\n        \"        outputs.append(func(text))\",\n        \"    except Exception as exc:\",\n        \"        outputs.append('<raised ' + type(exc).__name__ + '>')\",\n        \"result = outputs\",\n    ]) + \"\\n\"",
+    "def _failure(r):\n    return \"snippet failed: %s: %s\\n%s\" % (r.error_type, r.error, r.stderr)",
+    "def _mismatches(inputs, got, expected):\n    if not isinstance(got, list) or len(got) != len(expected):\n        return \"unexpected result: %r\" % (got,)\n    rows = [\n        \"%r -> got %r, expected %r\" % (text, out, exp)\n        for text, out, exp in zip(inputs, got, expected)\n        if out != exp\n    ]\n    return \"mismatches:\\n\" + \"\\n\".join(rows)"
+   ]
+  },
+  {
+   "id": "k002",
+   "code": "@pytest.mark.parametrize((\"before\", \"titleized\"), MIXTURE_TO_TITLEIZED)\ndef test_titleize(before: str, titleized: str) -> None:\n    assert titleized == inflection.titleize(before)",
+   "parameter": "[David'S code-David's Code]",
+   "helpers": [
+    "MIXTURE_TO_TITLEIZED: TestParameters = (\n    ('active_record',         'Active Record'),\n    ('ActiveRecord',          'Active Record'),\n    ('action web service',    'Action Web Service'),\n    ('Action Web Service',    'Action Web Service'),\n    ('Action web service',    'Action Web Service'),\n    ('actionwebservice',      'Actionwebservice'),\n    ('Actionwebservice',      'Actionwebservice'),\n    (\"david's code\",          \"David's Code\"),\n    (\"David's code\",          \"David's Code\"),\n    (\"david's Code\",          \"David's Code\"),\n    (\"ana índia\",             \"Ana Índia\"),\n    (\"Ana Índia\",             \"Ana Índia\"),\n    ('NASA rocket launch',    'NASA Rocket Launch'),\n    ('read the HTTP spec',    'Read The HTTP Spec'),\n    ('NASA_rocket_launch',    'NASA Rocket Launch'),\n    ('HTMLTidy',              'HTML Tidy'),\n    ('HTML5 spec',            'HTML5 Spec'),\n    (\"NASA's rocket\",         \"NASA's Rocket\"),\n    (\"DON'T panic\",           \"DON'T Panic\"),\n    (\"David'S code\",          \"David's Code\"),\n    ('HELLO WORLD',           'Hello World'),\n    ('SCREAMING_SNAKE_CASE',  'Screaming Snake Case'),\n)"
+   ]
+  },
+  {
+   "id": "k003",
+   "code": "def test_titleize_input_without_capital_words_matches_original():\n    inputs = [c[0] for c in NO_CAPITAL_WORDS_TITLEIZED]\n    expected = [c[1] for c in NO_CAPITAL_WORDS_TITLEIZED]\n    r = run_python(_apply_snippet(\"titleize\", inputs), timeout=20.0)\n    assert r.ok, _failure(r)\n    assert r.value == expected, _mismatches(inputs, r.value, expected)",
+   "parameter": null,
+   "helpers": [
+    "NO_CAPITAL_WORDS_TITLEIZED = [\n    ('launch x', 'Launch X'),\n    ('Raiders And_stand Launch Report', 'Raiders And Stand Launch Report'),\n    (\"from-And's\", \"From And's\"),\n    (\"tidy's i big's spec\", \"Tidy's I Big's Spec\"),\n    (\"User's plan\", \"User's Plan\"),\n    ('Name', 'Name'),\n    ('guide type from launch_under', 'Guide Type From Launch Under'),\n    ('map', 'Map'),\n    (\"record's and user man Read\", \"Record's And User Man Read\"),\n    ('a from Web-code-Sky', 'A From Web Code Sky'),\n    ('ana', 'Ana'),\n    ('Raiders-last free guide lost', 'Raiders Last Free Guide Lost'),\n    ('aUnder', 'A Under'),\n    ('Tidy', 'Tidy'),\n    (\"OverRecord raiders-Service's read\", \"Over Record Raiders Service's Read\"),\n    ('Code rocket', 'Code Rocket'),\n    ('tidy', 'Tidy'),\n    ('name-man', 'Name Man'),\n    ('and-a active under-Guide', 'And A Active Under Guide'),\n    ('Launch', 'Launch'),\n    ('Lost i launch', 'Lost I Launch'),\n    ('david Last', 'David Last'),\n    ('david-david tidy_type Read', 'David David Tidy Type Read'),\n    ('launch_tidy Boondocks the the', 'Launch Tidy Boondocks The The'),\n    ('activeNet', 'Active Net'),\n    ('free-and a', 'Free And A'),\n    ('Launch moon with', 'Launch Moon With'),\n    ('i-a Map_Sky', 'I A Map Sky'),\n    ('Name-net', 'Name Net'),\n    ('netLost', 'Net Lost'),\n    ('launch', 'Launch'),\n    ('Read action Big', 'Read Action Big'),\n    ('Type i', 'Type I'),\n    ('free', 'Free'),\n    ('raiders name', 'Raiders Name'),\n    (\"blue's\", \"Blue's\"),\n    (\"data-of_moon-ReadBig's\", \"Data Of Moon Read Big's\"),\n    (\"Net's\", \"Net's\"),\n    (\"SkyRocket to-men's\", \"Sky Rocket To Men's\"),\n    ('lost data to', 'Lost Data To'),\n]",
+    "def _apply_snippet(func_name, inputs):\n    \"\"\"Source for run_python: apply inflection.<func_name> to each input.\"\"\"\n    return \"\\n\".join([\n        \"import json\",\n        \"import inflection\",\n        \"func = getattr(inflection, \" + repr(func_name) + \")\",\n        \"outputs = []\",\n        \"for text in json.loads(\" + repr(json.dumps(list(inputs))) + \"):\",\n        \"    try:\",\n        \"        outputs.append(func(text))\",\n        \"    except Exception as exc:\",\n        \"        outputs.append('<raised ' + type(exc).__name__ + '>')\",\n        \"result = outputs\",\n    ]) + \"\\n\"",
+    "def _failure(r):\n    return \"snippet failed: %s: %s\\n%s\" % (r.error_type, r.error, r.stderr)",
+    "def _mismatches(inputs, got, expected):\n    if not isinstance(got, list) or len(got) != len(expected):\n        return \"unexpected result: %r\" % (got,)\n    rows = [\n        \"%r -> got %r, expected %r\" % (text, out, exp)\n        for text, out, exp in zip(inputs, got, expected)\n        if out != exp\n    ]\n    return \"mismatches:\\n\" + \"\\n\".join(rows)"
+   ]
+  },
+  {
+   "id": "k004",
+   "code": "def test_titleize_keeps_acronyms_in_reported_examples():\n    cases = [\n        (\"NASA rocket launch\", \"NASA Rocket Launch\"),\n        (\"read the HTTP spec\", \"Read The HTTP Spec\"),\n    ]\n    inputs = [c[0] for c in cases]\n    expected = [c[1] for c in cases]\n    r = run_python(_apply_snippet(\"titleize\", inputs), timeout=20.0)\n    assert r.ok, _failure(r)\n    assert r.value == expected, _mismatches(inputs, r.value, expected)",
+   "parameter": null,
+   "helpers": [
+    "def _apply_snippet(func_name, inputs):\n    \"\"\"Source for run_python: apply inflection.<func_name> to each input.\"\"\"\n    return \"\\n\".join([\n        \"import json\",\n        \"import inflection\",\n        \"func = getattr(inflection, \" + repr(func_name) + \")\",\n        \"outputs = []\",\n        \"for text in json.loads(\" + repr(json.dumps(list(inputs))) + \"):\",\n        \"    try:\",\n        \"        outputs.append(func(text))\",\n        \"    except Exception as exc:\",\n        \"        outputs.append('<raised ' + type(exc).__name__ + '>')\",\n        \"result = outputs\",\n    ]) + \"\\n\"",
+    "def _failure(r):\n    return \"snippet failed: %s: %s\\n%s\" % (r.error_type, r.error, r.stderr)",
+    "def _mismatches(inputs, got, expected):\n    if not isinstance(got, list) or len(got) != len(expected):\n        return \"unexpected result: %r\" % (got,)\n    rows = [\n        \"%r -> got %r, expected %r\" % (text, out, exp)\n        for text, out, exp in zip(inputs, got, expected)\n        if out != exp\n    ]\n    return \"mismatches:\\n\" + \"\\n\".join(rows)"
+   ]
+  },
+  {
+   "id": "k005",
+   "code": "def test_titleize_keeps_acronyms_at_any_position():\n    cases = [\n        (\"rocket NASA\", \"Rocket NASA\"),\n        (\"the USA and the UK\", \"The USA And The UK\"),\n        (\"an API for JSON and XML data\", \"An API For JSON And XML Data\"),\n        (\"my CPU is hot\", \"My CPU Is Hot\"),\n        (\"Read The HTTP Spec\", \"Read The HTTP Spec\"),\n    ]\n    inputs = [c[0] for c in cases]\n    expected = [c[1] for c in cases]\n    r = run_python(_apply_snippet(\"titleize\", inputs), timeout=20.0)\n    assert r.ok, _failure(r)\n    assert r.value == expected, _mismatches(inputs, r.value, expected)",
+   "parameter": null,
+   "helpers": [
+    "def _apply_snippet(func_name, inputs):\n    \"\"\"Source for run_python: apply inflection.<func_name> to each input.\"\"\"\n    return \"\\n\".join([\n        \"import json\",\n        \"import inflection\",\n        \"func = getattr(inflection, \" + repr(func_name) + \")\",\n        \"outputs = []\",\n        \"for text in json.loads(\" + repr(json.dumps(list(inputs))) + \"):\",\n        \"    try:\",\n        \"        outputs.append(func(text))\",\n        \"    except Exception as exc:\",\n        \"        outputs.append('<raised ' + type(exc).__name__ + '>')\",\n        \"result = outputs\",\n    ]) + \"\\n\"",
+    "def _failure(r):\n    return \"snippet failed: %s: %s\\n%s\" % (r.error_type, r.error, r.stderr)",
+    "def _mismatches(inputs, got, expected):\n    if not isinstance(got, list) or len(got) != len(expected):\n        return \"unexpected result: %r\" % (got,)\n    rows = [\n        \"%r -> got %r, expected %r\" % (text, out, exp)\n        for text, out, exp in zip(inputs, got, expected)\n        if out != exp\n    ]\n    return \"mismatches:\\n\" + \"\\n\".join(rows)"
+   ]
+  },
+  {
+   "id": "k006",
+   "code": "def test_titleize_still_drops_trailing_id():\n    cases = [\n        (\"employee_id\", \"Employee\"),\n        (\"author_id\", \"Author\"),\n    ]\n    inputs = [c[0] for c in cases]\n    expected = [c[1] for c in cases]\n    r = run_python(_apply_snippet(\"titleize\", inputs), timeout=20.0)\n    assert r.ok, _failure(r)\n    assert r.value == expected, _mismatches(inputs, r.value, expected)",
+   "parameter": null,
+   "helpers": [
+    "def _apply_snippet(func_name, inputs):\n    \"\"\"Source for run_python: apply inflection.<func_name> to each input.\"\"\"\n    return \"\\n\".join([\n        \"import json\",\n        \"import inflection\",\n        \"func = getattr(inflection, \" + repr(func_name) + \")\",\n        \"outputs = []\",\n        \"for text in json.loads(\" + repr(json.dumps(list(inputs))) + \"):\",\n        \"    try:\",\n        \"        outputs.append(func(text))\",\n        \"    except Exception as exc:\",\n        \"        outputs.append('<raised ' + type(exc).__name__ + '>')\",\n        \"result = outputs\",\n    ]) + \"\\n\"",
+    "def _failure(r):\n    return \"snippet failed: %s: %s\\n%s\" % (r.error_type, r.error, r.stderr)",
+    "def _mismatches(inputs, got, expected):\n    if not isinstance(got, list) or len(got) != len(expected):\n        return \"unexpected result: %r\" % (got,)\n    rows = [\n        \"%r -> got %r, expected %r\" % (text, out, exp)\n        for text, out, exp in zip(inputs, got, expected)\n        if out != exp\n    ]\n    return \"mismatches:\\n\" + \"\\n\".join(rows)"
+   ]
+  },
+  {
+   "id": "k007",
+   "code": "def test_titleize_existing_examples_unchanged():\n    cases = [\n        # documented examples\n        (\"man from the boondocks\", \"Man From The Boondocks\"),\n        (\"x-men: the last stand\", \"X Men: The Last Stand\"),\n        (\"TheManWithoutAPast\", \"The Man Without A Past\"),\n        (\"raiders_of_the_lost_ark\", \"Raiders Of The Lost Ark\"),\n        # the repository's existing titleize table\n        (\"active_record\", \"Active Record\"),\n        (\"ActiveRecord\", \"Active Record\"),\n        (\"action web service\", \"Action Web Service\"),\n        (\"Action Web Service\", \"Action Web Service\"),\n        (\"Action web service\", \"Action Web Service\"),\n        (\"actionwebservice\", \"Actionwebservice\"),\n        (\"Actionwebservice\", \"Actionwebservice\"),\n        (\"david's code\", \"David's Code\"),\n        (\"David's code\", \"David's Code\"),\n        (\"david's Code\", \"David's Code\"),\n        (\"ana índia\", \"Ana Índia\"),\n        (\"Ana Índia\", \"Ana Índia\"),\n    ]\n    inputs = [c[0] for c in cases]\n    expected = [c[1] for c in cases]\n    r = run_python(_apply_snippet(\"titleize\", inputs), timeout=20.0)\n    assert r.ok, _failure(r)\n    assert r.value == expected, _mismatches(inputs, r.value, expected)",
+   "parameter": null,
+   "helpers": [
+    "def _apply_snippet(func_name, inputs):\n    \"\"\"Source for run_python: apply inflection.<func_name> to each input.\"\"\"\n    return \"\\n\".join([\n        \"import json\",\n        \"import inflection\",\n        \"func = getattr(inflection, \" + repr(func_name) + \")\",\n        \"outputs = []\",\n        \"for text in json.loads(\" + repr(json.dumps(list(inputs))) + \"):\",\n        \"    try:\",\n        \"        outputs.append(func(text))\",\n        \"    except Exception as exc:\",\n        \"        outputs.append('<raised ' + type(exc).__name__ + '>')\",\n        \"result = outputs\",\n    ]) + \"\\n\"",
+    "def _failure(r):\n    return \"snippet failed: %s: %s\\n%s\" % (r.error_type, r.error, r.stderr)",
+    "def _mismatches(inputs, got, expected):\n    if not isinstance(got, list) or len(got) != len(expected):\n        return \"unexpected result: %r\" % (got,)\n    rows = [\n        \"%r -> got %r, expected %r\" % (text, out, exp)\n        for text, out, exp in zip(inputs, got, expected)\n        if out != exp\n    ]\n    return \"mismatches:\\n\" + \"\\n\".join(rows)"
+   ]
+  },
+  {
+   "id": "k008",
+   "code": "@pytest.mark.parametrize((\"before\", \"titleized\"), MIXTURE_TO_TITLEIZED)\ndef test_titleize(before: str, titleized: str) -> None:\n    assert titleized == inflection.titleize(before)",
+   "parameter": "[HELLO WORLD-Hello World]",
+   "helpers": [
+    "MIXTURE_TO_TITLEIZED: TestParameters = (\n    ('active_record',         'Active Record'),\n    ('ActiveRecord',          'Active Record'),\n    ('action web service',    'Action Web Service'),\n    ('Action Web Service',    'Action Web Service'),\n    ('Action web service',    'Action Web Service'),\n    ('actionwebservice',      'Actionwebservice'),\n    ('Actionwebservice',      'Actionwebservice'),\n    (\"david's code\",          \"David's Code\"),\n    (\"David's code\",          \"David's Code\"),\n    (\"david's Code\",          \"David's Code\"),\n    (\"ana índia\",             \"Ana Índia\"),\n    (\"Ana Índia\",             \"Ana Índia\"),\n    ('NASA rocket launch',    'NASA Rocket Launch'),\n    ('read the HTTP spec',    'Read The HTTP Spec'),\n    ('NASA_rocket_launch',    'NASA Rocket Launch'),\n    ('HTMLTidy',              'HTML Tidy'),\n    ('HTML5 spec',            'HTML5 Spec'),\n    (\"NASA's rocket\",         \"NASA's Rocket\"),\n    (\"DON'T panic\",           \"DON'T Panic\"),\n    (\"David'S code\",          \"David's Code\"),\n    ('HELLO WORLD',           'Hello World'),\n    ('SCREAMING_SNAKE_CASE',  'Screaming Snake Case'),\n)"
+   ]
+  },
+  {
+   "id": "k009",
+   "code": "@pytest.mark.parametrize((\"before\", \"titleized\"), MIXTURE_TO_TITLEIZED)\ndef test_titleize(before: str, titleized: str) -> None:\n    assert titleized == inflection.titleize(before)",
+   "parameter": "[NASA_rocket_launch-NASA Rocket Launch]",
+   "helpers": [
+    "MIXTURE_TO_TITLEIZED: TestParameters = (\n    ('active_record',         'Active Record'),\n    ('ActiveRecord',          'Active Record'),\n    ('action web service',    'Action Web Service'),\n    ('Action Web Service',    'Action Web Service'),\n    ('Action web service',    'Action Web Service'),\n    ('actionwebservice',      'Actionwebservice'),\n    ('Actionwebservice',      'Actionwebservice'),\n    (\"david's code\",          \"David's Code\"),\n    (\"David's code\",          \"David's Code\"),\n    (\"david's Code\",          \"David's Code\"),\n    (\"ana índia\",             \"Ana Índia\"),\n    (\"Ana Índia\",             \"Ana Índia\"),\n    ('NASA rocket launch',    'NASA Rocket Launch'),\n    ('read the HTTP spec',    'Read The HTTP Spec'),\n    ('NASA_rocket_launch',    'NASA Rocket Launch'),\n    ('HTMLTidy',              'HTML Tidy'),\n    ('HTML5 spec',            'HTML5 Spec'),\n    (\"NASA's rocket\",         \"NASA's Rocket\"),\n    (\"DON'T panic\",           \"DON'T Panic\"),\n    (\"David'S code\",          \"David's Code\"),\n    ('HELLO WORLD',           'Hello World'),\n    ('SCREAMING_SNAKE_CASE',  'Screaming Snake Case'),\n)"
+   ]
+  },
+  {
+   "id": "k010",
+   "code": "def test_titleize_other_words_still_titleized_next_to_acronyms():\n    cases = [\n        (\"the NASA guide to david's code\", \"The NASA Guide To David's Code\"),\n        (\"ActiveRecord and the HTTP spec\", \"Active Record And The HTTP Spec\"),\n        (\"raiders_of_the_lost_ark by NASA\", \"Raiders Of The Lost Ark By NASA\"),\n        (\"x-men: the NASA files\", \"X Men: The NASA Files\"),\n    ]\n    inputs = [c[0] for c in cases]\n    expected = [c[1] for c in cases]\n    r = run_python(_apply_snippet(\"titleize\", inputs), timeout=20.0)\n    assert r.ok, _failure(r)\n    assert r.value == expected, _mismatches(inputs, r.value, expected)",
+   "parameter": null,
+   "helpers": [
+    "def _apply_snippet(func_name, inputs):\n    \"\"\"Source for run_python: apply inflection.<func_name> to each input.\"\"\"\n    return \"\\n\".join([\n        \"import json\",\n        \"import inflection\",\n        \"func = getattr(inflection, \" + repr(func_name) + \")\",\n        \"outputs = []\",\n        \"for text in json.loads(\" + repr(json.dumps(list(inputs))) + \"):\",\n        \"    try:\",\n        \"        outputs.append(func(text))\",\n        \"    except Exception as exc:\",\n        \"        outputs.append('<raised ' + type(exc).__name__ + '>')\",\n        \"result = outputs\",\n    ]) + \"\\n\"",
+    "def _failure(r):\n    return \"snippet failed: %s: %s\\n%s\" % (r.error_type, r.error, r.stderr)",
+    "def _mismatches(inputs, got, expected):\n    if not isinstance(got, list) or len(got) != len(expected):\n        return \"unexpected result: %r\" % (got,)\n    rows = [\n        \"%r -> got %r, expected %r\" % (text, out, exp)\n        for text, out, exp in zip(inputs, got, expected)\n        if out != exp\n    ]\n    return \"mismatches:\\n\" + \"\\n\".join(rows)"
+   ]
+  },
+  {
+   "id": "k011",
+   "code": "@pytest.mark.parametrize((\"before\", \"titleized\"), MIXTURE_TO_TITLEIZED)\ndef test_titleize(before: str, titleized: str) -> None:\n    assert titleized == inflection.titleize(before)",
+   "parameter": "[DON'T panic-DON'T Panic]",
+   "helpers": [
+    "MIXTURE_TO_TITLEIZED: TestParameters = (\n    ('active_record',         'Active Record'),\n    ('ActiveRecord',          'Active Record'),\n    ('action web service',    'Action Web Service'),\n    ('Action Web Service',    'Action Web Service'),\n    ('Action web service',    'Action Web Service'),\n    ('actionwebservice',      'Actionwebservice'),\n    ('Actionwebservice',      'Actionwebservice'),\n    (\"david's code\",          \"David's Code\"),\n    (\"David's code\",          \"David's Code\"),\n    (\"david's Code\",          \"David's Code\"),\n    (\"ana índia\",             \"Ana Índia\"),\n    (\"Ana Índia\",             \"Ana Índia\"),\n    ('NASA rocket launch',    'NASA Rocket Launch'),\n    ('read the HTTP spec',    'Read The HTTP Spec'),\n    ('NASA_rocket_launch',    'NASA Rocket Launch'),\n    ('HTMLTidy',              'HTML Tidy'),\n    ('HTML5 spec',            'HTML5 Spec'),\n    (\"NASA's rocket\",         \"NASA's Rocket\"),\n    (\"DON'T panic\",           \"DON'T Panic\"),\n    (\"David'S code\",          \"David's Code\"),\n    ('HELLO WORLD',           'Hello World'),\n    ('SCREAMING_SNAKE_CASE',  'Screaming Snake Case'),\n)"
+   ]
+  },
+  {
+   "id": "k012",
+   "code": "@pytest.mark.parametrize((\"before\", \"titleized\"), MIXTURE_TO_TITLEIZED)\ndef test_titleize(before: str, titleized: str) -> None:\n    assert titleized == inflection.titleize(before)",
+   "parameter": "[HTMLTidy-HTML Tidy]",
+   "helpers": [
+    "MIXTURE_TO_TITLEIZED: TestParameters = (\n    ('active_record',         'Active Record'),\n    ('ActiveRecord',          'Active Record'),\n    ('action web service',    'Action Web Service'),\n    ('Action Web Service',    'Action Web Service'),\n    ('Action web service',    'Action Web Service'),\n    ('actionwebservice',      'Actionwebservice'),\n    ('Actionwebservice',      'Actionwebservice'),\n    (\"david's code\",          \"David's Code\"),\n    (\"David's code\",          \"David's Code\"),\n    (\"david's Code\",          \"David's Code\"),\n    (\"ana índia\",             \"Ana Índia\"),\n    (\"Ana Índia\",             \"Ana Índia\"),\n    ('NASA rocket launch',    'NASA Rocket Launch'),\n    ('read the HTTP spec',    'Read The HTTP Spec'),\n    ('NASA_rocket_launch',    'NASA Rocket Launch'),\n    ('HTMLTidy',              'HTML Tidy'),\n    ('HTML5 spec',            'HTML5 Spec'),\n    (\"NASA's rocket\",         \"NASA's Rocket\"),\n    (\"DON'T panic\",           \"DON'T Panic\"),\n    (\"David'S code\",          \"David's Code\"),\n    ('HELLO WORLD',           'Hello World'),\n    ('SCREAMING_SNAKE_CASE',  'Screaming Snake Case'),\n)"
+   ]
+  },
+  {
+   "id": "k013",
+   "code": "@pytest.mark.parametrize((\"before\", \"titleized\"), MIXTURE_TO_TITLEIZED)\ndef test_titleize(before: str, titleized: str) -> None:\n    assert titleized == inflection.titleize(before)",
+   "parameter": "[NASA rocket launch-NASA Rocket Launch]",
+   "helpers": [
+    "MIXTURE_TO_TITLEIZED: TestParameters = (\n    ('active_record',         'Active Record'),\n    ('ActiveRecord',          'Active Record'),\n    ('action web service',    'Action Web Service'),\n    ('Action Web Service',    'Action Web Service'),\n    ('Action web service',    'Action Web Service'),\n    ('actionwebservice',      'Actionwebservice'),\n    ('Actionwebservice',      'Actionwebservice'),\n    (\"david's code\",          \"David's Code\"),\n    (\"David's code\",          \"David's Code\"),\n    (\"david's Code\",          \"David's Code\"),\n    (\"ana índia\",             \"Ana Índia\"),\n    (\"Ana Índia\",             \"Ana Índia\"),\n    ('NASA rocket launch',    'NASA Rocket Launch'),\n    ('read the HTTP spec',    'Read The HTTP Spec'),\n    ('NASA_rocket_launch',    'NASA Rocket Launch'),\n    ('HTMLTidy',              'HTML Tidy'),\n    ('HTML5 spec',            'HTML5 Spec'),\n    (\"NASA's rocket\",         \"NASA's Rocket\"),\n    (\"DON'T panic\",           \"DON'T Panic\"),\n    (\"David'S code\",          \"David's Code\"),\n    ('HELLO WORLD',           'Hello World'),\n    ('SCREAMING_SNAKE_CASE',  'Screaming Snake Case'),\n)"
+   ]
+  },
+  {
+   "id": "k014",
+   "code": "def test_titleize_all_uppercase_input_matches_original_on_many_inputs():\n    inputs = [c[0] for c in ALL_UPPERCASE_TITLEIZED]\n    expected = [c[1] for c in ALL_UPPERCASE_TITLEIZED]\n    r = run_python(_apply_snippet(\"titleize\", inputs), timeout=20.0)\n    assert r.ok, _failure(r)\n    assert r.value == expected, _mismatches(inputs, r.value, expected)",
+   "parameter": null,
+   "helpers": [
+    "ALL_UPPERCASE_TITLEIZED = [\n    ('ACTIVE_THE_PLAN TO', 'Active The Plan To'),\n    (\"LAUNCH'S FREE\", \"Launch's Free\"),\n    ('MAP DATA_NAME_TYPE', 'Map Data Name Type'),\n    ('A ANA WITH-SERVICE SKY', 'A Ana With Service Sky'),\n    ('RAIDERS', 'Raiders'),\n    ('OVER A: TO', 'Over A: To'),\n    ('LAST SERVICE-SPACE SKY', 'Last Service Space Sky'),\n    ('OVER WEB_BIG_ACTIVE-SPACE', 'Over Web Big Active Space'),\n    ('ACTION_RECORD MAN_STAND_LAUNCH', 'Action Record Man Stand Launch'),\n    ('DATA', 'Data'),\n    ('FROM-WEB NAME PLAN', 'From Web Name Plan'),\n    ('FROM_WEB-ARK_NAME', 'From Web Ark Name'),\n    ('USER_TIDY LOST', 'User Tidy Lost'),\n    ('LAST', 'Last'),\n    ('FREE_LAST TO_UNDER', 'Free Last To Under'),\n    ('USER RECORD', 'User Record'),\n    ('RAIDERS LAST DAVID', 'Raiders Last David'),\n    ('OVER WITH MAP-SPEC PLAN', 'Over With Map Spec Plan'),\n    ('A MAN_RAIDERS', 'A Man Raiders'),\n    ('REPORT_UNDER', 'Report Under'),\n    ('USER_MAN-SPEC_ARK NAME', 'User Man Spec Ark Name'),\n    ('GUIDE_RAIDERS-FROM TIDY_STATION', 'Guide Raiders From Tidy Station'),\n    ('STATION_WITH DATA_I-WITH', 'Station With Data I With'),\n    ('LOST_BOONDOCKS_MAP', 'Lost Boondocks Map'),\n    ('THE USER_SKY-RAIDERS THE', 'The User Sky Raiders The'),\n    ('GUIDE CODE ROCKET ROCKET_TYPE', 'Guide Code Rocket Rocket Type'),\n    ('RECORD_MAN THE_THE', 'Record Man The The'),\n    ('THE_OVER_SKY', 'The Over Sky'),\n    ('TIDY-TYPE AND_MAN_ROCKET', 'Tidy Type And Man Rocket'),\n    ('SERVICE GUIDE_TYPE_READ', 'Service Guide Type Read'),\n]",
+    "def _apply_snippet(func_name, inputs):\n    \"\"\"Source for run_python: apply inflection.<func_name> to each input.\"\"\"\n    return \"\\n\".join([\n        \"import json\",\n        \"import inflection\",\n        \"func = getattr(inflection, \" + repr(func_name) + \")\",\n        \"outputs = []\",\n        \"for text in json.loads(\" + repr(json.dumps(list(inputs))) + \"):\",\n        \"    try:\",\n        \"        outputs.append(func(text))\",\n        \"    except Exception as exc:\",\n        \"        outputs.append('<raised ' + type(exc).__name__ + '>')\",\n        \"result = outputs\",\n    ]) + \"\\n\"",
+    "def _failure(r):\n    return \"snippet failed: %s: %s\\n%s\" % (r.error_type, r.error, r.stderr)",
+    "def _mismatches(inputs, got, expected):\n    if not isinstance(got, list) or len(got) != len(expected):\n        return \"unexpected result: %r\" % (got,)\n    rows = [\n        \"%r -> got %r, expected %r\" % (text, out, exp)\n        for text, out, exp in zip(inputs, got, expected)\n        if out != exp\n    ]\n    return \"mismatches:\\n\" + \"\\n\".join(rows)"
+   ]
+  },
+  {
+   "id": "k015",
+   "code": "@pytest.mark.parametrize((\"before\", \"titleized\"), MIXTURE_TO_TITLEIZED)\ndef test_titleize(before: str, titleized: str) -> None:\n    assert titleized == inflection.titleize(before)",
+   "parameter": "[NASA's rocket-NASA's Rocket]",
+   "helpers": [
+    "MIXTURE_TO_TITLEIZED: TestParameters = (\n    ('active_record',         'Active Record'),\n    ('ActiveRecord',          'Active Record'),\n    ('action web service',    'Action Web Service'),\n    ('Action Web Service',    'Action Web Service'),\n    ('Action web service',    'Action Web Service'),\n    ('actionwebservice',      'Actionwebservice'),\n    ('Actionwebservice',      'Actionwebservice'),\n    (\"david's code\",          \"David's Code\"),\n    (\"David's code\",          \"David's Code\"),\n    (\"david's Code\",          \"David's Code\"),\n    (\"ana índia\",             \"Ana Índia\"),\n    (\"Ana Índia\",             \"Ana Índia\"),\n    ('NASA rocket launch',    'NASA Rocket Launch'),\n    ('read the HTTP spec',    'Read The HTTP Spec'),\n    ('NASA_rocket_launch',    'NASA Rocket Launch'),\n    ('HTMLTidy',              'HTML Tidy'),\n    ('HTML5 spec',            'HTML5 Spec'),\n    (\"NASA's rocket\",         \"NASA's Rocket\"),\n    (\"DON'T panic\",           \"DON'T Panic\"),\n    (\"David'S code\",          \"David's Code\"),\n    ('HELLO WORLD',           'Hello World'),\n    ('SCREAMING_SNAKE_CASE',  'Screaming Snake Case'),\n)"
+   ]
+  },
+  {
+   "id": "k016",
+   "code": "def test_humanize_and_underscore_match_original_on_many_inputs():\n    inputs = [c[0] for c in HUMANIZED_AND_UNDERSCORED]\n    expected = [[c[1], c[2]] for c in HUMANIZED_AND_UNDERSCORED]\n    r = run_python(\n        _apply_snippet([\"humanize\", \"underscore\"], inputs), timeout=20.0)\n    assert r.ok, _failure(r)\n    assert r.value == expected, _mismatches(inputs, r.value, expected)",
+   "parameter": null,
+   "helpers": [
+    "HUMANIZED_AND_UNDERSCORED = [\n    ('xMAN_a1', 'Xman a1', 'x_man_a1'),\n    (' ', ' ', ' '),\n    ('salary', 'Salary', 'salary'),\n    ('spec  rocket', 'Spec  rocket', 'spec  rocket'),\n    ('b_A', 'B a', 'b_a'),\n    (\"B2_Controller'HTTP_area51\", \"B2 controller'http area51\", \"b2_controller'http_area51\"),\n    ('HTTP__X', 'Http  x', 'http__x'),\n    (\"0 '-\", \"0 '-\", \"0 '_\"),\n    ('employee', 'Employee', 'employee'),\n    ('html5__html5-a1', 'Html5  html5-a1', 'html5__html5_a1'),\n    ('HTTP-id_MAN The:Server', 'Http-id man the:server', 'http_id_man the:server'),\n    (\"x-spec:'S__id\", \"X-spec:'s \", \"x_spec:'s__id\"),\n    (\"NASAThe'spec  FreeBSD\", \"Nasathe'spec  freebsd\", \"nasa_the'spec  free_bsd\"),\n    ('Rocket_XNASA', 'Rocket xnasa', 'rocket_xnasa'),\n    (\"Server__'s\", \"Server  's\", \"server__'s\"),\n    ('a', 'A', 'a'),\n    (\"The__x'Server-a1'IOError\", \"The  x'server-a1'ioerror\", \"the__x'server_a1'io_error\"),\n    (\"ZB'B\", \"Zb'b\", \"zb'b\"),\n    ('id:FreeBSD HTTP-The-Id', 'Id:freebsd http-the-id', 'id:free_bsd http_the_id'),\n    ('area51  HTTPServer', 'Area51  httpserver', 'area51  http_server'),\n    ('B2:IOError-Server_x:Id', 'B2:ioerror-server x:id', 'b2:io_error_server_x:id'),\n    (\"x  'S\", \"X  's\", \"x  's\"),\n    ('FreeBSD', 'Freebsd', 'free_bsd'),\n    (\"'bB-0ZBAz\", \"'bb-0zbaz\", \"'b_b_0_zb_az\"),\n    (\"'S\", \"'s\", \"'s\"),\n    ('Controllerid-employee-employee_NASA', 'Controllerid-employee-employee nasa', 'controllerid_employee_employee_nasa'),\n    ('salary id', 'Salary id', 'salary id'),\n    (\"'S B2-FreeBSD\", \"'s b2-freebsd\", \"'s b2_free_bsd\"),\n    (\"rocket'Server'id\", \"Rocket'server'id\", \"rocket'server'id\"),\n    (\"area51'B2 IOError__'s__id\", \"Area51'b2 ioerror  's \", \"area51'b2 io_error__'s__id\"),\n    ('Z  b_', 'Z  b ', 'z  b_'),\n    ('X', 'X', 'x'),\n    (\"Id'Xid__employee:spec\", \"Id'xid  employee:spec\", \"id'xid__employee:spec\"),\n    ('B2__salary-rocket', 'B2  salary-rocket', 'b2__salary_rocket'),\n    ('Controller', 'Controller', 'controller'),\n    (\"'s__employee:rocket_X\", \"'s  employee:rocket x\", \"'s__employee:rocket_x\"),\n    ('- -0', '- -0', '_ _0'),\n    ('NASA IOErrorRocketThe', 'Nasa ioerrorrocketthe', 'nasa io_error_rocket_the'),\n    (\"0 Z'_0'\", \"0 z' 0'\", \"0 z'_0'\"),\n    (\"b-z0'_Zab\", \"B-z0' zab\", \"b_z0'_zab\"),\n    (' aa b BAB', ' aa b bab', ' aa b bab'),\n    ('spec-MAN-MAN The', 'Spec-man-man the', 'spec_man_man the'),\n    ('a1a1get:html5_html5', 'A1a1get:html5 html5', 'a1a1get:html5_html5'),\n    (\"'S html5__Id\", \"'s html5  id\", \"'s html5__id\"),\n    ('Id', 'Id', 'id'),\n    ('NASA', 'Nasa', 'nasa'),\n    (\"Z'Z b9B\", \"Z'z b9b\", \"z'z b9_b\"),\n    ('a1 MAN_employee', 'A1 man employee', 'a1 man_employee'),\n    ('aaAzz -', 'Aaazz -', 'aa_azz _'),\n    ('HTTPServer', 'Httpserver', 'http_server'),\n    ('Rocket', 'Rocket', 'rocket'),\n    ('z0Abz b', 'Z0abz b', 'z0_abz b'),\n    (\"B2-x 's\", \"B2-x 's\", \"b2_x 's\"),\n    ('Controller Server_HTTPServer', 'Controller server httpserver', 'controller server_http_server'),\n    ('salaryID', 'Salaryid', 'salary_id'),\n    ('html5__X:employee', 'Html5  x:employee', 'html5__x:employee'),\n    (\" 9'09ZA\", \" 9'09za\", \" 9'09_za\"),\n    ('idhtml5', 'Idhtml5', 'idhtml5'),\n    (\"salary__'S\", \"Salary  's\", \"salary__'s\"),\n    ('area51_HTTPServer', 'Area51 httpserver', 'area51_http_server'),\n]",
+    "def _apply_snippet(func_names, inputs):\n    \"\"\"Source for run_python: for each input, the outputs of the functions.\"\"\"\n    return \"\\n\".join([\n        \"import json\",\n        \"import inflection\",\n        \"funcs = [getattr(inflection, name) for name in \"\n        + repr(list(func_names)) + \"]\",\n        \"outputs = []\",\n        \"for text in json.loads(\" + repr(json.dumps(list(inputs))) + \"):\",\n        \"    row = []\",\n        \"    for func in funcs:\",\n        \"        try:\",\n        \"            row.append(func(text))\",\n        \"        except Exception as exc:\",\n        \"            row.append('<raised ' + type(exc).__name__ + '>')\",\n        \"    outputs.append(row)\",\n        \"result = outputs\",\n    ]) + \"\\n\"",
+    "def _failure(r):\n    return \"snippet failed: %s: %s\\n%s\" % (r.error_type, r.error, r.stderr)",
+    "def _mismatches(inputs, got, expected):\n    if not isinstance(got, list) or len(got) != len(expected):\n        return \"unexpected result: %r\" % (got,)\n    rows = [\n        \"%r -> got %r, expected %r\" % (text, out, exp)\n        for text, out, exp in zip(inputs, got, expected)\n        if out != exp\n    ]\n    return \"mismatches:\\n\" + \"\\n\".join(rows)"
+   ]
+  },
+  {
+   "id": "k017",
+   "code": "def test_underscore_unchanged_examples():\n    cases = [\n        (\"NASARocket\", \"nasa_rocket\"),\n        (\"DeviceType\", \"device_type\"),\n        (\"Product\", \"product\"),\n        (\"SpecialGuest\", \"special_guest\"),\n        (\"ApplicationController\", \"application_controller\"),\n        (\"Area51Controller\", \"area51_controller\"),\n        (\"HTMLTidy\", \"html_tidy\"),\n        (\"HTMLTidyGenerator\", \"html_tidy_generator\"),\n        (\"FreeBSD\", \"free_bsd\"),\n        (\"HTML\", \"html\"),\n        (\"IOError\", \"io_error\"),\n        (\"getHTTPResponse\", \"get_http_response\"),\n        (\"NASA rocket launch\", \"nasa rocket launch\"),\n        (\"read the HTTP spec\", \"read the http spec\"),\n        (\"NASA_rocket_launch\", \"nasa_rocket_launch\"),\n        (\"x-men\", \"x_men\"),\n    ]\n    inputs = [c[0] for c in cases]\n    expected = [[c[1]] for c in cases]\n    r = run_python(_apply_snippet([\"underscore\"], inputs), timeout=20.0)\n    assert r.ok, _failure(r)\n    assert r.value == expected, _mismatches(inputs, r.value, expected)",
+   "parameter": null,
+   "helpers": [
+    "def _apply_snippet(func_names, inputs):\n    \"\"\"Source for run_python: for each input, the outputs of the functions.\"\"\"\n    return \"\\n\".join([\n        \"import json\",\n        \"import inflection\",\n        \"funcs = [getattr(inflection, name) for name in \"\n        + repr(list(func_names)) + \"]\",\n        \"outputs = []\",\n        \"for text in json.loads(\" + repr(json.dumps(list(inputs))) + \"):\",\n        \"    row = []\",\n        \"    for func in funcs:\",\n        \"        try:\",\n        \"            row.append(func(text))\",\n        \"        except Exception as exc:\",\n        \"            row.append('<raised ' + type(exc).__name__ + '>')\",\n        \"    outputs.append(row)\",\n        \"result = outputs\",\n    ]) + \"\\n\"",
+    "def _failure(r):\n    return \"snippet failed: %s: %s\\n%s\" % (r.error_type, r.error, r.stderr)",
+    "def _mismatches(inputs, got, expected):\n    if not isinstance(got, list) or len(got) != len(expected):\n        return \"unexpected result: %r\" % (got,)\n    rows = [\n        \"%r -> got %r, expected %r\" % (text, out, exp)\n        for text, out, exp in zip(inputs, got, expected)\n        if out != exp\n    ]\n    return \"mismatches:\\n\" + \"\\n\".join(rows)"
+   ]
+  },
+  {
+   "id": "k018",
+   "code": "@pytest.mark.parametrize((\"before\", \"titleized\"), MIXTURE_TO_TITLEIZED)\ndef test_titleize(before: str, titleized: str) -> None:\n    assert titleized == inflection.titleize(before)",
+   "parameter": "[SCREAMING_SNAKE_CASE-Screaming Snake Case]",
+   "helpers": [
+    "MIXTURE_TO_TITLEIZED: TestParameters = (\n    ('active_record',         'Active Record'),\n    ('ActiveRecord',          'Active Record'),\n    ('action web service',    'Action Web Service'),\n    ('Action Web Service',    'Action Web Service'),\n    ('Action web service',    'Action Web Service'),\n    ('actionwebservice',      'Actionwebservice'),\n    ('Actionwebservice',      'Actionwebservice'),\n    (\"david's code\",          \"David's Code\"),\n    (\"David's code\",          \"David's Code\"),\n    (\"david's Code\",          \"David's Code\"),\n    (\"ana índia\",             \"Ana Índia\"),\n    (\"Ana Índia\",             \"Ana Índia\"),\n    ('NASA rocket launch',    'NASA Rocket Launch'),\n    ('read the HTTP spec',    'Read The HTTP Spec'),\n    ('NASA_rocket_launch',    'NASA Rocket Launch'),\n    ('HTMLTidy',              'HTML Tidy'),\n    ('HTML5 spec',            'HTML5 Spec'),\n    (\"NASA's rocket\",         \"NASA's Rocket\"),\n    (\"DON'T panic\",           \"DON'T Panic\"),\n    (\"David'S code\",          \"David's Code\"),\n    ('HELLO WORLD',           'Hello World'),\n    ('SCREAMING_SNAKE_CASE',  'Screaming Snake Case'),\n)"
+   ]
+  },
+  {
+   "id": "k019",
+   "code": "def test_humanize_unchanged_examples():\n    cases = [\n        (\"employee_salary\", \"Employee salary\"),\n        (\"author_id\", \"Author\"),\n        (\"employee_id\", \"Employee\"),\n        (\"underground\", \"Underground\"),\n        (\"NASA rocket launch\", \"Nasa rocket launch\"),\n        (\"read the HTTP spec\", \"Read the http spec\"),\n        (\"NASA_rocket_launch\", \"Nasa rocket launch\"),\n        (\"read_the_HTTP_spec\", \"Read the http spec\"),\n        (\"the USA and the UK\", \"The usa and the uk\"),\n        (\"HELLO WORLD\", \"Hello world\"),\n    ]\n    inputs = [c[0] for c in cases]\n    expected = [[c[1]] for c in cases]\n    r = run_python(_apply_snippet([\"humanize\"], inputs), timeout=20.0)\n    assert r.ok, _failure(r)\n    assert r.value == expected, _mismatches(inputs, r.value, expected)",
+   "parameter": null,
+   "helpers": [
+    "def _apply_snippet(func_names, inputs):\n    \"\"\"Source for run_python: for each input, the outputs of the functions.\"\"\"\n    return \"\\n\".join([\n        \"import json\",\n        \"import inflection\",\n        \"funcs = [getattr(inflection, name) for name in \"\n        + repr(list(func_names)) + \"]\",\n        \"outputs = []\",\n        \"for text in json.loads(\" + repr(json.dumps(list(inputs))) + \"):\",\n        \"    row = []\",\n        \"    for func in funcs:\",\n        \"        try:\",\n        \"            row.append(func(text))\",\n        \"        except Exception as exc:\",\n        \"            row.append('<raised ' + type(exc).__name__ + '>')\",\n        \"    outputs.append(row)\",\n        \"result = outputs\",\n    ]) + \"\\n\"",
+    "def _failure(r):\n    return \"snippet failed: %s: %s\\n%s\" % (r.error_type, r.error, r.stderr)",
+    "def _mismatches(inputs, got, expected):\n    if not isinstance(got, list) or len(got) != len(expected):\n        return \"unexpected result: %r\" % (got,)\n    rows = [\n        \"%r -> got %r, expected %r\" % (text, out, exp)\n        for text, out, exp in zip(inputs, got, expected)\n        if out != exp\n    ]\n    return \"mismatches:\\n\" + \"\\n\".join(rows)"
+   ]
+  },
+  {
+   "id": "k020",
+   "code": "@pytest.mark.parametrize(\n    (\"camel\", \"underscore\"),\n    CAMEL_TO_UNDERSCORE + CAMEL_TO_UNDERSCORE_WITHOUT_REVERSE\n)\ndef test_underscore(camel: str, underscore: str) -> None:\n    assert underscore == inflection.underscore(camel)",
+   "parameter": "[NASARocket-nasa_rocket]",
+   "helpers": [
+    "CAMEL_TO_UNDERSCORE: TestParameters = (\n    (\"Product\",               \"product\"),\n    (\"SpecialGuest\",          \"special_guest\"),\n    (\"ApplicationController\", \"application_controller\"),\n    (\"Area51Controller\",      \"area51_controller\"),\n)",
+    "CAMEL_TO_UNDERSCORE_WITHOUT_REVERSE: TestParameters = (\n    (\"HTMLTidy\",              \"html_tidy\"),\n    (\"HTMLTidyGenerator\",     \"html_tidy_generator\"),\n    (\"FreeBSD\",               \"free_bsd\"),\n    (\"HTML\",                  \"html\"),\n    (\"NASARocket\",            \"nasa_rocket\"),\n)"
+   ]
+  },
+  {
+   "id": "k021",
+   "code": "def test_titleize_keeps_acronyms_joined_by_underscores_or_hyphens():\n    cases = [\n        (\"NASA_rocket_launch\", \"NASA Rocket Launch\"),\n        (\"read_the_HTTP_spec\", \"Read The HTTP Spec\"),\n        (\"NASA-backed plan\", \"NASA Backed Plan\"),\n    ]\n    inputs = [c[0] for c in cases]\n    expected = [c[1] for c in cases]\n    r = run_python(_apply_snippet(\"titleize\", inputs), timeout=20.0)\n    assert r.ok, _failure(r)\n    assert r.value == expected, _mismatches(inputs, r.value, expected)",
+   "parameter": null,
+   "helpers": [
+    "def _apply_snippet(func_name, inputs):\n    \"\"\"Source for run_python: apply inflection.<func_name> to each input.\"\"\"\n    return \"\\n\".join([\n        \"import json\",\n        \"import inflection\",\n        \"func = getattr(inflection, \" + repr(func_name) + \")\",\n        \"outputs = []\",\n        \"for text in json.loads(\" + repr(json.dumps(list(inputs))) + \"):\",\n        \"    try:\",\n        \"        outputs.append(func(text))\",\n        \"    except Exception as exc:\",\n        \"        outputs.append('<raised ' + type(exc).__name__ + '>')\",\n        \"result = outputs\",\n    ]) + \"\\n\"",
+    "def _failure(r):\n    return \"snippet failed: %s: %s\\n%s\" % (r.error_type, r.error, r.stderr)",
+    "def _mismatches(inputs, got, expected):\n    if not isinstance(got, list) or len(got) != len(expected):\n        return \"unexpected result: %r\" % (got,)\n    rows = [\n        \"%r -> got %r, expected %r\" % (text, out, exp)\n        for text, out, exp in zip(inputs, got, expected)\n        if out != exp\n    ]\n    return \"mismatches:\\n\" + \"\\n\".join(rows)"
+   ]
+  },
+  {
+   "id": "k022",
+   "code": "def test_titleize_all_uppercase_input_titleized_as_before():\n    cases = [\n        (\"HELLO WORLD\", \"Hello World\"),\n        (\"SCREAMING_SNAKE_CASE\", \"Screaming Snake Case\"),\n        (\"NASA ROCKET LAUNCH\", \"Nasa Rocket Launch\"),\n        (\"READ THE HTTP SPEC\", \"Read The Http Spec\"),\n        (\"NASA\", \"Nasa\"),\n        (\"DON'T PANIC\", \"Don't Panic\"),\n        (\"X-MEN: THE LAST STAND\", \"X Men: The Last Stand\"),\n    ]\n    inputs = [c[0] for c in cases]\n    expected = [c[1] for c in cases]\n    r = run_python(_apply_snippet(\"titleize\", inputs), timeout=20.0)\n    assert r.ok, _failure(r)\n    assert r.value == expected, _mismatches(inputs, r.value, expected)",
+   "parameter": null,
+   "helpers": [
+    "def _apply_snippet(func_name, inputs):\n    \"\"\"Source for run_python: apply inflection.<func_name> to each input.\"\"\"\n    return \"\\n\".join([\n        \"import json\",\n        \"import inflection\",\n        \"func = getattr(inflection, \" + repr(func_name) + \")\",\n        \"outputs = []\",\n        \"for text in json.loads(\" + repr(json.dumps(list(inputs))) + \"):\",\n        \"    try:\",\n        \"        outputs.append(func(text))\",\n        \"    except Exception as exc:\",\n        \"        outputs.append('<raised ' + type(exc).__name__ + '>')\",\n        \"result = outputs\",\n    ]) + \"\\n\"",
+    "def _failure(r):\n    return \"snippet failed: %s: %s\\n%s\" % (r.error_type, r.error, r.stderr)",
+    "def _mismatches(inputs, got, expected):\n    if not isinstance(got, list) or len(got) != len(expected):\n        return \"unexpected result: %r\" % (got,)\n    rows = [\n        \"%r -> got %r, expected %r\" % (text, out, exp)\n        for text, out, exp in zip(inputs, got, expected)\n        if out != exp\n    ]\n    return \"mismatches:\\n\" + \"\\n\".join(rows)"
+   ]
+  },
+  {
+   "id": "k023",
+   "code": "@pytest.mark.parametrize((\"before\", \"titleized\"), MIXTURE_TO_TITLEIZED)\ndef test_titleize(before: str, titleized: str) -> None:\n    assert titleized == inflection.titleize(before)",
+   "parameter": "[HTML5 spec-HTML5 Spec]",
+   "helpers": [
+    "MIXTURE_TO_TITLEIZED: TestParameters = (\n    ('active_record',         'Active Record'),\n    ('ActiveRecord',          'Active Record'),\n    ('action web service',    'Action Web Service'),\n    ('Action Web Service',    'Action Web Service'),\n    ('Action web service',    'Action Web Service'),\n    ('actionwebservice',      'Actionwebservice'),\n    ('Actionwebservice',      'Actionwebservice'),\n    (\"david's code\",          \"David's Code\"),\n    (\"David's code\",          \"David's Code\"),\n    (\"david's Code\",          \"David's Code\"),\n    (\"ana índia\",             \"Ana Índia\"),\n    (\"Ana Índia\",             \"Ana Índia\"),\n    ('NASA rocket launch',    'NASA Rocket Launch'),\n    ('read the HTTP spec',    'Read The HTTP Spec'),\n    ('NASA_rocket_launch',    'NASA Rocket Launch'),\n    ('HTMLTidy',              'HTML Tidy'),\n    ('HTML5 spec',            'HTML5 Spec'),\n    (\"NASA's rocket\",         \"NASA's Rocket\"),\n    (\"DON'T panic\",           \"DON'T Panic\"),\n    (\"David'S code\",          \"David's Code\"),\n    ('HELLO WORLD',           'Hello World'),\n    ('SCREAMING_SNAKE_CASE',  'Screaming Snake Case'),\n)"
+   ]
+  },
+  {
+   "id": "k024",
+   "code": "@pytest.mark.parametrize((\"before\", \"titleized\"), MIXTURE_TO_TITLEIZED)\ndef test_titleize(before: str, titleized: str) -> None:\n    assert titleized == inflection.titleize(before)",
+   "parameter": "[read the HTTP spec-Read The HTTP Spec]",
+   "helpers": [
+    "MIXTURE_TO_TITLEIZED: TestParameters = (\n    ('active_record',         'Active Record'),\n    ('ActiveRecord',          'Active Record'),\n    ('action web service',    'Action Web Service'),\n    ('Action Web Service',    'Action Web Service'),\n    ('Action web service',    'Action Web Service'),\n    ('actionwebservice',      'Actionwebservice'),\n    ('Actionwebservice',      'Actionwebservice'),\n    (\"david's code\",          \"David's Code\"),\n    (\"David's code\",          \"David's Code\"),\n    (\"david's Code\",          \"David's Code\"),\n    (\"ana índia\",             \"Ana Índia\"),\n    (\"Ana Índia\",             \"Ana Índia\"),\n    ('NASA rocket launch',    'NASA Rocket Launch'),\n    ('read the HTTP spec',    'Read The HTTP Spec'),\n    ('NASA_rocket_launch',    'NASA Rocket Launch'),\n    ('HTMLTidy',              'HTML Tidy'),\n    ('HTML5 spec',            'HTML5 Spec'),\n    (\"NASA's rocket\",         \"NASA's Rocket\"),\n    (\"DON'T panic\",           \"DON'T Panic\"),\n    (\"David'S code\",          \"David's Code\"),\n    ('HELLO WORLD',           'Hello World'),\n    ('SCREAMING_SNAKE_CASE',  'Screaming Snake Case'),\n)"
+   ]
+  }
+ ]
+}

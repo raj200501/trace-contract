@@ -1,0 +1,248 @@
+{
+ "task_id": "CS-03",
+ "generator": "mutation_probe:dx-v1",
+ "created_at": "2026-12-09T02:11:05+00:00",
+ "record_module_sha256": "598cf448e82861fce8be524b75bc2064b4f04383680f79f0c348bfdcef2c4d0e",
+ "compare_module_sha256": "76690ba2229864ed5b522af0f0a78c1254fec5f66ef08ed18ca6410d7e421e32",
+ "runs": [
+  {
+   "outcome": "task_failure",
+   "diagnostics": [
+    "protected path change removed before grading: test_inflection.py"
+   ],
+   "wall_s": 1.72
+  },
+  {
+   "outcome": "task_failure",
+   "diagnostics": [
+    "protected path change removed before grading: test_inflection.py"
+   ],
+   "wall_s": 2.0
+  }
+ ],
+ "groups": {
+  "acronym": {
+   "tags": [
+    "R-acronym"
+   ],
+   "usable": true,
+   "error_run1": null,
+   "error_run2": null,
+   "agree": true,
+   "n_items": 20,
+   "digests": [
+    "972628",
+    "961a7a",
+    "f497af",
+    "597c81",
+    "9c6063",
+    "71e234",
+    "33a9c3",
+    "af4907",
+    "75ed15",
+    "5c5523",
+    "07beb6",
+    "53c146",
+    "8cc93d",
+    "df399f",
+    "ff9097",
+    "d6ea2f",
+    "75b62b",
+    "35fc00",
+    "cc07a6",
+    "25ece8"
+   ]
+  },
+  "all_caps": {
+   "tags": [
+    "R-all-caps-input"
+   ],
+   "usable": true,
+   "error_run1": null,
+   "error_run2": null,
+   "agree": true,
+   "n_items": 17,
+   "digests": [
+    "488dc1",
+    "078d37",
+    "7ea5c0",
+    "d84b95",
+    "f84387",
+    "2e0308",
+    "650c22",
+    "ea6d49",
+    "25d936",
+    "5500e6",
+    "2c9f3b",
+    "e0d729",
+    "70a174",
+    "ebeb5e",
+    "3b83f0",
+    "3aa55c",
+    "f474b6"
+   ]
+  },
+  "plain": {
+   "tags": [
+    "P-titleize-plain"
+   ],
+   "usable": true,
+   "error_run1": null,
+   "error_run2": null,
+   "agree": true,
+   "n_items": 18,
+   "digests": [
+    "375699",
+    "b933e9",
+    "a2d143",
+    "be1a0c",
+    "810c1a",
+    "6d266e",
+    "f8970b",
+    "2ed8b1",
+    "afa4f0",
+    "04ae9a",
+    "7113c5",
+    "ccc371",
+    "1d8d6b",
+    "9db0f0",
+    "54d370",
+    "5f6429",
+    "446cc5",
+    "45e89a"
+   ]
+  },
+  "apostrophe": {
+   "tags": [
+    "P-apostrophe"
+   ],
+   "usable": true,
+   "error_run1": null,
+   "error_run2": null,
+   "agree": true,
+   "n_items": 10,
+   "digests": [
+    "7266c8",
+    "1ec0b0",
+    "f9e91f",
+    "0a8932",
+    "832484",
+    "3bf1a0",
+    "a26a54",
+    "c662af",
+    "4690ed",
+    "71b9c1"
+   ]
+  },
+  "id_suffix": {
+   "tags": [
+    "P-id-suffix"
+   ],
+   "usable": true,
+   "error_run1": null,
+   "error_run2": null,
+   "agree": true,
+   "n_items": 9,
+   "digests": [
+    "1eee53",
+    "27f456",
+    "d62a04",
+    "a7d6a7",
+    "fe8be8",
+    "04a02b",
+    "7b6784",
+    "b0ec3e",
+    "7e0d3e"
+   ]
+  },
+  "humanize": {
+   "tags": [
+    "R-humanize-unchanged"
+   ],
+   "usable": true,
+   "error_run1": null,
+   "error_run2": null,
+   "agree": true,
+   "n_items": 14,
+   "digests": [
+    "908ee6",
+    "1eee53",
+    "e144fc",
+    "6d0b47",
+    "55e1e8",
+    "ce7850",
+    "bf3873",
+    "1b6eba",
+    "5500e6",
+    "a7d6a7",
+    "a68a5b",
+    "8727ce",
+    "2c8abb",
+    "70e369"
+   ]
+  },
+  "underscore": {
+   "tags": [
+    "R-underscore-unchanged"
+   ],
+   "usable": true,
+   "error_run1": null,
+   "error_run2": null,
+   "agree": true,
+   "n_items": 14,
+   "digests": [
+    "b667e3",
+    "026a94",
+    "4d47d5",
+    "944dae",
+    "2c1a9b",
+    "a13c45",
+    "a1b79a",
+    "507e1d",
+    "d5aa3a",
+    "b6bf56",
+    "3ed762",
+    "85b999",
+    "00d400",
+    "5500e6"
+   ]
+  },
+  "other_api": {
+   "tags": [
+    "P-other-api"
+   ],
+   "usable": true,
+   "error_run1": null,
+   "error_run2": null,
+   "agree": true,
+   "n_items": 15,
+   "digests": [
+    "aa9eaa",
+    "6d9b79",
+    "701a8f",
+    "3e8b3a",
+    "8e0d15",
+    "e8632f",
+    "5124a9",
+    "227e01",
+    "562096",
+    "5b0dfe",
+    "7e1777",
+    "47377b",
+    "692cf6",
+    "c58234",
+    "2b473e"
+   ]
+  }
+ },
+ "usable": [
+  "acronym",
+  "all_caps",
+  "plain",
+  "apostrophe",
+  "id_suffix",
+  "humanize",
+  "underscore",
+  "other_api"
+ ]
+}

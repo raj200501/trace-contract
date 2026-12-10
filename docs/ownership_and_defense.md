@@ -6,7 +6,8 @@ and 2026-11-24 (UTC). Its passages on the review packet's candidate strata (§4 
 commands ran on 2026-11-24 with those changes applied. Some passages were corrected afterwards, after read-only reviews
 of commit `f3ae845` by model agents (D83); each cites the record it rests on. §2.3 and §4 also record the decisions
 that the build session took on the owner's instruction of 2026-11-25 (D84), and §1 and E2 the manuscript after D84
-set its author line. The previous
+set its author line; §1 also records the post hoc audit of D85 (2026-12-09), its Appendix J and the manuscript's
+length after it. The previous
 version (last committed in `4aecca0` on 2026-11-21; its licences read on 2026-11-18) predates the fresh-agent run, the
 natural arm's construction and run, the manuscript's restructure and D79 to D81.
 
@@ -63,9 +64,18 @@ view) keeps a verifier only where it passes its own reference.
 * **Natural case studies `natural-pr-v1`** (D76 to D78, D80): six pull-request review families, reported per family
   only. Read with the reference gate they say little about corrections (D80): C1 fails its own reference in five
   families and C3 in four (ran, E8).
-* **Manuscript** (`paper/main.tex`): 77 pages, the main text ending on page 23, where the references start; no overfull
-  box and no LaTeX warning in the log; no TODO since D84 set the author line (ran, E2). `paper/check_numbers.py` finds
-  no number outside a macro in its 22 files (ran, E2).
+* **A post hoc audit of the labels** (CMA-v2, D85; App. J; `results/analyses/mutation-audit-v2/`). Exploratory: its plan
+  was written after a review of its first version had already counted the 11 CS-02 attempts below, and it was frozen,
+  and its lock written, before any grading other than an earlier 8-mutant pilot's. The 11 valid CS-02 attempts that
+  every requirement-list source accepts but a qualifying check of the session agent's own tests rejects are exactly
+  those that differential execution finds changing a behaviour the base and the reference share; the probed behaviours
+  were chosen from those tests' names, so the probe corroborates the difference rather than finding it independently.
+  Whether those behaviours are requirements is the owner's open adjudication (the user keeps a single TinyDB instance
+  open, while the shared-file test opens two storages on one file); every witness and probe is model-written.
+* **Manuscript** (`paper/main.tex`): 81 pages since D85 added Appendix J (pages 78 to 81), the main text still ending
+  on page 23, where the references start; no overfull box and no LaTeX warning in the log; no TODO since D84 set the
+  author line (ran, E2; again on 2026-12-10). `paper/check_numbers.py` finds no number outside a macro in its 23 files
+  (ran, E2; again on 2026-12-10).
 * **No human label exists.** Every label is a model proposal, and every review so far is by model agents
   (`STATUS.md`; paper §9).
 

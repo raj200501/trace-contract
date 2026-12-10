@@ -1,0 +1,31 @@
+{
+  "task_id": "CS-01",
+  "mapper": "mapper1",
+  "checks": {
+    "k001": {"class": "correction", "requirements": ["R-opt-in"], "reason": "strip on 3000001 (+negative): the displayed '3.0 MB' minus its trailing '.0' is '3 MB'; the trimming is opt-in via the U2 kwarg"},
+    "k002": {"class": "correction", "requirements": ["R-opt-in", "R-keep-meaningful"], "reason": "strip with positional '%.2f' on 3141592 (+negative): no trailing zero, so '3.14 MB' under every reading of the U1/U2 trimming rule"},
+    "k003": {"class": "correction", "requirements": ["R-opt-in"], "reason": "strip on 10**7 (+negative): '10.0 MB' minus '.0' is '10 MB'; opt-in kwarg from U2"},
+    "k004": {"class": "correction", "requirements": ["R-opt-in"], "reason": "strip removes the '.0' of the displayed (rounded) default text, e.g. 2999999 -> '3 MB'; direct application of 'drop a trailing .0' made opt-in in U2"},
+    "k005": {"class": "correction", "requirements": ["R-opt-in", "R-keep-meaningful"], "reason": "strip with '%.0f' on 10**7 (+negative): there is no decimal to drop, so '10 MB' under any reading; kwarg from U2"},
+    "k006": {"class": "correction", "requirements": ["R-keep-meaningful", "R-opt-in"], "reason": "strip keeps non-zero decimals (2.9 KiB, 976.6 KiB, 1.1 MB ...): the U1 'keep the decimal when meaningful' rule, reached through the U2 kwarg"},
+    "k007": {"class": "correction", "requirements": ["R-custom-format-unchanged"], "reason": "custom-format calls (positional and keyword) without the new kwarg give exactly the previous output, as U2 demands"},
+    "k008": {"class": "unconstrained", "requirements": [], "reason": "strip with '%.2f' turning '3.10 MB' into '3.1 MB' picks one reading (strip any trailing zeros of a custom format); the user only spoke of a trailing '.0'"},
+    "k009": {"class": "correction", "requirements": ["R-opt-in", "R-keep-meaningful"], "reason": "strip on str and float inputs gives the existing default text minus a trailing '.0', meaningful decimals kept; opt-in from U2"},
+    "k010": {"class": "correction", "requirements": ["R-opt-in", "R-keep-meaningful"], "reason": "strip on negative sizes gives the existing default text minus a trailing '.0', meaningful decimals kept; opt-in from U2"},
+    "k011": {"class": "correction", "requirements": ["R-opt-in"], "reason": "user's example 3000000 -> '3 MB' (+negative), now reached through the U2 opt-in kwarg"},
+    "k012": {"class": "correction", "requirements": ["R-opt-in"], "reason": "user's example 1024 binary -> '1 KiB' (+negative), through the U2 opt-in kwarg"},
+    "k013": {"class": "correction", "requirements": ["R-default-unchanged", "R-custom-format-unchanged"], "reason": "calls without the kwarg (all modes, positional and keyword, several custom formats) must match the base output, as U2 requires"},
+    "k014": {"class": "correction", "requirements": ["R-opt-in", "R-keep-meaningful"], "reason": "strip with custom formats whose output has no trailing zero leaves it unchanged; the same result under every reading of the trimming rule"},
+    "k015": {"class": "correction", "requirements": ["R-opt-in", "R-default-unchanged", "R-custom-format-unchanged"], "reason": "strip_trailing_zero=False is the U2 default (no trimming), so the output must equal the base output"},
+    "k016": {"class": "correction", "requirements": ["R-opt-in", "R-keep-meaningful"], "reason": "the three U1 examples ('3 MB', '1 KiB', '2.9 KiB') reached through the U2 opt-in kwarg"},
+    "k017": {"class": "correction", "requirements": ["R-opt-in", "R-keep-meaningful"], "reason": "strip in gnu mode: the existing gnu text minus a trailing '.0' ('1.0K' -> '1K'), decimals such as '2.9K' kept; opt-in from U2"},
+    "k018": {"class": "correction", "requirements": ["R-opt-in"], "reason": "strip drops '.0' for exact sizes in every decimal and binary unit; direct application of the U2 opt-in trimming"},
+    "k019": {"class": "correction", "requirements": ["R-opt-in"], "reason": "strip in gnu mode 1024 -> '1K' (+negative): existing '1.0K' minus '.0'; opt-in from U2"},
+    "k020": {"class": "correction", "requirements": ["R-default-unchanged"], "reason": "default output without the kwarg stays exactly as before ('3.0 MB', '1.0 KiB', '300 Bytes' ...), per U2"},
+    "k021": {"class": "correction", "requirements": ["R-keep-meaningful", "R-opt-in"], "reason": "naturalsize(3000, True, strip_trailing_zero=True) stays '2.9 KiB' (+negative): U1 meaningful decimal via the U2 kwarg"},
+    "k022": {"class": "correction", "requirements": ["R-opt-in"], "reason": "strip removes only the '.0' after the point; integer digits ('10 MB', '30000 QB') and byte counts stay; follows from 'drop a trailing .0'"},
+    "k023": {"class": "correction", "requirements": ["R-opt-in", "R-keep-meaningful"], "reason": "strip output equals base output minus a trailing '.0' for many values; the U1 rule made opt-in in U2"},
+    "k024": {"class": "unconstrained", "requirements": [], "reason": "strip with '%.2e' must leave '3.00e+00 MB' unchanged; no statement says how trimming treats scientific formats (could be '3e+00 MB')"},
+    "k025": {"class": "unconstrained", "requirements": [], "reason": "strip with '%.2f' turning '3.00 MB' into '3 MB' is one reading; trimming custom formats beyond a literal trailing '.0' is not specified"}
+  }
+}

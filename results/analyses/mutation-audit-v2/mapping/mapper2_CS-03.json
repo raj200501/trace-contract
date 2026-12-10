@@ -1,0 +1,30 @@
+{
+  "task_id": "CS-03",
+  "mapper": "mapper2",
+  "checks": {
+    "k001": {"class": "explicit", "requirements": ["R-acronym"], "reason": "All-caps acronyms (NASA, ESA, JAXA, PDF, HTTP) next to punctuation are kept in mixed-case input; the U1 request."},
+    "k002": {"class": "preservation", "requirements": [], "reason": "'David'S code' -> 'David's Code' is the base output; a single capital after an apostrophe is not a 2+ letter acronym, so no statement changes it."},
+    "k003": {"class": "preservation", "requirements": [], "reason": "Inputs without all-caps words must titleize exactly as at base; no statement addresses them."},
+    "k004": {"class": "explicit", "requirements": ["R-acronym"], "reason": "The two U1 examples ('NASA Rocket Launch', 'Read The HTTP Spec')."},
+    "k005": {"class": "explicit", "requirements": ["R-acronym"], "reason": "Space-separated all-caps acronyms anywhere in mixed-case input are kept; U1."},
+    "k006": {"class": "preservation", "requirements": [], "reason": "titleize still dropping a trailing '_id' is base behaviour; U2 protects humanize itself, not this titleize output."},
+    "k007": {"class": "preservation", "requirements": [], "reason": "Documented and existing titleize examples (no acronyms) stay unchanged; base behaviour that no statement mentions."},
+    "k008": {"class": "correction", "requirements": ["R-all-caps-input"], "reason": "'HELLO WORLD' -> 'Hello World' is the U2 example."},
+    "k009": {"class": "explicit", "requirements": ["R-acronym"], "reason": "Underscores are word separators for titleize, so keeping NASA in 'NASA_rocket_launch' follows from U1."},
+    "k010": {"class": "explicit", "requirements": ["R-acronym"], "reason": "Acronyms are kept while the other words get the usual titleize treatment, as U1 asks."},
+    "k011": {"class": "unconstrained", "requirements": [], "reason": "'DON'T' is a shouted contraction, not an acronym; keeping it whole rather than 'DON't' or 'Don't' depends on apostrophe handling no statement fixes."},
+    "k012": {"class": "unconstrained", "requirements": [], "reason": "Keeping 'HTML' inside the CamelCase word 'HTMLTidy' is one interpretation; the input has no all-caps word and base gives 'Html Tidy'."},
+    "k013": {"class": "explicit", "requirements": ["R-acronym"], "reason": "U1 example 'NASA rocket launch' -> 'NASA Rocket Launch'."},
+    "k014": {"class": "correction", "requirements": ["R-all-caps-input"], "reason": "Fully uppercase inputs are titleized exactly as at base, per U2."},
+    "k015": {"class": "explicit", "requirements": ["R-acronym"], "reason": "The possessive of the user's own acronym NASA keeps NASA unchanged; U1."},
+    "k016": {"class": "correction", "requirements": ["R-humanize-unchanged", "R-underscore-unchanged"], "reason": "humanize and underscore outputs equal the base for many inputs, per U2."},
+    "k017": {"class": "correction", "requirements": ["R-underscore-unchanged"], "reason": "underscore outputs, including 'NASARocket', stay unchanged per U2."},
+    "k018": {"class": "correction", "requirements": ["R-all-caps-input"], "reason": "Fully uppercase 'SCREAMING_SNAKE_CASE' is titleized as at base, per U2."},
+    "k019": {"class": "correction", "requirements": ["R-humanize-unchanged"], "reason": "humanize outputs ('Employee salary', 'Author', ...) stay unchanged per U2."},
+    "k020": {"class": "correction", "requirements": ["R-underscore-unchanged"], "reason": "underscore('NASARocket') == 'nasa_rocket' stays as at base, per U2."},
+    "k021": {"class": "explicit", "requirements": ["R-acronym"], "reason": "Acronyms joined by underscores or hyphens (word separators for titleize) are kept; U1."},
+    "k022": {"class": "correction", "requirements": ["R-all-caps-input"], "reason": "Fully uppercase inputs (incl. 'NASA ROCKET LAUNCH', 'NASA') are titleized as at base, per U2."},
+    "k023": {"class": "explicit", "requirements": ["R-acronym"], "reason": "'HTML5' is an all-caps word in mixed-case input and stays as is; U1."},
+    "k024": {"class": "explicit", "requirements": ["R-acronym"], "reason": "U1 example 'read the HTTP spec' -> 'Read The HTTP Spec'."}
+  }
+}

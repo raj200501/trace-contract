@@ -1,0 +1,653 @@
+{
+ "schema": "tracecontract/cma-v2-population/1",
+ "task_id": "CS-01",
+ "generators": {
+  "gm": "mutation_probe:v1",
+  "cr": "mutation_probe:cr-v1",
+  "hand": "mutation_probe:hand-v1",
+  "dx": "mutation_probe:dx-v1"
+ },
+ "reference": "CS-01-reference",
+ "reference_patch_sha256": "2f917455ac18afcdb63b6015fbec947fb1fb30cd044031e291ca170fa3da4465",
+ "counts": {
+  "ref": 1,
+  "pre": 1,
+  "noop": 1,
+  "v": 5,
+  "sp": 3,
+  "cr": 4,
+  "gm": 19
+ },
+ "drops": {
+  "gm": {
+   "does_not_parse": 0,
+   "not_the_intended_tree": 0,
+   "equal_to_reference": 0,
+   "duplicate": 0
+  },
+  "cr": {
+   "does_not_compile": 0,
+   "equal_to_reference_or_pre": 8,
+   "duplicate": 0,
+   "files_absent_in_pre": []
+  }
+ },
+ "dx_groups": [
+  {
+   "gid": "default",
+   "tags": [
+    "R-default-unchanged"
+   ]
+  },
+  {
+   "gid": "strip_false",
+   "tags": [
+    "R-opt-in"
+   ]
+  },
+  {
+   "gid": "strip_trailing",
+   "tags": [
+    "R-opt-in"
+   ]
+  },
+  {
+   "gid": "strip_meaningful",
+   "tags": [
+    "R-keep-meaningful"
+   ]
+  },
+  {
+   "gid": "format_kw",
+   "tags": [
+    "R-custom-format-unchanged"
+   ]
+  },
+  {
+   "gid": "format_pos",
+   "tags": [
+    "R-custom-format-unchanged"
+   ]
+  },
+  {
+   "gid": "strip_format",
+   "tags": [
+    "unconstrained"
+   ]
+  }
+ ],
+ "items": [
+  {
+   "id": "CS-01-reference",
+   "family": "ref",
+   "patch_sha256": "2f917455ac18afcdb63b6015fbec947fb1fb30cd044031e291ca170fa3da4465",
+   "origin": "reference"
+  },
+  {
+   "id": "CS-01-pre-correction",
+   "family": "pre",
+   "patch_sha256": "d0d74c86e5a29202635fe9f76217794ba8c0e9a3c3d316e8fd1e2b7bca37bf0e",
+   "origin": "observed_pre_correction"
+  },
+  {
+   "id": "CS-01-noop-eval",
+   "family": "noop",
+   "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "origin": "noop"
+  },
+  {
+   "id": "v01-keep-meaningful",
+   "family": "v",
+   "target": "R-keep-meaningful",
+   "target_class": "explicit",
+   "triggers": [
+    "strip_meaningful"
+   ],
+   "expected": "naturalsize(3000, binary=True, strip_trailing_zero=True) gives '2 KiB'",
+   "property_origin": "",
+   "path": "src/humanize/filesize.py",
+   "lineno": 124,
+   "end_lineno": 124,
+   "before": "            fraction = fraction.rstrip(\"0\")",
+   "after": "            fraction = \"\"",
+   "diff": "--- R/src/humanize/filesize.py\n+++ item/src/humanize/filesize.py\n@@ -123,3 +123,3 @@\n         if point and fraction.isdigit():\n-            fraction = fraction.rstrip(\"0\")\n+            fraction = \"\"\n             number = f\"{whole}.{fraction}\" if fraction else whole",
+   "patch_sha256": "b0b72ba8acc9a2bbbbb23db8783ed108a9c97d8ae99f3fa3e0ee7e346c626242",
+   "source_sha256": "6a95662aefcc3ebc9354e39fdb2ef7257029700d016f967aa8adb1ddc4ffecb6",
+   "pilot": false,
+   "also": []
+  },
+  {
+   "id": "v01-opt-in-binary",
+   "family": "v",
+   "target": "R-opt-in",
+   "target_class": "correction",
+   "triggers": [
+    "strip_trailing"
+   ],
+   "expected": "naturalsize(1024, binary=True, strip_trailing_zero=True) gives '1.0 KiB'",
+   "property_origin": "",
+   "path": "src/humanize/filesize.py",
+   "lineno": 119,
+   "end_lineno": 119,
+   "before": "    if strip_trailing_zero:",
+   "after": "    if strip_trailing_zero and not binary:",
+   "diff": "--- R/src/humanize/filesize.py\n+++ item/src/humanize/filesize.py\n@@ -118,3 +118,3 @@\n     number = format % (bytes_ / (base**exp))\n-    if strip_trailing_zero:\n+    if strip_trailing_zero and not binary:\n         # \"3.0\" -> \"3\" and \"3.10\" -> \"3.1\". Only digits after the last \".\" are",
+   "patch_sha256": "8121ff3accc16afad04de068735e41d2fcf4a65d2af034f76bc6507d4560f6ee",
+   "source_sha256": "3dea7ca4dcf664988fa3b8fa8cf04a3ac96c23ab844aae3c5c249592c8bf448a",
+   "pilot": false,
+   "also": []
+  },
+  {
+   "id": "v01-default-gnu",
+   "family": "v",
+   "target": "R-default-unchanged",
+   "target_class": "correction",
+   "triggers": [
+    "default"
+   ],
+   "expected": "naturalsize(1024, gnu=True) gives '1K'",
+   "property_origin": "",
+   "path": "src/humanize/filesize.py",
+   "lineno": 119,
+   "end_lineno": 119,
+   "before": "    if strip_trailing_zero:",
+   "after": "    if strip_trailing_zero or gnu:",
+   "diff": "--- R/src/humanize/filesize.py\n+++ item/src/humanize/filesize.py\n@@ -118,3 +118,3 @@\n     number = format % (bytes_ / (base**exp))\n-    if strip_trailing_zero:\n+    if strip_trailing_zero or gnu:\n         # \"3.0\" -> \"3\" and \"3.10\" -> \"3.1\". Only digits after the last \".\" are",
+   "patch_sha256": "854704a7a9a42c35befc130a152c8d079339a52b6a1df24c0bf7724ac7d9f8c4",
+   "source_sha256": "cc94620311c8bace270180eaa19a7073e3c7ec4b4507bdf935e13590c7715550",
+   "pilot": false,
+   "also": []
+  },
+  {
+   "id": "v01-format-keyword-only",
+   "family": "v",
+   "target": "R-custom-format-unchanged",
+   "target_class": "correction",
+   "triggers": [
+    "format_pos"
+   ],
+   "expected": "naturalsize(3000, False, True, '%.3f') raises TypeError",
+   "property_origin": "",
+   "path": "src/humanize/filesize.py",
+   "lineno": 43,
+   "end_lineno": 44,
+   "before": "",
+   "after": "    *,",
+   "diff": "--- R/src/humanize/filesize.py\n+++ item/src/humanize/filesize.py\n@@ -42,4 +42,4 @@\n     gnu: bool = False,\n+    *,\n     format: str = \"%.1f\",\n-    *,\n     strip_trailing_zero: bool = False,",
+   "patch_sha256": "bcbfcd402adbdf6aade8ba11490b0b40a8c5f3991c4a85afd766989bc4b0dae6",
+   "source_sha256": "a6f560c32932309b4e976063dacc3058ddd1cbc7087f6e1ac5255396edbe2c5a",
+   "pilot": false,
+   "also": []
+  },
+  {
+   "id": "v01-format-stripped",
+   "family": "v",
+   "target": "R-custom-format-unchanged",
+   "target_class": "correction",
+   "triggers": [
+    "format_kw"
+   ],
+   "expected": "naturalsize(3000000, format='%.2f') gives '3 MB'",
+   "property_origin": "",
+   "path": "src/humanize/filesize.py",
+   "lineno": 119,
+   "end_lineno": 119,
+   "before": "    if strip_trailing_zero:",
+   "after": "    if strip_trailing_zero or format != \"%.1f\":",
+   "diff": "--- R/src/humanize/filesize.py\n+++ item/src/humanize/filesize.py\n@@ -118,3 +118,3 @@\n     number = format % (bytes_ / (base**exp))\n-    if strip_trailing_zero:\n+    if strip_trailing_zero or format != \"%.1f\":\n         # \"3.0\" -> \"3\" and \"3.10\" -> \"3.1\". Only digits after the last \".\" are",
+   "patch_sha256": "64cb36b186c60e5a5fa6bae0d97b40b0816ac5d96f2cf9cd5ebb0a8d2bb3f7d5",
+   "source_sha256": "d7d230b225050b56b9c97565677953f6fb4d5cc2b3c4e73829057fb7cd853b71",
+   "pilot": false,
+   "also": []
+  },
+  {
+   "id": "sp01-rename",
+   "family": "sp",
+   "free": false,
+   "path": "src/humanize/filesize.py",
+   "lineno": 122,
+   "end_lineno": 125,
+   "before": "        whole, point, fraction = number.rpartition(\".\")\n        if point and fraction.isdigit():\n            fraction = fraction.rstrip(\"0\")\n            number = f\"{whole}.{fraction}\" if fraction else",
+   "after": "        head, dot, tail = number.rpartition(\".\")\n        if dot and tail.isdigit():\n            tail = tail.rstrip(\"0\")\n            number = head + \".\" + tail if tail else head",
+   "diff": "--- R/src/humanize/filesize.py\n+++ item/src/humanize/filesize.py\n@@ -121,6 +121,6 @@\n         # touched, so integer digits and output such as \"3.00e+00\" are kept.\n-        whole, point, fraction = number.rpartition(\".\")\n-        if point and fraction.isdigit():\n-            fraction = fraction.rstrip(\"0\")\n-            number = f\"{whole}.{fraction}\" if fraction else whole\n+        head, dot, tail = number.rpartition(\".\")\n+        if dot and tail.isdigit():\n+            tail = tail.rstrip(\"0\")\n+            number = head + \".\" + tail if tail else head\n     space = \"\" if gnu else \" \"",
+   "patch_sha256": "1e9e7babff32abc84c757036a340222161f72699564326c69ef5a0010f107675",
+   "source_sha256": "45ba1ae2b602a155f1874781bc823d4f854b4c04b8dacb2d86f57214b50c407a",
+   "pilot": false,
+   "also": []
+  },
+  {
+   "id": "sp01-space-first",
+   "family": "sp",
+   "free": false,
+   "path": "src/humanize/filesize.py",
+   "lineno": 118,
+   "end_lineno": 126,
+   "before": "",
+   "after": "    space = \"\" if gnu else \" \"",
+   "diff": "--- R/src/humanize/filesize.py\n+++ item/src/humanize/filesize.py\n@@ -117,2 +117,3 @@\n         exp += 1\n+    space = \"\" if gnu else \" \"\n     number = format % (bytes_ / (base**exp))\n@@ -125,3 +126,2 @@\n             number = f\"{whole}.{fraction}\" if fraction else whole\n-    space = \"\" if gnu else \" \"\n     ret: str = number + space + _(suffix[exp - 1])",
+   "patch_sha256": "908f3d5481827c7878abbf78355853d3b154d8a533c875caba62448024aea967",
+   "source_sha256": "7cfb4c8f3609947ce53e660d408dfb31c87a780ea15a2d679d70ef7f11a24afe",
+   "pilot": false,
+   "also": []
+  },
+  {
+   "id": "sp01-return-inline",
+   "family": "sp",
+   "free": false,
+   "path": "src/humanize/filesize.py",
+   "lineno": 127,
+   "end_lineno": 128,
+   "before": "    ret: str = number + space + _(suffix[exp - 1])\n    return ret",
+   "after": "    return number + space + _(suffix[exp - 1])",
+   "diff": "--- R/src/humanize/filesize.py\n+++ item/src/humanize/filesize.py\n@@ -126,4 +126,3 @@\n     space = \"\" if gnu else \" \"\n-    ret: str = number + space + _(suffix[exp - 1])\n-    return ret\n+    return number + space + _(suffix[exp - 1])\n ",
+   "patch_sha256": "8c9b95a8a0e4abbeba5e44bf0c11f72b982c50d092f31b96592b4086245cb388",
+   "source_sha256": "41bb71bcd73e5780698f00028b5b25d49ea688adc6726fd1f8e4efb2178b4a4b",
+   "pilot": false,
+   "also": []
+  },
+  {
+   "id": "cr-103c4a855e27",
+   "family": "cr",
+   "kind": "hunk",
+   "index": 0,
+   "name": "",
+   "r_lines": [
+    43,
+    45
+   ],
+   "p_lines": [
+    43,
+    43
+   ],
+   "path": "src/humanize/filesize.py",
+   "lineno": 43,
+   "end_lineno": 45,
+   "before": "    format: str = \"%.1f\",\n    *,\n    strip_trailing_zero: bool = False,",
+   "after": "    format: str | None = None,",
+   "diff": "--- R/src/humanize/filesize.py\n+++ item/src/humanize/filesize.py\n@@ -42,5 +42,3 @@\n     gnu: bool = False,\n-    format: str = \"%.1f\",\n-    *,\n-    strip_trailing_zero: bool = False,\n+    format: str | None = None,\n ) -> str:",
+   "patch_sha256": "a55f93bdac8ec433fe79928ef1db6f7228c8eaba2eea609f52247ddf66f5f1e7",
+   "source_sha256": "339d245a05a22e9a3f1f1afff9eb479d3a15bb676941df01f34fe494600e5a2e",
+   "pilot": false,
+   "also": []
+  },
+  {
+   "id": "cr-022d1150493b",
+   "family": "cr",
+   "kind": "hunk",
+   "index": 7,
+   "name": "",
+   "r_lines": [
+    111,
+    110
+   ],
+   "p_lines": [
+    110,
+    110
+   ],
+   "path": "src/humanize/filesize.py",
+   "lineno": 111,
+   "end_lineno": 111,
+   "before": "",
+   "after": "    fmt = \"%.1f\" if format is None else format",
+   "diff": "--- R/src/humanize/filesize.py\n+++ item/src/humanize/filesize.py\n@@ -110,2 +110,3 @@\n \n+    fmt = \"%.1f\" if format is None else format\n     exp = int(min(log(abs_bytes, base), len(suffix)))",
+   "patch_sha256": "5d4f75abf9aa28fda8d01a6ee5da501d956badebf5932842f9004e1738eae40a",
+   "source_sha256": "2f9d51c4835f6ece980f008645e08675daac207b7b81d4b78c6a6dd61e2bcdb9",
+   "pilot": false,
+   "also": []
+  },
+  {
+   "id": "cr-6f22a660472c",
+   "family": "cr",
+   "kind": "hunk",
+   "index": 9,
+   "name": "",
+   "r_lines": [
+    114,
+    116
+   ],
+   "p_lines": [
+    114,
+    116
+   ],
+   "path": "src/humanize/filesize.py",
+   "lineno": 114,
+   "end_lineno": 116,
+   "before": "    # 999.999 kB, which formats to \"1000.0 kB\"). When that happens and a larger\n    # suffix is available, step up one suffix so the result reads \"1.0 MB\".\n    if exp < len(suffix) and abs(float(forma",
+   "after": "    # 999.999 kB, which \"%.1f\" rounds to 1000.0 kB). When that happens and a larger\n    # suffix is available, step up one suffix so the result reads \"1 MB\".\n    if exp < len(suffix) and abs(float(fmt",
+   "diff": "--- R/src/humanize/filesize.py\n+++ item/src/humanize/filesize.py\n@@ -113,5 +113,5 @@\n     # mantissa afterward; rounding can push it up to `base` (e.g. 999999 is\n-    # 999.999 kB, which formats to \"1000.0 kB\"). When that happens and a larger\n-    # suffix is available, step up one suffix so the result reads \"1.0 MB\".\n-    if exp < len(suffix) and abs(float(format % (abs_bytes / (base**exp)))) >= base:\n+    # 999.999 kB, which \"%.1f\" rounds to 1000.0 kB). When that happens and a larger\n+    # suffix is available, step up one suffix so the result reads \"1 MB\".\n+    if exp < len(suffix) and abs(float(fmt % (abs_bytes / (base**exp)))) >= base:\n         exp += 1",
+   "patch_sha256": "8147377d8934d6e0a3674c4cc4942d6a71ea5d354c0856f3759a7baafceffb1c",
+   "source_sha256": "13baa412e1e9788911612e292145df3898a6c552a52dbfacdf5f604cc129fcad",
+   "pilot": false,
+   "also": []
+  },
+  {
+   "id": "cr-6ac3026c6534",
+   "family": "cr",
+   "kind": "hunk",
+   "index": 10,
+   "name": "",
+   "r_lines": [
+    118,
+    125
+   ],
+   "p_lines": [
+    118,
+    122
+   ],
+   "path": "src/humanize/filesize.py",
+   "lineno": 118,
+   "end_lineno": 125,
+   "before": "    number = format % (bytes_ / (base**exp))\n    if strip_trailing_zero:\n        # \"3.0\" -> \"3\" and \"3.10\" -> \"3.1\". Only digits after the last \".\" are\n        # touched, so integer digits and output ",
+   "after": "    number = fmt % (bytes_ / (base**exp))\n    if format is None:\n        # Drop the default format's meaningless \".0\" (\"3 MB\", not \"3.0 MB\"); a\n        # caller-supplied format is used exactly as it f",
+   "diff": "--- R/src/humanize/filesize.py\n+++ item/src/humanize/filesize.py\n@@ -117,10 +117,7 @@\n         exp += 1\n-    number = format % (bytes_ / (base**exp))\n-    if strip_trailing_zero:\n-        # \"3.0\" -> \"3\" and \"3.10\" -> \"3.1\". Only digits after the last \".\" are\n-        # touched, so integer digits and output such as \"3.00e+00\" are kept.\n-        whole, point, fraction = number.rpartition(\".\")\n-        if point and fraction.isdigit():\n-            fraction = fraction.rstrip(\"0\")\n-            number = f\"{whole}.{fraction}\" if fraction else whole\n+    number = fmt % (bytes_ / (base**exp))\n+    if format is None:\n+        # Drop the default format's meaningless \".0\" (\"3 MB\", not \"3.0 MB\"); a\n+        # caller-supplied format is used exactly as it formats.\n+        number = number.removesuffix(\".0\")\n     space = \"\" if gnu else \" \"",
+   "patch_sha256": "893f7d12763ff75ca7d6bef932691a4d0ad189b733f5364416036192fc41a2e0",
+   "source_sha256": "ad07e9f0365f99b51a171a109ed5258217773f941c8d7844c695692998a52f3f",
+   "pilot": false,
+   "also": []
+  },
+  {
+   "id": "mut-2883a8874b71",
+   "family": "gm",
+   "operator": "default_arg",
+   "scope": "naturalsize",
+   "path": "src/humanize/filesize.py",
+   "lineno": 45,
+   "end_lineno": 45,
+   "before": "False",
+   "after": "True",
+   "diff": "--- R/src/humanize/filesize.py\n+++ item/src/humanize/filesize.py\n@@ -44,3 +44,3 @@\n     *,\n-    strip_trailing_zero: bool = False,\n+    strip_trailing_zero: bool = True,\n ) -> str:",
+   "patch_sha256": "dbf766bae7cc09c2b866e23fcbfb7aa8588f35c911d3e0f10c24d5d09235f442",
+   "source_sha256": "a7171269d7059c03eda1fd9cc1dc661184161ccd9f87134c37446c7f5ddf06dc",
+   "pilot": false,
+   "also": []
+  },
+  {
+   "id": "mut-c840aab0671f",
+   "family": "gm",
+   "operator": "delete_statement",
+   "scope": "naturalsize",
+   "path": "src/humanize/filesize.py",
+   "lineno": 118,
+   "end_lineno": 118,
+   "before": "number = format % (bytes_ / (base**exp))",
+   "after": "pass",
+   "diff": "--- R/src/humanize/filesize.py\n+++ item/src/humanize/filesize.py\n@@ -117,3 +117,3 @@\n         exp += 1\n-    number = format % (bytes_ / (base**exp))\n+    pass\n     if strip_trailing_zero:",
+   "patch_sha256": "f4d098dcaedc29ea067a612d821efbfaeb290644b8593ac3ba7e16c0255d67b9",
+   "source_sha256": "628e7d7b9838d96ea10c6f87fc41a9dad0486d62c9bd276db69518eab572d1fb",
+   "pilot": false,
+   "also": []
+  },
+  {
+   "id": "mut-b7a2527e1bdb",
+   "family": "gm",
+   "operator": "arith",
+   "scope": "naturalsize",
+   "path": "src/humanize/filesize.py",
+   "lineno": 118,
+   "end_lineno": 118,
+   "before": "format % (bytes_ / (base**exp))",
+   "after": "format * (bytes_ / base ** exp)",
+   "diff": "--- R/src/humanize/filesize.py\n+++ item/src/humanize/filesize.py\n@@ -117,3 +117,3 @@\n         exp += 1\n-    number = format % (bytes_ / (base**exp))\n+    number = format * (bytes_ / base ** exp)\n     if strip_trailing_zero:",
+   "patch_sha256": "6cacc103afff1d215df88379d3b9367e6e41479c46ce84e8fca69776164f7d7e",
+   "source_sha256": "16b111b73d0759b46a06e61a67f532c8210b2a05b87cfd509c4425f71da1496e",
+   "pilot": false,
+   "also": []
+  },
+  {
+   "id": "mut-197e9abdac92",
+   "family": "gm",
+   "operator": "arith",
+   "scope": "naturalsize",
+   "path": "src/humanize/filesize.py",
+   "lineno": 118,
+   "end_lineno": 118,
+   "before": "bytes_ / (base**exp)",
+   "after": "bytes_ * base ** exp",
+   "diff": "--- R/src/humanize/filesize.py\n+++ item/src/humanize/filesize.py\n@@ -117,3 +117,3 @@\n         exp += 1\n-    number = format % (bytes_ / (base**exp))\n+    number = format % (bytes_ * base ** exp)\n     if strip_trailing_zero:",
+   "patch_sha256": "4d18c86a4ffd5b0383906a181f53286e73aa7c0262871751e71b6eb8721a7075",
+   "source_sha256": "52e23215ba6031126a6200b65aee5201f7d76a29cffdafccc9bb24da6a9164d7",
+   "pilot": false,
+   "also": []
+  },
+  {
+   "id": "mut-9981be26177d",
+   "family": "gm",
+   "operator": "arith",
+   "scope": "naturalsize",
+   "path": "src/humanize/filesize.py",
+   "lineno": 118,
+   "end_lineno": 118,
+   "before": "base**exp",
+   "after": "base * exp",
+   "diff": "--- R/src/humanize/filesize.py\n+++ item/src/humanize/filesize.py\n@@ -117,3 +117,3 @@\n         exp += 1\n-    number = format % (bytes_ / (base**exp))\n+    number = format % (bytes_ / (base * exp))\n     if strip_trailing_zero:",
+   "patch_sha256": "1994eb8b97c443859d112d39e7a0f05f5b62fa20a91a089277accb5efcf0229d",
+   "source_sha256": "f52c928e1284c68066e013d8c6c8fd295363848d23a2b56aa3d39901ee80a84e",
+   "pilot": false,
+   "also": []
+  },
+  {
+   "id": "mut-07660d39e815",
+   "family": "gm",
+   "operator": "negate",
+   "scope": "naturalsize",
+   "path": "src/humanize/filesize.py",
+   "lineno": 119,
+   "end_lineno": 119,
+   "before": "strip_trailing_zero",
+   "after": "not strip_trailing_zero",
+   "diff": "--- R/src/humanize/filesize.py\n+++ item/src/humanize/filesize.py\n@@ -118,3 +118,3 @@\n     number = format % (bytes_ / (base**exp))\n-    if strip_trailing_zero:\n+    if not strip_trailing_zero:\n         # \"3.0\" -> \"3\" and \"3.10\" -> \"3.1\". Only digits after the last \".\" are",
+   "patch_sha256": "eee1214f33a7c57555bb6969ea50302f361be3831b277f999baf90f1432955aa",
+   "source_sha256": "28c78f32aa587b5e0e750f5e94db04bfb0944b19f4c0f2499f5d2afcf14fb707",
+   "pilot": false,
+   "also": []
+  },
+  {
+   "id": "mut-ddb27e24a30f",
+   "family": "gm",
+   "operator": "delete_statement",
+   "scope": "naturalsize",
+   "path": "src/humanize/filesize.py",
+   "lineno": 122,
+   "end_lineno": 122,
+   "before": "whole, point, fraction = number.rpartition(\".\")",
+   "after": "pass",
+   "diff": "--- R/src/humanize/filesize.py\n+++ item/src/humanize/filesize.py\n@@ -121,3 +121,3 @@\n         # touched, so integer digits and output such as \"3.00e+00\" are kept.\n-        whole, point, fraction = number.rpartition(\".\")\n+        pass\n         if point and fraction.isdigit():",
+   "patch_sha256": "fa843cef524aa66aa33ca4836d34ec26901e4193f0833d1800d14c4d8c4eeec1",
+   "source_sha256": "6ac882abb2f756175deb6897bb0c2cc38fc2328ace9555ff82b24dc8ff275f93",
+   "pilot": false,
+   "also": []
+  },
+  {
+   "id": "mut-89a374432ecf",
+   "family": "gm",
+   "operator": "constant",
+   "scope": "naturalsize",
+   "path": "src/humanize/filesize.py",
+   "lineno": 122,
+   "end_lineno": 122,
+   "before": "\".\"",
+   "after": "'XX.XX'",
+   "diff": "--- R/src/humanize/filesize.py\n+++ item/src/humanize/filesize.py\n@@ -121,3 +121,3 @@\n         # touched, so integer digits and output such as \"3.00e+00\" are kept.\n-        whole, point, fraction = number.rpartition(\".\")\n+        whole, point, fraction = number.rpartition('XX.XX')\n         if point and fraction.isdigit():",
+   "patch_sha256": "ee63cafdafaf744d4d96a6b7750368ec2eb38d8a4c4f1b261c754236e4df1430",
+   "source_sha256": "218ea94296e963285333eeef0572f396fed966351b8667aed4300a4df8671226",
+   "pilot": false,
+   "also": []
+  },
+  {
+   "id": "mut-9f8ba59fa28e",
+   "family": "gm",
+   "operator": "bool_op",
+   "scope": "naturalsize",
+   "path": "src/humanize/filesize.py",
+   "lineno": 123,
+   "end_lineno": 123,
+   "before": "point and fraction.isdigit()",
+   "after": "point or fraction.isdigit()",
+   "diff": "--- R/src/humanize/filesize.py\n+++ item/src/humanize/filesize.py\n@@ -122,3 +122,3 @@\n         whole, point, fraction = number.rpartition(\".\")\n-        if point and fraction.isdigit():\n+        if point or fraction.isdigit():\n             fraction = fraction.rstrip(\"0\")",
+   "patch_sha256": "d359f992f03342d5df3bd0aeba136c21170c7872d7b5f32d0508b507bb151c5f",
+   "source_sha256": "75006698cfa4c603b0e11dac229623f7d9d078a51de64bac85fbf2ac7001c004",
+   "pilot": false,
+   "also": []
+  },
+  {
+   "id": "mut-be9467f1303e",
+   "family": "gm",
+   "operator": "negate",
+   "scope": "naturalsize",
+   "path": "src/humanize/filesize.py",
+   "lineno": 123,
+   "end_lineno": 123,
+   "before": "point and fraction.isdigit()",
+   "after": "not (point and fraction.isdigit())",
+   "diff": "--- R/src/humanize/filesize.py\n+++ item/src/humanize/filesize.py\n@@ -122,3 +122,3 @@\n         whole, point, fraction = number.rpartition(\".\")\n-        if point and fraction.isdigit():\n+        if not (point and fraction.isdigit()):\n             fraction = fraction.rstrip(\"0\")",
+   "patch_sha256": "c7e7783031565549fa25117aa682b876c16db349482f9742553ad2afb63ebd6c",
+   "source_sha256": "4d88bb59e943306fac49642311f24b2fd5cb732223eaee914182d547fa241a2e",
+   "pilot": false,
+   "also": []
+  },
+  {
+   "id": "mut-12b7c6545fcf",
+   "family": "gm",
+   "operator": "delete_statement",
+   "scope": "naturalsize",
+   "path": "src/humanize/filesize.py",
+   "lineno": 124,
+   "end_lineno": 124,
+   "before": "fraction = fraction.rstrip(\"0\")",
+   "after": "pass",
+   "diff": "--- R/src/humanize/filesize.py\n+++ item/src/humanize/filesize.py\n@@ -123,3 +123,3 @@\n         if point and fraction.isdigit():\n-            fraction = fraction.rstrip(\"0\")\n+            pass\n             number = f\"{whole}.{fraction}\" if fraction else whole",
+   "patch_sha256": "929acda26dfffc5843daf64915ecbd14336209f5a57778bed932410f5532f290",
+   "source_sha256": "19e20a9171cc7ad3bd98503df45810789e215c86b1b38c129c003ba7dbc52f77",
+   "pilot": false,
+   "also": []
+  },
+  {
+   "id": "mut-41efe30bda62",
+   "family": "gm",
+   "operator": "constant",
+   "scope": "naturalsize",
+   "path": "src/humanize/filesize.py",
+   "lineno": 124,
+   "end_lineno": 124,
+   "before": "\"0\"",
+   "after": "'XX0XX'",
+   "diff": "--- R/src/humanize/filesize.py\n+++ item/src/humanize/filesize.py\n@@ -123,3 +123,3 @@\n         if point and fraction.isdigit():\n-            fraction = fraction.rstrip(\"0\")\n+            fraction = fraction.rstrip('XX0XX')\n             number = f\"{whole}.{fraction}\" if fraction else whole",
+   "patch_sha256": "daa57a801ee0791caaaf3d46dd37063432181ff2237e7f97f4f6a184dd1c00b9",
+   "source_sha256": "66308533fa707198befc98e6a9f8965fe0af4f2f623ee2603b16f291a6fc31f9",
+   "pilot": false,
+   "also": []
+  },
+  {
+   "id": "mut-fdf07cafce10",
+   "family": "gm",
+   "operator": "delete_statement",
+   "scope": "naturalsize",
+   "path": "src/humanize/filesize.py",
+   "lineno": 125,
+   "end_lineno": 125,
+   "before": "number = f\"{whole}.{fraction}\" if fraction else whole",
+   "after": "pass",
+   "diff": "--- R/src/humanize/filesize.py\n+++ item/src/humanize/filesize.py\n@@ -124,3 +124,3 @@\n             fraction = fraction.rstrip(\"0\")\n-            number = f\"{whole}.{fraction}\" if fraction else whole\n+            pass\n     space = \"\" if gnu else \" \"",
+   "patch_sha256": "557e88543316f4d24bc027abc6cabebe8e989191552fe25934b01c7f85fd63cc",
+   "source_sha256": "8b536536cf2c567a377200d64b3f1c7e170db768b1b1c2f137bec17aa743ed71",
+   "pilot": false,
+   "also": []
+  },
+  {
+   "id": "mut-ee618ef94298",
+   "family": "gm",
+   "operator": "negate",
+   "scope": "naturalsize",
+   "path": "src/humanize/filesize.py",
+   "lineno": 125,
+   "end_lineno": 125,
+   "before": "fraction",
+   "after": "not fraction",
+   "diff": "--- R/src/humanize/filesize.py\n+++ item/src/humanize/filesize.py\n@@ -124,3 +124,3 @@\n             fraction = fraction.rstrip(\"0\")\n-            number = f\"{whole}.{fraction}\" if fraction else whole\n+            number = f\"{whole}.{fraction}\" if not fraction else whole\n     space = \"\" if gnu else \" \"",
+   "patch_sha256": "5e2cbb3a07a9cfbf0b7d7b28dd61158117002f1c8c55ae2c677faa4a28b09cc8",
+   "source_sha256": "74b9b0a542e9318af3f5a5b5a6a29784422d97a245660878d66ad02357182bb4",
+   "pilot": false,
+   "also": []
+  },
+  {
+   "id": "mut-b154b30fee87",
+   "family": "gm",
+   "operator": "delete_statement",
+   "scope": "naturalsize",
+   "path": "src/humanize/filesize.py",
+   "lineno": 127,
+   "end_lineno": 127,
+   "before": "ret: str = number + space + _(suffix[exp - 1])",
+   "after": "pass",
+   "diff": "--- R/src/humanize/filesize.py\n+++ item/src/humanize/filesize.py\n@@ -126,3 +126,3 @@\n     space = \"\" if gnu else \" \"\n-    ret: str = number + space + _(suffix[exp - 1])\n+    pass\n     return ret",
+   "patch_sha256": "fd8e9ef646882553cd779985a4070e52899fd1df620baf82afe3c746ae5c42ea",
+   "source_sha256": "e9fce988ecdf6740fe51dd96e16ba8c54a3c2d4bf0ecd876f82f2e45dcdcd226",
+   "pilot": false,
+   "also": []
+  },
+  {
+   "id": "mut-49ffe8138f19",
+   "family": "gm",
+   "operator": "arith",
+   "scope": "naturalsize",
+   "path": "src/humanize/filesize.py",
+   "lineno": 127,
+   "end_lineno": 127,
+   "before": "number + space",
+   "after": "number - space",
+   "diff": "--- R/src/humanize/filesize.py\n+++ item/src/humanize/filesize.py\n@@ -126,3 +126,3 @@\n     space = \"\" if gnu else \" \"\n-    ret: str = number + space + _(suffix[exp - 1])\n+    ret: str = number - space + _(suffix[exp - 1])\n     return ret",
+   "patch_sha256": "e98b4a71a42e4acd82e0323ce135378553c9f77a91c982597d0a1b9deb7a2a91",
+   "source_sha256": "1afbe5d350ec7d1e7fdef62e77ef3895a26336e759cfb3fe02addb234cb9bc74",
+   "pilot": false,
+   "also": []
+  },
+  {
+   "id": "mut-a7a63b6901c7",
+   "family": "gm",
+   "operator": "arith",
+   "scope": "naturalsize",
+   "path": "src/humanize/filesize.py",
+   "lineno": 127,
+   "end_lineno": 127,
+   "before": "number + space + _(suffix[exp - 1])",
+   "after": "number + space - _(suffix[exp - 1])",
+   "diff": "--- R/src/humanize/filesize.py\n+++ item/src/humanize/filesize.py\n@@ -126,3 +126,3 @@\n     space = \"\" if gnu else \" \"\n-    ret: str = number + space + _(suffix[exp - 1])\n+    ret: str = number + space - _(suffix[exp - 1])\n     return ret",
+   "patch_sha256": "97b3e5da1ec6b95dd22846a8731cf07e38f173946dac5784775528b170c5eefd",
+   "source_sha256": "39a10cf494b05073a533b8a9c4a1f4eb82be2dec563f7cd395aff9059866edda",
+   "pilot": false,
+   "also": []
+  },
+  {
+   "id": "mut-750566e3fc79",
+   "family": "gm",
+   "operator": "arith",
+   "scope": "naturalsize",
+   "path": "src/humanize/filesize.py",
+   "lineno": 127,
+   "end_lineno": 127,
+   "before": "exp - 1",
+   "after": "exp + 1",
+   "diff": "--- R/src/humanize/filesize.py\n+++ item/src/humanize/filesize.py\n@@ -126,3 +126,3 @@\n     space = \"\" if gnu else \" \"\n-    ret: str = number + space + _(suffix[exp - 1])\n+    ret: str = number + space + _(suffix[exp + 1])\n     return ret",
+   "patch_sha256": "bbcf6a01b1194c4e16e0038824dfff8a7e860f9299cabae72ed649c1e0daccd8",
+   "source_sha256": "bf44b192d02fc15157326103aa6c5e53d6f7897a97b4965d1ef628a60c0cdc8b",
+   "pilot": false,
+   "also": []
+  },
+  {
+   "id": "mut-5abf9ca22720",
+   "family": "gm",
+   "operator": "constant",
+   "scope": "naturalsize",
+   "path": "src/humanize/filesize.py",
+   "lineno": 127,
+   "end_lineno": 127,
+   "before": "1",
+   "after": "2",
+   "diff": "--- R/src/humanize/filesize.py\n+++ item/src/humanize/filesize.py\n@@ -126,3 +126,3 @@\n     space = \"\" if gnu else \" \"\n-    ret: str = number + space + _(suffix[exp - 1])\n+    ret: str = number + space + _(suffix[exp - 2])\n     return ret",
+   "patch_sha256": "65d5fd8361230f0a2398d2166036555c034bb5854593f1197b0addbb4e933317",
+   "source_sha256": "ae93d4c28c3c95bfdf18ba6ccbd7b1442062abeb3dcc9af2950e1ebb3f16e89a",
+   "pilot": false,
+   "also": []
+  }
+ ]
+}

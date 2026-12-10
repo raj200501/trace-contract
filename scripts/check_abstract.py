@@ -6,7 +6,7 @@ Usage: .venv/bin/python scripts/check_abstract.py [paper/sections/abstract.tex] 
 The text between ``\\begin{abstract}`` and ``\\end{abstract}`` (the whole file if there is no such
 environment) is reduced to what would be pasted into a plain-text abstract field:
 
-* comments are dropped; every number macro (``\\fv``, ``\\nat``, ``\\nrv``, ``\\plv``, ``\\dv``) is replaced
+* comments are dropped; every number macro (``\\fv``, ``\\nat``, ``\\nrv``, ``\\plv``, ``\\dv``, ``\\cmv``) is replaced
   by its value from the generated ``numbers.tex`` files (paper/check_numbers.py reads them), and a key
   that no file defines is a problem; formatting commands (``\\emph``, ``\\textbf``, ``\\texttt``,
   ``\\ensuremath``, ...) keep their argument, ``{,}`` becomes a comma, and ``\\label`` is dropped;

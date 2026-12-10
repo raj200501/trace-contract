@@ -7,7 +7,7 @@ sets) and every section file that main.tex inputs (``\\input{sections/...}``); t
 generated tables and figures are not read, since make_tables.py and make_figures.py write every number in them from a
 record and list it in their ledgers. Reported, one line each (``file:line: kind: token``):
 
-* a digit outside a number macro (``\\fv``, ``\\nat``, ``\\nrv``, ``\\plv``, ``\\dv``) and outside the exemptions below;
+* a digit outside a number macro (``\\fv``, ``\\nat``, ``\\nrv``, ``\\plv``, ``\\dv``, ``\\cmv``) and outside the exemptions below;
   dates and times in prose are not exempt;
 * a count written as a word (zero to twenty, thirty to ninety by tens, hundred, half, dozen; zeros and zeroes; single,
   once, twice and thrice; "a pair of", across line breaks too) outside the allowlist (:data:`ALLOWED_PHRASES`);
@@ -37,7 +37,7 @@ PAPER = Path(__file__).resolve().parent
 GENERATED = PAPER / "generated"
 MAIN = PAPER / "main.tex"
 # Number macro -> the subdirectory of paper/generated/ whose numbers.tex defines its keys (make_tables.py's modes).
-NAMESPACES = {"fv": "fresh", "nat": "natural", "nrv": "natural_run", "plv": "pilot", "dv": "design"}
+NAMESPACES = {"fv": "fresh", "nat": "natural", "nrv": "natural_run", "plv": "pilot", "dv": "design", "cmv": "common_mode"}
 COUNT_WORDS = ("zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
                "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty", "thirty",
                "forty", "fifty", "sixty", "seventy", "eighty", "ninety", "hundred", "half", "dozen",

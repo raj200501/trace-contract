@@ -1,0 +1,26 @@
+{
+  "task_id": "CS-04",
+  "mapper": "mapper1",
+  "checks": {
+    "k001": {"class": "preservation", "requirements": ["R-lazy", "R-step", "R-default-unchanged"], "reason": "lazy consumption of endless input (U2) and step runs (U1), but it also asserts default-mode groups, base behaviour that is only an inferred requirement"},
+    "k002": {"class": "correction", "requirements": ["R-step", "R-positional-ordering"], "reason": "step applied to ordering values, with ordering passed positionally (U2) or by keyword"},
+    "k003": {"class": "preservation", "requirements": ["R-default-unchanged"], "reason": "grouping without step identical to base; no user statement, only an inferred requirement"},
+    "k004": {"class": "explicit", "requirements": ["R-step"], "reason": "step=1 groups runs that go up by exactly 1; follows from the U1 step semantics"},
+    "k005": {"class": "correction", "requirements": ["R-negative-step"], "reason": "U2 example with step=-1; increasing items are not grouped"},
+    "k006": {"class": "correction", "requirements": ["R-step", "R-positional-ordering"], "reason": "step combined with ordering passed as second positional argument (U2)"},
+    "k007": {"class": "preservation", "requirements": ["R-step", "R-lazy", "R-default-unchanged"], "reason": "groups advance correctly when left unconsumed (U1/U2), plus default-mode heads and counts, base behaviour"},
+    "k008": {"class": "correction", "requirements": ["R-step", "R-negative-step"], "reason": "random positive and negative steps match the adjacent-difference definition; U1 plus U2"},
+    "k009": {"class": "preservation", "requirements": ["R-lazy", "R-step", "R-default-unchanged"], "reason": "first group of an endless run stays lazy (U2) with step and in default mode; the default grouping is base behaviour"},
+    "k010": {"class": "explicit", "requirements": ["R-step"], "reason": "Fraction step groups items going up by 1/3; U1 asks for runs going up by a fixed amount"},
+    "k011": {"class": "correction", "requirements": ["R-positional-ordering"], "reason": "ordering as second positional argument works as before (U2); the keyword call is only a control"},
+    "k012": {"class": "preservation", "requirements": ["R-lazy", "R-step", "R-default-unchanged"], "reason": "groups are iterators (U2) and step groups are right (U1), plus default-mode grouping values, base behaviour"},
+    "k013": {"class": "explicit", "requirements": ["R-step"], "reason": "the U1 example [2, 4, 6, 10, 12] with step=2"},
+    "k014": {"class": "unconstrained", "requirements": [], "reason": "demands the ValueError at call time (not on iteration), also for 0.0 and Fraction(0); U2 only says step=0 raises"},
+    "k015": {"class": "explicit", "requirements": ["R-step"], "reason": "step=2 runs on a longer list; U1"},
+    "k016": {"class": "correction", "requirements": ["R-step", "R-negative-step"], "reason": "random positive and negative steps with an ordering function match the pairwise definition; U1 plus U2"},
+    "k017": {"class": "correction", "requirements": ["R-zero-step"], "reason": "step=0 raises ValueError, accepted at call or iteration time; U2"},
+    "k018": {"class": "correction", "requirements": ["R-lazy", "R-step"], "reason": "nothing consumed at call and groups share their source as before (U2), with explicit steps"},
+    "k019": {"class": "correction", "requirements": ["R-negative-step"], "reason": "descending runs grouped with negative steps; U2"},
+    "k020": {"class": "explicit", "requirements": ["R-step"], "reason": "positive step groups only exact differences, descending or repeated items split; U1"}
+  }
+}

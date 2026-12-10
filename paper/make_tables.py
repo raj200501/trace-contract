@@ -3605,6 +3605,271 @@ def natural_run_tables(R: dict, led: SectionLedger, nums: Numbers, out: Path) ->
     natural_run_coverage_table(R, led, nums, out)
 
 
+# -- CMA-v2, a post hoc audit of the labels' blind spots (--common-mode; decision log D85) --------------------------------
+# Macros \cmv{key} and three tables for Appendix J, from the published records in results/analyses/mutation-audit-v2/:
+# the analysis of the locked code (analysis/analysis.json), the differential execution of the fresh attempts
+# (ext-dx-fresh/e1.json), the description of the generic mutants (ext-e2/e2.json), the lock, the plan and the manifest.
+# No other table or number changes.
+
+CM_DIR = "common_mode"  # paper/generated/common_mode/ and paper/evidence_ledger_common_mode.md
+CM_SCHEMAS = {"analysis": "tracecontract/cma-v2-analysis/1", "e1": "tracecontract/cma-v2-e1/1",
+              "e2": "tracecontract/cma-v2-e2/1", "manifest": "tracecontract/cma-v2-published/1"}
+CM_LIST = ("C1", "C2", "C3", "C4")  # the list verifiers; IL, the fifth source rendered from a requirement list, is a label
+CM_WITNESSES = ("B1a", "B2")  # the model-written witness sources; B1u cannot reject a D19-valid attempt (RN holds its checks)
+
+
+def common_mode_inputs(d: Path) -> dict:
+    """Read the published CMA-v2 directory and check what the appendix takes for granted: its standing, the plan's hash
+    in the plan, the lock and the manifest, the manifest's sha256 of every file read, the schemas and the families."""
+    d = d.resolve()
+    paths = {"analysis": d / "analysis" / "analysis.json", "e1": d / "ext-dx-fresh" / "e1.json",
+             "e2": d / "ext-e2" / "e2.json", "lock": d / "prereg_lock.json", "manifest": d / "manifest.json",
+             "plan": d / "plan_frozen.md", "dx": d / "ext-dx-fresh" / "dx_fresh.jsonl"}
+    for p in paths.values():
+        if not p.is_file():
+            raise ValueError(f"--common-mode: {rel(p)} does not exist")
+    doc = {k: json.loads(p.read_text()) for k, p in paths.items() if k not in ("plan", "dx")}
+    m, lock = doc["manifest"], doc["lock"]
+    for k, want in CM_SCHEMAS.items():
+        if doc[k].get("schema") != want:
+            raise ValueError(f"{rel(paths[k])}: schema {doc[k].get('schema')!r}, expected {want!r}")
+    if not m["standing"].startswith("post hoc, exploratory"):
+        raise ValueError(f"{rel(paths['manifest'])}: standing {m['standing']!r}; the appendix calls CMA-v2 post hoc and "
+                         "exploratory")
+    plan_sha = hashlib.sha256(paths["plan"].read_bytes()).hexdigest()
+    if not plan_sha == lock["plan_sha256"] == m["plan_sha256"]:
+        raise ValueError(f"{rel(paths['plan'])}: its sha256 differs from the lock's or the manifest's plan_sha256")
+    for k in ("analysis", "e1", "e2", "lock", "plan", "dx"):
+        key = paths[k].relative_to(d).as_posix()
+        if m["files"].get(key, {}).get("sha256") != hashlib.sha256(paths[k].read_bytes()).hexdigest():
+            raise ValueError(f"{rel(paths[k])}: its sha256 differs from the one {rel(paths['manifest'])} records")
+    a = doc["analysis"]
+    fams = sorted(a["phase0"]["families"])
+    for k, fs in (("analysis phase1", a["phase1"]["families"]), ("e1", doc["e1"]["families"]),
+                  ("e2", doc["e2"]["families"])):
+        if sorted(fs) != fams:
+            raise ValueError(f"--common-mode: the families of {k} ({sorted(fs)}) differ from Phase 0's ({fams})")
+    reps = {t: sorted(p.name for p in (d / t).glob("results_r*.jsonl")) for t in fams}
+    if len({tuple(v) for v in reps.values()}) != 1 or not reps[fams[0]]:
+        raise ValueError(f"--common-mode: the families hold different repeat files: {reps}")
+    rpaths = [d / t / name for t in fams for name in reps[t]]
+    for p in rpaths:  # the gradings, whose rows the appendix counts, are checked like the other records
+        if m["files"].get(p.relative_to(d).as_posix(), {}).get("sha256") != hashlib.sha256(p.read_bytes()).hexdigest():
+            raise ValueError(f"{rel(p)}: its sha256 differs from the one {rel(paths['manifest'])} records")
+    rows = {t: [json.loads(x) for name in reps[t] for x in (d / t / name).read_text().splitlines() if x.strip()]
+            for t in fams}
+    dxrows = [json.loads(x) for x in paths["dx"].read_text().splitlines() if x.strip()]
+    return {**doc, "d": d, "fams": fams, "rows": rows, "repeats": len(reps[fams[0]]), "dxrows": dxrows,
+            "src": {k: rel(p) for k, p in paths.items()}, "rsrc": f"{rel(d)}/<family>/results_r*.jsonl",
+            "rpaths": [rel(p) for p in rpaths]}
+
+
+def _cm_sum(cells: dict, part: str, fams: list[str]) -> str:
+    """A rate's numerator and denominator summed over the families' cells, as ``num/den``."""
+    return f"{sum(cells[t][part]['num'] for t in fams)}/{sum(cells[t][part]['den'] for t in fams)}"
+
+
+def common_mode_tables(C: dict, led: SectionLedger, nums: Numbers, out: Path) -> None:
+    src, fams = C["src"], C["fams"]
+    for k in ("analysis", "e1", "e2", "lock", "manifest", "plan", "dx"):
+        led.add("inputs", f"{src[k]} sha256", hashlib.sha256((ROOT / src[k]).read_bytes()).hexdigest(), src[k])
+    for r in C["rpaths"]:
+        led.add("inputs", f"{r} sha256", hashlib.sha256((ROOT / r).read_bytes()).hexdigest(), r)
+    a, e1, e2, lock = C["analysis"], C["e1"], C["e2"], C["lock"]
+    p0, p1 = a["phase0"], a["phase1"]
+    sa, s1, s2, sl = src["analysis"], src["e1"], src["e2"], src["lock"]
+    marker = lambda table: controlled_marker(len(fams), led, table, f"{sa} phase0.families (count)")
+
+    # The run.
+    nums.put("plan.sha", lock["plan_sha256"][:12], f"{sl} plan_sha256 (= sha256 of {src['plan']})", "first 12 hex digits")
+    nums.put("lock.date", lock["created_at"][:10], f"{sl} created_at")
+    nums.put("lock.time", lock["created_at"][11:19], f"{sl} created_at", "UTC")
+    nums.put("revision", lock["code_revision"][:7], f"{sl} code_revision")
+    nums.put("harness", lock["harness_version"].split("/")[-1], f"{sl} harness_version")
+    nums.put_count("families", len(fams), f"{sa} phase0.families (count)")
+    nums.put_count("repeats", C["repeats"], f"{C['rsrc']} (files per family)")
+    rows = [r for t in fams for r in C["rows"][t]]
+    oc = Counter(r["outcome"] for r in rows)
+    nums.put("pairs", _int(len(rows)), f"{C['rsrc']} (rows)", "graded pairs, both repeats")
+    nums.put_count("infra", sum(v for k, v in oc.items() if k not in ("pass", "task_failure")),
+                   f"{C['rsrc']} outcome (count of any outcome but pass and task_failure)")
+    r10 = p1["R10_pilot"]
+    nums.put("pilot.equal", f"{r10['equal']}/{r10['pairs']}", f"{sa} phase1.R10_pilot equal, pairs")
+
+    # Phase 0: the primary count LBQ, its sensitivity S0a, and the construction rule KQ0.
+    tab = "common_mode_phase0"
+    trows = []
+    tot = Counter()
+    for t in fams:
+        f, fk = p0["families"][t], _fk(t)
+        bad = set(f["by_source"]) - set(CM_WITNESSES)
+        if bad:
+            raise ValueError(f"{sa} phase0.families.{t}.by_source: witnesses {sorted(bad)}; the appendix says every witness is "
+                             "model-written")
+        ci = f"{f['ci95'][0]:.2f}--{f['ci95'][1]:.2f}"
+        trows.append(f"{t} & {f['n_attempts']} & {f['n_valid']} & {f['LB']} & {f['LBQ']} & {ci} & "
+                     f"{f['distinct_signatures']} & {f['S0a']} \\\\")
+        led.add(tab, f"{t}: attempts; valid; LB; LBQ; 95% interval; signatures; S0a",
+                f"{f['n_attempts']}; {f['n_valid']}; {f['LB']}; {f['LBQ']}; {ci}; {f['distinct_signatures']}; {f['S0a']}",
+                f"{sa} phase0.families.{t} n_attempts, n_valid, LB, LBQ, ci95, distinct_signatures, S0a")
+        for k, v in (("attempts", f["n_attempts"]), ("valid", f["n_valid"]), ("lb", f["LB"]), ("lbq", f["LBQ"]),
+                     ("s0a", f["S0a"])):
+            nums.put_count(f"p0.{fk}.{k}", v, f"{sa} phase0.families.{t}")
+            tot[k] += v
+        nums.put(f"p0.{fk}.ci", ci, f"{sa} phase0.families.{t}.ci95", "exact 95% interval of LBQ / valid")
+        for s, n in sorted(f["by_source"].items()):
+            nums.put_count(f"p0.{fk}.lbq.{s.lower()}", n, f"{sa} phase0.families.{t}.by_source.{s}")
+        for cfg, n in sorted(Counter(m["configuration"] for m in f["members"]).items()):
+            nums.put_count(f"p0.{fk}.lbq.{cfg.lower()}", n, f"{sa} phase0.families.{t}.members.<m>.configuration "
+                           f"(count of {cfg})")
+    pp = p0["primary_pooled"]
+    if pp["LBQ"] != tot["lbq"] or pp["valid"] != tot["valid"]:
+        raise ValueError(f"{sa} phase0.primary_pooled: {pp} does not sum the families")
+    trows.append(f"\\midrule Pooled & {tot['attempts']} & {tot['valid']} & {tot['lb']} & {tot['lbq']} & -- & "
+                 f"{pp['distinct_signatures']} & {tot['s0a']} \\\\")
+    led.add(tab, "pooled: attempts; valid; LB; LBQ; signatures; S0a",
+            f"{tot['attempts']}; {tot['valid']}; {tot['lb']}; {tot['lbq']}; {pp['distinct_signatures']}; {tot['s0a']}",
+            f"{sa} phase0.families (sums); phase0.primary_pooled distinct_signatures")
+    for k in ("attempts", "valid", "lb", "lbq", "s0a"):
+        nums.put_count(f"p0.{k}", tot[k], f"{sa} phase0.families (sum)")
+    nums.put_count("p0.sig", pp["distinct_signatures"], f"{sa} phase0.primary_pooled.distinct_signatures")
+    nums.put_count("p0.fams", pp["effective_n_families"], f"{sa} phase0.primary_pooled.effective_n_families",
+                   "families with an LBQ member")
+    (out / f"{tab}.tex").write_text(table(
+        "Label-blind attempts of \\texttt{fresh-v1} (CMA-v2's primary count; post hoc, exploratory): attempts that rule D19 "
+        "labels valid and every gated list source (C1--C4 and IL) accepts. LB: failed by some check of B1 or B2; LBQ: failed "
+        "by a qualifying check (two blind mappers class it as stated, or as preserving behaviour that the base and the "
+        "reference both pass); interval: exact 95\\% for LBQ over valid; signatures: distinct sets of failing qualifying "
+        "checks; S0a: qualifying by the base-held rule alone, without the mappers. Every witness is a model-written check "
+        "(B1a or B2). " + marker(tab), "tab:cm-lbq", "lrrrrcrr",
+        "Family & Attempts & Valid & LB & LBQ & 95\\% interval & Signatures & S0a", trows, size="\\footnotesize"))
+    kq, lt = p0["kq_rule"]["cells"], p0["lead_table_sensitivity"]["cells"]
+    for key, name in (("C3&KQ0|D19", "kq.c3"), ("C3|D19", "kq.c3alone")):
+        cells = kq[key] if "KQ" in key else lt[key]
+        where = f"{sa} phase0.{'kq_rule' if 'KQ' in key else 'lead_table_sensitivity'}.cells.{key}"
+        nums.put(f"{name}.fa", _cm_sum(cells, "fa", fams), f"{where} <family>.fa (sums)", "false acceptance, all cells")
+        nums.put(f"{name}.fr", _cm_sum(cells, "fr", fams), f"{where} <family>.fr (sums)", "false rejection, all cells")
+        for t in fams:
+            nums.put_count(f"{name}.{_fk(t)}.fr", cells[t]["fr"]["num"], f"{where}.{t}.fr.num")
+    sel = p0["selection"]["families"]
+    for t in fams:
+        if sel[t].get("C3"):
+            nums.put_count(f"sel.{_fk(t)}.c3", sel[t]["C3"]["admitted"], f"{sa} phase0.selection.families.{t}.C3.admitted")
+            nums.put_count(f"sel.{_fk(t)}.c3.lbq", sel[t]["C3"]["in_LBQ"], f"{sa} phase0.selection.families.{t}.C3.in_LBQ")
+
+    # The fresh attempts under differential execution (the extension; decided before any Phase 1 metric).
+    tab = "common_mode_dx_fresh"
+    trows = []
+    infra = sum(v for k, v in e1["dx_outcomes"].items() if k not in ("pass", "task_failure"))
+    graded = sorted({r["candidate_id"] for r in C["dxrows"]})
+    if len(C["dxrows"]) != sum(e1["dx_outcomes"].values()):
+        raise ValueError(f"{src['dx']}: {len(C['dxrows'])} gradings, {s1} dx_outcomes sums to {sum(e1['dx_outcomes'].values())}")
+    nums.put("dx.gradings", sum(e1["dx_outcomes"].values()), f"{s1} dx_outcomes (sum)")
+    nums.put("dx.graded", len(graded), f"{src['dx']} candidate_id (distinct)", "attempts graded")
+    nums.put_count("dx.infra", infra, f"{s1} dx_outcomes (any outcome but pass and task_failure)")
+    nums.put_count("dx.z", e1["pooled"]["Z_cells"], f"{s1} pooled.Z_cells", "group cells without a stable status")
+    nums.put_count("dx.attempts", sum(f["n_attempts"] for f in e1["families"].values()), f"{s1} families.<t>.n_attempts (sum)")
+    for k, key in (("valid", "valid"), ("w", "valid_base_held_diff"), ("wl", "valid_base_held_diff_list_and_RC_accept"),
+                   ("none", "valid_base_held_diff_no_gated_rejection"), ("lbq", "LBQ"), ("lbqbh", "LBQ_base_held_diff")):
+        nums.put_count(f"dx.{k}", e1["pooled"][key], f"{s1} pooled.{key}")
+    for t in fams:
+        f, fk = e1["families"][t], _fk(t)
+        w = f["valid_base_held_diff"]
+        b1a = f["valid_base_held_diff_rejected_by"].get("B1a", 0)
+        cells = [f"{len(f['base_held_groups'])}/{len(f['usable_groups'])}", f["n_valid"], len(w),
+                 len(f["valid_base_held_diff_list_and_RC_accept"]), b1a,
+                 len(w) - sum(1 for x in w if f["attempts"][x]["rejected_by"]), len(f["LBQ"]), len(f["LBQ_base_held_diff"])]
+        trows.append(f"{t} & " + " & ".join(str(c) for c in cells) + " \\\\")
+        led.add(tab, f"{t}: base-held/usable groups; valid; valid with a base-held difference; of those accepted by every "
+                     "gated list source and RC; rejected by B1a; rejected by no gated source; LBQ; LBQ with a base-held "
+                     "difference", "; ".join(str(c) for c in cells),
+                f"{s1} families.{t} base_held_groups, usable_groups, n_valid, valid_base_held_diff, "
+                "valid_base_held_diff_list_and_RC_accept, valid_base_held_diff_rejected_by.B1a, attempts.<x>.rejected_by, "
+                "LBQ, LBQ_base_held_diff")
+        nums.put_count(f"dx.{fk}.valid", f["n_valid"], f"{s1} families.{t}.n_valid")
+        nums.put_count(f"dx.{fk}.bh", len(f["base_held_groups"]), f"{s1} families.{t}.base_held_groups (count)")
+        nums.put_count(f"dx.{fk}.w", len(w), f"{s1} families.{t}.valid_base_held_diff (count)")
+        nums.put_count(f"dx.{fk}.wl", len(f["valid_base_held_diff_list_and_RC_accept"]),
+                       f"{s1} families.{t}.valid_base_held_diff_list_and_RC_accept (count)")
+        nums.put_count(f"dx.{fk}.b1a", b1a, f"{s1} families.{t}.valid_base_held_diff_rejected_by.B1a")
+        groups = Counter(g for x in w for g in f["attempts"][x]["base_held_diff"])
+        for g, n in sorted(groups.items()):
+            nums.put_count(f"dx.{fk}.g.{g.replace('_', '-')}", n,
+                           f"{s1} families.{t}.attempts.<valid_base_held_diff>.base_held_diff (count of {g})")
+    (out / f"{tab}.tex").write_text(table(
+        "Differential execution of the \\texttt{fresh-v1} attempts against the reference (an extension of CMA-v2, decided "
+        "before any of its graded metrics was computed; post hoc, exploratory). A probe group is base-held when the "
+        "unchanged base gives the reference's outputs on it in both repeats; a stable difference on such a group changes "
+        "behaviour that the base and the reference share, and does not by itself violate a requirement. Accepted: by every "
+        "gated list source and by RC. " + marker(tab), "tab:cm-dx", "lrrrrrrrr",
+        "Family & \\shortstack{Base-held\\\\groups} & Valid & \\shortstack{Base-held\\\\difference} & Accepted & "
+        "\\shortstack{Rejected\\\\by B1a} & \\shortstack{Rejected\\\\by none} & LBQ & \\shortstack{LBQ with\\\\difference}",
+        trows, size="\\footnotesize"))
+
+    # Phase 1: constructed violations, the labels' agreement, the manipulation check.
+    for t in fams:
+        f, fk = p1["families"][t], _fk(t)
+        r2 = f["R2_label_blind_v"]
+        conf = r2["confirmed"]
+        nums.put_count(f"v.{fk}.confirmed", conf if isinstance(conf, int) else len(conf),
+                       f"{sa} phase1.families.{t}.R2_label_blind_v.confirmed")
+        for k in ("LBV", "LBV2", "LBVL"):
+            nums.put_count(f"v.{fk}.{k.lower()}", r2[k]["n"], f"{sa} phase1.families.{t}.R2_label_blind_v.{k}.n")
+        if f["v_unconfirmed"]:
+            raise ValueError(f"{sa} phase1.families.{t}.v_unconfirmed: {f['v_unconfirmed']}; the appendix says DX confirmed "
+                             "every constructed violation")
+        r6 = f["R6_d19_il_class_I"]
+        nums.put(f"kappa.{fk}", f"{r6['kappa']:.2f}", f"{sa} phase1.families.{t}.R6_d19_il_class_I.kappa",
+                 "D19 against IL on class I")
+        nums.put_count(f"kappa.{fk}.n", r6["n"], f"{sa} phase1.families.{t}.R6_d19_il_class_I.n")
+        for s in ("C1", "C3"):
+            c = f["R7_manipulation"].get(s)
+            if c and c["den"]:
+                nums.put(f"r7.{fk}.{s.lower()}", f"{c['num']}/{c['den']}", f"{sa} phase1.families.{t}.R7_manipulation.{s}",
+                         "acceptance of the constructed violations of correction targets")
+
+    # The generic mutants and correction reverts that change a base-held behaviour (the description, decided after the
+    # graded metrics were seen).
+    tab = "common_mode_mutants"
+    trows = []
+    for k in ("n_generic", "n_changed", "both_labels_accept", "rejected_by_none", "rejected_only_by_B1a"):
+        nums.put_count(f"gm.{k.replace('_', '-').lower()}", e2["pooled"][k], f"{s2} pooled.{k}")
+    for t in fams:
+        f, fk = e2["families"][t], _fk(t)
+        acc = [m for m in f["members"] if m["verdicts"]["D19"] == "A" and m["verdicts"]["IL"] == "A"]
+        if len(acc) != f["both_labels_accept"]:
+            raise ValueError(f"{s2} families.{t}: both_labels_accept {f['both_labels_accept']}, members {len(acc)}")
+        lst = [c for c in CM_LIST if c in f["columns"]]
+        cells = [f["n_generic"], f["n_changed"], len(acc), sum(1 for m in acc if set(m["rejected_by"]) & set(lst)),
+                 sum(1 for m in acc if "B2" in m["rejected_by"]), sum(1 for m in acc if "B1a" in m["rejected_by"]),
+                 sum(1 for m in acc if not m["rejected_by"])]
+        trows.append(f"{t} & " + " & ".join(str(c) for c in cells) + " \\\\")
+        led.add(tab, f"{t}: mutants and reverts; changing a base-held behaviour; both labels accept; of those rejected by a "
+                     "gated list verifier, by B2, by B1a, by nothing", "; ".join(str(c) for c in cells),
+                f"{s2} families.{t} n_generic, n_changed, members.<m>.verdicts.D19, .IL, members.<m>.rejected_by")
+        for k, v in zip(("n", "changed", "both", "both.list", "both.b2", "both.b1a", "both.none"), cells, strict=True):
+            nums.put_count(f"gm.{fk}.{k}", v, f"{s2} families.{t} (see the table's ledger entry)")
+        for s in lst:
+            nums.put_count(f"gm.{fk}.both.{s.lower()}", sum(1 for m in acc if s in m["rejected_by"]),
+                           f"{s2} families.{t}.members.<both labels accept>.rejected_by (count of {s})")
+        for s in [*lst, "B2", "B1a"]:
+            if s in f["columns"]:
+                agree = sum(1 for m in f["members"] if m["verdicts"][s] == m["verdicts"]["D19"])
+                nums.put(f"gm.{fk}.agree.{s.lower()}", f"{agree}/{f['n_changed']}",
+                         f"{s2} families.{t}.members.<m>.verdicts (count of {s} equal to D19)")
+        for g, n in sorted(Counter(g for m in acc for g in m["base_held_diff"]).items()):
+            nums.put_count(f"gm.{fk}.both.g.{g.replace('_', '-')}", n,
+                           f"{s2} families.{t}.members.<both labels accept>.base_held_diff (count of {g})")
+    (out / f"{tab}.tex").write_text(table(
+        "The generic mutants and correction reverts of CMA-v2 (the pilot's excluded) that change a base-held behaviour, and "
+        "the ones both labels (D19 and IL) accept, by what rejects them: a gated list verifier (C1--C4), B2, B1a, or "
+        "nothing (a description added after the graded metrics were seen; post hoc, exploratory). A source rejects an "
+        "item it fails in every graded repeat. " + marker(tab), "tab:cm-mutants", "lrrrrrrr",
+        "Family & \\shortstack{Mutants and\\\\reverts} & \\shortstack{Base-held\\\\change} & \\shortstack{Both labels\\\\accept} & "
+        "\\shortstack{Rejected by a\\\\list verifier} & \\shortstack{Rejected\\\\by B2} & \\shortstack{Rejected\\\\by B1a} & "
+        "\\shortstack{Rejected\\\\by none}", trows, size="\\footnotesize"))
+
+
 def parse_args(argv: list[str]) -> argparse.Namespace:
     """Parse and check the arguments; nothing is read beyond the directories' listings, and nothing is written."""
     ap = argparse.ArgumentParser(
@@ -3642,9 +3907,15 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
                     help="the design's constants and the protocol's history (\\dv{key}) from paper/design_constants.json, "
                          "each checked against its source: writes paper/generated/design/ (numbers.tex, the amendments "
                          "table) and paper/evidence_ledger_design.md")
+    ap.add_argument("--common-mode", metavar="DIR",
+                    help="the post hoc audit CMA-v2 (\\cmv{key}) from its published directory (analysis/analysis.json, "
+                         "ext-dx-fresh/e1.json, ext-e2/e2.json, prereg_lock.json, plan_frozen.md, manifest.json), e.g. "
+                         "results/analyses/mutation-audit-v2: writes paper/generated/common_mode/ (numbers.tex and three "
+                         "tables) and paper/evidence_ledger_common_mode.md")
     a = ap.parse_args(argv)
-    if not (a.runs or a.fresh or a.natural or a.natural_run or a.pilot_numbers or a.design):
-        ap.error("give a pilot RUN_DIR, --fresh RUN_DIR, --natural, --natural-run RUN_DIR, --pilot-numbers RUN_DIR or --design")
+    if not (a.runs or a.fresh or a.natural or a.natural_run or a.pilot_numbers or a.design or a.common_mode):
+        ap.error("give a pilot RUN_DIR, --fresh RUN_DIR, --natural, --natural-run RUN_DIR, --pilot-numbers RUN_DIR, --design "
+                 "or --common-mode DIR")
     if a.compare and not a.runs:
         ap.error("--compare needs a pilot RUN_DIR")
     for rd in a.runs:
@@ -3686,6 +3957,14 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         if missing:
             ap.error(f"--design: missing {', '.join(rel(p) for p in missing)} (the constants; the agent product names of the "
                      "privacy check)")
+    if a.common_mode:
+        missing = [f for f in ("analysis/analysis.json", "ext-dx-fresh/e1.json", "ext-e2/e2.json", "prereg_lock.json",
+                               "plan_frozen.md", "manifest.json") if not (Path(a.common_mode) / f).is_file()]
+        if missing:
+            ap.error(f"--common-mode {a.common_mode}: no {', '.join(missing)}")
+        if not (ROOT / NATURAL_INPUTS["M0"]).is_file():  # the privacy check's agent product names (fails closed)
+            ap.error(f"--common-mode: missing {NATURAL_INPUTS['M0']}, whose agent product names the privacy check of the "
+                     "common-mode outputs refuses")
     return a
 
 
@@ -3722,7 +4001,7 @@ def _cmd(parts: list[str]) -> str:
 
 def main(argv: list[str]) -> None:
     a = parse_args(argv)  # --help and argument errors exit here, before anything is written
-    new_modes = bool(a.fresh or a.natural or a.natural_run or a.pilot_numbers or a.design)
+    new_modes = bool(a.fresh or a.natural or a.natural_run or a.pilot_numbers or a.design or a.common_mode)
     # The pilot ledger names the pilot command only, so that adding a new-run mode never changes it.
     pilot_argv = argv if not new_modes else [*a.runs, *(["--compare", *a.compare] if a.compare else [])]
     led = Ledger(pilot_argv)
@@ -3830,18 +4109,35 @@ def main(argv: list[str]) -> None:
             (dout / "numbers.tex").write_text(dnums.tex(cmd))
             (tmp / f"evidence_ledger_{DESIGN_DIR}.md").write_text(dled.text())
             subs.append((DESIGN_DIR, dout, len(dled)))
+        if a.common_mode:
+            cmd = _cmd(["--common-mode", rel(Path(a.common_mode).resolve())])
+            cled = SectionLedger("Evidence ledger (CMA-v2: the post hoc audit of the labels' blind spots)",
+                                 f"Every number in `paper/generated/{CM_DIR}/*.tex` (three tables and the number macros of "
+                                 "`numbers.tex`, used in the text as `\\cmv{key}`), with the file and field it is read from "
+                                 f"or computed from. Generated by `{cmd}`; nothing is entered by hand. CMA-v2 is post hoc and "
+                                 "exploratory (not pre-specified; decision log D85). All labels are model proposals (D19 and "
+                                 "the independent labeler); no human labels exist.")
+            cnums = Numbers("cmv", cled)
+            cout = tmp / CM_DIR
+            cout.mkdir()
+            common_mode_tables(common_mode_inputs(Path(a.common_mode)), cled, cnums, cout)
+            (cout / "numbers.tex").write_text(cnums.tex(cmd))
+            (tmp / f"evidence_ledger_{CM_DIR}.md").write_text(cled.text())
+            subs.append((CM_DIR, cout, len(cled)))
         # Privacy: nothing a new-run mode writes may hold a URL, an owner placeholder, a session-local path or a model or
         # agent-product name; natural outputs (the arm's screening and a natural run) may not hold a digit run of 7 or more
         # (an id) either. The ledger's input hashes are exempt from the digit rule only.
         agent_names: tuple[str, ...] = ()
         if a.natural:
             agent_names = N["agent_names"]
-        elif a.natural_run or a.design:  # fails closed: without the screening record no agent product name could be checked
+        elif a.natural_run or a.design or a.common_mode:
+            # Fails closed: without the screening record no agent product name could be checked.
             agent_names = _agent_names(json.loads((ROOT / NATURAL_INPUTS["M0"]).read_text()))
         for name, sub, _ in subs:
             natural = name in ("natural", NR_DIR)
-            # The design's ledger quotes the protocol and the decision log, which name the natural arm's sources.
-            names = agent_names if natural or name == DESIGN_DIR else ()
+            # The design's ledger quotes the protocol and the decision log, which name the natural arm's sources; the
+            # common-mode outputs name the session agent's own tests.
+            names = agent_names if natural or name in (DESIGN_DIR, CM_DIR) else ()
             # A natural run's own code revisions (the study repository's commits) are no id of the data (_check_private).
             exempt = R["own_revisions"] if name == NR_DIR else ()
             for f in sorted(sub.iterdir()):

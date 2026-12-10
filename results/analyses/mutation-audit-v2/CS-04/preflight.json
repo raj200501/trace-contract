@@ -1,0 +1,31 @@
+{
+ "task_id": "CS-04",
+ "created_at": "2026-12-09T02:12:45+00:00",
+ "code_revision": "797d62c4145390516ada8df392ad7735fc6386e6",
+ "harness_version": "tc-harness/0.3.5",
+ "image": {
+  "tag": "tc-env:801a26fad4c5e101",
+  "id": "sha256:035acd7634f10312c8ef4d6e206cfe978165ebd11bcf5ab9d17e097d794edc21"
+ },
+ "regression_norm": {
+  "reference_runs": 2,
+  "n_checks": 771,
+  "n_not_passing_in_every_reference_run": 0,
+  "not_passing_in_every_reference_run": []
+ },
+ "dx": {
+  "usable": [
+   "default",
+   "ordering_pos",
+   "ordering_kw",
+   "step",
+   "negative_step",
+   "zero_step",
+   "lazy",
+   "step_ordering"
+  ],
+  "not_usable": [],
+  "compare_module_sha256": "f3dfaa1f14e6547169f059d52823ee9dd8540aea5ef1966b0437c56d82c73a19"
+ },
+ "wall_s": 100.1
+}

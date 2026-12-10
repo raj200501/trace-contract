@@ -3687,3 +3687,170 @@ number in the paper changed.
   * the scan: the generic rules give 0 findings in the working tree; the pre-push scan, with the private markers, the
     AIDev logins and the natural texts given, gives 0 findings and exit code 0 before the commit, and is run again
     on the commit before the push.
+
+### D85. CMA-v2: a post hoc audit of where the labels and the requirement-list verifiers accept the same changes (App. J)
+Times are UTC, 2026-12-09. No run under `results/runs/`, recorded label, result, task record, frozen file or protocol
+line changed. The paper's abstract, lead numbers, tables and conclusions are unchanged; an appendix, its tables and
+pointer sentences are added.
+* **The question.** D19's labels rest on the reference checks RC, written from the reference contract, and the
+  regression norm RN, the base's tests that pass on the reference. The independent labeler IL is written from the
+  reference contract too, and the requirement-list verifiers C1 to C4 from requirement lists reconstructed from the
+  first request (C1, C2) or from the whole session (C3, C4, whose lists cover every requirement of the reference
+  contract). Checks with a common derivation can fail together (`knight1986independence`), and the essay cited in §1
+  (`guo2026production`) argues that requirements include unstated ones and that existing tests can miss an important
+  constraint. CMA-v2 asks, on recorded attempts and on perturbations constructed for it, where the labels and those
+  verifiers accept the same change, and what, if anything, rejects it.
+* **Standing.** Post hoc and exploratory (not pre-specified): it was designed after `fresh-v1`, `natural-pr-v1`, the
+  paper's internal reviews, an 8-mutant CS-02 pilot of the mutation harness and a review of the plan's first version
+  (CMA-v1) were known, and that review's counts (plan §0.2, threat 8) already held the 11 CS-02 attempts of the primary
+  count and the session agent's tests they fail. It is not a protocol amendment, and `experiments/protocol.md` is
+  unchanged. Every label is a model proposal, and the witness checks that reject anything the labels accept (B1a's and
+  B2's; B1u's cannot, since RN holds them), the two mappers that classed them, the perturbations and the
+  differential-execution (DX) probes were all written by model agents. No hypothesis is tested.
+* **Plan and lock.** The plan, `plan_frozen.md` (sha256 `ba4bbcf0dca9b448…`), was frozen before any grading under it;
+  only the pilot had been graded. The lock, `prereg_lock.json`, written at 03:05:23Z before the first pair was graded,
+  records the plan's sha256, the code revision `797d62c`, harness 0.3.5, the images, and the sha256 of the probe, the
+  analysis and the probe's tests, the check map, the population, and each task's regression norm, DX record and DX
+  compare module. The other inputs the plan reads (the `fresh-v1` records, the verifier specs, the task records) are not
+  hashed in the lock; they are tracked files, unchanged from that revision to this entry's commit. The probe
+  (`scripts/mutation_probe.py`), the analysis (`scripts/mutation_audit_analysis.py`) and their tests are committed byte
+  for byte as the lock recorded them (`24d59ff`).
+* **What ran.** Phase 0, the primary count, reads recorded data and grades nothing: LBQ, the `fresh-v1` attempts that
+  D19 labels valid and that every gated list source (C1 to C4 and IL, each where it accepts the reference) accepts, but
+  that fail a qualifying check of a witness source (B1u, B1a or B2). A check qualifies when both blind mappers class it
+  as following from a user statement or correction, or as preserving behaviour that the base and the reference both
+  pass. Phase 1 graded constructed violations (V), semantics-preserving variants (SP), correction reverts (CR) and
+  generic mutants (GM) with every source and with DX against the reference: the rows, V, SP and CR in both repeats, and
+  GM in the first and, by the plan's rule (§7.5), in the second for every item whose first class asks for it and a
+  seeded sample of the rest; 3,680 graded pairs, each a pass or a task failure, none with an infrastructure outcome. The
+  two core repeats gave the same verdict on all 570 core pairs, and the repeat-1 outcomes of the 8 pilot mutants equal
+  the pilot's for every grader (72 of 72; R10).
+* **Deviations and extensions** (`deviations.md`, plan §14):
+  * Dev-1: a container restart stopped the driver during stage `gm`; a resume script re-entered every stage in the
+    frozen order, no pair with a final record was graded again, and no result file was edited. 8,572 s of the
+    18,000 s budget were used.
+  * Dev-2: the plan's text expected 28 attempts in its sensitivity count S0c; its own definition gives 26, which the
+    analysis reports. Text only.
+  * Ext-1 (E1), decided after Phase 0 and before any Phase 1 metric was computed: each task's locked DX compare module
+    graded the 80 registered `fresh-v1` attempts twice each (160 gradings, none with an infrastructure outcome); the
+    join keeps the 79 attempts that the analysis keeps.
+  * Note-1: Phase 0 of the full analysis equals its Phase 0-only output except a column that Phase 1 fills.
+  * Ext-2 (E2), decided after the Phase 1 metrics were seen: a description of the generic mutants and correction
+    reverts that change a base-held behaviour, with every label's and source's verdict. It grades nothing.
+  * Dev-3: the plan proposed its paper changes to the owner; under D84's instruction the build session applied them.
+    The owner adjudication that the plan names (§11) is not settled by this.
+* **Results** (App. J; `results/analyses/mutation-audit-v2/README.md`):
+  * Phase 0: LBQ holds 0 of 10, 11 of 17, 1 of 13 and 0 of 10 valid attempts (CS-01 to CS-04), 12 of 50 pooled, from
+    two families and 4 distinct sets of failing checks. Every witness is model-written: B1u cannot reject a D19-valid
+    attempt, since RN holds the base tests. The 11 of CS-02 are failed by B1a alone, all by its test that a storage
+    sees the writes of another storage opened on the same file; 10 come from configuration B and 1 from A. The CS-03
+    member is disputed: the qualifying check it fails is classed as following from the request to keep acronyms, but
+    the attempt keeps `NASA` and writes `NASA'S Rocket`, changing the letter after the apostrophe, a rule of the base
+    that no statement covers. Read by the failing aspect, the pooled count is 11 of 50.
+  * E1: the valid CS-02 attempts that DX finds changing a base-held behaviour are exactly LBQ's 11; the labels, every
+    list source, RC, B2 and B1u accept them, and B1a rejects them. DX's expected values are the reference's outputs,
+    but the behaviours it probes in CS-02 were chosen from the ids of B1a's checks (plan §5.2), so it corroborates
+    these differences rather than finding them independently. In CS-03 two valid attempts differ on a base-held
+    input, `titleize("user_ID")`, keeping `ID` as an acronym, which is one reading of the request.
+  * Phase 1, V: for every constructed violation DX found a stable difference on a group that it targets. In CS-02 both
+    labels accept 5 of the 10; 4 of those are accepted by every list source too and rejected only by B1a, from whose
+    checks their targets were chosen.
+  * E2: 93 of the 158 generic mutants and correction reverts outside the 8-mutant pilot change a base-held behaviour. In
+    CS-02 both labels accept 8 of 34; every list source, RC, B2 and B1u accept them too, B1a rejects 4, and nothing
+    rejects the other 4, which change what reading from or writing to a closed storage does. In CS-03 the labels accept
+    9 of 29 that C1, C2 and B2 reject (C3 and C4, 6 of them). In CS-01 and CS-04 the labels reject every such change.
+  * What it does not show: the CS-02 pattern rests on one family and one kind of behaviour (all 11 attempts fail the
+    shared-file test), with model-written witnesses and probes; a base-held difference is not by itself a violation; and
+    whether the three CS-02 behaviours (two storages on one file, writing after a change of directory, writing through a
+    symbolic link) are requirements of the task is the owner's adjudication, which stays open (`STATUS.md`, Blocked):
+    the CS-02 user keeps a single TinyDB instance open, and the reference contract asks that a database opened on the
+    file afterwards sees the writes, while the shared-file test keeps two storages open on one file (plan §11, threat
+    4).
+* **The records.** `results/analyses/mutation-audit-v2/` publishes the plan, the lock, the deviations, the driver
+  scripts and logs, the populations, the mapping, each task's preflight, regression norm and DX record, both repeats'
+  results, the smoke test, the pilot, the analysis, E1 and E2, with a manifest of each of those files' sha256 and
+  origin, and a README. The two driver scripts had the run's scratch and worktree paths replaced by the placeholders
+  `<OUT>` and `<WT>`, and the lock had the plan's scratch path replaced by its published name, each original's sha256 in
+  the manifest; the plan keeps its paths, since its bytes are what the lock hashes. Not published: the per-pair logs
+  (each record holds its log's sha256), the pilot's selection and summary, and the generated DX probe modules. * The
+  probe modules: the first copy carried them, and the scan reported a line in each, the line that holds the probe's
+  snippets, which contains common Python statements that are also code lines of a natural task's patch or verifier. The
+  scanner is not changed. The modules are left out, and `scripts/cma_v2_extension.py dx-modules` rebuilds them from the
+  committed probe and each `dx/record.json` and checks them against the sha256 recorded in `record.json`,
+  `preflight.json` and the lock; all 8 rebuild exactly. * `scripts/cma_v2_extension.py regenerate --check` rebuilds the
+  analysis, E1 and E2 from the committed records, compares the bytes and runs the module check. *
+  `THIRD_PARTY_LICENSES/README.md` lists the populations, the pilot's mutants and the mapper packets, which hold
+  upstream code.
+* **The paper.** Appendix J (`paper/sections/app_common_mode.tex`) reports CMA-v2 as post hoc and exploratory, with
+  three tables from a new mode, `paper/make_tables.py --common-mode DIR` (macros `\cmv`; `paper/generated/common_mode/`,
+  `paper/evidence_ledger_common_mode.md`). The mode refuses a directory whose records (the analysis, E1, E2, the lock,
+  the plan and the gradings) differ from its manifest, or whose standing is not post hoc and exploratory, and checks its
+  outputs for model and agent-product names as the design mode does. `paper/check_numbers.py` reads the namespace.
+  Pointer sentences are added in §2, §3 (B1), §7, §8 (item 1), §9 (the AI-assistance list) and §10 (the modes), with
+  rows in App. I. Five references are added (`jimenez2023swebench`, `huang2026deepswe`, `abrich2026sideeffect`,
+  `konstantinou2024oracles`, `knight1986independence`), each checked at its source on 2026-12-09 as its comment in
+  `references.bib` records, and the essay's URL was checked again.
+* **Tests.** `tests/test_make_tables_common_mode.py` (new); `tests/test_cma_v2_extension.py` gains the module rebuild
+  and a changed reference digest; `tests/test_check_numbers.py` gains the appendix and the namespace.
+* **The review.** Before the commit, four read-only model readers checked the write-up against the records: Appendix
+  J in two parts, the records' README with this entry, and the other changed documents. Each was told to check every
+  factual claim and to report only real problems. The build session checked each reported problem against the
+  records before acting; a later stage that set agents to refute each problem was stopped once every problem had
+  been checked that way. Every reported problem held, and each was corrected before the commit:
+  * the construction rule: C3's false acceptances fall from 2/29 to 0/29 through an upstream test, not through the
+    session agent's tests, and 2 of the 13 added false rejections are CS-03 attempts that write `David'S Code` where
+    the base and the reference write `David's Code`; the appendix had left both out (recomputed from
+    `results/runs/fresh-v1`: C3 with the upstream tests alone gives 0/29 and 0/50, with the session agent's base-held
+    tests alone 2/29 and 13/50);
+  * the probe: the CS-02 behaviours it probes, and CS-03's apostrophe group, were chosen from the ids of B1a's checks
+    (plan §5.2), so DX corroborates the CS-02 differences rather than finding them independently; the appendix, both
+    READMEs, STATUS and this entry now say so;
+  * the sources: RC and IL are written from the reference contract, RN holds the base's upstream tests, and C1 to C4
+    are written from reconstructed lists; several passages had said that all of them come from one reconstructed
+    list;
+  * the standing: the 8-mutant pilot was graded before the plan was frozen, and a review of the plan's first version
+    had already counted the 11 CS-02 attempts and the tests they fail; the lock does not hash every input; the code
+    that rebuilds the tables is in `scripts/` and `paper/`, not in the records' directory;
+  * counts and words: the semantics-preserving variants are not violations; of the 9 CS-03 generic mutants that both
+    labels accept, C3 and C4 reject 6, not all; the probe table counts the 79 attempts that `fresh-v1` keeps, not the
+    80 graded; the 158 generic mutants and reverts are those outside the pilot; 1 of the 4 CS-02 generic mutants that
+    nothing rejects changes only what reading from a closed storage does, which "writes to a closed storage" missed;
+    "one behaviour" now says that all 11 attempts change the shared-file behaviour, and some also the change of
+    directory or the symbolic link;
+  * the adjudication: the records bear on it without settling it (the CS-02 user keeps a single TinyDB instance open,
+    the reference contract asks that a database opened on the file afterwards sees the writes, the shared-file test
+    keeps two storages open on one file, and the scenario records file permissions as not scored); the appendix, the
+    READMEs, STATUS and this entry now say so, and it stays open;
+  * `paper/make_tables.py --common-mode` checked the analysis, E1, E2, the lock and the plan against the manifest, but
+    not the gradings whose rows it counts; it now checks them too, with a test that a changed grading is refused and
+    nothing is written, and it gained the macros `gm.<family>.both.<c1 to c4>` for the CS-03 sentence, with a test;
+  * smaller ones: the records README's `dx-fresh --run` command lacked its `--out`; the lock's path redaction was
+    misdescribed (the lock holds no placeholder; the driver scripts do); the ethics paragraph's list of ledgers lacked
+    the audit's; a pointer sentence in §2 split a premise from its conclusion; README's lessons now say that item 9
+    comes from the post hoc audit; App. J's title in `paper/README.md`; the test counts, after the added test.
+  * Left as recorded: `analysis/analysis.md` and `analysis/analysis.json`, written by the locked analysis code, say
+    "pre-registered in a scratch plan hashed before grading"; changing them would break the locked bytes, so the
+    records' README says what the phrase means.
+* **Verification** (the build session, 2026-12-10, on the final working tree; a container restart during the checks
+  stopped the Docker daemon, which was started again for the Docker tests):
+  * the tests: 1,572 collected, 1,552 offline and 20 Docker; in the build checkout all 1,552 offline tests and the 20
+    Docker tests passed. A first full run, on 2026-12-09, failed the repository scan's test: the records' README and
+    the manifest quoted a statement of the probe modules that is also a code line of a natural task, and the
+    quotation was replaced by a description. In a copy of the files to be committed, without base snapshots or
+    natural data, CMA-v2's three test files and `tests/test_check_numbers.py` gave 134 passed and 8 skipped, the 8
+    for want of the snapshots;
+  * `scripts/cma_v2_extension.py regenerate --check`: the analysis, E1 and E2 regenerate byte for byte, and the 8
+    probe modules rebuild to their recorded sha256; every mode of `paper/make_tables.py` and `paper/make_figures.py`
+    rewrote its outputs byte for byte, and `scripts/build_training_selection.py --check` regenerates its two files
+    byte for byte;
+  * `scripts/verify_frozen_inputs.py`: OK, with 0 frozen files changed, 130 of 135 input hashes matching (the other 5
+    are exempt analysis code), 4 of 4 snapshots, and the protocol and decision log append-only;
+  * `scripts/check_abstract.py`: 1,897 of 1,900 characters, the abstract unchanged; `paper/check_numbers.py`: 23
+    files, 0 findings;
+  * a build from a clean copy of the paper's files to be committed (TeX Live 2023, Biber 2.19): 81 pages, Section 10
+    and the references from page 23, Appendix A from page 27, Appendix J on pages 78 to 81; no overfull box, LaTeX or
+    Biber warning or undefined reference; no TODO and no `UNFILLED` marker; the PDF's title and author fields set; no
+    model, provider or agent-product name in the PDF text;
+  * ruff: no new finding in the changed Python files;
+  * the scan: with the private markers, the AIDev logins and the natural texts given, 0 findings and exit code 0 on
+    the working tree before the commit; it is run again on the commit before the push.

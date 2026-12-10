@@ -26,17 +26,20 @@
 \newcommand{\unfilled}[1]{\textcolor{orange}{[UNFILLED: #1]}}
 % Number lookups for the generated number files (paper/generated/fresh/numbers.tex, paper/generated/natural/numbers.tex,
 % paper/generated/natural_run/numbers.tex, which make_tables.py --natural-run writes once the natural run is published;
-% paper/generated/pilot/numbers.tex from --pilot-numbers and paper/generated/design/numbers.tex from --design).
+% paper/generated/pilot/numbers.tex from --pilot-numbers, paper/generated/design/numbers.tex from --design and
+% paper/generated/common_mode/numbers.tex from --common-mode, the post hoc audit of Appendix J).
 \newcommand{\fv}[1]{\ifcsname fv:#1\endcsname\csname fv:#1\endcsname\else\unfilled{missing number #1}\fi}
 \newcommand{\nat}[1]{\ifcsname nat:#1\endcsname\csname nat:#1\endcsname\else\unfilled{missing number #1}\fi}
 \newcommand{\nrv}[1]{\ifcsname nrv:#1\endcsname\csname nrv:#1\endcsname\else\unfilled{missing number #1}\fi}
 \newcommand{\plv}[1]{\ifcsname plv:#1\endcsname\csname plv:#1\endcsname\else\unfilled{missing number #1}\fi}
 \newcommand{\dv}[1]{\ifcsname dv:#1\endcsname\csname dv:#1\endcsname\else\unfilled{missing number #1}\fi}
+\newcommand{\cmv}[1]{\ifcsname cmv:#1\endcsname\csname cmv:#1\endcsname\else\unfilled{missing number #1}\fi}
 \IfFileExists{generated/fresh/numbers.tex}{\input{generated/fresh/numbers.tex}}{}
 \IfFileExists{generated/natural/numbers.tex}{\input{generated/natural/numbers.tex}}{}
 \IfFileExists{generated/natural_run/numbers.tex}{\input{generated/natural_run/numbers.tex}}{}
 \IfFileExists{generated/pilot/numbers.tex}{\input{generated/pilot/numbers.tex}}{}
 \IfFileExists{generated/design/numbers.tex}{\input{generated/design/numbers.tex}}{}
+\IfFileExists{generated/common_mode/numbers.tex}{\input{generated/common_mode/numbers.tex}}{}
 
 \title{When the First Request Is Not the Task:\\Verifiers of Session-Derived Coding Tasks\\and the Corrections They Miss\thanks{Automated pilot: all labels are model proposals; no human labels exist.}}
 \author{Raj Kashikar\\Cornell University\\\texttt{rsk239@cornell.edu}}
@@ -75,5 +78,8 @@
 \clearpage\input{sections/app_natural}
 \clearpage\input{sections/app_annotation}
 \clearpage\input{sections/app_provenance}
+% A post hoc, exploratory audit of the labels made after the manuscript's results (decision log D85); it changes none of
+% them.
+\clearpage\input{sections/app_common_mode}
 
 \end{document}

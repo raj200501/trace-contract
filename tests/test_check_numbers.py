@@ -25,9 +25,10 @@ RETIRED = {"data.tex", "method.tex", "protocol.tex", "results.tex", "results_fre
 # The main text in the plan's order (part 2), each section clean.
 MAIN_TEXT = ("abstract.tex", "introduction.tex", "design.tex", "results_controlled.tex", "pilot.tex", "natural.tex",
              "related.tex", "discussion.tex", "threats.tex", "ethics.tex", "reproducibility.tex")
-# The appendices in the plan's order (part 3: A to I), after the main text.
+# The appendices in the plan's order (part 3: A to I), after the main text, then the post hoc audit of D85 (J).
 APPENDICES = ("app_protocol.tex", "app_deviations.tex", "app_grading.tex", "app_construction.tex", "app_fresh.tex",
-              "app_pilot.tex", "app_natural.tex", "app_natural_cases.tex", "app_annotation.tex", "app_provenance.tex")
+              "app_pilot.tex", "app_natural.tex", "app_natural_cases.tex", "app_annotation.tex", "app_provenance.tex",
+              "app_common_mode.tex")
 
 
 def kinds(tex: str, numbers=None) -> list[tuple[str, str]]:
@@ -109,7 +110,8 @@ def test_load_numbers_reads_every_namespace(tmp_path):
     (tmp_path / "design").mkdir()
     (tmp_path / "design" / "numbers.tex").write_text("\\expandafter\\gdef\\csname dv:design.k\\endcsname{5}\n")
     got = cn.load_numbers(tmp_path)
-    assert got == {"fv": {"cv.n": "27", "c3.fa": "2/29"}, "nat": {}, "nrv": {}, "plv": {}, "dv": {"design.k": "5"}}
+    assert got == {"fv": {"cv.n": "27", "c3.fa": "2/29"}, "nat": {}, "nrv": {}, "plv": {}, "dv": {"design.k": "5"},
+                   "cmv": {}}
 
 
 def test_main_tex_is_read_from_its_title_and_body_only(tmp_path):

@@ -33,7 +33,8 @@
 
 % --- Industry problem statement ---------------------------------------------------------------
 
-% verified 2026-11-18: https://www.sfdata.com/blog/production-traces/ (byline date 2026-10-01).
+% verified 2026-11-18: https://www.sfdata.com/blog/production-traces/ (byline date 2026-10-01). Re-checked 2026-12-09: the
+% URL answers with a permanent redirect (HTTP 308) to the essay's place on the site's front page.
 @misc{guo2026production,
   title        = {{Production traces and the future of data}},
   author       = {Guo, Brandon and Siddiqi, Faiz},
@@ -483,4 +484,81 @@
   pages   = {133--155},
   year    = {2012},
   doi     = {10.1007/s00766-012-0149-0}
+}
+
+% --- The post hoc audit of the labels (Appendix J; decision log D85; added 2026-12-09) ----------------------------------
+
+% verified 2026-12-09: https://arxiv.org/abs/2310.06770 (v1 2023-10-10; v2 2024-04-05; v3 2024-11-11; primary cs.CL). arXiv
+% comment: ICLR 2024 (OpenReview VTF8yNQM66, which refused an automated fetch). ICLR 2024 is also stated in the v3 PDF
+% header ("Published as a conference paper at ICLR 2024") and on the ICLR 2024 proceedings page, pp. 54107-54157
+% (https://proceedings.iclr.cc/paper_files/paper/2024/hash/edac78c3e300629acfe6cbe9ca88fb84-Abstract-Conference.html;
+% title there capitalized "Real-world Github Issues?"). PASS_TO_PASS appears in v3 (https://arxiv.org/html/2310.06770v3)
+% Appendix A.2 (Table 9 field list), A.3 (ground-truth key built from the test logs before and after the gold patch),
+% A.4 (resolution criterion) and A.5 (the quoted sentence, also in v1), and on the dataset card
+% https://huggingface.co/datasets/princeton-nlp/SWE-bench (revision e48e2bd1e9, last modified 2025-03-03).
+@misc{jimenez2023swebench,
+  title         = {{SWE-bench: Can Language Models Resolve Real-World GitHub Issues?}},
+  author        = {Jimenez, Carlos E. and Yang, John and Wettig, Alexander and Yao, Shunyu and Pei, Kexin and Press, Ofir and Narasimhan, Karthik},
+  year          = {2023},
+  eprint        = {2310.06770},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  url           = {https://arxiv.org/abs/2310.06770},
+  note          = {Version 3. ICLR 2024 (arXiv comment)}
+}
+
+% verified 2026-12-09: https://arxiv.org/abs/2607.07946 (v1 2026-07-08, only version; primary cs.SE). Read in
+% https://arxiv.org/html/2607.07946v1: regression checks in Section 4.2; the LLM judge's verdict tag FAIL_REGRESSION in
+% Appendix C.
+@misc{huang2026deepswe,
+  title         = {{DeepSWE: Measuring Frontier Coding Agents on Original, Long-Horizon Engineering Tasks}},
+  author        = {Huang, Wenqi and Lee, Charley and Tng, Leonard and Ge, Serena},
+  year          = {2026},
+  eprint        = {2607.07946},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.SE},
+  url           = {https://arxiv.org/abs/2607.07946}
+}
+
+% verified 2026-12-09: https://arxiv.org/abs/2610.09142 (v1 2026-10-06; v2 2026-10-16; v3 2026-11-16; primary cs.AI); v3
+% metadata used. Earlier titles read on https://arxiv.org/abs/2610.09142v1 and v2. arXiv comment (v3): camera-ready version,
+% accepted as a poster at the NeurIPS 2026 workshop named in the note; OpenReview uR6EWsGE48 refused an automated fetch.
+@misc{abrich2026sideeffect,
+  title         = {{Finding Side-Effect Loopholes in AppWorld and WorkArena Verifiers}},
+  author        = {Abrich, Richard},
+  year          = {2026},
+  eprint        = {2610.09142},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.AI},
+  url           = {https://arxiv.org/abs/2610.09142},
+  note          = {Version 3. Versions 1 and 2 (October 2026) were titled ``Finding Blind Spots in AppWorld and WorkArena Task Verifiers'' and ``Finding Side-Effect Loopholes in Verifiable Rewards''. Accepted as a poster at the NeurIPS 2026 workshop ``Who Verifies the Agents? Toward Reliable Agent Development'' (arXiv comment)}
+}
+
+% verified 2026-12-09: https://arxiv.org/abs/2410.21136 (v1 2024-10-28; v2 2026-10-05; primary cs.SE); v2 metadata used.
+% The v1 title (read on https://arxiv.org/abs/2410.21136v1) differs; the note names it so that either version can be
+% identified. No comments or journal-ref on the abstract page.
+@misc{konstantinou2024oracles,
+  title         = {{Can we find bugs using LLM-generated oracles?}},
+  author        = {Konstantinou, Michael and Degiovanni, Renzo and Papadakis, Mike},
+  year          = {2024},
+  eprint        = {2410.21136},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.SE},
+  url           = {https://arxiv.org/abs/2410.21136},
+  note          = {Version 2. Version 1 (2024-10-28) was titled ``Do LLMs generate test oracles that capture the actual or the expected program behaviour?''}
+}
+
+% verified 2026-12-09: Crossref https://api.crossref.org/works/10.1109/TSE.1986.6312924 (IEEE Transactions on Software
+% Engineering SE-12(1), pp. 96-109, January 1986; deposited by IEEE). The DOI resolves to IEEE Xplore document 6312924,
+% which refused an automated fetch, as did dblp (journals/tse/KnightL86, key as listed by Semantic Scholar). Abstract read
+% from https://api.openalex.org/works/doi:10.1109/TSE.1986.6312924. Title as registered.
+@article{knight1986independence,
+  title   = {{An experimental evaluation of the assumption of independence in multiversion programming}},
+  author  = {Knight, John C. and Leveson, Nancy G.},
+  journal = {IEEE Transactions on Software Engineering},
+  volume  = {SE-12},
+  number  = {1},
+  pages   = {96--109},
+  year    = {1986},
+  doi     = {10.1109/TSE.1986.6312924}
 }

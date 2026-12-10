@@ -1,10 +1,12 @@
 # Status
 
-Last updated: 2026-11-25 (UTC), after the run `natural-pr-v1` (decision log D76 to D78), the manuscript's restructure
+Last updated: 2026-12-10 (UTC), after the run `natural-pr-v1` (decision log D76 to D78), the manuscript's restructure
 (D79), a final fix round after a fresh verification (D80), the scanner's idiom rule for screened texts (D81), a round
 before human review (D82), the corrections that followed a final review of `f3ae845` by model agents (D83) and the
 open owner decisions that the build session settled on the owner's instruction of 2026-11-25 (D84), all with no new
-result. D82 let the review packet take the fresh attempts,
+result; and after CMA-v2 (D85), a post hoc, exploratory audit of where the labels and the requirement-list verifiers
+accept the same changes, which graded perturbations in its own records, changed no run and added the paper's
+Appendix J. D82 let the review packet take the fresh attempts,
 revised the abstract and the stated scope of the evidence, added a downstream-training plan (not run) and brought the
 README and the stale passages below up to date from the records; D84 set the author line, the licences and the
 other open owner decisions. Nothing here is peer reviewed, and no human labels exist.
@@ -42,6 +44,16 @@ other open owner decisions. Nothing here is peer reviewed, and no human labels e
     candidate, their reference included, in NP-03, NP-05 and NP-18 (C4 too in NP-03, C1 alone in NP-20), and the
     repository tests pass the unchanged base in NP-03, NP-05, NP-19 and NP-20. In NP-04 and NP-19 the
     correction-aware verifiers accept near misses that break a correction requirement.
+* **A post hoc audit of the labels (CMA-v2, D85; `results/analyses/mutation-audit-v2/`, paper App. J).** Exploratory: a
+  review of its plan's first version had already counted the 11 CS-02 attempts below, and its plan was frozen, and its
+  lock written, before any grading other than an earlier 8-mutant pilot's. Of the 50 valid fresh attempts, 12 are
+  accepted by every requirement-list source (C1 to C4, IL) yet fail a check, model-written like every witness here, that
+  two blind mappers tie to a user statement or to behaviour the base and the reference share. 11 are in CS-02: only the
+  session agent's own tests reject them, and they are exactly the 11 valid attempts that differential execution finds
+  changing such a behaviour, with probes chosen from the names of those tests. The CS-03 member is disputed. Among
+  CS-02's generic mutants that change such a behaviour, both labels accept 8, every list verifier accepts them too, the
+  agent's tests reject 4 and nothing rejects 4; in CS-03 the labels accept 9 that C1, C2 and B2 reject (C3 and C4, 6 of
+  them). Whether the CS-02 behaviours are requirements is the owner's adjudication, which is open (Blocked).
 * **Manuscript (`paper/`).** Restructured under the restructure plan, with the natural section written from the run's
   cells into the template fixed before its analysis (D77; D79 records the integration), then revised after a fresh
   verification (D80): the lead contrast stated as largely fixed by construction, the shared source of the labels and
@@ -49,8 +61,9 @@ other open owner decisions. Nothing here is peer reviewed, and no human labels e
   natural per-family detail moved unchanged to App. G, and four references on patch overfitting, test oracles and
   requirements change, each checked by model agents against its DOI's Crossref record (D80). Before the human review
   (D82) the abstract was rewritten around the planned measure, with the violators as denominator, and §8 gained the
-  threat "No optimisation pressure". It compiles to 77 pages (the main text ends on page 23, where the references
-  begin) with no `UNFILLED` marker, and every number in it is a generated macro with a ledger entry. A model reviewer,
+  threat "No optimisation pressure". It compiles to 81 pages (the main text ends on page 23, where the references
+  begin; Appendix J, the post hoc audit of D85, is on pages 78 to 81) with no `UNFILLED` marker, and every number in it
+  is a generated macro with a ledger entry. A model reviewer,
   the one that checked D80's round, judged it close to a credible preprint as a methods or negative-results note (a
   workshop or an arXiv note, not a main track).
   Its author is Raj Kashikar, Cornell University (D84); the author's own review before any upload remains.
@@ -208,11 +221,12 @@ other open owner decisions. Nothing here is peer reviewed, and no human labels e
     regenerating from `pilot-v0.3.3` with the documented command gives the tracked
     tables and ledger byte for byte);
   * an evidence ledger listing every table number with its source file, and, since the restructure (D79), every
-    number in the text a generated macro with a ledger entry, which `paper/check_numbers.py` checks (22 files, no
-    number outside a macro, 2026-11-23);
-  * compiles to 77 pages (the main text ends on page 23, where the references begin), with no overfull box, no
-    undefined reference or citation and no LaTeX warning (rebuilt on 2026-11-24 after the corrections that followed
-    the reviews of `f3ae845`; D80 and D82 recorded 76 pages, D82 with the references from page 23). The 29 pages of
+    number in the text a generated macro with a ledger entry, which `paper/check_numbers.py` checks (23 files since
+    Appendix J, no number outside a macro, 2026-12-10);
+  * compiles to 81 pages (the main text ends on page 23, where the references begin; Appendix J on pages 78 to 81),
+    with no overfull box, no undefined reference or citation and no LaTeX or Biber warning (rebuilt on 2026-12-10 from
+    a clean copy of the files to be committed, after D85; D84 recorded 77 pages, and D80 and D82 76, D82 with the
+    references from page 23). The 29 pages of
     2026-11-21 were the draft before the rebuild around `fresh-v1` (D66) and the restructure (D79).
 * **Reviews by model agents** (of the build session's model family, one model family of one provider; not human
   review):
@@ -236,7 +250,7 @@ other open owner decisions. Nothing here is peer reviewed, and no human labels e
 * **Other documents:** annotation guide v0.4 (blinded review packet, D43, D44; its
   description of the acceptance gate corrected on 2026-11-21, and its section on candidate strata in the packet
   added on 2026-11-24, D82), data card, decision log
-  D1–D84 (round 4: D47 to D52; the later rounds: D53 onwards), the downstream-training plan
+  D1–D85 (round 4: D47 to D52; the later rounds: D53 onwards), the downstream-training plan
   (`experiments/downstream_plan_v0.1-draft.md`: a draft, not run and not adopted; D82),
   submission-readiness notes (arXiv pages re-checked 2026-11-23), the
   ownership/defense notes, workflow and agent prompts (`experiments/prompts/`), and
@@ -276,19 +290,24 @@ other open owner decisions. Nothing here is peer reviewed, and no human labels e
 
 ## Tested
 
-* **1,465 tests** (D84), 1,445 offline and 20 Docker (`.venv/bin/python -m pytest --collect-only -q`). Counting them
+* **1,572 tests** (D85), 1,552 offline and 20 Docker (`.venv/bin/python -m pytest --collect-only -q`). Counting them
   needs a reachable Docker daemon: without one, `tests/test_sandbox_isolation.py` is skipped whole at collection, and
-  the command lists 1,446. D82 added 90 offline tests: 17 for the review packet's strata
-  (`tests/test_review_packet_strata.py`) and 73 for the downstream plan's data step
+  the command lists 1,553. CMA-v2 added 107 offline tests (D85): 70 for its probe and analysis
+  (`tests/test_mutation_probe.py`), 27 for its extensions (`tests/test_cma_v2_extension.py`) and 10 for the paper's
+  `--common-mode` (`tests/test_make_tables_common_mode.py`). On 2026-12-10 the build checkout passed all 1,552 offline
+  tests and the 20 Docker tests. Before CMA-v2 there were 1,465 (1,445 offline; D84). D82 added 90 offline tests: 17 for
+  the review packet's strata (`tests/test_review_packet_strata.py`) and 73 for the downstream plan's data step
   (`tests/test_build_training_selection.py`); D84 added one, for the scanner's allowlist. On 2026-11-25 the build
   checkout, which holds the natural data, passed all 1,445 offline tests and the 20 Docker tests. A clone with the base
   snapshots built and without the git-ignored `data/natural/` passed 1,436 offline tests, and 9 skipped, all for want of
-  the natural data; before the snapshots are built, 14 more skip. At `2daa725` there were 1,374 (1,354 offline; D81). In
-  a checkout under `/tmp`, one location test of `tests/test_agent_workspace.py` failed, because the rule that refuses
-  roots around the checkout itself refused `/tmp` before the session-directory rule the test expects; the test now puts
-  the checkout beside its fixture study for that check (2026-11-23). Earlier counts: 373 at `a0542bb` (353 offline, 20
-  Docker), all passing on 2026-11-21 (D52), and 378 with the first table-generator tests; on 2026-11-18, after the final
-  pilot run, 80 (63 offline, 17 Docker).
+  the natural data; before the snapshots are built, 14 more skip, and since D85 another 8, of CMA-v2's probe tests (in a
+  copy of the files to be committed, without snapshots or natural data, CMA-v2's three test files and
+  `tests/test_check_numbers.py` gave 134 passed and those 8 skipped). At `2daa725` there were 1,374 (1,354 offline;
+  D81). In a checkout under `/tmp`, one location test of `tests/test_agent_workspace.py` failed, because the rule that
+  refuses roots around the checkout itself refused `/tmp` before the session-directory rule the test expects; the test
+  now puts the checkout beside its fixture study for that check (2026-11-23). Earlier counts: 373 at `a0542bb` (353
+  offline, 20 Docker), all passing on 2026-11-21 (D52), and 378 with the first table-generator tests; on 2026-11-18,
+  after the final pilot run, 80 (63 offline, 17 Docker).
 * **Offline tests:**
   * schemas, ingestion and evidence alignment;
   * supersession, contract validation and the acceptance gate;
@@ -405,6 +424,15 @@ other open owner decisions. Nothing here is peer reviewed, and no human labels e
     reference contract.
 
   `tracecontract accept-task tasks/<id> --dry-run` lists every reason.
+* **Whether the CS-02 behaviours of CMA-v2 are requirements** (D85). The audit's plan leaves to the owner whether the
+  behaviours on which only the session agent's own tests reject valid CS-02 attempts are requirements of the task: a
+  storage sees the writes of another storage opened on the same file; writing after a change of directory still writes
+  the original file; writing through a symbolic link keeps the link. If they are, the label rule is blind on 11 valid
+  attempts; if not, those tests over-specify there. The build session did not decide it under D84: it turns on what the
+  task's user wanted, and the records bear on that without settling it: the user says that their app keeps a single
+  TinyDB instance open for its whole lifetime and reads through it, the reference contract adds that a database opened
+  on the file afterwards sees the writes, and the shared-file test keeps a second storage open on the same file (plan
+  §11, threat 4). It stays open.
 * **Natural data (SWE-chat).** The dataset's Hugging Face terms must be accepted by
   the owner, and the saved token fails authentication (`/api/whoami-v2` → 401). The
   two ungated, openly licensed sources need neither and were taken up for screening:

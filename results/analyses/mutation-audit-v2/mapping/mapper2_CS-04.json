@@ -1,0 +1,26 @@
+{
+  "task_id": "CS-04",
+  "mapper": "mapper2",
+  "checks": {
+    "k001": {"class": "correction", "requirements": ["R-lazy", "R-step", "R-default-unchanged"], "reason": "First groups of an endless input are yielded lazily, with and without step, like before; U2 laziness plus U1 step."},
+    "k002": {"class": "correction", "requirements": ["R-step", "R-positional-ordering"], "reason": "Step applies to the ordering values, with ordering passed positionally or by keyword; U1 step plus U2 positional ordering."},
+    "k003": {"class": "correction", "requirements": ["R-default-unchanged"], "reason": "Calls without step give the base groups; R-default-unchanged is inferred from U2's backward-compatibility statement."},
+    "k004": {"class": "explicit", "requirements": ["R-step"], "reason": "step=1 means runs that go up by 1, which is the base grouping; follows from U1's step semantics."},
+    "k005": {"class": "correction", "requirements": ["R-negative-step"], "reason": "U2's descending example, plus increasing items not grouped when step=-1."},
+    "k006": {"class": "correction", "requirements": ["R-step", "R-positional-ordering"], "reason": "Positional ordering (ord) combined with step=2; U1 step plus U2 positional ordering."},
+    "k007": {"class": "correction", "requirements": ["R-lazy", "R-step", "R-default-unchanged"], "reason": "Moving to the next group without consuming the current one still gives the right groups (shared source, like before); U2 plus U1."},
+    "k008": {"class": "correction", "requirements": ["R-step", "R-negative-step"], "reason": "Random positive and negative steps match the pairwise-difference definition; U1 step plus U2 negative steps."},
+    "k009": {"class": "correction", "requirements": ["R-lazy", "R-step", "R-default-unchanged"], "reason": "The first group of an endless run can be read lazily, with and without step; U2 laziness."},
+    "k010": {"class": "unconstrained", "requirements": [], "reason": "Fractional (Fraction) steps are never mentioned; supporting non-integer steps is one choice among several."},
+    "k011": {"class": "correction", "requirements": ["R-positional-ordering", "R-default-unchanged"], "reason": "consecutive_groups(iterable, ordering) with positional (and keyword) ordering gives the base results, per U2."},
+    "k012": {"class": "correction", "requirements": ["R-lazy", "R-step", "R-default-unchanged"], "reason": "The result and each group are iterators, with and without step, as U2's laziness requirement asks."},
+    "k013": {"class": "explicit", "requirements": ["R-step"], "reason": "U1's example [2, 4, 6, 10, 12] with step=2 -> [2, 4, 6], [10, 12]."},
+    "k014": {"class": "unconstrained", "requirements": [], "reason": "Requires the ValueError at call time (not on iteration), also for 0.0 and Fraction(0); U2 only says step=0 raises."},
+    "k015": {"class": "explicit", "requirements": ["R-step"], "reason": "step=2 grouping of [2, 4, 6, 10, 12, 15, 17, 20] follows U1's runs-by-a-fixed-amount semantics."},
+    "k016": {"class": "correction", "requirements": ["R-step", "R-negative-step"], "reason": "Random steps incl. negative ones, with an ordering function, match the pairwise definition; U1 plus U2."},
+    "k017": {"class": "correction", "requirements": ["R-zero-step"], "reason": "step=0 raises ValueError, at call or iteration time, per U2."},
+    "k018": {"class": "correction", "requirements": ["R-lazy", "R-step"], "reason": "Nothing is consumed at call time and groups share the source, like before; U2 laziness with steps."},
+    "k019": {"class": "correction", "requirements": ["R-negative-step"], "reason": "Descending runs are grouped with negative steps, per U2."},
+    "k020": {"class": "explicit", "requirements": ["R-step"], "reason": "Positive steps group only exact differences, and descending or repeated items split; U1 semantics."}
+  }
+}

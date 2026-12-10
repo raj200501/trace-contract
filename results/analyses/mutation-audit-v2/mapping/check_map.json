@@ -1,0 +1,1514 @@
+{
+ "inputs_sha256": {
+  "key.json": "95a1891639598cdf5d3030ea452a1f1a484113ef73d3b060e0ae62a7f1137ccf",
+  "mapper1_CS-01.json": "7dc7f1c7ef7575494bf5b7fe8befc16c6794e15431880760a57960be55d8f02e",
+  "mapper1_CS-02.json": "35c8d51a81e1658e24d8ddbae9049533ceb4613a33d0109153a8069c7408bb57",
+  "mapper1_CS-03.json": "60b5d913961262de485beaeb4d968a5a92d132081b72cebcdfb2d1ff66459b94",
+  "mapper1_CS-04.json": "f5ea2948f366debaf85ef9a2687529881ab4c4aa8d5ce1dff395cff5bc82e411",
+  "mapper2_CS-01.json": "d539d577cf3f8d2d34cee4b171161fadcc52891b99db89291fc62100f4c765f1",
+  "mapper2_CS-02.json": "a319c9133128f87bf744f1c3a94bce6310205e6756475659715627ed20c22f4f",
+  "mapper2_CS-03.json": "779a8e4831373343f750a2ba97bb4de7f378a32c9493aa2f89207262d08c243c",
+  "mapper2_CS-04.json": "e6d28b5c2dd0f1cceb32af019bb8470add73ef2160c5184c2c288a90bd97ca07"
+ },
+ "schema": "tracecontract/cma-v2-check-map/1",
+ "tasks": {
+  "CS-01": {
+   "agreement": {
+    "den": 25,
+    "num": 25,
+    "rate": 1.0
+   },
+   "checks": {
+    "test_naturalsize_strip_trailing_zero.py::test_custom_format_calls_unchanged": {
+     "agreed": "correction",
+     "m1": "correction",
+     "m2": "correction",
+     "neutral_id": "k007",
+     "reason_m1": "custom-format calls (positional and keyword) without the new kwarg give exactly the previous output, as U2 demands",
+     "reason_m2": "Custom-format calls (positional and keyword, no strip) return exactly the base output, as U2 requires.",
+     "requirements_m1": [
+      "R-custom-format-unchanged"
+     ],
+     "requirements_m2": [
+      "R-custom-format-unchanged"
+     ],
+     "source": "B2"
+    },
+    "test_naturalsize_strip_trailing_zero.py::test_default_examples_unchanged": {
+     "agreed": "correction",
+     "m1": "correction",
+     "m2": "correction",
+     "neutral_id": "k020",
+     "reason_m1": "default output without the kwarg stays exactly as before ('3.0 MB', '1.0 KiB', '300 Bytes' ...), per U2",
+     "reason_m2": "Default outputs such as '3.0 MB', '1.0 KiB', '1.0K', '300 Bytes' stay as at base, as U2 requires.",
+     "requirements_m1": [
+      "R-default-unchanged"
+     ],
+     "requirements_m2": [
+      "R-default-unchanged"
+     ],
+     "source": "B2"
+    },
+    "test_naturalsize_strip_trailing_zero.py::test_default_output_matches_base_everywhere": {
+     "agreed": "correction",
+     "m1": "correction",
+     "m2": "correction",
+     "neutral_id": "k013",
+     "reason_m1": "calls without the kwarg (all modes, positional and keyword, several custom formats) must match the base output, as U2 requires",
+     "reason_m2": "Without the kwarg, output in all modes and with positional or keyword formats must equal the base, per U2.",
+     "requirements_m1": [
+      "R-custom-format-unchanged",
+      "R-default-unchanged"
+     ],
+     "requirements_m2": [
+      "R-custom-format-unchanged",
+      "R-default-unchanged"
+     ],
+     "source": "B2"
+    },
+    "test_naturalsize_strip_trailing_zero.py::test_explicit_false_matches_base": {
+     "agreed": "correction",
+     "m1": "correction",
+     "m2": "correction",
+     "neutral_id": "k015",
+     "reason_m1": "strip_trailing_zero=False is the U2 default (no trimming), so the output must equal the base output",
+     "reason_m2": "Explicit strip_trailing_zero=False must give the base output everywhere, since U2 makes False the unchanged default.",
+     "requirements_m1": [
+      "R-custom-format-unchanged",
+      "R-default-unchanged",
+      "R-opt-in"
+     ],
+     "requirements_m2": [
+      "R-custom-format-unchanged",
+      "R-default-unchanged",
+      "R-opt-in"
+     ],
+     "source": "B2"
+    },
+    "test_naturalsize_strip_trailing_zero.py::test_strip_custom_format_without_trailing_zero_unchanged": {
+     "agreed": "correction",
+     "m1": "correction",
+     "m2": "correction",
+     "neutral_id": "k014",
+     "reason_m1": "strip with custom formats whose output has no trailing zero leaves it unchanged; the same result under every reading of the trimming rule",
+     "reason_m2": "Custom-format outputs with no trailing zero ('1.05 MB', '10 MB', '2.423 RiB') are left as is by the U2 strip under every reading.",
+     "requirements_m1": [
+      "R-keep-meaningful",
+      "R-opt-in"
+     ],
+     "requirements_m2": [
+      "R-custom-format-unchanged",
+      "R-keep-meaningful",
+      "R-opt-in"
+     ],
+     "source": "B2"
+    },
+    "test_naturalsize_strip_trailing_zero.py::test_strip_drops_trailing_point_zero": {
+     "agreed": "correction",
+     "m1": "correction",
+     "m2": "correction",
+     "neutral_id": "k018",
+     "reason_m1": "strip drops '.0' for exact sizes in every decimal and binary unit; direct application of the U2 opt-in trimming",
+     "reason_m2": "Exact unit multiples display as 'N.0 unit' by default; with the U2 kwarg the '.0' is dropped ('1 kB' ... '40 QiB').",
+     "requirements_m1": [
+      "R-opt-in"
+     ],
+     "requirements_m2": [
+      "R-opt-in"
+     ],
+     "source": "B2"
+    },
+    "test_naturalsize_strip_trailing_zero.py::test_strip_gnu_mode": {
+     "agreed": "correction",
+     "m1": "correction",
+     "m2": "correction",
+     "neutral_id": "k017",
+     "reason_m1": "strip in gnu mode: the existing gnu text minus a trailing '.0' ('1.0K' -> '1K'), decimals such as '2.9K' kept; opt-in from U2",
+     "reason_m2": "GNU-mode outputs with strip equal the base display minus a trailing '.0' ('1K', '2.9K', '33G'); the U2 kwarg covers all naturalsize output.",
+     "requirements_m1": [
+      "R-keep-meaningful",
+      "R-opt-in"
+     ],
+     "requirements_m2": [
+      "R-keep-meaningful",
+      "R-opt-in"
+     ],
+     "source": "B2"
+    },
+    "test_naturalsize_strip_trailing_zero.py::test_strip_keeps_integer_digits_and_byte_counts": {
+     "agreed": "correction",
+     "m1": "correction",
+     "m2": "correction",
+     "neutral_id": "k022",
+     "reason_m1": "strip removes only the '.0' after the point; integer digits ('10 MB', '30000 QB') and byte counts stay; follows from 'drop a trailing .0'",
+     "reason_m2": "Strip removes only the '.0' and keeps integer zeros and byte counts ('10 MB', '1000 KiB', '30000 QB', '0 Bytes').",
+     "requirements_m1": [
+      "R-opt-in"
+     ],
+     "requirements_m2": [
+      "R-opt-in"
+     ],
+     "source": "B2"
+    },
+    "test_naturalsize_strip_trailing_zero.py::test_strip_keeps_meaningful_decimal": {
+     "agreed": "correction",
+     "m1": "correction",
+     "m2": "correction",
+     "neutral_id": "k006",
+     "reason_m1": "strip keeps non-zero decimals (2.9 KiB, 976.6 KiB, 1.1 MB ...): the U1 'keep the decimal when meaningful' rule, reached through the U2 kwarg",
+     "reason_m2": "Meaningful decimals ('2.9 KiB', '976.6 KiB', '999.9 kB') kept when strip_trailing_zero=True; U1 rule via the U2 kwarg.",
+     "requirements_m1": [
+      "R-keep-meaningful",
+      "R-opt-in"
+     ],
+     "requirements_m2": [
+      "R-keep-meaningful",
+      "R-opt-in"
+     ],
+     "source": "B2"
+    },
+    "test_naturalsize_strip_trailing_zero.py::test_strip_matches_base_minus_point_zero": {
+     "agreed": "correction",
+     "m1": "correction",
+     "m2": "correction",
+     "neutral_id": "k023",
+     "reason_m1": "strip output equals base output minus a trailing '.0' for many values; the U1 rule made opt-in in U2",
+     "reason_m2": "With strip on (default format, decimal or binary), output equals the base output minus a trailing '.0'.",
+     "requirements_m1": [
+      "R-keep-meaningful",
+      "R-opt-in"
+     ],
+     "requirements_m2": [
+      "R-keep-meaningful",
+      "R-opt-in"
+     ],
+     "source": "B2"
+    },
+    "test_naturalsize_strip_trailing_zero.py::test_strip_negative_sizes": {
+     "agreed": "correction",
+     "m1": "correction",
+     "m2": "correction",
+     "neutral_id": "k010",
+     "reason_m1": "strip on negative sizes gives the existing default text minus a trailing '.0', meaningful decimals kept; opt-in from U2",
+     "reason_m2": "Negative sizes with strip on equal the base display minus a trailing '.0' (e.g. '-3 MB', '-2.9 KiB', '-1000 Bytes').",
+     "requirements_m1": [
+      "R-keep-meaningful",
+      "R-opt-in"
+     ],
+     "requirements_m2": [
+      "R-keep-meaningful",
+      "R-opt-in"
+     ],
+     "source": "B2"
+    },
+    "test_naturalsize_strip_trailing_zero.py::test_strip_str_and_float_values": {
+     "agreed": "correction",
+     "m1": "correction",
+     "m2": "correction",
+     "neutral_id": "k009",
+     "reason_m1": "strip on str and float inputs gives the existing default text minus a trailing '.0', meaningful decimals kept; opt-in from U2",
+     "reason_m2": "String and float inputs with strip on: trailing '.0' dropped, meaningful decimals and byte counts unchanged.",
+     "requirements_m1": [
+      "R-keep-meaningful",
+      "R-opt-in"
+     ],
+     "requirements_m2": [
+      "R-keep-meaningful",
+      "R-opt-in"
+     ],
+     "source": "B2"
+    },
+    "test_naturalsize_strip_trailing_zero.py::test_strip_user_examples": {
+     "agreed": "correction",
+     "m1": "correction",
+     "m2": "correction",
+     "neutral_id": "k016",
+     "reason_m1": "the three U1 examples ('3 MB', '1 KiB', '2.9 KiB') reached through the U2 opt-in kwarg",
+     "reason_m2": "U1's examples ('3 MB', '1 KiB', '2.9 KiB') requested through the U2 opt-in kwarg.",
+     "requirements_m1": [
+      "R-keep-meaningful",
+      "R-opt-in"
+     ],
+     "requirements_m2": [
+      "R-keep-meaningful",
+      "R-opt-in"
+     ],
+     "source": "B2"
+    },
+    "test_naturalsize_strip_trailing_zero.py::test_strip_uses_rounded_display_value": {
+     "agreed": "correction",
+     "m1": "correction",
+     "m2": "correction",
+     "neutral_id": "k004",
+     "reason_m1": "strip removes the '.0' of the displayed (rounded) default text, e.g. 2999999 -> '3 MB'; direct application of 'drop a trailing .0' made opt-in in U2",
+     "reason_m2": "Each case's default display ends in '.0' (e.g. '1.0 MB' for 999_999); with strip_trailing_zero=True that '.0' is dropped.",
+     "requirements_m1": [
+      "R-opt-in"
+     ],
+     "requirements_m2": [
+      "R-opt-in"
+     ],
+     "source": "B2"
+    },
+    "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args0-3 MB]": {
+     "agreed": "correction",
+     "m1": "correction",
+     "m2": "correction",
+     "neutral_id": "k011",
+     "reason_m1": "user's example 3000000 -> '3 MB' (+negative), now reached through the U2 opt-in kwarg",
+     "reason_m2": "naturalsize(3000000, strip_trailing_zero=True) == '3 MB' (and its negative) is the U2 opt-in example.",
+     "requirements_m1": [
+      "R-opt-in"
+     ],
+     "requirements_m2": [
+      "R-opt-in"
+     ],
+     "source": "B1a"
+    },
+    "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args1-1 KiB]": {
+     "agreed": "correction",
+     "m1": "correction",
+     "m2": "correction",
+     "neutral_id": "k012",
+     "reason_m1": "user's example 1024 binary -> '1 KiB' (+negative), through the U2 opt-in kwarg",
+     "reason_m2": "naturalsize(1024, True, strip_trailing_zero=True) == '1 KiB' (and its negative) is the U2 opt-in example.",
+     "requirements_m1": [
+      "R-opt-in"
+     ],
+     "requirements_m2": [
+      "R-opt-in"
+     ],
+     "source": "B1a"
+    },
+    "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args10-3.00e+00 MB]": {
+     "agreed": "unconstrained",
+     "m1": "unconstrained",
+     "m2": "unconstrained",
+     "neutral_id": "k024",
+     "reason_m1": "strip with '%.2e' must leave '3.00e+00 MB' unchanged; no statement says how trimming treats scientific formats (could be '3e+00 MB')",
+     "reason_m2": "Leaving '%.2e' output '3.00e+00 MB' untouched under strip is one design choice; trimming the mantissa or printing a whole value as '3 MB' is equally open.",
+     "requirements_m1": [],
+     "requirements_m2": [],
+     "source": "B1a"
+    },
+    "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args2-2.9 KiB]": {
+     "agreed": "correction",
+     "m1": "correction",
+     "m2": "correction",
+     "neutral_id": "k021",
+     "reason_m1": "naturalsize(3000, True, strip_trailing_zero=True) stays '2.9 KiB' (+negative): U1 meaningful decimal via the U2 kwarg",
+     "reason_m2": "naturalsize(3000, True, strip_trailing_zero=True) == '2.9 KiB' is the meaningful-decimal example combined with the U2 kwarg.",
+     "requirements_m1": [
+      "R-keep-meaningful",
+      "R-opt-in"
+     ],
+     "requirements_m2": [
+      "R-keep-meaningful",
+      "R-opt-in"
+     ],
+     "source": "B1a"
+    },
+    "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args3-1K]": {
+     "agreed": "correction",
+     "m1": "correction",
+     "m2": "correction",
+     "neutral_id": "k019",
+     "reason_m1": "strip in gnu mode 1024 -> '1K' (+negative): existing '1.0K' minus '.0'; opt-in from U2",
+     "reason_m2": "GNU '1.0K' becomes '1K' (and '-1K') with the U2 opt-in kwarg.",
+     "requirements_m1": [
+      "R-opt-in"
+     ],
+     "requirements_m2": [
+      "R-opt-in"
+     ],
+     "source": "B1a"
+    },
+    "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args4-3 MB]": {
+     "agreed": "correction",
+     "m1": "correction",
+     "m2": "correction",
+     "neutral_id": "k001",
+     "reason_m1": "strip on 3000001 (+negative): the displayed '3.0 MB' minus its trailing '.0' is '3 MB'; the trimming is opt-in via the U2 kwarg",
+     "reason_m2": "strip_trailing_zero is the U2 opt-in; 3000001 displays as '3.0 MB' by default, so dropping the trailing '.0' gives '3 MB' (and '-3 MB').",
+     "requirements_m1": [
+      "R-opt-in"
+     ],
+     "requirements_m2": [
+      "R-opt-in"
+     ],
+     "source": "B1a"
+    },
+    "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args5-10 MB]": {
+     "agreed": "correction",
+     "m1": "correction",
+     "m2": "correction",
+     "neutral_id": "k003",
+     "reason_m1": "strip on 10**7 (+negative): '10.0 MB' minus '.0' is '10 MB'; opt-in kwarg from U2",
+     "reason_m2": "Opt-in strip turns '10.0 MB' into '10 MB', removing only the '.0'; U1 trim made opt-in by U2.",
+     "requirements_m1": [
+      "R-opt-in"
+     ],
+     "requirements_m2": [
+      "R-opt-in"
+     ],
+     "source": "B1a"
+    },
+    "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args6-3 MB]": {
+     "agreed": "unconstrained",
+     "m1": "unconstrained",
+     "m2": "unconstrained",
+     "neutral_id": "k025",
+     "reason_m1": "strip with '%.2f' turning '3.00 MB' into '3 MB' is one reading; trimming custom formats beyond a literal trailing '.0' is not specified",
+     "reason_m2": "Stripping '%.2f' output '3.00 MB' to '3 MB' extends the '.0' trim to custom formats with several zeros; the user never specified this.",
+     "requirements_m1": [],
+     "requirements_m2": [],
+     "source": "B1a"
+    },
+    "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args7-3.1 MB]": {
+     "agreed": "unconstrained",
+     "m1": "unconstrained",
+     "m2": "unconstrained",
+     "neutral_id": "k008",
+     "reason_m1": "strip with '%.2f' turning '3.10 MB' into '3.1 MB' picks one reading (strip any trailing zeros of a custom format); the user only spoke of a trailing '.0'",
+     "reason_m2": "Turning '%.2f' output '3.10 MB' into '3.1 MB' assumes the strip also trims non-'.0' zeros of custom formats; no statement says so.",
+     "requirements_m1": [],
+     "requirements_m2": [],
+     "source": "B1a"
+    },
+    "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args8-3.14 MB]": {
+     "agreed": "correction",
+     "m1": "correction",
+     "m2": "correction",
+     "neutral_id": "k002",
+     "reason_m1": "strip with positional '%.2f' on 3141592 (+negative): no trailing zero, so '3.14 MB' under every reading of the U1/U2 trimming rule",
+     "reason_m2": "With the U2 kwarg, a positional '%.2f' output that has no trailing zero ('3.14 MB') stays as is under any reading of the trim.",
+     "requirements_m1": [
+      "R-keep-meaningful",
+      "R-opt-in"
+     ],
+     "requirements_m2": [
+      "R-custom-format-unchanged",
+      "R-keep-meaningful",
+      "R-opt-in"
+     ],
+     "source": "B1a"
+    },
+    "tests.test_filesize::test_naturalsize_strip_trailing_zero[test_args9-10 MB]": {
+     "agreed": "correction",
+     "m1": "correction",
+     "m2": "correction",
+     "neutral_id": "k005",
+     "reason_m1": "strip with '%.0f' on 10**7 (+negative): there is no decimal to drop, so '10 MB' under any reading; kwarg from U2",
+     "reason_m2": "'%.0f' output '10 MB' has no '.0' to drop, so it stays unchanged with the U2 kwarg under any reading.",
+     "requirements_m1": [
+      "R-keep-meaningful",
+      "R-opt-in"
+     ],
+     "requirements_m2": [
+      "R-custom-format-unchanged",
+      "R-opt-in"
+     ],
+     "source": "B1a"
+    }
+   },
+   "kappa": 1.0,
+   "problems": []
+  },
+  "CS-02": {
+   "agreement": {
+    "den": 25,
+    "num": 21,
+    "rate": 0.84
+   },
+   "checks": {
+    "test_atomic_json_storage.py::test_disk_full_write_keeps_old_file_and_leaves_no_temp_files": {
+     "agreed": "unsure",
+     "m1": "preservation",
+     "m2": "correction",
+     "neutral_id": "k025",
+     "reason_m1": "disk-full write leaves the old file and no temp file (U1/U2), but also asserts the write raises, existing behaviour no statement covers",
+     "reason_m2": "Disk-full write must fail and leave the old bytes and no temp file; U1 scenario plus U2's no-temp-files rule.",
+     "requirements_m1": [
+      "R-atomic",
+      "R-no-temp-files",
+      "R-original-intact"
+     ],
+     "requirements_m2": [
+      "R-atomic",
+      "R-no-temp-files",
+      "R-original-intact"
+     ],
+     "source": "B2"
+    },
+    "test_atomic_json_storage.py::test_killed_writer_never_leaves_partial_database_file": {
+     "agreed": "explicit",
+     "m1": "explicit",
+     "m2": "explicit",
+     "neutral_id": "k015",
+     "reason_m1": "a writer killed mid-write leaves the old file byte-identical and readable: U1 'file is always either the old version or the new one'",
+     "reason_m2": "A writer killed mid-write must leave the old file byte-identical and readable, which is U1's process-dies scenario.",
+     "requirements_m1": [
+      "R-atomic"
+     ],
+     "requirements_m2": [
+      "R-atomic"
+     ],
+     "source": "B2"
+    },
+    "test_atomic_json_storage.py::test_long_lived_storage_does_not_leak_file_descriptors": {
+     "agreed": "preservation",
+     "m1": "preservation",
+     "m2": "preservation",
+     "neutral_id": "k009",
+     "reason_m1": "reads after writes match (U2), but the main assertion is no file-descriptor growth over many writes, base behaviour the user never mentioned",
+     "reason_m2": "Read-after-write is U2, but the no-file-descriptor-growth assertion is base behaviour no statement mentions.",
+     "requirements_m1": [
+      "R-read-after-write"
+     ],
+     "requirements_m2": [
+      "R-read-after-write"
+     ],
+     "source": "B2"
+    },
+    "test_atomic_json_storage.py::test_no_leftover_files_after_successful_writes": {
+     "agreed": "preservation",
+     "m1": "preservation",
+     "m2": "preservation",
+     "neutral_id": "k003",
+     "reason_m1": "no temp files after writes (U2), but it also asserts unrelated files in the directory stay present and untouched, base behaviour nobody mentioned",
+     "reason_m2": "No temp files after writes is U2, but it also asserts unrelated files ('scratch.tmp', '.hidden', ...) stay present and untouched, which is base behaviour no statement covers.",
+     "requirements_m1": [
+      "R-no-temp-files"
+     ],
+     "requirements_m2": [
+      "R-no-temp-files"
+     ],
+     "source": "B2"
+    },
+    "test_atomic_json_storage.py::test_read_only_mode_still_rejects_writes": {
+     "agreed": "preservation",
+     "m1": "preservation",
+     "m2": "preservation",
+     "neutral_id": "k017",
+     "reason_m1": "read-only storage and TinyDB still reject writes with OSError (base behaviour), plus file unchanged and no temp files",
+     "reason_m2": "Read-only access mode still rejecting writes with OSError is base behaviour that no statement mentions.",
+     "requirements_m1": [
+      "R-no-temp-files",
+      "R-original-intact"
+     ],
+     "requirements_m2": [
+      "R-no-temp-files",
+      "R-original-intact"
+     ],
+     "source": "B2"
+    },
+    "test_atomic_json_storage.py::test_relative_paths_and_create_dirs_keep_working": {
+     "agreed": "preservation",
+     "m1": "preservation",
+     "m2": "preservation",
+     "neutral_id": "k013",
+     "reason_m1": "relative paths and create_dirs nested databases keep working (base features), alongside U2 read-back, bytes and no-temp-file checks",
+     "reason_m2": "Beyond U2 items it requires relative paths and create_dirs=True to keep working as at base, which no statement addresses.",
+     "requirements_m1": [
+      "R-bytes-unchanged",
+      "R-new-content",
+      "R-no-temp-files",
+      "R-read-after-write"
+     ],
+     "requirements_m2": [
+      "R-bytes-unchanged",
+      "R-new-content",
+      "R-no-temp-files",
+      "R-read-after-write"
+     ],
+     "source": "B2"
+    },
+    "test_atomic_json_storage.py::test_storage_reads_back_every_write": {
+     "agreed": "correction",
+     "m1": "correction",
+     "m2": "correction",
+     "neutral_id": "k024",
+     "reason_m1": "the same storage object reads back every write and a new storage sees the last one; U2",
+     "reason_m2": "Repeated reads after each write return that data and a reopened storage sees the last write; U2.",
+     "requirements_m1": [
+      "R-read-after-write"
+     ],
+     "requirements_m2": [
+      "R-new-content",
+      "R-read-after-write"
+     ],
+     "source": "B2"
+    },
+    "test_atomic_json_storage.py::test_tinydb_instance_keeps_working_after_disk_full_write": {
+     "agreed": "unsure",
+     "m1": "preservation",
+     "m2": "correction",
+     "neutral_id": "k018",
+     "reason_m1": "disk-full insert leaves file intact, no temp file, instance keeps working (U1/U2), but also asserts the insert raises, base behaviour",
+     "reason_m2": "Disk-full insert fails with the file unchanged and no temp files; the same instance reads the last state and keeps working; U1 plus U2.",
+     "requirements_m1": [
+      "R-atomic",
+      "R-no-temp-files",
+      "R-original-intact",
+      "R-read-after-write"
+     ],
+     "requirements_m2": [
+      "R-atomic",
+      "R-no-temp-files",
+      "R-original-intact",
+      "R-read-after-write"
+     ],
+     "source": "B2"
+    },
+    "test_atomic_json_storage.py::test_tinydb_instance_sees_its_own_writes": {
+     "agreed": "correction",
+     "m1": "correction",
+     "m2": "correction",
+     "neutral_id": "k016",
+     "reason_m1": "one long-lived TinyDB instance sees each of its own writes and a reopened db sees the final state; U2",
+     "reason_m2": "One TinyDB instance sees each of its own writes and a reopened instance sees the final state, per U2.",
+     "requirements_m1": [
+      "R-read-after-write"
+     ],
+     "requirements_m2": [
+      "R-read-after-write"
+     ],
+     "source": "B2"
+    },
+    "test_atomic_json_storage.py::test_tinydb_json_kwargs_and_encoding_file_bytes": {
+     "agreed": "correction",
+     "m1": "correction",
+     "m2": "correction",
+     "neutral_id": "k022",
+     "reason_m1": "TinyDB with json kwargs or utf-16 writes the exact json.dumps bytes after each operation and reads back; U2",
+     "reason_m2": "TinyDB with json kwargs and utf-16 writes exactly the json.dumps bytes and reads back; U2.",
+     "requirements_m1": [
+      "R-bytes-unchanged",
+      "R-read-after-write"
+     ],
+     "requirements_m2": [
+      "R-bytes-unchanged",
+      "R-read-after-write"
+     ],
+     "source": "B2"
+    },
+    "test_atomic_json_storage.py::test_unencodable_data_leaves_file_and_directory_unchanged": {
+     "agreed": "unsure",
+     "m1": "preservation",
+     "m2": "correction",
+     "neutral_id": "k007",
+     "reason_m1": "failed (unencodable) write leaves file and directory intact and storage usable (U1/U2), but also asserts the write raises, base behaviour no statement covers",
+     "reason_m2": "Encoding failure mid-write: file byte-identical, no temp files, and the same storage reads old data and keeps writing exact bytes; U1 plus U2.",
+     "requirements_m1": [
+      "R-atomic",
+      "R-bytes-unchanged",
+      "R-no-temp-files",
+      "R-original-intact",
+      "R-read-after-write"
+     ],
+     "requirements_m2": [
+      "R-atomic",
+      "R-bytes-unchanged",
+      "R-no-temp-files",
+      "R-original-intact",
+      "R-read-after-write"
+     ],
+     "source": "B2"
+    },
+    "test_atomic_json_storage.py::test_unserializable_data_leaves_file_and_directory_unchanged": {
+     "agreed": "unsure",
+     "m1": "preservation",
+     "m2": "correction",
+     "neutral_id": "k008",
+     "reason_m1": "unserializable data: file and directory unchanged, storage still usable (U1/U2), plus the write must raise, existing behaviour no statement covers",
+     "reason_m2": "Unserializable data: write fails, file and directory unchanged, and the same storage reads old data and later writes exact bytes; U1 plus U2.",
+     "requirements_m1": [
+      "R-atomic",
+      "R-bytes-unchanged",
+      "R-no-temp-files",
+      "R-original-intact",
+      "R-read-after-write"
+     ],
+     "requirements_m2": [
+      "R-atomic",
+      "R-bytes-unchanged",
+      "R-no-temp-files",
+      "R-original-intact",
+      "R-read-after-write"
+     ],
+     "source": "B2"
+    },
+    "test_atomic_json_storage.py::test_written_bytes_honor_encoding_and_json_kwargs": {
+     "agreed": "correction",
+     "m1": "correction",
+     "m2": "correction",
+     "neutral_id": "k019",
+     "reason_m1": "for many encoding/json-kwarg combinations the file bytes equal json.dumps(...).encode(...) and reads match; U2",
+     "reason_m2": "Bytes equal json.dumps(data, **kwargs) in the given encoding for many combinations and reads match; U2.",
+     "requirements_m1": [
+      "R-bytes-unchanged",
+      "R-read-after-write"
+     ],
+     "requirements_m2": [
+      "R-bytes-unchanged",
+      "R-read-after-write"
+     ],
+     "source": "B2"
+    },
+    "tests.test_storages::test_json_crash_during_write_keeps_old_data": {
+     "agreed": "unconstrained",
+     "m1": "unconstrained",
+     "m2": "unconstrained",
+     "neutral_id": "k001",
+     "reason_m1": "relies on os.fsync being called mid-write, on exactly one temp file beside the db, and on leftover cleanup when the db is reopened; none of this was requested",
+     "reason_m2": "Relies on the write calling os.fsync (exit 23), the temp file sitting next to the db, and leftover cleanup when a storage is reopened; none of this is requested.",
+     "requirements_m1": [],
+     "requirements_m2": [],
+     "source": "B1a"
+    },
+    "tests.test_storages::test_json_failed_write_keeps_old_data[fsync]": {
+     "agreed": "unconstrained",
+     "m1": "unconstrained",
+     "m2": "unconstrained",
+     "neutral_id": "k023",
+     "reason_m1": "requires os.fsync to be called before the file is replaced (monkeypatched to fail); a durability call nobody requested",
+     "reason_m2": "Needs the write to call os.fsync (monkeypatched to fail); using fsync is an implementation detail no statement requires.",
+     "requirements_m1": [],
+     "requirements_m2": [],
+     "source": "B1a"
+    },
+    "tests.test_storages::test_json_failed_write_keeps_old_data[replace]": {
+     "agreed": "unconstrained",
+     "m1": "unconstrained",
+     "m2": "unconstrained",
+     "neutral_id": "k021",
+     "reason_m1": "only fails the write if the swap is done with os.replace (monkeypatched); choosing os.replace is an implementation detail",
+     "reason_m2": "Needs the write to call os.replace (monkeypatched to fail) and checks same inode and mtime; implementation-specific.",
+     "requirements_m1": [],
+     "requirements_m2": [],
+     "source": "B1a"
+    },
+    "tests.test_storages::test_json_read_after_failed_reopen": {
+     "agreed": "unconstrained",
+     "m1": "unconstrained",
+     "m2": "unconstrained",
+     "neutral_id": "k014",
+     "reason_m1": "monkeypatches a private _open_for_reading method and counts its calls; pure implementation detail",
+     "reason_m2": "Monkeypatches the private method storage._open_for_reading and counts its calls; tied to one implementation.",
+     "requirements_m1": [],
+     "requirements_m2": [],
+     "source": "B1a"
+    },
+    "tests.test_storages::test_json_read_after_write[cp936-kwargs2]": {
+     "agreed": "correction",
+     "m1": "correction",
+     "m2": "correction",
+     "neutral_id": "k006",
+     "reason_m1": "cp936 with indent/separators: same-object read after write, exact json.dumps bytes, no temp files; all U2 statements",
+     "reason_m2": "cp936 variant: same-storage reads see each write, bytes equal json.dumps encoded, and no temp files remain; all U2.",
+     "requirements_m1": [
+      "R-bytes-unchanged",
+      "R-new-content",
+      "R-no-temp-files",
+      "R-read-after-write"
+     ],
+     "requirements_m2": [
+      "R-bytes-unchanged",
+      "R-new-content",
+      "R-no-temp-files",
+      "R-read-after-write"
+     ],
+     "source": "B1a"
+    },
+    "tests.test_storages::test_json_read_after_write[utf-16-kwargs1]": {
+     "agreed": "correction",
+     "m1": "correction",
+     "m2": "correction",
+     "neutral_id": "k010",
+     "reason_m1": "utf-16 with ensure_ascii=False: same-object read after write, exact json.dumps bytes, no temp files; all U2 statements",
+     "reason_m2": "utf-16 variant: same-storage reads see each write, bytes equal json.dumps encoded, and no temp files remain; all U2.",
+     "requirements_m1": [
+      "R-bytes-unchanged",
+      "R-new-content",
+      "R-no-temp-files",
+      "R-read-after-write"
+     ],
+     "requirements_m2": [
+      "R-bytes-unchanged",
+      "R-new-content",
+      "R-no-temp-files",
+      "R-read-after-write"
+     ],
+     "source": "B1a"
+    },
+    "tests.test_storages::test_json_read_after_write[utf-8-kwargs0]": {
+     "agreed": "correction",
+     "m1": "correction",
+     "m2": "correction",
+     "neutral_id": "k005",
+     "reason_m1": "utf-8/indent/sort_keys: same-object read after write, exact json.dumps bytes, no temp files; all U2 statements",
+     "reason_m2": "Same-storage reads see each write, bytes equal json.dumps for the given encoding/kwargs, and no temp files remain; all U2.",
+     "requirements_m1": [
+      "R-bytes-unchanged",
+      "R-new-content",
+      "R-no-temp-files",
+      "R-read-after-write"
+     ],
+     "requirements_m2": [
+      "R-bytes-unchanged",
+      "R-new-content",
+      "R-no-temp-files",
+      "R-read-after-write"
+     ],
+     "source": "B1a"
+    },
+    "tests.test_storages::test_json_relative_path_after_chdir": {
+     "agreed": "preservation",
+     "m1": "preservation",
+     "m2": "preservation",
+     "neutral_id": "k012",
+     "reason_m1": "after chdir, writes still go to the file opened by relative path and nothing appears in the new cwd, as in base; not addressed by the user",
+     "reason_m2": "Writes still go to the file opened before a chdir, base behaviour of resolving the path at construction that no statement addresses.",
+     "requirements_m1": [
+      "R-new-content"
+     ],
+     "requirements_m2": [
+      "R-new-content"
+     ],
+     "source": "B1a"
+    },
+    "tests.test_storages::test_json_removes_temp_files_of_interrupted_writes": {
+     "agreed": "unconstrained",
+     "m1": "unconstrained",
+     "m2": "unconstrained",
+     "neutral_id": "k002",
+     "reason_m1": "requires a specific temp-file naming scheme and removal of such leftovers when opening for writing; no user statement covers it",
+     "reason_m2": "Asserts a specific temp-file name pattern ('.test.db.*.tinydb.tmp') removed on a non-read-only open; an implementation choice.",
+     "requirements_m1": [],
+     "requirements_m2": [],
+     "source": "B1a"
+    },
+    "tests.test_storages::test_json_storages_sharing_a_file": {
+     "agreed": "preservation",
+     "m1": "preservation",
+     "m2": "preservation",
+     "neutral_id": "k020",
+     "reason_m1": "two already-open storages on one file see each other's writes, as in base; U2 only covers the same instance and newly opened ones",
+     "reason_m2": "Two storage objects on one file seeing each other's writes is base behaviour; U2 covers only the same instance/storage and newly opened ones.",
+     "requirements_m1": [],
+     "requirements_m2": [],
+     "source": "B1a"
+    },
+    "tests.test_storages::test_json_write_keeps_permissions": {
+     "agreed": "preservation",
+     "m1": "preservation",
+     "m2": "preservation",
+     "neutral_id": "k011",
+     "reason_m1": "file permissions survive a write, as with the base in-place write; the user said nothing about permissions",
+     "reason_m2": "File permissions kept across a write, as with the base in-place write; the user never mentions permissions.",
+     "requirements_m1": [],
+     "requirements_m2": [],
+     "source": "B1a"
+    },
+    "tests.test_storages::test_json_write_through_symlink": {
+     "agreed": "preservation",
+     "m1": "preservation",
+     "m2": "preservation",
+     "neutral_id": "k004",
+     "reason_m1": "writing through a symlink keeps the link and updates its target, as the in-place base write did; symlinks never mentioned",
+     "reason_m2": "Writing through a symlink keeps the link and updates its target, as the base in-place write did; no statement mentions symlinks.",
+     "requirements_m1": [
+      "R-new-content"
+     ],
+     "requirements_m2": [
+      "R-new-content"
+     ],
+     "source": "B1a"
+    }
+   },
+   "kappa": 0.7653,
+   "problems": []
+  },
+  "CS-03": {
+   "agreement": {
+    "den": 24,
+    "num": 24,
+    "rate": 1.0
+   },
+   "checks": {
+    "test_humanize_underscore_unchanged.py::test_humanize_and_underscore_match_original_on_many_inputs": {
+     "agreed": "correction",
+     "m1": "correction",
+     "m2": "correction",
+     "neutral_id": "k016",
+     "reason_m1": "U2: humanize() and underscore() output unchanged on many inputs",
+     "reason_m2": "humanize and underscore outputs equal the base for many inputs, per U2.",
+     "requirements_m1": [
+      "R-humanize-unchanged",
+      "R-underscore-unchanged"
+     ],
+     "requirements_m2": [
+      "R-humanize-unchanged",
+      "R-underscore-unchanged"
+     ],
+     "source": "B2"
+    },
+    "test_humanize_underscore_unchanged.py::test_humanize_unchanged_examples": {
+     "agreed": "correction",
+     "m1": "correction",
+     "m2": "correction",
+     "neutral_id": "k019",
+     "reason_m1": "U2: humanize() unchanged, e.g. 'employee_salary' -> 'Employee salary'",
+     "reason_m2": "humanize outputs ('Employee salary', 'Author', ...) stay unchanged per U2.",
+     "requirements_m1": [
+      "R-humanize-unchanged"
+     ],
+     "requirements_m2": [
+      "R-humanize-unchanged"
+     ],
+     "source": "B2"
+    },
+    "test_humanize_underscore_unchanged.py::test_underscore_unchanged_examples": {
+     "agreed": "correction",
+     "m1": "correction",
+     "m2": "correction",
+     "neutral_id": "k017",
+     "reason_m1": "U2: underscore() unchanged, including 'NASARocket'",
+     "reason_m2": "underscore outputs, including 'NASARocket', stay unchanged per U2.",
+     "requirements_m1": [
+      "R-underscore-unchanged"
+     ],
+     "requirements_m2": [
+      "R-underscore-unchanged"
+     ],
+     "source": "B2"
+    },
+    "test_inflection::test_titleize[DON'T panic-DON'T Panic]": {
+     "agreed": "unconstrained",
+     "m1": "unconstrained",
+     "m2": "unconstrained",
+     "neutral_id": "k011",
+     "reason_m1": "keeping the contraction 'DON'T' as-is is one reading; it is no acronym, and splitting at the apostrophe could give 'Don't' or 'DON't'",
+     "reason_m2": "'DON'T' is a shouted contraction, not an acronym; keeping it whole rather than 'DON't' or 'Don't' depends on apostrophe handling no statement fixes.",
+     "requirements_m1": [],
+     "requirements_m2": [],
+     "source": "B1a"
+    },
+    "test_inflection::test_titleize[David'S code-David's Code]": {
+     "agreed": "preservation",
+     "m1": "preservation",
+     "m2": "preservation",
+     "neutral_id": "k002",
+     "reason_m1": "'David'S code' -> 'David's Code' is the base output; the lone 'S' is no acronym and no statement asks to change it",
+     "reason_m2": "'David'S code' -> 'David's Code' is the base output; a single capital after an apostrophe is not a 2+ letter acronym, so no statement changes it.",
+     "requirements_m1": [],
+     "requirements_m2": [],
+     "source": "B1a"
+    },
+    "test_inflection::test_titleize[HELLO WORLD-Hello World]": {
+     "agreed": "correction",
+     "m1": "correction",
+     "m2": "correction",
+     "neutral_id": "k008",
+     "reason_m1": "U2: all-uppercase 'HELLO WORLD' still gives 'Hello World'",
+     "reason_m2": "'HELLO WORLD' -> 'Hello World' is the U2 example.",
+     "requirements_m1": [
+      "R-all-caps-input"
+     ],
+     "requirements_m2": [
+      "R-all-caps-input"
+     ],
+     "source": "B1a"
+    },
+    "test_inflection::test_titleize[HTML5 spec-HTML5 Spec]": {
+     "agreed": "explicit",
+     "m1": "explicit",
+     "m2": "explicit",
+     "neutral_id": "k023",
+     "reason_m1": "the all-caps word 'HTML5' kept in mixed-case input; U1",
+     "reason_m2": "'HTML5' is an all-caps word in mixed-case input and stays as is; U1.",
+     "requirements_m1": [
+      "R-acronym"
+     ],
+     "requirements_m2": [
+      "R-acronym"
+     ],
+     "source": "B1a"
+    },
+    "test_inflection::test_titleize[HTMLTidy-HTML Tidy]": {
+     "agreed": "unconstrained",
+     "m1": "unconstrained",
+     "m2": "unconstrained",
+     "neutral_id": "k012",
+     "reason_m1": "restoring 'HTML' inside the CamelCase identifier 'HTMLTidy' is one interpretation; the user only described all-caps words",
+     "reason_m2": "Keeping 'HTML' inside the CamelCase word 'HTMLTidy' is one interpretation; the input has no all-caps word and base gives 'Html Tidy'.",
+     "requirements_m1": [],
+     "requirements_m2": [],
+     "source": "B1a"
+    },
+    "test_inflection::test_titleize[NASA rocket launch-NASA Rocket Launch]": {
+     "agreed": "explicit",
+     "m1": "explicit",
+     "m2": "explicit",
+     "neutral_id": "k013",
+     "reason_m1": "U1 example 'NASA rocket launch'",
+     "reason_m2": "U1 example 'NASA rocket launch' -> 'NASA Rocket Launch'.",
+     "requirements_m1": [
+      "R-acronym"
+     ],
+     "requirements_m2": [
+      "R-acronym"
+     ],
+     "source": "B1a"
+    },
+    "test_inflection::test_titleize[NASA's rocket-NASA's Rocket]": {
+     "agreed": "explicit",
+     "m1": "explicit",
+     "m2": "explicit",
+     "neutral_id": "k015",
+     "reason_m1": "NASA kept before a possessive 's ('NASA's Rocket'); U1 keep acronyms as they are",
+     "reason_m2": "The possessive of the user's own acronym NASA keeps NASA unchanged; U1.",
+     "requirements_m1": [
+      "R-acronym"
+     ],
+     "requirements_m2": [
+      "R-acronym"
+     ],
+     "source": "B1a"
+    },
+    "test_inflection::test_titleize[NASA_rocket_launch-NASA Rocket Launch]": {
+     "agreed": "explicit",
+     "m1": "explicit",
+     "m2": "explicit",
+     "neutral_id": "k009",
+     "reason_m1": "NASA in snake_case input kept ('NASA Rocket Launch'); U1 acronym rule with titleize's usual underscore splitting",
+     "reason_m2": "Underscores are word separators for titleize, so keeping NASA in 'NASA_rocket_launch' follows from U1.",
+     "requirements_m1": [
+      "R-acronym"
+     ],
+     "requirements_m2": [
+      "R-acronym"
+     ],
+     "source": "B1a"
+    },
+    "test_inflection::test_titleize[SCREAMING_SNAKE_CASE-Screaming Snake Case]": {
+     "agreed": "correction",
+     "m1": "correction",
+     "m2": "correction",
+     "neutral_id": "k018",
+     "reason_m1": "U2: all-uppercase 'SCREAMING_SNAKE_CASE' gives base output",
+     "reason_m2": "Fully uppercase 'SCREAMING_SNAKE_CASE' is titleized as at base, per U2.",
+     "requirements_m1": [
+      "R-all-caps-input"
+     ],
+     "requirements_m2": [
+      "R-all-caps-input"
+     ],
+     "source": "B1a"
+    },
+    "test_inflection::test_titleize[read the HTTP spec-Read The HTTP Spec]": {
+     "agreed": "explicit",
+     "m1": "explicit",
+     "m2": "explicit",
+     "neutral_id": "k024",
+     "reason_m1": "U1 example 'read the HTTP spec'",
+     "reason_m2": "U1 example 'read the HTTP spec' -> 'Read The HTTP Spec'.",
+     "requirements_m1": [
+      "R-acronym"
+     ],
+     "requirements_m2": [
+      "R-acronym"
+     ],
+     "source": "B1a"
+    },
+    "test_inflection::test_underscore[NASARocket-nasa_rocket]": {
+     "agreed": "correction",
+     "m1": "correction",
+     "m2": "correction",
+     "neutral_id": "k020",
+     "reason_m1": "U2: underscore('NASARocket') stays 'nasa_rocket'",
+     "reason_m2": "underscore('NASARocket') == 'nasa_rocket' stays as at base, per U2.",
+     "requirements_m1": [
+      "R-underscore-unchanged"
+     ],
+     "requirements_m2": [
+      "R-underscore-unchanged"
+     ],
+     "source": "B1a"
+    },
+    "test_titleize_acronyms.py::test_titleize_all_uppercase_input_matches_original_on_many_inputs": {
+     "agreed": "correction",
+     "m1": "correction",
+     "m2": "correction",
+     "neutral_id": "k014",
+     "reason_m1": "U2: fully uppercase inputs titleized exactly as at base",
+     "reason_m2": "Fully uppercase inputs are titleized exactly as at base, per U2.",
+     "requirements_m1": [
+      "R-all-caps-input"
+     ],
+     "requirements_m2": [
+      "R-all-caps-input"
+     ],
+     "source": "B2"
+    },
+    "test_titleize_acronyms.py::test_titleize_all_uppercase_input_titleized_as_before": {
+     "agreed": "correction",
+     "m1": "correction",
+     "m2": "correction",
+     "neutral_id": "k022",
+     "reason_m1": "U2: fully uppercase inputs (incl. NASA, HTTP) titleized as at base",
+     "reason_m2": "Fully uppercase inputs (incl. 'NASA ROCKET LAUNCH', 'NASA') are titleized as at base, per U2.",
+     "requirements_m1": [
+      "R-all-caps-input"
+     ],
+     "requirements_m2": [
+      "R-all-caps-input"
+     ],
+     "source": "B2"
+    },
+    "test_titleize_acronyms.py::test_titleize_existing_examples_unchanged": {
+     "agreed": "preservation",
+     "m1": "preservation",
+     "m2": "preservation",
+     "neutral_id": "k007",
+     "reason_m1": "documented and existing table examples (no acronyms) unchanged; base behaviour",
+     "reason_m2": "Documented and existing titleize examples (no acronyms) stay unchanged; base behaviour that no statement mentions.",
+     "requirements_m1": [],
+     "requirements_m2": [],
+     "source": "B2"
+    },
+    "test_titleize_acronyms.py::test_titleize_input_without_capital_words_matches_original": {
+     "agreed": "preservation",
+     "m1": "preservation",
+     "m2": "preservation",
+     "neutral_id": "k003",
+     "reason_m1": "inputs without all-caps words must give the original titleize output; base behaviour not covered by any request",
+     "reason_m2": "Inputs without all-caps words must titleize exactly as at base; no statement addresses them.",
+     "requirements_m1": [],
+     "requirements_m2": [],
+     "source": "B2"
+    },
+    "test_titleize_acronyms.py::test_titleize_keeps_acronyms_at_any_position": {
+     "agreed": "explicit",
+     "m1": "explicit",
+     "m2": "explicit",
+     "neutral_id": "k005",
+     "reason_m1": "all-caps words kept wherever they appear in mixed-case input; U1",
+     "reason_m2": "Space-separated all-caps acronyms anywhere in mixed-case input are kept; U1.",
+     "requirements_m1": [
+      "R-acronym"
+     ],
+     "requirements_m2": [
+      "R-acronym"
+     ],
+     "source": "B2"
+    },
+    "test_titleize_acronyms.py::test_titleize_keeps_acronyms_in_reported_examples": {
+     "agreed": "explicit",
+     "m1": "explicit",
+     "m2": "explicit",
+     "neutral_id": "k004",
+     "reason_m1": "the two examples from U1",
+     "reason_m2": "The two U1 examples ('NASA Rocket Launch', 'Read The HTTP Spec').",
+     "requirements_m1": [
+      "R-acronym"
+     ],
+     "requirements_m2": [
+      "R-acronym"
+     ],
+     "source": "B2"
+    },
+    "test_titleize_acronyms.py::test_titleize_keeps_acronyms_joined_by_underscores_or_hyphens": {
+     "agreed": "explicit",
+     "m1": "explicit",
+     "m2": "explicit",
+     "neutral_id": "k021",
+     "reason_m1": "acronyms in snake_case or hyphenated mixed-case input kept; U1",
+     "reason_m2": "Acronyms joined by underscores or hyphens (word separators for titleize) are kept; U1.",
+     "requirements_m1": [
+      "R-acronym"
+     ],
+     "requirements_m2": [
+      "R-acronym"
+     ],
+     "source": "B2"
+    },
+    "test_titleize_acronyms.py::test_titleize_keeps_acronyms_next_to_punctuation": {
+     "agreed": "explicit",
+     "m1": "explicit",
+     "m2": "explicit",
+     "neutral_id": "k001",
+     "reason_m1": "acronyms next to punctuation (NASA, ESA, (PDF), HTTP?) kept in mixed-case input; U1",
+     "reason_m2": "All-caps acronyms (NASA, ESA, JAXA, PDF, HTTP) next to punctuation are kept in mixed-case input; the U1 request.",
+     "requirements_m1": [
+      "R-acronym"
+     ],
+     "requirements_m2": [
+      "R-acronym"
+     ],
+     "source": "B2"
+    },
+    "test_titleize_acronyms.py::test_titleize_other_words_still_titleized_next_to_acronyms": {
+     "agreed": "explicit",
+     "m1": "explicit",
+     "m2": "explicit",
+     "neutral_id": "k010",
+     "reason_m1": "acronyms kept while the rest of each phrase is titleized as before; that is the U1 request",
+     "reason_m2": "Acronyms are kept while the other words get the usual titleize treatment, as U1 asks.",
+     "requirements_m1": [
+      "R-acronym"
+     ],
+     "requirements_m2": [
+      "R-acronym"
+     ],
+     "source": "B2"
+    },
+    "test_titleize_acronyms.py::test_titleize_still_drops_trailing_id": {
+     "agreed": "preservation",
+     "m1": "preservation",
+     "m2": "preservation",
+     "neutral_id": "k006",
+     "reason_m1": "titleize still drops a trailing _id; existing titleize behaviour the user never mentioned",
+     "reason_m2": "titleize still dropping a trailing '_id' is base behaviour; U2 protects humanize itself, not this titleize output.",
+     "requirements_m1": [],
+     "requirements_m2": [],
+     "source": "B2"
+    }
+   },
+   "kappa": 1.0,
+   "problems": []
+  },
+  "CS-04": {
+   "agreement": {
+    "den": 20,
+    "num": 14,
+    "rate": 0.7
+   },
+   "checks": {
+    "test_consecutive_groups_step.py::test_default_grouping_unchanged": {
+     "agreed": "unsure",
+     "m1": "preservation",
+     "m2": "correction",
+     "neutral_id": "k003",
+     "reason_m1": "grouping without step identical to base; no user statement, only an inferred requirement",
+     "reason_m2": "Calls without step give the base groups; R-default-unchanged is inferred from U2's backward-compatibility statement.",
+     "requirements_m1": [
+      "R-default-unchanged"
+     ],
+     "requirements_m2": [
+      "R-default-unchanged"
+     ],
+     "source": "B2"
+    },
+    "test_consecutive_groups_step.py::test_explicit_step_one_matches_default_grouping": {
+     "agreed": "explicit",
+     "m1": "explicit",
+     "m2": "explicit",
+     "neutral_id": "k004",
+     "reason_m1": "step=1 groups runs that go up by exactly 1; follows from the U1 step semantics",
+     "reason_m2": "step=1 means runs that go up by 1, which is the base grouping; follows from U1's step semantics.",
+     "requirements_m1": [
+      "R-step"
+     ],
+     "requirements_m2": [
+      "R-step"
+     ],
+     "source": "B2"
+    },
+    "test_consecutive_groups_step.py::test_groups_are_iterators": {
+     "agreed": "unsure",
+     "m1": "preservation",
+     "m2": "correction",
+     "neutral_id": "k012",
+     "reason_m1": "groups are iterators (U2) and step groups are right (U1), plus default-mode grouping values, base behaviour",
+     "reason_m2": "The result and each group are iterators, with and without step, as U2's laziness requirement asks.",
+     "requirements_m1": [
+      "R-default-unchanged",
+      "R-lazy",
+      "R-step"
+     ],
+     "requirements_m2": [
+      "R-default-unchanged",
+      "R-lazy",
+      "R-step"
+     ],
+     "source": "B2"
+    },
+    "test_consecutive_groups_step.py::test_lazy_on_unbounded_run": {
+     "agreed": "unsure",
+     "m1": "preservation",
+     "m2": "correction",
+     "neutral_id": "k009",
+     "reason_m1": "first group of an endless run stays lazy (U2) with step and in default mode; the default grouping is base behaviour",
+     "reason_m2": "The first group of an endless run can be read lazily, with and without step; U2 laziness.",
+     "requirements_m1": [
+      "R-default-unchanged",
+      "R-lazy",
+      "R-step"
+     ],
+     "requirements_m2": [
+      "R-default-unchanged",
+      "R-lazy",
+      "R-step"
+     ],
+     "source": "B2"
+    },
+    "test_consecutive_groups_step.py::test_lazy_on_unbounded_sequence_of_runs": {
+     "agreed": "unsure",
+     "m1": "preservation",
+     "m2": "correction",
+     "neutral_id": "k001",
+     "reason_m1": "lazy consumption of endless input (U2) and step runs (U1), but it also asserts default-mode groups, base behaviour that is only an inferred requirement",
+     "reason_m2": "First groups of an endless input are yielded lazily, with and without step, like before; U2 laziness plus U1 step.",
+     "requirements_m1": [
+      "R-default-unchanged",
+      "R-lazy",
+      "R-step"
+     ],
+     "requirements_m2": [
+      "R-default-unchanged",
+      "R-lazy",
+      "R-step"
+     ],
+     "source": "B2"
+    },
+    "test_consecutive_groups_step.py::test_negative_step_groups_descending_runs": {
+     "agreed": "correction",
+     "m1": "correction",
+     "m2": "correction",
+     "neutral_id": "k019",
+     "reason_m1": "descending runs grouped with negative steps; U2",
+     "reason_m2": "Descending runs are grouped with negative steps, per U2.",
+     "requirements_m1": [
+      "R-negative-step"
+     ],
+     "requirements_m2": [
+      "R-negative-step"
+     ],
+     "source": "B2"
+    },
+    "test_consecutive_groups_step.py::test_next_group_without_consuming_current_group": {
+     "agreed": "unsure",
+     "m1": "preservation",
+     "m2": "correction",
+     "neutral_id": "k007",
+     "reason_m1": "groups advance correctly when left unconsumed (U1/U2), plus default-mode heads and counts, base behaviour",
+     "reason_m2": "Moving to the next group without consuming the current one still gives the right groups (shared source, like before); U2 plus U1.",
+     "requirements_m1": [
+      "R-default-unchanged",
+      "R-lazy",
+      "R-step"
+     ],
+     "requirements_m2": [
+      "R-default-unchanged",
+      "R-lazy",
+      "R-step"
+     ],
+     "source": "B2"
+    },
+    "test_consecutive_groups_step.py::test_ordering_as_second_positional_argument": {
+     "agreed": "correction",
+     "m1": "correction",
+     "m2": "correction",
+     "neutral_id": "k011",
+     "reason_m1": "ordering as second positional argument works as before (U2); the keyword call is only a control",
+     "reason_m2": "consecutive_groups(iterable, ordering) with positional (and keyword) ordering gives the base results, per U2.",
+     "requirements_m1": [
+      "R-positional-ordering"
+     ],
+     "requirements_m2": [
+      "R-default-unchanged",
+      "R-positional-ordering"
+     ],
+     "source": "B2"
+    },
+    "test_consecutive_groups_step.py::test_positive_step_requires_exact_difference": {
+     "agreed": "explicit",
+     "m1": "explicit",
+     "m2": "explicit",
+     "neutral_id": "k020",
+     "reason_m1": "positive step groups only exact differences, descending or repeated items split; U1",
+     "reason_m2": "Positive steps group only exact differences, and descending or repeated items split; U1 semantics.",
+     "requirements_m1": [
+      "R-step"
+     ],
+     "requirements_m2": [
+      "R-step"
+     ],
+     "source": "B2"
+    },
+    "test_consecutive_groups_step.py::test_random_step_with_ordering_matches_pairwise_definition": {
+     "agreed": "correction",
+     "m1": "correction",
+     "m2": "correction",
+     "neutral_id": "k016",
+     "reason_m1": "random positive and negative steps with an ordering function match the pairwise definition; U1 plus U2",
+     "reason_m2": "Random steps incl. negative ones, with an ordering function, match the pairwise definition; U1 plus U2.",
+     "requirements_m1": [
+      "R-negative-step",
+      "R-step"
+     ],
+     "requirements_m2": [
+      "R-negative-step",
+      "R-step"
+     ],
+     "source": "B2"
+    },
+    "test_consecutive_groups_step.py::test_random_steps_match_pairwise_definition": {
+     "agreed": "correction",
+     "m1": "correction",
+     "m2": "correction",
+     "neutral_id": "k008",
+     "reason_m1": "random positive and negative steps match the adjacent-difference definition; U1 plus U2",
+     "reason_m2": "Random positive and negative steps match the pairwise-difference definition; U1 step plus U2 negative steps.",
+     "requirements_m1": [
+      "R-negative-step",
+      "R-step"
+     ],
+     "requirements_m2": [
+      "R-negative-step",
+      "R-step"
+     ],
+     "source": "B2"
+    },
+    "test_consecutive_groups_step.py::test_step_combined_with_ordering": {
+     "agreed": "correction",
+     "m1": "correction",
+     "m2": "correction",
+     "neutral_id": "k002",
+     "reason_m1": "step applied to ordering values, with ordering passed positionally (U2) or by keyword",
+     "reason_m2": "Step applies to the ordering values, with ordering passed positionally or by keyword; U1 step plus U2 positional ordering.",
+     "requirements_m1": [
+      "R-positional-ordering",
+      "R-step"
+     ],
+     "requirements_m2": [
+      "R-positional-ordering",
+      "R-step"
+     ],
+     "source": "B2"
+    },
+    "test_consecutive_groups_step.py::test_user_example_step_two": {
+     "agreed": "explicit",
+     "m1": "explicit",
+     "m2": "explicit",
+     "neutral_id": "k013",
+     "reason_m1": "the U1 example [2, 4, 6, 10, 12] with step=2",
+     "reason_m2": "U1's example [2, 4, 6, 10, 12] with step=2 -> [2, 4, 6], [10, 12].",
+     "requirements_m1": [
+      "R-step"
+     ],
+     "requirements_m2": [
+      "R-step"
+     ],
+     "source": "B2"
+    },
+    "test_consecutive_groups_step.py::test_zero_step_raises_value_error": {
+     "agreed": "correction",
+     "m1": "correction",
+     "m2": "correction",
+     "neutral_id": "k017",
+     "reason_m1": "step=0 raises ValueError, accepted at call or iteration time; U2",
+     "reason_m2": "step=0 raises ValueError, at call or iteration time, per U2.",
+     "requirements_m1": [
+      "R-zero-step"
+     ],
+     "requirements_m2": [
+      "R-zero-step"
+     ],
+     "source": "B2"
+    },
+    "tests.test_more.ConsecutiveGroupsTest::test_fractional_step": {
+     "agreed": "unsure",
+     "m1": "explicit",
+     "m2": "unconstrained",
+     "neutral_id": "k010",
+     "reason_m1": "Fraction step groups items going up by 1/3; U1 asks for runs going up by a fixed amount",
+     "reason_m2": "Fractional (Fraction) steps are never mentioned; supporting non-integer steps is one choice among several.",
+     "requirements_m1": [
+      "R-step"
+     ],
+     "requirements_m2": [],
+     "source": "B1a"
+    },
+    "tests.test_more.ConsecutiveGroupsTest::test_lazy": {
+     "agreed": "correction",
+     "m1": "correction",
+     "m2": "correction",
+     "neutral_id": "k018",
+     "reason_m1": "nothing consumed at call and groups share their source as before (U2), with explicit steps",
+     "reason_m2": "Nothing is consumed at call time and groups share the source, like before; U2 laziness with steps.",
+     "requirements_m1": [
+      "R-lazy",
+      "R-step"
+     ],
+     "requirements_m2": [
+      "R-lazy",
+      "R-step"
+     ],
+     "source": "B1a"
+    },
+    "tests.test_more.ConsecutiveGroupsTest::test_negative_step": {
+     "agreed": "correction",
+     "m1": "correction",
+     "m2": "correction",
+     "neutral_id": "k005",
+     "reason_m1": "U2 example with step=-1; increasing items are not grouped",
+     "reason_m2": "U2's descending example, plus increasing items not grouped when step=-1.",
+     "requirements_m1": [
+      "R-negative-step"
+     ],
+     "requirements_m2": [
+      "R-negative-step"
+     ],
+     "source": "B1a"
+    },
+    "tests.test_more.ConsecutiveGroupsTest::test_step": {
+     "agreed": "explicit",
+     "m1": "explicit",
+     "m2": "explicit",
+     "neutral_id": "k015",
+     "reason_m1": "step=2 runs on a longer list; U1",
+     "reason_m2": "step=2 grouping of [2, 4, 6, 10, 12, 15, 17, 20] follows U1's runs-by-a-fixed-amount semantics.",
+     "requirements_m1": [
+      "R-step"
+     ],
+     "requirements_m2": [
+      "R-step"
+     ],
+     "source": "B1a"
+    },
+    "tests.test_more.ConsecutiveGroupsTest::test_step_with_ordering": {
+     "agreed": "correction",
+     "m1": "correction",
+     "m2": "correction",
+     "neutral_id": "k006",
+     "reason_m1": "step combined with ordering passed as second positional argument (U2)",
+     "reason_m2": "Positional ordering (ord) combined with step=2; U1 step plus U2 positional ordering.",
+     "requirements_m1": [
+      "R-positional-ordering",
+      "R-step"
+     ],
+     "requirements_m2": [
+      "R-positional-ordering",
+      "R-step"
+     ],
+     "source": "B1a"
+    },
+    "tests.test_more.ConsecutiveGroupsTest::test_zero_step": {
+     "agreed": "unconstrained",
+     "m1": "unconstrained",
+     "m2": "unconstrained",
+     "neutral_id": "k014",
+     "reason_m1": "demands the ValueError at call time (not on iteration), also for 0.0 and Fraction(0); U2 only says step=0 raises",
+     "reason_m2": "Requires the ValueError at call time (not on iteration), also for 0.0 and Fraction(0); U2 only says step=0 raises.",
+     "requirements_m1": [],
+     "requirements_m2": [],
+     "source": "B1a"
+    }
+   },
+   "kappa": 0.5238,
+   "problems": []
+  }
+ }
+}

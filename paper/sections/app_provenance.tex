@@ -13,7 +13,7 @@ in an evidence ledger listed below; \texttt{paper/check\_numbers.py} reports any
 
 \begingroup\scriptsize\setlength{\LTcapwidth}{\linewidth}
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.19\linewidth}>{\raggedright\arraybackslash}p{0.13\linewidth}>{\raggedright\arraybackslash}p{0.43\linewidth}@{}}
-\caption{Provenance of the main text: the decision-log entries, protocol sections and records each part rests on.}\label{tab:provenance}\\
+\caption{Provenance of the main text and of the post hoc Appendix~\ref{app:common-mode}: the decision-log entries, protocol sections and records each part rests on.}\label{tab:provenance}\\
 \toprule Main text & Decision log & Protocol & Records \\\midrule
 \endfirsthead
 \toprule Main text & Decision log & Protocol & Records \\\midrule
@@ -55,6 +55,8 @@ Section~\ref{sec:ethics} & D4, D21, D38, D47, D50, D52, D69, D84 & \S17.4 & \pat
 \path{data/manifests/} \\
 Section~\ref{sec:repro} & D46, D54, D61, D62, D64, D84 & \S8, \S15.3 & \path{LICENSE}, \path{LICENSE-DATA}; \path{scripts/verify_frozen_inputs.py};
 \path{paper/README.md} \\
+Appendix~\ref{app:common-mode} (post hoc) & D85 & -- & \path{results/analyses/mutation-audit-v2/};
+\path{scripts/mutation_probe.py}, \path{scripts/mutation_audit_analysis.py}, \texttt{scripts/cma\_v2\_extension.py} \\
 \end{longtable}
 \endgroup
 
@@ -78,4 +80,6 @@ Ledger & Numbers & Written by \\\midrule
 & \texttt{-{}-pilot-numbers} \\
 \path{evidence_ledger_design.md} & the design's constants, each checked against its source, and the protocol's history
 (\path{generated/design/}, \texttt{\textbackslash dv}) & \texttt{-{}-design} \\
+\path{evidence_ledger_common_mode.md} & the post hoc audit of Appendix~\ref{app:common-mode}
+(\path{generated/common_mode/}, \texttt{\textbackslash cmv}) & \texttt{-{}-common-mode} \\
 \bottomrule\end{tabular}\end{center}
