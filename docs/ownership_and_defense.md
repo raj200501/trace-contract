@@ -7,7 +7,7 @@ commands ran on 2026-11-24 with those changes applied. Some passages were correc
 of commit `f3ae845` by model agents (D83); each cites the record it rests on. §2.3 and §4 also record the decisions
 that the build session took on the owner's instruction of 2026-11-25 (D84), and §1 and E2 the manuscript after D84
 set its author line; §1 also records the post hoc audit of D85 (2026-12-09), its Appendix J and the manuscript's
-length after it. The previous
+length after it, and §4 item 20 and the exercises E1 and E2 the release v0.1.0 (D86). The previous
 version (last committed in `4aecca0` on 2026-11-21; its licences read on 2026-11-18) predates the fresh-agent run, the
 natural arm's construction and run, the manuscript's restructure and D79 to D81.
 
@@ -73,7 +73,7 @@ view) keeps a verifier only where it passes its own reference.
   Whether those behaviours are requirements is the owner's open adjudication (the user keeps a single TinyDB instance
   open, while the shared-file test opens two storages on one file); every witness and probe is model-written.
 * **Manuscript** (`paper/main.tex`): 81 pages since D85 added Appendix J (pages 78 to 81), the main text still ending
-  on page 23, where the references start; no overfull box and no LaTeX warning in the log; no TODO since D84 set the
+  on page 23 (since D86 the references start on page 24); no overfull box and no LaTeX warning in the log; no TODO since D84 set the
   author line (ran, E2; again on 2026-12-10). `paper/check_numbers.py` finds no number outside a macro in its 23 files
   (ran, E2; again on 2026-12-10).
 * **No human label exists.** Every label is a model proposal, and every review so far is by model agents
@@ -343,8 +343,9 @@ owner's own act.
     (`LICENSE`, declared in `pyproject.toml`), and the study's data, documentation and text under CC BY 4.0
     (`LICENSE-DATA`); third-party material keeps its own (`THIRD_PARTY_LICENSES/README.md`); `CITATION.cff` gives the
     citation, and the arXiv version is to carry CC BY 4.0.
-20. **Whether, where and when the repository is made public.** *Decided (D84):* it is public already, with
-    `claude/new-session-2khocq` as its default branch, and the paper's §10 gives its address and licences
+20. **Whether, where and when the repository is made public.** *Decided (D84):* it is public, with `main` as its
+    default branch since release v0.1.0 (before that `claude/new-session-2khocq`, with the same history; D86), and
+    the paper's §10 gives its address and licences
     (`paper/sections/reproducibility.tex`).
 
 **Spending and next steps**
@@ -672,7 +673,8 @@ about 4 minutes, and 1,331 without them.
 The Docker suite's 20 tests passed on 2026-11-24 in the build checkout with this round's changes (D82), as they did on
 2026-11-23 at `2daa725` and at `a0542bb` (D52). In the build checkout, which holds the natural data, all 1,444
 offline tests passed (D82), and all 1,445 with D84's
-scanner test, as did the 20 Docker tests (2026-11-25).
+scanner test, as did the 20 Docker tests (2026-11-25). On 2026-12-10, with CMA-v2's 107 tests (D85) and D86's test of
+the preflight's Docker check, the build checkout passed all 1,553 offline tests and the 20 Docker tests (D86).
 Then read `tests/test_sandbox_isolation.py`. Most probes try to break the grading boundary, and each regression probe
 names in its docstring the decision-log entry of the defect it guards (D29, D30, D36, D40, D44, D46, D51).
 
@@ -682,7 +684,7 @@ names in its docstring the decision-log entry of the defect it guards (D29, D30,
 Observe:
 * `\fv{cv.silent.c1}` appears in the abstract, the introduction and Section 3; `numbers.tex` defines it as 14/17; the
   ledger names the field of `results/runs/fresh-v1/analysis.json` it comes from;
-* the checker prints `22 file(s); 0 digits, 0 count words, 0 missing keys; OK`;
+* the checker prints `23 file(s); 0 digits, 0 count words, 0 missing keys; OK` (22 before D85 added Appendix J);
 * in a scratch copy of `paper/` (`git archive HEAD paper | tar -x -C <scratch>`), append "The run graded 79 patches
   with three verifiers." to `paper/sections/pilot.tex` and run the copy's checker: it reports `digit: 79` and
   `count word: three` and exits 1.
@@ -692,9 +694,10 @@ results/runs/pilot-v0.3.5-regrade --natural` and `cd paper && latexmk -pdf main.
 paper/generated/fresh" (1,358 ledger
 entries) and "wrote 4 files to paper/generated/natural" (217). The generator rewrites tracked files with identical
 bytes, and the build's outputs are git-ignored, so `git status` stays empty. The build (run in a scratch copy on
-2026-11-24, after the corrections that followed the reviews of `f3ae845`) gives a 77-page PDF in about 10 s: Section
-10 begins on page 23, where the references start, and App. A on page 27; the log has no overfull box and no LaTeX
-warning, and the PDF's text has no TODO (D84 set the author line; rebuilt on 2026-11-25).
+2026-11-24, after the corrections that followed the reviews of `f3ae845`) gave a 77-page PDF in about 10 s (81 pages
+since D85 added Appendix J, pages 78 to 81): Section 10 begins on page 23, where the references start, and App. A on
+page 27; the log has no overfull box and no LaTeX warning, and the PDF's text has no TODO (D84 set the author line;
+rebuilt on 2026-11-25).
 
 **E3. Re-derive the lead analysis from the recorded results, without grading.**
 `cp -r results/runs/fresh-v1 <scratch>/fresh-v1`, then

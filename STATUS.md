@@ -6,7 +6,7 @@ before human review (D82), the corrections that followed a final review of `f3ae
 open owner decisions that the build session settled on the owner's instruction of 2026-11-25 (D84), all with no new
 result; and after CMA-v2 (D85), a post hoc, exploratory audit of where the labels and the requirement-list verifiers
 accept the same changes, which graded perturbations in its own records, changed no run and added the paper's
-Appendix J. D82 let the review packet take the fresh attempts,
+Appendix J; and for release v0.1.0, after a final audit (D86). D82 let the review packet take the fresh attempts,
 revised the abstract and the stated scope of the evidence, added a downstream-training plan (not run) and brought the
 README and the stale passages below up to date from the records; D84 set the author line, the licences and the
 other open owner decisions. Nothing here is peer reviewed, and no human labels exist.
@@ -23,7 +23,8 @@ other open owner decisions. Nothing here is peer reviewed, and no human labels e
   optimisation (paper §8, items 3, 7 and 8).
   * The audit removed no false acceptance and added 6 false rejections (C4, CS-03).
   * B2 matches C3 and C4 on false acceptance.
-  * All 34 of B1's false rejections come from tests the session agent added.
+  * All 34 of B1's false rejections come from tests the session agent added (a split by the checks' origin: post hoc,
+    exploratory (not pre-specified), as in the pilot).
   * Labels are model proposals: the independent labeler, a model labeler of the same model family written from the
     same reference contract, agrees with D19 on 77 of 79 units. The study has four
     families, so no two-sided p below 0.125 is possible, and the result is descriptive.
@@ -54,43 +55,32 @@ other open owner decisions. Nothing here is peer reviewed, and no human labels e
   CS-02's generic mutants that change such a behaviour, both labels accept 8, every list verifier accepts them too, the
   agent's tests reject 4 and nothing rejects 4; in CS-03 the labels accept 9 that C1, C2 and B2 reject (C3 and C4, 6 of
   them). Whether the CS-02 behaviours are requirements is the owner's adjudication, which is open (Blocked).
-* **Manuscript (`paper/`).** Restructured under the restructure plan, with the natural section written from the run's
-  cells into the template fixed before its analysis (D77; D79 records the integration), then revised after a fresh
+* **Manuscript (`paper/`).** Restructured after an independent review (D79), with the natural section written from the
+  run's cells into the template fixed before its analysis (D77; D79 records the integration), then revised after a fresh
   verification (D80): the lead contrast stated as largely fixed by construction, the shared source of the labels and
   the correction-aware verifiers stated, the natural case studies read family by family with the reference gate, the
   natural per-family detail moved unchanged to App. G, and four references on patch overfitting, test oracles and
   requirements change, each checked by model agents against its DOI's Crossref record (D80). Before the human review
   (D82) the abstract was rewritten around the planned measure, with the violators as denominator, and §8 gained the
-  threat "No optimisation pressure". It compiles to 81 pages (the main text ends on page 23, where the references
-  begin; Appendix J, the post hoc audit of D85, is on pages 78 to 81) with no `UNFILLED` marker, and every number in it
+  threat "No optimisation pressure". It compiles to 81 pages (the main text ends on page 23, and the references begin
+  on page 24; Appendix J, the post hoc audit of D85, is on pages 78 to 81) with no `UNFILLED` marker, and every number in it
   is a generated macro with a ledger entry. A model reviewer,
   the one that checked D80's round, judged it close to a credible preprint as a methods or negative-results note (a
   workshop or an arXiv note, not a main track).
   Its author is Raj Kashikar, Cornell University (D84); the author's own review before any upload remains.
 
-## Where round 5 stopped, and how to resume
+## What remains for the natural arm
 
-* **Usage cap.** After the reset of 2026-11-22, the owner asked the build session to keep going while using at most half
-  of the plan's total usage. Round 5 used about 37M reported agent tokens against a plan of about 40M, and stops at the
-  end of P4 for all six families (D68, D70).
-* **To resume the natural arm** (round 5's plan, phases P5 to P7 and the run `natural-pr-v1`, is done for the first
-  sample: D72, D75 to D78; protocol v0.12 §20.2, D71, gave each sample its own run; what remains is the extension's):
+* **History.** Round 5 built the natural analysis and its privacy tools (D69) and ran P1 to P4 for the six families
+  (D70), with a phase-end log committed and pushed after each phase (D65); later rounds finished P5 to P7 and the run
+  `natural-pr-v1` for the first sample (D72, D75 to D78). Protocol v0.12 §20.2 (D71) gives each sample its own run, so
+  what remains is the extension's:
   1. Redo the extension's S10 (19 families, D66) and build its newly accepted families through D64's phases P1 to P7
      with `experiments/natural_workflow/natural_phase.js` (args `{task, phase, transcripts, config_b_model}`), running
      `scripts/record_phase_end.py` and committing the log alone after each phase (the P5 line pushed before P6, F7).
   2. Propose D19's labels, run the pre-flight and the run `natural-pr-v2`, which grades the extension's families on its
      own (§20.2, §20.3), then analyse and publish it.
   3. Before reading its results, read D70's observations: the natural reference often fails its own contract.
-* **Done in round 5:** the natural analysis and the privacy tools (D69); the recipe's citations of D64; P1 to P4 for the
-  six families (D70); a phase-end log with each line committed and pushed (D65).
-* **Owner decisions.** Settled on 2026-11-25 on the owner's instruction to settle them (D84), none by a review of the
-  work: the author line; the licences (MIT for code, CC BY 4.0 for data, documentation and text); the venue (arXiv,
-  cs.SE); no model named, with the transcripts' `model` field and the commit trailers kept; D79's defaults; the
-  pending builder decisions adopted as recorded; pull-request review comments not counted as user corrections for
-  the claim; the download records' URLs kept; the scan's present scope; no git-history rewrite; the downstream plan
-  not run. What needs people or money stays open: human labels, the provenance reviews, human coding of the S9
-  screening, the author's own review before upload, any spending (a second model family, `natural-pr-v2`, the
-  downstream plan), SWE-chat's terms, and any upload or submission.
 
 ## Completed
 
@@ -223,9 +213,10 @@ other open owner decisions. Nothing here is peer reviewed, and no human labels e
   * an evidence ledger listing every table number with its source file, and, since the restructure (D79), every
     number in the text a generated macro with a ledger entry, which `paper/check_numbers.py` checks (23 files since
     Appendix J, no number outside a macro, 2026-12-10);
-  * compiles to 81 pages (the main text ends on page 23, where the references begin; Appendix J on pages 78 to 81),
-    with no overfull box, no undefined reference or citation and no LaTeX or Biber warning (rebuilt on 2026-12-10 from
-    a clean copy of the files to be committed, after D85; D84 recorded 77 pages, and D80 and D82 76, D82 with the
+  * compiles to 81 pages (the main text ends on page 23, and the references begin on page 24; Appendix J on pages 78
+    to 81), with no overfull box, no undefined reference or citation and no LaTeX or Biber warning (rebuilt on
+    2026-12-10 from a clean copy of the files to be committed, after D86; after D85 the references began on page 23;
+    D84 recorded 77 pages, and D80 and D82 76, D82 with the
     references from page 23). The 29 pages of
     2026-11-21 were the draft before the rebuild around `fresh-v1` (D66) and the restructure (D79).
 * **Reviews by model agents** (of the build session's model family, one model family of one provider; not human
@@ -250,7 +241,7 @@ other open owner decisions. Nothing here is peer reviewed, and no human labels e
 * **Other documents:** annotation guide v0.4 (blinded review packet, D43, D44; its
   description of the acceptance gate corrected on 2026-11-21, and its section on candidate strata in the packet
   added on 2026-11-24, D82), data card, decision log
-  D1–D85 (round 4: D47 to D52; the later rounds: D53 onwards), the downstream-training plan
+  D1–D86 (round 4: D47 to D52; the later rounds: D53 onwards), the downstream-training plan
   (`experiments/downstream_plan_v0.1-draft.md`: a draft, not run and not adopted; D82),
   submission-readiness notes (arXiv pages re-checked 2026-11-23), the
   ownership/defense notes, workflow and agent prompts (`experiments/prompts/`), and
@@ -290,13 +281,15 @@ other open owner decisions. Nothing here is peer reviewed, and no human labels e
 
 ## Tested
 
-* **1,572 tests** (D85), 1,552 offline and 20 Docker (`.venv/bin/python -m pytest --collect-only -q`). Counting them
+* **1,573 tests** (D86), 1,553 offline and 20 Docker (`.venv/bin/python -m pytest --collect-only -q`). Counting them
   needs a reachable Docker daemon: without one, `tests/test_sandbox_isolation.py` is skipped whole at collection, and
-  the command lists 1,553. CMA-v2 added 107 offline tests (D85): 70 for its probe and analysis
+  the command lists 1,554. D86 added one offline test, for the preflight's Docker check
+  (`tests/test_preflight_run_rules.py`). CMA-v2 added 107 offline tests (D85): 70 for its probe and analysis
   (`tests/test_mutation_probe.py`), 27 for its extensions (`tests/test_cma_v2_extension.py`) and 10 for the paper's
-  `--common-mode` (`tests/test_make_tables_common_mode.py`). On 2026-12-10 the build checkout passed all 1,552 offline
-  tests and the 20 Docker tests. Before CMA-v2 there were 1,465 (1,445 offline; D84). D82 added 90 offline tests: 17 for
-  the review packet's strata (`tests/test_review_packet_strata.py`) and 73 for the downstream plan's data step
+  `--common-mode` (`tests/test_make_tables_common_mode.py`). On 2026-12-10 the build checkout passed all 1,553 offline
+  tests and the 20 Docker tests (D86), as it had the 1,552 offline tests before D86's test (D85). Before CMA-v2 there
+  were 1,465 (1,445 offline; D84). D82 added 90 offline tests: 17 for the review packet's strata
+  (`tests/test_review_packet_strata.py`) and 73 for the downstream plan's data step
   (`tests/test_build_training_selection.py`); D84 added one, for the scanner's allowlist. On 2026-11-25 the build
   checkout, which holds the natural data, passed all 1,445 offline tests and the 20 Docker tests. A clone with the base
   snapshots built and without the git-ignored `data/natural/` passed 1,436 offline tests, and 9 skipped, all for want of
@@ -434,52 +427,41 @@ other open owner decisions. Nothing here is peer reviewed, and no human labels e
   on the file afterwards sees the writes, and the shared-file test keeps a second storage open on the same file (plan
   §11, threat 4). It stays open.
 * **Natural data (SWE-chat).** The dataset's Hugging Face terms must be accepted by
-  the owner, and the saved token fails authentication (`/api/whoami-v2` → 401). The
+  the owner, and no gated file has been downloaded. The
   two ungated, openly licensed sources need neither and were taken up for screening:
   all 30 Trace Commons sessions were rejected, and AIDev v5 pull-request review threads
   gave six families, built and graded in `natural-pr-v1` as exploratory case studies (D75 to D78); the extension's
   S10 is to be redone, for `natural-pr-v2`. Pull-request review comments do not count as
   user corrections for the claim (D47; D84).
-* **Harbor `no-network` on this host.** Harbor rejected `no-network` on this host
+* **Harbor `no-network` on the build host.** Harbor rejected `no-network` on the study's build host
   (the rejection was observed; its cause was not probed). Exported tasks declare
   `no-network`, and a `local-validation` variant is used only for oracle/no-op
   checks.
 
-## Owner decisions (settled, D84)
+## Owner decisions (D84)
 
-* **Owner decisions:** settled by D84, in brief: the claim is the paper's present statement (D34, D80); the gate's
-  rules stand and it keeps checking the condition contracts (DOCU-23, D51); provenance reviews go in a sidecar
-  beside `provenance.json`, which D47 froze; `merge-reviews` may write into the frozen candidate, contract and
-  stratum files, and the decision-log entry of a merge gives the new hashes; the repository licence is MIT for code
-  and CC BY 4.0 for data, documentation and text; no spending; the author line is Raj Kashikar, Cornell University,
-  and Section 9 states the AI use; submission stays the owner's act; the third-party data outside the repository is
-  kept; and:
+* **Settled** on 2026-11-25, on the owner's instruction to settle them (D84), none by a review of the work:
+  * the claim is the paper's present statement (D34, D80); the gate's rules stand and it keeps checking the condition
+    contracts (DOCU-23, D51);
+  * provenance reviews go in a sidecar beside `provenance.json`, which D47 froze; `merge-reviews` may write into the
+    frozen candidate, contract and stratum files, and the decision-log entry of a merge gives the new hashes;
+  * the author line is Raj Kashikar, Cornell University, and Section 9 states the AI use; the licences are MIT for
+    code and CC BY 4.0 for data, documentation and text; the venue is arXiv, cs.SE;
+  * no model is named, with the transcripts' `model` field and the commit trailers kept; D79's defaults and the
+    pending builder decisions are adopted as recorded; pull-request review comments are not counted as user
+    corrections for the claim; the download records' URLs, the scan's present scope and the third-party data outside
+    the repository are kept;
+  * no spending, and the downstream plan is not run; submission stays the owner's act;
   * the branch's git history is not rewritten (D84): it is the study's provenance (the frozen-input check against
-    `c5ede4c`, `--design`, the records' commit hashes). Earlier commits, already pushed and public,
-    still contain material that has since been removed from the working tree
-    (`docs/internal_review.md`, P1, P7, P9; D44 to D46):
-    * the earlier research notes;
-    * the exported research prompt in `8c13e0c`;
-    * redaction rules in `scripts/export_prompts.py` that spell out the owner's
-      context (commits `8c13e0c` to `74f6c73`): the first version quotes the start of
-      an owner message, and one rule in `c830977` and `74f6c73` is built from part of
-      the build session's id;
-    * a note about the owner's messages in five exported held-out workflow scripts
-      (`8c13e0c` to `feab025`);
-    * hashes that are now withheld: original-script hashes in the prompt exports, the
-      original-prompt hash of one agent in `experiments/prompts/agent_prompts.jsonl`
-      (commits `8c13e0c` to `c37b941`), and the original hashes of the prompts and
-      scripts from which a note about the owner's messages was removed (`8c13e0c` to
-      `aa41b45`);
-    * an earlier wording of one line of the ethics section (`3d3024a` to `787176e`);
-    * the build session's id, in most files as part of its scratchpad path: in seven
-      research notes (commits `2a81036` to `f6c8e9f`), in
-      `scripts/compile_controlled.py` (`cbb8dcd` to `89ccce5`) and in
-      `tasks/CS-0{1,3,4}/labels/generator_audit.json` (`0339400` to `f6c8e9f`).
-
-    A rewrite needs a force-push and cannot recall copies already fetched. No
-    history has been rewritten.
+    `c5ede4c`, `--design`, the records' commit hashes). Earlier commits, already pushed and public, still contain
+    material that has since been removed from the working tree (`docs/internal_review.md`, P1, P7, P9; D44 to D46):
+    earlier versions of the research notes, of the exported prompts and of one line of the ethics section, redaction
+    rules and hashes that are now withheld, and the build session's id, mostly in scratchpad paths. A rewrite needs a
+    force-push and cannot recall copies already fetched. No history has been rewritten.
   * the co-author and `Claude-Session` lines that end every commit message stay (D84).
+* **Open**, because it needs people or money: human labels, the provenance reviews, human coding of the S9 screening,
+  the author's own review before upload, any spending (a second model family, `natural-pr-v2`, the downstream plan),
+  SWE-chat's terms, and any upload or submission.
 
 ## Not run
 

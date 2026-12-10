@@ -20,8 +20,9 @@ Not covered by this licence:
   copy) keeps its own licence (next item).
 * Third-party material, which keeps its own licence: upstream code and the upstream
   lines in candidate patches and transcripts (each source repository's licence), and
-  the records extracted from AIDev v5 (its CC BY 4.0 compilation licence, with the
-  attribution it requires), and quotations from other works in the documents (for
-  example the arXiv pages quoted in docs/submission_readiness.md and the sources quoted
-  in docs/research/). THIRD_PARTY_LICENSES/README.md lists where the upstream code and
-  the AIDev records are.
+  the records extracted from AIDev v5 and from Trace Commons (each under its CC BY 4.0
+  compilation licence, with the attribution it requires), and quotations from other
+  works in the documents (for example the arXiv pages quoted in
+  docs/submission_readiness.md and the sources quoted in docs/research/).
+  THIRD_PARTY_LICENSES/README.md lists where the upstream code, the AIDev records and
+  the Trace Commons records are.

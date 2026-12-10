@@ -147,3 +147,25 @@ def test_the_documented_pilot_command_passes_on_the_pilot_tasks(pf, monkeypatch,
     assert [f for f in _fails(capsys.readouterr().out) if "harness" in f] == [
         "FAIL: run: the grader's harness is tc-harness/0.3.4; every new run uses tc-harness/0.3.5 or later "
         "(protocol v0.8 §16.1)"]
+
+
+def test_the_host_needs_a_docker_daemon_that_answers_and_no_running_container(monkeypatch):
+    mod = _preflight()
+
+    def answer(returncode, stdout=""):
+        monkeypatch.setattr(mod.subprocess, "run",
+                            lambda cmd, *a, **k: subprocess.CompletedProcess(cmd, returncode, stdout=stdout, stderr=""))
+
+    answer(0)
+    assert mod.docker_problems() == []
+    answer(0, "abc123\ndef456\n")
+    assert mod.docker_problems() == ["2 container(s) running; a run needs an idle host"]
+    answer(1)  # the daemon is down: `docker ps` fails, with nothing on stdout, which once read as an idle host
+    out = mod.docker_problems()
+    assert len(out) == 1 and "does not answer" in out[0], out
+
+    def missing(cmd, *a, **k):
+        raise FileNotFoundError(cmd[0])
+
+    monkeypatch.setattr(mod.subprocess, "run", missing)
+    assert mod.docker_problems() == ["docker: no docker command; a run needs a running Docker daemon"]

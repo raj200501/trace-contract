@@ -393,7 +393,7 @@
         "docs/research_brief.md §1"
       ],
       "purpose": "public industry problem statement (essay); quotes checked by string match",
-      "contents_note": "the folder also holds three files (one page, its HTTP headers and one API listing) from company pages other than the essay; the notes no longer use them (references removed in the 2026-11-18 privacy and rights revision). quotes_essay.txt holds sentences extracted from the essay for string matching",
+      "contents_note": "the folder also holds three files from company pages other than the essay; the notes no longer use them (references removed in the 2026-11-18 privacy and rights revision). quotes_essay.txt holds sentences extracted from the essay for string matching",
       "third_party_personal_data": "essay byline names; no other personal data recorded",
       "retention": "Temporary copy in the study's session scratchpad, outside the repository; not committed. It disappears when the scratchpad is cleared. Deleting it earlier is an owner decision. Not for redistribution (copyrighted text).",
       "in_repo": false

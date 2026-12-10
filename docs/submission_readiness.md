@@ -1,7 +1,8 @@
 # Submission readiness
 
-Updated 2026-12-10 (UTC), after the post hoc audit CMA-v2 added Appendix J (D85); before that on 2026-11-25, when the
-owner's open decisions were settled on the owner's instruction (D84). The check of
+Updated 2026-12-10 (UTC), for release v0.1.0 after a final audit (D86), and after the post hoc audit CMA-v2 added
+Appendix J (D85); before that on 2026-11-25, when the owner's open decisions were settled on the owner's instruction
+(D84). The check of
 2026-11-23 ran at commit `2daa725`, after decision-log entry D81; a recheck on 2026-11-24 covers changes that D82
 records: the review packet's candidate strata, the abstract's
 rewrite and the new threat on optimisation pressure, and the documents brought up to date. Nothing has been uploaded
@@ -13,7 +14,7 @@ cited or from the commands of the checks, whose results are in the checklist and
 
 * **The manuscript** (`paper/main.tex`) is a complete draft, and every number in it is a generated macro with an
   evidence-ledger entry. Built with `latexmk -pdf` (TeX Live 2023), it has 81 pages: the main text on pages 1 to 23
-  (Section 10 begins and ends on page 23, where the references begin), and Appendices A to J from page 27; Appendix J,
+  (Section 10 begins and ends on page 23, and the references begin on page 24), and Appendices A to J from page 27; Appendix J,
   the post hoc audit of D85, is on pages 78 to 81. D84 recorded 77 pages, from a clean copy of the tracked files,
   before Appendix J. The log has no overfull box, no LaTeX warning and no undefined reference or citation, and Biber
   reports no warning. The PDF text has no TODO and no `UNFILLED` marker (D84 set the author line). D82 recorded 76
@@ -32,8 +33,9 @@ cited or from the commands of the checks, whose results are in the checklist and
   * Like every review so far, these were reviews by model agents (the paper's Section 9: models alone wrote the
     internal reviews). No human has reviewed the paper.
 * **What remains before upload.** The author line, the licences, the repository link and the other owner decisions
-  are settled (D84). Three things remain: reading the paper and its references against the records, since every
-  check so far is by model agents; the endorsement for cs.SE, which is automatic only with an institutional address
+  are settled (D84). Four things remain: reading the paper and its references against the records, since every
+  check so far is by model agents; re-running the related-work search and reading the closest works in full; the
+  endorsement for cs.SE, which is automatic only with an institutional address
   and a claimed arXiv paper in the domain and otherwise needs an endorser (arXiv check); and the upload itself, with
   the source package of the checklist. The endorsement and the upload need the owner's explicit instruction. No
   human label exists (gap 1), and the paper says so.
@@ -140,8 +142,8 @@ from; none is a review of the work by a person. In brief:
   in a sidecar; `merge-reviews` may write into the frozen candidate, contract and stratum files, and the decision-log
   entry of a merge gives the new hashes.
 * The git history is not rewritten: the frozen-input check, `--design` and the records' commit hashes depend on it,
-  and a rewrite could not recall copies already fetched. Pushed commits keep the material that STATUS.md lists, the
-  owner's context among it. The commit messages' co-author and session lines stay.
+  and a rewrite could not recall copies already fetched. Pushed commits keep material that was later removed from the
+  working tree (STATUS.md). The commit messages' co-author and session lines stay.
 * The repository is public; Section 10 gives its address and licences.
 
 **Still open (people, money or the owner's own act)**
@@ -257,16 +259,32 @@ base snapshots or natural data:
 | ruff 0.16.9 | no new finding in the changed Python files |
 | Pre-push scan | 0 findings, exit code 0, in the working tree before the commit (private markers, the AIDev logins and the natural texts given); run again on the commit before the push |
 
+Final checks before the commit of D86 (2026-12-10), for release v0.1.0, in the build checkout with the Docker daemon
+up:
+
+| Step | Result |
+| --- | --- |
+| Tests | 1,573 collected (1,553 offline, 20 Docker), the added one testing the preflight's Docker check; all 1,553 offline and 20 Docker tests passed |
+| Generators | every `make_tables.py` mode, `--common-mode` included, and `make_figures.py` rewrote their outputs byte for byte; `cma_v2_extension.py regenerate --check` regenerates the published analysis byte for byte and every probe module to its recorded sha256; `build_training_selection.py --check` regenerates its two files byte for byte |
+| `verify_frozen_inputs.py` | OK: 0 frozen files changed; 130 of 135 input hashes, the other 5 being exempt analysis code; 4 of 4 snapshots; protocol and decision log append-only (a first run caught an edit of the frozen `data/controlled/README.md`, which was undone) |
+| `check_abstract.py`, `check_numbers.py` | 1,897 of 1,900 characters, the abstract unchanged; 23 files, 0 findings |
+| Build (TeX Live 2023, Biber 2.19), from a clean copy of the paper's files | 81 pages: Section 10 on page 23, the references from page 24, Appendix A from page 27, Appendix J on pages 78 to 81; no overfull box, no LaTeX or Biber warning, nothing undefined; no TODO; the date December 10, 2026; no model, provider or agent-product name in the PDF text; the PDF's title and author fields set |
+| ruff 0.16.9 | no new finding in the changed Python files |
+| Pre-push scan | 0 findings, exit code 0, in the working tree before the commit (private markers, the AIDev logins and the natural texts given); run again on the commit before the push |
+
 **The arXiv source package** (only on the owner's instruction; the arXiv check below gives each rule)
 - [x] The author line: Raj Kashikar, Cornell University (D84). The author is the only author, so the consent is the
       submitter's own.
 - [x] The working-draft subtitle removed, since arXiv expects complete final drafts; its disclosure is also in the
       title note and the abstract (D84).
-- [x] `\date{\today}` replaced by a fixed date (November 25, 2026; D84).
+- [x] `\date{\today}` replaced by a fixed date (November 25, 2026; D84), moved to December 10, 2026 for release v0.1.0,
+      after Appendix J was added (D86); set it to the upload day.
 - [ ] The bibliography for arXiv's default TeX Live 2025 (D84): upload `references.bib` and leave `main.bbl` out, so
       that arXiv runs Biber. The local `main.bbl` is in format 3.2 (TeX Live 2023, Biber 2.19), which TeX Live 2025
       does not support, and arXiv uses an uploaded `.bbl` that carries the main file's name instead of running Biber.
-      Then check the compiled result.
+      Then check the compiled result. If it has no reference list or prints citation keys, and arXiv offers TeX Live
+      2023 for the submission, reprocess with it and upload the local `main.bbl` (format 3.2, which TeX Live 2023's
+      biblatex reads) with the sources.
 - [ ] Only the files the build reads, as latexmk's `main.fls` lists them: `main.tex`, `sections/`, the generated `.tex`
       files with the two figure PDFs, and `references.bib` in place of the `main.bbl` that `main.fls` lists. No `aux`, `log` or `pdf` file of the main
       document, no ledger and no script. All 107 tracked names under `paper/` (101 before D85) are within arXiv's character set, and
@@ -291,6 +309,14 @@ base snapshots or natural data:
       revised.
 - [ ] The references against their primary pages (`paper/references.bib` records the checks of 2026-11-18,
       2026-11-21, 2026-11-23 and 2026-12-09).
+- [ ] Novelty: re-run the related-work search (last run 2026-11-18, `docs/research/review_novelty_search.md`) and read
+      in full the works that §6 could read only at abstract level or not at all (Agentic Auto-Rubrics, VibeSWEBench and
+      the later revision of SessionFarmer; `docs/research_brief.md`, "Moving prior work"); revise §6 and the
+      contributions if any of them narrows the claim.
+- [ ] The abstract's sentence on the tests the session agent added carries no post hoc label, although the split of B1
+      by the checks' origin is post hoc (protocol §12; the other sections label it since D86). If the abstract may
+      change, a wording such as "Read post hoc, the session agent's added repository tests reject ..." fits (1,899 of
+      1,900 characters).
 - [ ] Appendix J (post hoc, D85) against `results/analyses/mutation-audit-v2/`, its records and README, and whether
       the preprint keeps it.
 - [ ] Data rights and privacy: the controlled repositories' MIT licences, the natural repositories' MIT or Apache-2.0

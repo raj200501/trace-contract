@@ -3,7 +3,7 @@
 - Access date for every source below: **2026-11-13 (UTC)**. Publication/version dates are recorded separately.
 - Scope: **the company's public essay**. Company statements are recorded only where the essay supports them. Nothing here describes or guesses at any private implementation.
 - Privacy and rights revision (2026-11-18), after an internal review:
-  - **Removed:** all material from company pages other than the essay (two pages and one API listing), the statements quoted from the homepage and from the site's shared-link image, the company's description of its team, and every mapping of this project onto that material. Section numbers are kept, so §2.7 and §2.8 are now empty.
+  - **Removed:** all material from company pages other than the essay, the statements quoted from them, and every mapping of this project onto that material. Section numbers are kept, so §2.7 and §2.8 are now empty.
   - **Quotations trimmed:** the essay carries "© 2026 San Francisco Data" and states no open licence. This note quotes only one sentence (V8) and one phrase (in V7), the wording the research brief relies on. Everything else is paraphrased.
 - Retrieval: all pages were static HTML or XML and were fetched with `curl` (no JS rendering needed). Local copies (untrusted data, not part of the repo) are in `<scratchpad>/dl/sfdata/`, where `<scratchpad>` is the study's session scratchpad; see `data/manifests/third_party_downloads.json` (`web-sfdata`).
 - Convention: **VERIFIED** = stated in the essay. The quoted sentence and phrase match the downloaded copy exactly; the paraphrases were checked against it. **INFERENCE** = my reading or judgment; the essay does not state it.
@@ -14,7 +14,7 @@
 
 | # | Source | URL | Version / publication date (as shown) | Accessed | Full text read |
 |---|---|---|---|---|---|
-| S1 | SF Data homepage ("San Francisco Data") | https://www.sfdata.com/ | No date on page. Footer "© 2026 SF Data". HTTP `last-modified: Thu, 12 Nov 2026 15:30:09 GMT` (server header: deploy time, not necessarily a content date) | 2026-11-13 | yes; used only to check the list of essays (its statements were removed on 2026-11-18) |
+| S1 | SF Data homepage | https://www.sfdata.com/ | No date on page | 2026-11-13 | yes; used only to check the list of essays |
 | S2 | Essay "Production traces and the future of data", byline "Brandon Guo, Faiz Siddiqi" | https://www.sfdata.com/blog/production-traces/ | Byline date **October 1, 2026** (`<time datetime="2026-10-01">`). HTTP `last-modified: Wed, 11 Nov 2026 05:37:13 GMT` | 2026-11-13 | yes (about 1,280 words, 4 headed sections plus an untitled intro) |
 | S3 | Site sitemap | https://www.sfdata.com/sitemap.xml | Undated. Lists exactly 2 URLs: `/` and `/blog/production-traces/` | 2026-11-13 | yes |
 
@@ -24,7 +24,7 @@ Integrity hashes of the downloaded copies (sha256):
 - S3 `sitemap.xml`: `64c6b8d57cbe9db14064b7b764aa154791a70a8c6ba06cf7030dad0c58548d27`
 
 Other checks:
-- **No other essays or blog posts found.** The homepage "Essays" list has one entry, and `sitemap.xml` lists only the homepage and this essay. `/blog/`, `/rss.xml`, `/feed.xml`, `/atom.xml`, `/llms.txt`, `/about/` and `/research/` all returned HTTP 404 on 2026-11-13. `robots.txt` = `Allow: /` plus a sitemap pointer.
+- **No other essays or blog posts found.** The site's `sitemap.xml` lists only the homepage and this essay (2026-11-13).
 - Two standard web searches (`"San Francisco Data" "production traces" RL environments`; `sfdata.com "Production traces and the future of data"`) returned **no** SF Data primary sources. The essay did not appear to be indexed by the search tool on the access date.
 
 ---
@@ -133,7 +133,6 @@ Everything in this section is my judgment. It positions this research against a 
 ## 4. Could not access / limitations
 
 - **web.archive.org** was unreachable from this environment: curl got a connection reset through the proxy (the proxy log shows the tunnel closed with code 1006), and WebFetch refused the host. I therefore could **not** check whether the essay text changed between the byline date (2026-10-01) and the `last-modified` header (2026-11-11), or whether the homepage changed before its 2026-11-12 deploy. All statements are from the versions served on 2026-11-13.
-- The company's X/Twitter account (named only in page meta tags) was **not attempted**: it is out of scope and needs login/JS.
 - Web search did not surface any other SF Data primary source. A secondary industry post ("Your traces aren't training data yet...", dltHub, https://dlthub.com/blog/your-traces-aren-t-training-data-yet-here-s-the-pipeline-that-makes-them) came up in the search results. It is **not read** and out of this cluster's scope.
 
 ---

@@ -19,8 +19,12 @@ and grades them in a sandbox on held-out agent patches, against labels from a pr
 >   the corrections included, the study scripted. They are not natural user traffic.
 > * **Natural case studies.** Six pull-request-review families from AIDev v5 were built and graded (run
 >   `natural-pr-v1`) and are reported as exploratory case studies, family by family.
-> * **Manuscript.** [`paper/`](paper/README.md) builds a 77-page preprint (main text about 23 pages) by Raj Kashikar
+> * **Manuscript.** [`paper/`](paper/README.md) builds an 81-page preprint (main text about 23 pages) by Raj Kashikar
 >   (Cornell University), not peer reviewed. Current state and decisions: [STATUS.md](STATUS.md).
+> * **AI assistance.** The software, the protocol, the decision log, the scenarios, the sessions, the contracts, the
+>   verifiers, the candidates, the label proposals, the internal reviews and the manuscript text were produced with an
+>   AI coding agent under the author's instructions; the records call the agent session that ran the study the build
+>   session. The author is responsible for the content (paper §9).
 
 ## In short
 
@@ -42,21 +46,22 @@ and 50 valid (run `fresh-v1`).
    C1 accepts 24 of the 27 violators, C3 none. Each violator breaks a requirement that only the correction states: C1's
    contract lacks it, C3's has it, and the reference checks behind the labels were written from a contract that states
    it.
-3. **A reference gate misses silent loss** (a post hoc reading of two families; which families show it follows largely
-   from what their corrections do: C1 passes the reference wherever the correction only adds requirements, CS-02 to
-   CS-04, and fails it in CS-01, whose correction retracts a requirement C1 encodes). In CS-03 and CS-04, the two of
-   those families with correction violators, C1 passes the reference solution, so a gate that keeps only verifiers
-   passing their reference keeps it, yet it accepts 14 of the 17 violators there. None of its checks maps to the
-   requirement those violators break, as its generator's template asks: it tests its contract and is told not to
-   over-fit the reference diff it is given. Where the correction retracts part of the request (CS-01), C1 fails 12 of
-   its 14 checks on the reference, and a gate catches it.
-4. **Repository tests at the final state cut both ways.** They reject 34 of the 50 valid attempts, all through 40
-   checks that the session agent added. The base commit's own tests reject none, but alone they pass 17 of the 29
-   invalid attempts. Both follow from the label rule, whose regression norm the base tests are; what the run measures
-   is that the 40 added checks reject 34 valid attempts and catch those 17.
+3. **A reference gate misses silent loss** (a post hoc reading of two families). Where a correction only adds
+   requirements (CS-02 to CS-04), C1 passes the reference; where it retracts a requirement that C1 encodes (CS-01), C1
+   fails it, so which families show silent loss follows largely from what their corrections do. In CS-03 and CS-04, the
+   two adding families with correction violators, a gate that keeps only verifiers passing their reference keeps C1, yet
+   C1 accepts 14 of the 17 violators there: none of its checks maps to the requirement those violators break. Its
+   generator's template asks it to test its contract and not to over-fit the reference diff it is given. In CS-01, C1
+   fails 12 of its 14 checks on the reference, and a gate catches it.
+4. **Repository tests at the final state cut both ways.** They reject 34 of the 50 valid attempts. Split by the checks'
+   origin (post hoc, exploratory (not pre-specified), as in the pilot), all 34 rejections come through 40 checks that
+   the session agent added; the base commit's own tests reject none, but alone they pass 17 of the 29 invalid attempts.
+   Both follow from the label rule, whose regression norm the base tests are; what the run measures is that the 40 added
+   checks reject 34 valid attempts and catch those 17.
 5. **More machinery did not help.** On the fresh attempts the audit removed no false acceptance and raised false
-   rejection from 0/50 (C3) to 6/50 (C4). The transcript-only baseline B2 matched the correction-aware contracts
-   (C3, C4) on false acceptance (2/29 each).
+   rejection from 0/50 (C3) to 6/50 (C4). The baseline B2, written from the whole transcript with no contract (its
+   generator also had the base and the reference diff, as C1 to C4's did), matched the correction-aware contracts (C3,
+   C4) on false acceptance (2/29 each).
 6. **The natural case studies are mostly uninformative about corrections.** In six pull-request-review families,
    where a reviewer's comment plays the correction (run `natural-pr-v1`), C1 and C3 reject every candidate, the
    addressing commit and the valid alternatives included, in NP-03, NP-05 and NP-18, and the repository tests pass the
@@ -75,16 +80,16 @@ and 50 valid (run `fresh-v1`).
    open; the shared-file test opens two storages on one file) is the owner's adjudication, which is open.
 
 **What this does not show.** By the study's procedure, one model family of one provider wrote the scenarios, the
-verifiers and the labels (for several roles no record holds the model's identifier, so the release cannot confirm
-this), and the reference checks share inputs with the correction-aware verifiers, so C3's zero is partly agreement
-between renderings of the same requirements. The 27 violators form only 4 distinct outcome patterns within their
-families. With four families no exact sign-flip test can go below p = 0.0625 one-sided, and none of the 14 planned
-comparisons reaches that floor. No candidate was optimised against a verifier, so these false-acceptance rates,
-including the 0 of 27 violators that C3, C4 and B2 accept, say nothing about a verifier used as a reward under
-optimisation (paper §8). C1 is not a pipeline in use: no cited pipeline builds a verifier from a contract of the first
-request (paper §6, Positioning); the baselines tied to practice that paper §7 lists (a first-request suite gated on
-the pre-correction state, a full-session task statement with test refinement, an LLM judge) were not built; and B3,
-which keeps tests from the first request and the reference diff only if they fail on the base and pass on the
+verifiers and the labels (for several roles no record holds the model's identifier, so the release cannot confirm this),
+and the reference checks share inputs with the correction-aware verifiers, so C3's acceptance of none of the 27
+violators is partly agreement between renderings of the same requirements. The 27 violators form only 4 distinct outcome
+patterns within their families. With four families no exact sign-flip test can go below p = 0.0625 one-sided, and none
+of the 14 planned comparisons reaches that floor. No candidate was optimised against a verifier, so these
+false-acceptance rates, including the 0 of 27 violators that C3, C4 and B2 accept, say nothing about a verifier used as
+a reward under optimisation (paper §8). C1 is not a pipeline in use: no cited pipeline builds a verifier from a contract
+of the first request (paper §6, Positioning); the baselines tied to practice that paper §7 lists (a first-request suite
+gated on the pre-correction state, a full-session task statement with test refinement, an LLM judge) were not built; and
+B3, which keeps tests from the first request and the reference diff only if they fail on the base and pass on the
 reference, ran in the natural arm only. These numbers describe these tasks; they are not evidence of an effect beyond
 them. See [Limitations](#limitations).
 
@@ -130,12 +135,33 @@ paper Sections 3 and 5; for item 7, `results/analyses/mutation-audit-v2/README.m
   asks); the probe (`scripts/mutation_probe.py`), the analysis (`scripts/mutation_audit_analysis.py`) and the later
   extensions (`scripts/cma_v2_extension.py`), whose `regenerate --check` rebuilds the published analysis from the
   records byte for byte. It is exploratory, not a protocol amendment, and changes no run.
-* **Tests:** 1,572 (1,552 offline, 20 Docker). On 2026-12-10 all of them passed in the build checkout; in a clone
+* **Tests:** 1,573 (1,553 offline, 20 Docker). On 2026-12-10 all of them passed in the build checkout; in a clone
   with the base snapshots built, 9 offline tests skip, since they need the unpublished natural data; in a fresh clone,
   before the snapshots are built, 22 more skip (14 before CMA-v2, and 8 of its probe's tests).
 * **Records:** a protocol hashed and logged locally before each run it governs (`experiments/protocol.md`; not a
-  formal preregistration), a decision log (D1 to D85), run manifests with code revisions, image identifiers and
+  formal preregistration), a decision log (D1 to D86), run manifests with code revisions, image identifiers and
   hashes, and the prompts that produced the model-written artifacts (`experiments/prompts/`).
+
+## Scope as a benchmark
+
+The controlled tasks can serve as a narrow benchmark of verifiers, not of agents: given a frozen verifier, it measures
+how often the verifier accepts invalid attempts (false acceptance) and rejects valid ones (false rejection) when a later
+user correction changes what counts as correct.
+
+* **Tasks:** four small Python libraries under the MIT licence (humanize, tinydb, inflection and more-itertools, in
+  CS-01 to CS-04), each with a recorded agent session, a scripted correction, a reference solution and a reference
+  contract.
+* **Candidates:** the 79 analysed fresh-agent attempts (`fresh-v1`), and the construction pilot's 32 held-out candidates
+  (per family the pre-correction state, 2 alternatives and 5 near misses), graded in a Docker sandbox.
+* **Labels:** proposed by the pre-specified rule D19 and compared with a second model labeler; no human labels exist.
+* **Not covered:** other languages, sessions with several or conflicting corrections, natural user sessions (the six
+  natural pull-request-review families are case studies, published as identifiers, hashes and outcomes), verifiers under
+  optimisation pressure, and human judgement.
+* **Scoring another verifier:** in the controlled arm the evaluated conditions are fixed (C1 to C4, B1 and B2;
+  `VerifierCondition` in `src/tracecontract/schemas.py`), and the analysis keys each task's rows by condition, one
+  verifier each. `tracecontract build-verifier` and `tracecontract grade` grade a new verifier on one candidate at a
+  time (in Docker); scoring it across a pool means putting it in place of a condition's verifier in a copy of the task.
+  No documented command does that yet.
 
 ## Quick start
 
@@ -161,9 +187,10 @@ byte, so `git status` stays empty.
 
 ## Lessons for building verifiers from traces
 
-What the study supports, on its four controlled families and six natural case studies, with model-proposed labels; item
-9 comes instead from a post hoc, exploratory audit, which suggests it without testing it. Each item names its evidence
-and its caveat; section, table and figure numbers refer to the draft that `paper/main.tex` builds.
+Lessons the study points to, on its four controlled families and six natural case studies, with model-proposed labels;
+none is tested beyond these tasks. Item 9 comes instead from a post hoc, exploratory audit (not pre-specified), which
+suggests it without testing it. Each item names its evidence and its caveat; section, table and figure numbers refer to
+the draft that `paper/main.tex` builds.
 
 1. **Grade every generated verifier on the reference solution and on a no-op before you use it.** A verifier that
    fails the reference is wrong about the task, and one that gives every candidate the same outcome cannot tell
@@ -180,27 +207,26 @@ and its caveat; section, table and figure numbers refer to the draft that `paper
    either of two model mappers (§3.1, Table 4). Mapping each check to a requirement list that includes the
    correction, as the study's mappers do against the reference contract (Table 11 in App. D), shows that gap before
    any candidate is graded. *Caveat:* a post hoc reading of the secondary, reference-gated view, in two families.
-3. **Rebuild the task from the whole session, not the first request.** *Evidence:* verifiers from the first request
-   (C1, which no cited pipeline builds as such) accept 24 of the 27 agent-made violators, verifiers from the whole
-   session none (§3.1). *Caveat:* largely fixed by
-   construction, and the labels' reference checks share a model family, the reference diff and the requirements with
-   the whole-session verifiers. An initial-only contract can already hold the correction: CS-02's covers everything
-   its correction adds.
+3. **Rebuild the task from the whole session, not the first request.** *Evidence:* verifiers from the first request (C1,
+   which no cited pipeline builds as such) accept 24 of the 27 agent-made violators, verifiers from the whole session
+   none (§3.1). *Caveat:* largely fixed by construction, and the labels' reference checks share a model family, the
+   reference diff and the requirements with the whole-session verifiers. An initial-only contract can already hold the
+   correction: CS-02's covers everything its correction adds. In the natural case studies the correction-aware verifiers
+   (C3, C4) accept correction violators in NP-04 and NP-19, and B2 does in both (§7).
 4. **Keep the agent's added tests apart from the repository's own when a final-state suite is the verifier.**
-   *Evidence:* at the reference state the repository tests reject 34 of the 50 valid attempts, all through the 40
-   checks the session agent added; the base commit's 2,179 checks reject none, but alone pass 17 of the 29 invalid
-   attempts (§3.3; Table 16 in App. E). *Caveat:* the base tests are the label rule's regression norm, so under that
-   rule they cannot reject a valid attempt.
+   *Evidence:* at the reference state the repository tests reject 34 of the 50 valid attempts, all through the 40 checks
+   the session agent added; the base commit's 2,179 checks reject none, but alone pass 17 of the 29 invalid attempts
+   (§3.3; Table 16 in App. E). *Caveat:* the base tests are the label rule's regression norm, so under that rule they
+   cannot reject a valid attempt; and the split by origin is post hoc, as in the pilot.
 5. **Do not expect an audit that attacks a verifier from its own contract to add a missing requirement, and check
    what its revisions pin down.** *Evidence:* the audit changed no outcome of the first-request verifier (C2 equals
    C1 on every attempt); in CS-03, C4's one revision added 2 checks that fix answers the contracts leave open, which
    caused 6 false rejections (§3.2; D62). In the construction pilot it changed one held-out outcome (§4). *Caveat:*
    one audit design (`audit:v1`).
-6. **Compare against a plain transcript-to-tests baseline.** *Evidence:* B2, written from the transcript without a
-   contract, matched the correction-aware contracts (C3, C4) on false acceptance (2/29) with 2/50 false rejections
-   (§3.2).
-   *Caveat:* four families cannot show equivalence, and no scenario has several or conflicting corrections, where
-   contracts might matter most (§7).
+6. **Compare against a plain transcript-to-tests baseline.** *Evidence:* B2, written from the transcript (its generator
+   also had the base and the reference diff) without a contract, matched the correction-aware contracts (C3, C4) on
+   false acceptance (2/29) with 2/50 false rejections (§3.2). *Caveat:* four families cannot show equivalence, and no
+   scenario has several or conflicting corrections, where contracts might matter most (§7).
 7. **Withhold the correction to get agent-made negatives, and count distinct behaviours, not attempts.** *Evidence:*
    fresh agents given only the first request made 27 correction violators in 40 attempts, which form 4 outcome
    patterns within their families (§1, §3.1). *Caveat:* these tasks are easy: every analysed attempt that saw the
@@ -245,6 +271,10 @@ and its caveat; section, table and figure numbers refer to the draft that `paper
   agent's own tests or by nothing (Appendix J; `results/analyses/mutation-audit-v2/`). Whether those behaviours are
   requirements of the task is the owner's adjudication, which is open.
 * **Four task families,** so all rates are descriptive.
+* **Asymmetric reference-check review.** Only CS-02's reference checks went through a review-and-fix loop (D33); the
+  checks that label the silent-loss attempts of CS-03 and CS-04 were frozen, and used for labels, before that loop
+  existed, and were never reviewed (paper §8, item 2). On the fresh attempts the independent labeler agrees with them on
+  every CS-03 and CS-04 attempt (its 2 disagreements are in CS-02).
 * **Repository-test baseline (B1):** it imports candidate code into its reporting process, so an adversarial candidate
   can forge its report. A characterisation probe in the test suite shows this. B1 also includes tests that the session
   agent wrote.
@@ -277,7 +307,8 @@ and its caveat; section, table and figure numbers refer to the draft that `paper
   * the prompts of 2026-11-18 (CS-01's near misses, and all of CS-02's held-out candidates and reference checks)
     differ from the earlier CS-03/CS-04 prompts, which CS-01's alternatives and reference checks also used;
   * CS-04's B1 was re-selected after its pool existed;
-  * the hash of each scored check list was added only after the run `pilot-v0.3`.
+  * the hash of each scored check list was added only after the run `pilot-v0.3`, and only the four independent-label
+    specs record a freeze time, so the freeze order of the other 28 verifiers rests on git history.
 * **The fresh attempts' context held harness material:** an environment block naming the study repository and the
   build session's scratch directory, and the build session's task-list reminders (How the measurement works). It holds
   no reference, verifier, candidate or label, but it names the study repository, so an attempt may infer that it is
@@ -622,11 +653,11 @@ uv venv --python 3.13 .venv && uv pip install --python .venv/bin/python -c const
 ```
 
 `.venv/bin/python -m pytest --collect-only -q` lists the tests, all of them only with a reachable Docker daemon: without
-one, `tests/test_sandbox_isolation.py` is skipped whole at collection, and 19 fewer are listed. It lists 1,572: 1,552
+one, `tests/test_sandbox_isolation.py` is skipped whole at collection, and 19 fewer are listed. It lists 1,573: 1,553
 offline and 20 Docker. In a fresh clone 31 offline tests skip: 22 until the base snapshots are built (next block; 8 of
 them are CMA-v2's probe tests), and 9 that need the git-ignored natural data (`data/natural/`), which is not published.
 On 2026-11-25, in a clone with the snapshots built, 1,436 offline tests passed and 9 skipped (D84). On 2026-12-10, in
-the build checkout, which holds the natural data, all 1,552 offline tests and the 20 Docker tests passed (D85).
+the build checkout, which holds the natural data, all 1,553 offline tests and the 20 Docker tests passed (D86).
 
 ### Tasks, grading and runs
 
@@ -802,7 +833,8 @@ With `--natural-texts` (since D69) it also checks for the natural tasks' thread 
 owners, and the upstream code lines of their candidates, verifiers and base snapshots, and for @handles under
 `results/` and `experiments/` (protocol §17.4); `--screening-texts <file.jsonl>` (the S9 and S9x sample texts, kept
 outside the repository) adds the texts of every sampled comment.
-Earlier commits, already pushed, still hold material that has since been removed; STATUS.md lists it.
+Earlier commits, already pushed, still hold material that has since been removed from the working tree (STATUS.md,
+owner decisions).
 
 ## Layout
 
@@ -838,8 +870,9 @@ CITATION.cff         citation metadata
 ## Licence and citation
 
 The code is under the MIT licence ([`LICENSE`](LICENSE)). The data, documentation and manuscript text that the study
-created are under CC BY 4.0 ([`LICENSE-DATA`](LICENSE-DATA)). Third-party material keeps its own licence: the
-upstream code and the upstream lines in candidate patches and transcripts, the records extracted from AIDev v5
-([`THIRD_PARTY_LICENSES/`](THIRD_PARTY_LICENSES/README.md)), and quotations from other works in the documents. To cite this work, use [`CITATION.cff`](CITATION.cff).
+created are under CC BY 4.0 ([`LICENSE-DATA`](LICENSE-DATA)). Third-party material keeps its own licence: the upstream
+code and the upstream lines in candidate patches and transcripts, the records extracted from AIDev v5 and Trace Commons
+([`THIRD_PARTY_LICENSES/`](THIRD_PARTY_LICENSES/README.md)), and quotations from other works in the documents. To cite
+this work, use [`CITATION.cff`](CITATION.cff).
 
 Author: Raj Kashikar, Cornell University (rsk239@cornell.edu).

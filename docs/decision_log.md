@@ -3854,3 +3854,108 @@ pointer sentences are added.
   * ruff: no new finding in the changed Python files;
   * the scan: with the private markers, the AIDev logins and the natural texts given, 0 findings and exit code 0 on
     the working tree before the commit; it is run again on the commit before the push.
+
+### D86. Release v0.1.0: a final audit, its corrections, and `main` as the default branch
+Times are UTC, 2026-12-10. No run under `results/runs/`, recorded label, result, task record, frozen file or protocol
+line changed. The paper's abstract, numbers, tables, figures and conclusions are unchanged; its date, the label of a
+post hoc split, a note in App. D and the release name in §10 changed.
+* **The instruction.** The owner asked the build session to wrap the work up: to make a `main` branch ready for
+  public viewing, to push it once as the owner, to prepare a release, to audit the work first, and to say whether the
+  goal of the original instruction was met (trustworthy trace-derived coding tasks, a narrowly scoped benchmark, an
+  experimental result that survives scrutiny, and a manuscript that could become an arXiv preprint after human
+  review).
+* **The audit.** A read-only audit of commit `4281360` by five agents, each with its own lens (the tasks and the
+  benchmark; the result; the manuscript; the public surface; privacy, rights and the owner's rules), and a sixth that
+  rechecked their findings against the files and kept, downgraded or rejected each. The build session checked every
+  kept finding against the files before acting on it. The verdicts, as the checking agent left them:
+  * the tasks: partly met. The transcript, scenario and verifier hashes, 144 of 144 evidence quotes and the
+    reconstruction checks match the records, and each scenario's first request and correction appear word for word in
+    its transcript; but the tasks stay `pending_review` (`tracecontract accept-task --dry-run` exits 1), one model
+    family made every artifact, and the CS-02 difference below was unrecorded;
+  * the benchmark: partly met. The tasks work as a reproducible measurement harness over four small families with a
+    closed set of conditions, but the README did not describe them as a benchmark, and no documented command scores an
+    outside verifier across a pool of candidates;
+  * the result: met, as a descriptive result. The planned measure was committed before the first fresh attempt
+    started, the audit recomputed the numbers it traced and the generators reproduce their outputs byte for byte, and
+    the repository already says that the lead contrast is largely fixed by construction; but the split of B1's
+    rejections by the checks' origin was not labelled post hoc everywhere, and the README's lessons dropped the
+    natural arm's counter-cases;
+  * the manuscript: met, for a preprint after human review. A rebuild gives 81 pages and no overfull box, every cited
+    key is defined with a dated check record, the source package compiles on its own, and both citations of the
+    industry essay match its text;
+  * the public surface: not ready as it stood, but close. The README said 77 pages, the paper and `CITATION.cff`
+    carried the date of D84, STATUS kept round 5's working notes, and the git history question below was open.
+* **Corrections** (each checked against the files first):
+  * README: 81 pages; an AI-assistance statement in the status box; the B1 split labelled post hoc, exploratory (not
+    pre-specified), as in the pilot, in the findings and the lessons; B2's inputs (the whole transcript and no
+    contract; its generator also had the base and the reference diff); the lessons introduced as untested beyond
+    these tasks, and lesson 3's caveat given the natural case studies where the correction-aware verifiers accept
+    correction violators (NP-04, NP-19; §7); a limitation on the asymmetric review of the reference checks (§8, item
+    2); the caveat that only the four independent-label specs record a freeze time; and a section "Scope as a
+    benchmark": what the tasks measure, the candidates, the labels, what they do not cover, and how far the present
+    commands score another verifier;
+  * the paper: the date, December 10, 2026; the post hoc label on the B1 split in §1, §3.3 and §7; "the owner, the
+    paper's author" in §2; the release name in §10; and the CS-02 note in App. D;
+  * CS-02: the scenario registers `R-new-content` (a successful write leaves exactly the new data) as inferred, while
+    the reference proposal and the reference contract record it as explicit, quoting a phrase of the first request
+    that R-atomic's quote also contains. The frozen records stay as they are, `data/controlled/README.md` among them;
+    App. D and the data card now state the difference;
+  * `scripts/preflight_final_run.py`: when the Docker daemon did not answer, `docker ps -q` printed nothing, and the
+    host counted as idle. A daemon that does not answer, or no `docker` command, is now a problem, with a test in
+    `tests/test_preflight_run_rules.py`;
+  * `experiments/natural_workflow/natural_phase.js`: P6's order check reads the phase-end log from `origin/main`
+    instead of the development branch;
+  * licences: `THIRD_PARTY_LICENSES/README.md` gains the dataset of the natural chat arm (Trace Commons at revision
+    `112ebd4d`, CC BY 4.0, with the files that hold what was extracted from it) and the six verifier files that copy
+    upstream code as oracles; `LICENSE-DATA` and the README's licence paragraph name Trace Commons with AIDev v5;
+  * public notes: STATUS replaces round 5's working notes with what remains for the natural arm and splits the owner
+    decisions into a settled list and an open one; STATUS, the data card and the internal review describe the material
+    that pushed commits still hold by kind, without commit pointers; build-host paths give way to descriptions; and the
+    notes on the essay's publisher (`docs/research/notes/sfdata.md`, the fact-check and the download record) drop
+    details of pages other than the essay that no document uses;
+  * records: `paper/references.bib` and `docs/research/verified_bibliography.md` list the 11 entries whose check is
+    recorded only in the bibliography, with their dates; `CITATION.cff` gives 2026-12-10; `paper/README.md`,
+    `docs/submission_readiness.md` and `docs/ownership_and_defense.md` are brought up to date, and the readiness notes
+    add 2 checks for the author: a new related-work search, and the abstract's missing post hoc label.
+* **Not changed.**
+  * The abstract, by the owner's standing instruction: its sentence on the tests the session agent added carries no
+    post hoc label. `docs/submission_readiness.md` gives a wording that fits (1,899 of 1,900 characters), for the
+    author to decide.
+  * 2 findings that the checking agent rejected: that an exported research prompt and the research notes describe the
+    essay's publisher beyond the essay. The exported prompt records the instruction that was run, and the essay itself
+    supports the notes' wording.
+  * `\pdfoutput=1` in the paper's source (optional), and a link to the PDF in the README, which waits for the release
+    to be published.
+  * The git history. Commits already pushed hold material that was later removed from the working tree (STATUS,
+    owner decisions). The privacy lens, kept by the checking agent, found that D84's decision not to rewrite it was the
+    build session's reading of the owner's instruction to settle the open decisions, not the owner's own words, and
+    asked that the owner decide. A rewrite would change every commit hash, `c5ede4c` and `cbb8dcd` among them, which
+    `scripts/verify_frozen_inputs.py`, `paper/make_tables.py --design` and the records name, and would need a
+    force-push; it cannot recall copies already fetched. No history was rewritten, and the question is put to the
+    owner.
+* **The release.** `main` is created at the commit of this entry, with the full history (the frozen-input check and
+  `--design` read earlier commits), and becomes the repository's default branch; `claude/new-session-2khocq` stays at
+  the same commit. A draft GitHub release `v0.1.0` targets that commit, with the PDF built from it attached;
+  publishing the draft, which creates the tag, is the owner's step. The repository's description and topics are set
+  from the README's wording.
+* **Verification** (the build session, 2026-12-10, on the final working tree, with the Docker daemon up):
+  * the tests: 1,573 collected, 1,553 offline and 20 Docker; in the build checkout all 1,553 offline tests and the 20
+    Docker tests passed;
+  * every mode of `paper/make_tables.py` and `paper/make_figures.py` rewrote its outputs byte for byte;
+    `scripts/cma_v2_extension.py regenerate --check` regenerates the published analysis byte for byte and rebuilds
+    every probe module to its recorded sha256; `scripts/build_training_selection.py --check` regenerates its two files
+    byte for byte;
+  * `scripts/verify_frozen_inputs.py`: OK, with 0 frozen files changed, 130 of 135 input hashes matching (the other 5
+    are exempt analysis code), 4 of 4 snapshots, and the protocol and decision log append-only. A first run failed: the
+    CS-02 note had been added to `data/controlled/README.md`, a frozen file; that edit was undone and the note moved to
+    the data card;
+  * `scripts/check_abstract.py`: 1,897 of 1,900 characters, the abstract unchanged; `paper/check_numbers.py`: 23
+    files, 0 findings;
+  * a build from a clean copy of the paper's files to be committed (TeX Live 2023, Biber 2.19): 81 pages, Section 10
+    on page 23, the references from page 24 (page 23 after D85), Appendix A from page 27, Appendix J on pages 78 to
+    81; no overfull box, LaTeX or Biber warning or undefined reference; no TODO and no `UNFILLED` marker; the date
+    December 10, 2026 on page 1; the PDF's title and author fields set; no model, provider or agent-product name in the
+    PDF text;
+  * ruff: no new finding in the changed Python files;
+  * the scan: with the private markers, the AIDev logins and the natural texts given, 0 findings and exit code 0 on
+    the working tree before the commit; it is run again on the commit before the push.

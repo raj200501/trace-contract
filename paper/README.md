@@ -7,7 +7,8 @@ figures first (the commands below and the top-level README).
 
 ## Structure
 
-The restructure plan (parts 2 and 3) set the order: the main text, then the appendices, each appendix on a new page.
+The manuscript was restructured after an independent review (D79): the main text, then the appendices, each appendix
+on a new page. The plan that set this order, which some code comments cite by part, is not in the repository.
 
 | Part | File | |
 | --- | --- | --- |
@@ -121,8 +122,9 @@ Tables and figures of the later runs (decision log D66):
   phases, decision-log entries, requirement ids, candidate, run and template ids), protocol sections and version names,
   the arguments of `\ref`, `\label`, `\cite` and `\input`, LaTeX lengths and column specifications, file names, paths and
   hashes in `\texttt`, and the phrases "one model family of one provider", "one-sided", "two-sided", "single-pass",
-  "single-turn", "once" as a conjunction and the counting rule "counts once"; dates and times in prose are not. `tests/test_check_numbers.py` requires every section `main.tex` inputs to pass, the main text
-  (`MAIN_TEXT`, in the plan's order) and then the appendices (`APPENDICES`, A to J), and the retired sections to be
+  "single-turn", "once" as a conjunction and the counting rule "counts once"; dates and times in prose are not.
+  `tests/test_check_numbers.py` requires every section `main.tex` inputs to pass, the main text (`MAIN_TEXT`, in the
+  manuscript's order) and then the appendices (`APPENDICES`, A to J), and the retired sections to be
   gone (`RETIRED`). `scripts/check_abstract.py` expands the six namespaces from the generated files before it counts
   the abstract's characters (limit 1,900), and a key that is not generated is a problem.
 * The natural run (protocol §20): once `results/runs/natural-pr-v1` exists (as `scripts/publish_natural_run.py` publishes

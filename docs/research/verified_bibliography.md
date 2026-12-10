@@ -283,6 +283,25 @@ scratch directory, as untrusted data, and are not committed.
 revision b8dc67df93, which the download record describes as having the same tree as tag v5
 (`data/manifests/third_party_downloads.json`).
 
+## Recorded only in `paper/references.bib`
+
+Eleven entries that the paper cites have no entry in `verified_bibliography.bib`. Each was checked by model agents at
+its source, and the check is recorded in the comment above the entry in `paper/references.bib`.
+
+| Key | Checked (UTC) |
+| --- | --- |
+| he2026swegate | 2026-11-18 |
+| kim2026swewhatif | 2026-11-18 |
+| anonymous2026agentic | 2026-11-18 |
+| smith2015cure | 2026-11-23 |
+| qi2015plausibility | 2026-11-23 |
+| barr2015oracle | 2026-11-23 |
+| mcgee2012causes | 2026-11-23 |
+| huang2026deepswe | 2026-12-09 |
+| abrich2026sideeffect | 2026-12-09 |
+| konstantinou2024oracles | 2026-12-09 |
+| knight1986independence | 2026-12-09 |
+
 ## Notes
 
 - The Harbor entry uses the v0.25.0 version DOI. To cite Harbor without pinning a version, use the concept DOI 10.5281/zenodo.20953922 with no version number, as the project's CITATION.cff does.
