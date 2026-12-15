@@ -287,6 +287,7 @@
         "tracecontract bench --baseline full_audited --tasks CS-02 --out DIR"
       ],
       "needs": "Docker",
+      "record": "recorded: the bench re-graded the published process-separated verifiers on 2026-12-15 with the run's limits and repeats in rebuilt images (results/bench_validation/fresh-v1-baselines/comparison.json); candidates of this task with the run's outcome: C1 20 of 20, C2 20 of 20, C3 20 of 20, C4 20 of 20, B2 20 of 20",
       "what": "the recorded outcomes reproduce in the sandbox"
     },
     {

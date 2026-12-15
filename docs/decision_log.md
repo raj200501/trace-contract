@@ -4115,3 +4115,50 @@ or analysis code changed. The paper is unchanged.
   * ruff: the same findings before and after the change, none new; `git diff --check`: clean;
   * the scan, with its generic rules only (D87): 0 findings on the working tree before the commit; it is run again
     on the commit before the push.
+
+### D89. The bench's re-grading of the published verifiers: the run's outcomes, check by check
+Times are UTC, 2026-12-15. No run under `results/runs/`, recorded label, result, task record, frozen file, protocol line
+or analysis code changed. The paper is unchanged.
+* **What D87 announced.** D87 added the bench and said that the five process-separated published verifiers (C1 to C4
+  and B2), graded again as submissions over the whole pool, would be compared with the run's outcomes in the next
+  entry; that grading was still running when D88 was written, so it is recorded here.
+* **How it was graded.** `tracecontract bench --baseline CONDITION --out DIR` for each of the five, one after the other
+  (09:27:24 to 10:30:35, 10 to 15 minutes per verifier), from a clean clone of `f636f94`, the D87 commit, so that each
+  `bench.json` records that revision without `+dirty`: the frozen tests of each verifier, checked against the content
+  hash the run recorded; the 83 candidates of the pool (the 79 analysed fresh attempts and the 4 reference
+  solutions); the run's limits, its 3 repeats and its sandbox harness (`tc-harness/0.3.5`); in the images rebuilt
+  from the same pins, whose ids differ from the recorded ones (D87).
+* **The outcome.** Each of the five gave the run's recorded outcome on all 83 candidates, and the same status for
+  every check: 415 of 415 pairs, in every task (21, 20, 21 and 21 candidates of CS-01 to CS-04 per verifier). Each
+  verifier's score from the bench is therefore its published one (each `score.md`).
+* **The records** (`results/bench_validation/fresh-v1-baselines/`): per verifier, the bench's own `bench.json`,
+  `results.jsonl`, `score.json` and `score.md`, copied unchanged; `comparison.json`, per verifier and per task, the
+  candidates with the run's outcome and with the same status for every check, and each results file's sha256; and a
+  README. The per-attempt pytest logs (about 18 MB) and the graded copies of the checks are not archived. No record
+  holds a local path.
+* **Checked offline** (`tests/test_bench.py`, 11 new tests): each archived results file gives the run's recorded
+  outcome on every candidate and the run's status for every check; each `bench.json` records the run's repeats,
+  harness and input hashes, and the rebuilt images; each `score.json` is what the bench's scorer gives for its
+  results, its `score.md` is that report rendered, and the submission's score equals the published one; and
+  `comparison.json` counts what the archived files hold.
+* **What it shows, and what not.** The bench's path from a verifier's frozen files to a published score (staging, the
+  sandbox, the repeats, the outcome rule, the scorer) reproduces the run for the five verifiers, in a new container and
+  rebuilt images. It is not new evidence about the verifiers: their outcomes were published, and the labels are D19's
+  proposals.
+* **Also changed.** The task cards now carry the record in their "not checked here" row on the sandbox outcomes, and
+  were regenerated; the bench guide gives the outcome; README and STATUS mention it.
+* **Verification** (the build session, 2026-12-15, on the working tree of this commit):
+  * the tests: 1,637 collected, 1,615 offline and 22 Docker; with the base snapshots built and without the natural
+    data, 1,604 offline tests passed and 11 skipped (9 for want of the natural data, 2 for want of files kept
+    outside the repository where the natural arm was built). The Docker tests were not run again: D89 changes no
+    code, and the re-grading itself ran the sandbox for 415 pairs;
+  * `tracecontract task-card tasks/CS-0* --check`: the cards on disk are the generated ones;
+  * every mode of `paper/make_tables.py` and `paper/make_figures.py` rewrote its outputs byte for byte;
+    `scripts/cma_v2_extension.py regenerate --check` and `scripts/build_training_selection.py --check` pass;
+  * `scripts/verify_frozen_inputs.py`: OK, as before (130 of 135 input hashes match, the 5 others being the hashes of
+    analysis code changed since the run; no frozen file changed, 82 new files beside them; 4 of 4 snapshots match;
+    the protocol and the decision log are append-only);
+  * `scripts/check_abstract.py`: 1,897 of 1,900 characters; `paper/check_numbers.py`: 23 files, 0 findings;
+  * ruff: the same findings before and after the change, none new; `git diff --check`: clean;
+  * the scan, with its generic rules only (D87): 0 findings on the working tree before the commit; it is run again
+    on the commit before the push.

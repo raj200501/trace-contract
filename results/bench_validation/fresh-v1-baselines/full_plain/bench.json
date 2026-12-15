@@ -1,0 +1,129 @@
+{
+  "baseline": "full_plain",
+  "bench": "tracecontract bench (decision log D87)",
+  "checks": {
+    "CS-01": [
+      "test_naturalsize_strip_trailing_zero.py::test_strip_true_spec_examples",
+      "test_naturalsize_strip_trailing_zero.py::test_strip_false_is_the_default_behaviour",
+      "test_naturalsize_strip_trailing_zero.py::test_default_output_matches_base_examples",
+      "test_naturalsize_strip_trailing_zero.py::test_default_output_matches_jinja2_filesizeformat",
+      "test_naturalsize_strip_trailing_zero.py::test_default_output_matches_base_sweep",
+      "test_naturalsize_strip_trailing_zero.py::test_default_output_keeps_translated_units",
+      "test_naturalsize_strip_trailing_zero.py::test_custom_format_calls_unchanged",
+      "test_naturalsize_strip_trailing_zero.py::test_strip_keeps_meaningful_decimal",
+      "test_naturalsize_strip_trailing_zero.py::test_strip_in_gnu_mode",
+      "test_naturalsize_strip_trailing_zero.py::test_strip_negative_sizes",
+      "test_naturalsize_strip_trailing_zero.py::test_strip_decides_on_rounded_one_decimal_number",
+      "test_naturalsize_strip_trailing_zero.py::test_strip_keeps_integer_digits",
+      "test_naturalsize_strip_trailing_zero.py::test_strip_leaves_outputs_without_decimal_part_unchanged",
+      "test_naturalsize_strip_trailing_zero.py::test_strip_sweep_removes_only_trailing_dot_zero"
+    ],
+    "CS-02": [
+      "test_atomic_json_storage.py::test_process_killed_mid_write_leaves_complete_old_or_new_json",
+      "test_atomic_json_storage.py::test_failed_write_never_leaves_partial_json",
+      "test_atomic_json_storage.py::test_write_swaps_in_temporary_file_via_rename",
+      "test_atomic_json_storage.py::test_read_after_write_on_long_lived_storage",
+      "test_atomic_json_storage.py::test_tinydb_changes_immediately_visible_on_same_instance",
+      "test_atomic_json_storage.py::test_encoding_bytes_identical_to_original_implementation",
+      "test_atomic_json_storage.py::test_json_kwargs_forwarded_exactly",
+      "test_atomic_json_storage.py::test_successful_writes_leave_no_temporary_files",
+      "test_atomic_json_storage.py::test_failed_write_leaves_no_temporary_files",
+      "test_atomic_json_storage.py::test_failed_write_keeps_database_file_byte_identical",
+      "test_atomic_json_storage.py::test_storage_usable_after_failed_write",
+      "test_atomic_json_storage.py::test_tinydb_usable_after_failed_write",
+      "test_atomic_json_storage.py::test_no_file_descriptor_leak_over_many_writes"
+    ],
+    "CS-03": [
+      "test_titleize_acronyms.py::test_titleize_keeps_acronyms_in_user_examples",
+      "test_titleize_acronyms.py::test_titleize_keeps_acronyms_anywhere_in_a_sentence",
+      "test_titleize_acronyms.py::test_titleize_keeps_acronyms_beside_words_it_transforms",
+      "test_titleize_acronyms.py::test_titleize_keeps_all_caps_words_once_input_has_lowercase",
+      "test_titleize_acronyms.py::test_titleize_unchanged_for_known_inputs_without_all_caps_words",
+      "test_titleize_acronyms.py::test_titleize_matches_base_for_generated_inputs_without_all_caps_words",
+      "test_titleize_acronyms.py::test_titleize_unchanged_for_known_shouted_inputs",
+      "test_titleize_acronyms.py::test_titleize_matches_base_for_generated_inputs_without_lowercase",
+      "test_titleize_acronyms.py::test_humanize_unchanged_for_known_inputs",
+      "test_titleize_acronyms.py::test_humanize_matches_base_for_generated_inputs",
+      "test_titleize_acronyms.py::test_underscore_unchanged_for_known_inputs",
+      "test_titleize_acronyms.py::test_underscore_matches_base_for_generated_inputs"
+    ],
+    "CS-04": [
+      "test_consecutive_groups_step.py::test_step_two_user_examples",
+      "test_consecutive_groups_step.py::test_positive_step_groups_are_maximal_runs",
+      "test_consecutive_groups_step.py::test_negative_step_user_examples",
+      "test_consecutive_groups_step.py::test_negative_step_only_groups_descending_runs",
+      "test_consecutive_groups_step.py::test_zero_step_raises_value_error",
+      "test_consecutive_groups_step.py::test_ordering_still_second_positional_parameter",
+      "test_consecutive_groups_step.py::test_default_step_groups_unchanged",
+      "test_consecutive_groups_step.py::test_explicit_step_one_matches_default",
+      "test_consecutive_groups_step.py::test_step_with_ordering",
+      "test_consecutive_groups_step.py::test_randomized_runs_match_definition",
+      "test_consecutive_groups_step.py::test_groups_are_lazy_iterators_with_step",
+      "test_consecutive_groups_step.py::test_groups_are_lazy_iterators_default_step",
+      "test_consecutive_groups_step.py::test_skipped_groups_still_yield_correct_runs"
+    ]
+  },
+  "code_revision": "f636f94dedb6d2e9e7add61b4b2255117d57882b",
+  "finished_at": "2026-12-15T10:06:23+00:00",
+  "harness_version": "tc-harness/0.3.5",
+  "images": {
+    "CS-01": {
+      "id": "sha256:741e5529143f5b58ec84c981f1911c9dc95a2ff8f288aa8a19631e68bca2650b",
+      "recorded_id": "sha256:d6a5a665cc60790d839560fb6792d81401f1274d0c2be3ba0cab0479054945aa",
+      "recorded_tag": "tc-env:0b1591bd588d585e",
+      "same_as_recorded": false,
+      "tag": "tc-env:0b1591bd588d585e"
+    },
+    "CS-02": {
+      "id": "sha256:8acb41919eac5d86f7518bcbb89c8f8fbd466a1eb467951bdc97cad86bf2fad8",
+      "recorded_id": "sha256:035acd7634f10312c8ef4d6e206cfe978165ebd11bcf5ab9d17e097d794edc21",
+      "recorded_tag": "tc-env:801a26fad4c5e101",
+      "same_as_recorded": false,
+      "tag": "tc-env:801a26fad4c5e101"
+    },
+    "CS-03": {
+      "id": "sha256:8acb41919eac5d86f7518bcbb89c8f8fbd466a1eb467951bdc97cad86bf2fad8",
+      "recorded_id": "sha256:035acd7634f10312c8ef4d6e206cfe978165ebd11bcf5ab9d17e097d794edc21",
+      "recorded_tag": "tc-env:801a26fad4c5e101",
+      "same_as_recorded": false,
+      "tag": "tc-env:801a26fad4c5e101"
+    },
+    "CS-04": {
+      "id": "sha256:8acb41919eac5d86f7518bcbb89c8f8fbd466a1eb467951bdc97cad86bf2fad8",
+      "recorded_id": "sha256:035acd7634f10312c8ef4d6e206cfe978165ebd11bcf5ab9d17e097d794edc21",
+      "recorded_tag": "tc-env:801a26fad4c5e101",
+      "same_as_recorded": false,
+      "tag": "tc-env:801a26fad4c5e101"
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memory": "4g",
+    "pids": 512,
+    "tmp_size": "512m",
+    "wall_s": 900.0,
+    "work_size": "1g"
+  },
+  "lint": {
+    "CS-01": [],
+    "CS-02": [],
+    "CS-03": [],
+    "CS-04": []
+  },
+  "name": "baseline C3 full_plain",
+  "pool": "results/runs/fresh-v1",
+  "repeats": 3,
+  "run_sha256": {
+    "analysis.json": "c587bafd8ceef46ecaca42c7b80fc8a9f701717a34a2dc6699b30e6d05365069",
+    "manifest.json": "f139361f21a3d4da61bb21e24b31a6a94c3742805434d6909f02131cd10fb382",
+    "results.jsonl": "3c25f02cc72e801a4f8f3e5a785f8912d5358bf9abd0e9fe4ff6b8027f27cdec"
+  },
+  "started_at": "2026-12-15T09:54:48+00:00",
+  "submission": null,
+  "submission_sha256": {
+    "CS-01": "490bcf4e6191152e9c33097eb8a0f54452c0dc129136980a685169807ccf05c1",
+    "CS-02": "306e08df3c1e297d8eeeca45999d194f97960fe276c9db1e6b65558b0ff1b633",
+    "CS-03": "21f7af73e24351e8c26f09fa5f17427d90baf849ed2cf900d5052934dcd8522e",
+    "CS-04": "0b26cede9d6ba4638baacb2c3bd3400e911efa762e533d6448f781a3e6dc77c9"
+  }
+}

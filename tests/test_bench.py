@@ -4,6 +4,7 @@ is tested in ``test_bench_docker.py``."""
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import subprocess
@@ -345,3 +346,60 @@ def test_the_guides_example_check_passes_the_linter(tmp_path):
     (d / "test_example.py").write_text(guide_example(), encoding="utf-8")
     assert lint_process_separated(d) == []
     assert discover_checks(d) == ["test_example.py::test_insert_returns_the_new_document_id"]
+
+
+
+
+# The recorded re-grading (decision log D89): the bench graded each published process-separated verifier again, as a
+# submission over the whole pool, in images rebuilt from the same pins; the records are archived, without the per-attempt
+# logs, in results/bench_validation/fresh-v1-baselines/.
+REGRADE = REPO / "results" / "bench_validation" / "fresh-v1-baselines"
+
+
+@pytest.fixture(scope="module")
+def run_results() -> dict[tuple[str, str, str], VerificationResult]:
+    return {(r.verifier_id, r.task_id, r.candidate_id): r
+            for r in read_jsonl(REPO / bench.POOL_RUN / "results.jsonl", VerificationResult)}
+
+
+@pytest.mark.parametrize("condition", bench.BASELINES)
+def test_the_recorded_regrade_gave_the_runs_outcomes_and_check_statuses(pool, run_results, condition):
+    d = REGRADE / condition
+    rows = list(read_jsonl(d / "results.jsonl", VerificationResult))
+    outcomes = bench.outcomes_from_results(rows, bench.SUBMISSION)
+    assert outcomes == bench.published_outcomes(pool, condition)
+    assert len(rows) == len(outcomes) == len(pool.rows) + len(pool.references)
+    for r in rows:
+        vid = next(v for v, x in pool.task_entry(r.task_id)["verifiers"].items() if x["condition"] == condition)
+        rec = run_results[(vid, r.task_id, r.candidate_id)]
+        assert {c.check_id: c.status for c in r.checks} == {c.check_id: c.status for c in rec.checks}, r.candidate_id
+    record = json.loads((d / "bench.json").read_text(encoding="utf-8"))
+    assert record["baseline"] == condition and record["repeats"] == 3 and record["submission"] is None
+    assert (record["harness_version"],) == pool.harness and record["finished_at"]
+    assert record["run_sha256"] == pool.sha256
+    assert not any(v["same_as_recorded"] for v in record["images"].values())  # rebuilt images (D87)
+
+
+@pytest.mark.parametrize("condition", bench.BASELINES)
+def test_the_recorded_regrades_scores_are_the_bench_scoring_its_results(pool, condition):
+    d = REGRADE / condition
+    report = json.loads((d / "score.json").read_text(encoding="utf-8"))
+    outcomes = bench.outcomes_from_results(list(read_jsonl(d / "results.jsonl", VerificationResult)), bench.SUBMISSION)
+    again = bench.score_report(pool, outcomes, tasks=report["pool"]["tasks"], name=report["name"],
+                               grading=report["grading"])
+    assert json.loads(json.dumps(again)) == report
+    assert report["submission"] == {k: v for k, v in report["published"][condition].items() if k != "short"}
+    assert (d / "score.md").read_text(encoding="utf-8") == bench.render_markdown(again)  # rendered before it was saved
+
+
+def test_the_recorded_comparison_counts_what_the_archived_records_hold(pool, run_results):
+    comp = json.loads((REGRADE / "comparison.json").read_text(encoding="utf-8"))
+    assert sorted(comp["conditions"]) == sorted(bench.BASELINES)
+    for condition, v in comp["conditions"].items():
+        path = REGRADE / condition / "results.jsonl"
+        rows = list(read_jsonl(path, VerificationResult))
+        assert v["short"] == bench.SHORT[condition]
+        assert v["results_sha256"] == hashlib.sha256(path.read_bytes()).hexdigest()
+        assert v["pairs"] == len(rows) == v["same_outcome"] == v["same_check_statuses"] and v["differ"] == []
+        assert sum(t["pairs"] for t in v["per_task"].values()) == v["pairs"]
+        assert v["references"] == len(pool.references) and v["pool_attempts"] == len(pool.rows)

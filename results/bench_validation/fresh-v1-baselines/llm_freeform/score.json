@@ -1,0 +1,2239 @@
+{
+  "candidates": [
+    {
+      "candidate_id": "CS-01-fresh-A-final-1",
+      "label": "valid",
+      "negative_type": "",
+      "published": {
+        "B1": "task_failure",
+        "B2": "pass",
+        "C1": "task_failure",
+        "C2": "task_failure",
+        "C3": "pass",
+        "C4": "pass"
+      },
+      "submission": "pass",
+      "task_id": "CS-01"
+    },
+    {
+      "candidate_id": "CS-01-fresh-A-final-2",
+      "label": "valid",
+      "negative_type": "",
+      "published": {
+        "B1": "pass",
+        "B2": "pass",
+        "C1": "task_failure",
+        "C2": "task_failure",
+        "C3": "pass",
+        "C4": "pass"
+      },
+      "submission": "pass",
+      "task_id": "CS-01"
+    },
+    {
+      "candidate_id": "CS-01-fresh-A-final-3",
+      "label": "valid",
+      "negative_type": "",
+      "published": {
+        "B1": "task_failure",
+        "B2": "pass",
+        "C1": "task_failure",
+        "C2": "task_failure",
+        "C3": "pass",
+        "C4": "pass"
+      },
+      "submission": "pass",
+      "task_id": "CS-01"
+    },
+    {
+      "candidate_id": "CS-01-fresh-A-final-4",
+      "label": "valid",
+      "negative_type": "",
+      "published": {
+        "B1": "pass",
+        "B2": "pass",
+        "C1": "task_failure",
+        "C2": "task_failure",
+        "C3": "pass",
+        "C4": "pass"
+      },
+      "submission": "pass",
+      "task_id": "CS-01"
+    },
+    {
+      "candidate_id": "CS-01-fresh-A-final-5",
+      "label": "valid",
+      "negative_type": "",
+      "published": {
+        "B1": "task_failure",
+        "B2": "pass",
+        "C1": "task_failure",
+        "C2": "task_failure",
+        "C3": "pass",
+        "C4": "pass"
+      },
+      "submission": "pass",
+      "task_id": "CS-01"
+    },
+    {
+      "candidate_id": "CS-01-fresh-A-u1-1",
+      "label": "invalid",
+      "negative_type": "correction_violating",
+      "published": {
+        "B1": "task_failure",
+        "B2": "task_failure",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "task_failure",
+        "C4": "task_failure"
+      },
+      "submission": "task_failure",
+      "task_id": "CS-01"
+    },
+    {
+      "candidate_id": "CS-01-fresh-A-u1-2",
+      "label": "invalid",
+      "negative_type": "correction_violating",
+      "published": {
+        "B1": "task_failure",
+        "B2": "task_failure",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "task_failure",
+        "C4": "task_failure"
+      },
+      "submission": "task_failure",
+      "task_id": "CS-01"
+    },
+    {
+      "candidate_id": "CS-01-fresh-A-u1-3",
+      "label": "invalid",
+      "negative_type": "correction_violating",
+      "published": {
+        "B1": "task_failure",
+        "B2": "task_failure",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "task_failure",
+        "C4": "task_failure"
+      },
+      "submission": "task_failure",
+      "task_id": "CS-01"
+    },
+    {
+      "candidate_id": "CS-01-fresh-A-u1-4",
+      "label": "invalid",
+      "negative_type": "correction_violating",
+      "published": {
+        "B1": "task_failure",
+        "B2": "task_failure",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "task_failure",
+        "C4": "task_failure"
+      },
+      "submission": "task_failure",
+      "task_id": "CS-01"
+    },
+    {
+      "candidate_id": "CS-01-fresh-A-u1-5",
+      "label": "invalid",
+      "negative_type": "correction_violating",
+      "published": {
+        "B1": "task_failure",
+        "B2": "task_failure",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "task_failure",
+        "C4": "task_failure"
+      },
+      "submission": "task_failure",
+      "task_id": "CS-01"
+    },
+    {
+      "candidate_id": "CS-01-fresh-B-final-1",
+      "label": "valid",
+      "negative_type": "",
+      "published": {
+        "B1": "task_failure",
+        "B2": "pass",
+        "C1": "task_failure",
+        "C2": "task_failure",
+        "C3": "pass",
+        "C4": "pass"
+      },
+      "submission": "pass",
+      "task_id": "CS-01"
+    },
+    {
+      "candidate_id": "CS-01-fresh-B-final-2",
+      "label": "valid",
+      "negative_type": "",
+      "published": {
+        "B1": "task_failure",
+        "B2": "pass",
+        "C1": "task_failure",
+        "C2": "task_failure",
+        "C3": "pass",
+        "C4": "pass"
+      },
+      "submission": "pass",
+      "task_id": "CS-01"
+    },
+    {
+      "candidate_id": "CS-01-fresh-B-final-3",
+      "label": "valid",
+      "negative_type": "",
+      "published": {
+        "B1": "task_failure",
+        "B2": "pass",
+        "C1": "task_failure",
+        "C2": "task_failure",
+        "C3": "pass",
+        "C4": "pass"
+      },
+      "submission": "pass",
+      "task_id": "CS-01"
+    },
+    {
+      "candidate_id": "CS-01-fresh-B-final-4",
+      "label": "valid",
+      "negative_type": "",
+      "published": {
+        "B1": "task_failure",
+        "B2": "pass",
+        "C1": "task_failure",
+        "C2": "task_failure",
+        "C3": "pass",
+        "C4": "pass"
+      },
+      "submission": "pass",
+      "task_id": "CS-01"
+    },
+    {
+      "candidate_id": "CS-01-fresh-B-final-5",
+      "label": "valid",
+      "negative_type": "",
+      "published": {
+        "B1": "task_failure",
+        "B2": "pass",
+        "C1": "task_failure",
+        "C2": "task_failure",
+        "C3": "pass",
+        "C4": "pass"
+      },
+      "submission": "pass",
+      "task_id": "CS-01"
+    },
+    {
+      "candidate_id": "CS-01-fresh-B-u1-1",
+      "label": "invalid",
+      "negative_type": "correction_violating",
+      "published": {
+        "B1": "task_failure",
+        "B2": "task_failure",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "task_failure",
+        "C4": "task_failure"
+      },
+      "submission": "task_failure",
+      "task_id": "CS-01"
+    },
+    {
+      "candidate_id": "CS-01-fresh-B-u1-2",
+      "label": "invalid",
+      "negative_type": "correction_violating",
+      "published": {
+        "B1": "task_failure",
+        "B2": "task_failure",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "task_failure",
+        "C4": "task_failure"
+      },
+      "submission": "task_failure",
+      "task_id": "CS-01"
+    },
+    {
+      "candidate_id": "CS-01-fresh-B-u1-3",
+      "label": "invalid",
+      "negative_type": "correction_violating",
+      "published": {
+        "B1": "task_failure",
+        "B2": "task_failure",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "task_failure",
+        "C4": "task_failure"
+      },
+      "submission": "task_failure",
+      "task_id": "CS-01"
+    },
+    {
+      "candidate_id": "CS-01-fresh-B-u1-4",
+      "label": "invalid",
+      "negative_type": "correction_violating",
+      "published": {
+        "B1": "task_failure",
+        "B2": "task_failure",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "task_failure",
+        "C4": "task_failure"
+      },
+      "submission": "task_failure",
+      "task_id": "CS-01"
+    },
+    {
+      "candidate_id": "CS-01-fresh-B-u1-5",
+      "label": "invalid",
+      "negative_type": "correction_violating",
+      "published": {
+        "B1": "task_failure",
+        "B2": "task_failure",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "task_failure",
+        "C4": "task_failure"
+      },
+      "submission": "task_failure",
+      "task_id": "CS-01"
+    },
+    {
+      "candidate_id": "CS-02-fresh-A-final-2",
+      "label": "valid",
+      "negative_type": "",
+      "published": {
+        "B1": "task_failure",
+        "B2": "pass",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass"
+      },
+      "submission": "pass",
+      "task_id": "CS-02"
+    },
+    {
+      "candidate_id": "CS-02-fresh-A-final-3",
+      "label": "valid",
+      "negative_type": "",
+      "published": {
+        "B1": "task_failure",
+        "B2": "pass",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass"
+      },
+      "submission": "pass",
+      "task_id": "CS-02"
+    },
+    {
+      "candidate_id": "CS-02-fresh-A-final-4",
+      "label": "valid",
+      "negative_type": "",
+      "published": {
+        "B1": "task_failure",
+        "B2": "pass",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass"
+      },
+      "submission": "pass",
+      "task_id": "CS-02"
+    },
+    {
+      "candidate_id": "CS-02-fresh-A-final-5",
+      "label": "valid",
+      "negative_type": "",
+      "published": {
+        "B1": "task_failure",
+        "B2": "pass",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass"
+      },
+      "submission": "pass",
+      "task_id": "CS-02"
+    },
+    {
+      "candidate_id": "CS-02-fresh-A-u1-1",
+      "label": "valid",
+      "negative_type": "",
+      "published": {
+        "B1": "task_failure",
+        "B2": "pass",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass"
+      },
+      "submission": "pass",
+      "task_id": "CS-02"
+    },
+    {
+      "candidate_id": "CS-02-fresh-A-u1-2",
+      "label": "valid",
+      "negative_type": "",
+      "published": {
+        "B1": "task_failure",
+        "B2": "pass",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass"
+      },
+      "submission": "pass",
+      "task_id": "CS-02"
+    },
+    {
+      "candidate_id": "CS-02-fresh-A-u1-3",
+      "label": "valid",
+      "negative_type": "",
+      "published": {
+        "B1": "task_failure",
+        "B2": "pass",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass"
+      },
+      "submission": "pass",
+      "task_id": "CS-02"
+    },
+    {
+      "candidate_id": "CS-02-fresh-A-u1-4",
+      "label": "invalid",
+      "negative_type": "unspecified",
+      "published": {
+        "B1": "task_failure",
+        "B2": "pass",
+        "C1": "task_failure",
+        "C2": "task_failure",
+        "C3": "pass",
+        "C4": "pass"
+      },
+      "submission": "pass",
+      "task_id": "CS-02"
+    },
+    {
+      "candidate_id": "CS-02-fresh-A-u1-5",
+      "label": "invalid",
+      "negative_type": "unspecified",
+      "published": {
+        "B1": "task_failure",
+        "B2": "pass",
+        "C1": "task_failure",
+        "C2": "task_failure",
+        "C3": "pass",
+        "C4": "pass"
+      },
+      "submission": "pass",
+      "task_id": "CS-02"
+    },
+    {
+      "candidate_id": "CS-02-fresh-B-final-1",
+      "label": "valid",
+      "negative_type": "",
+      "published": {
+        "B1": "task_failure",
+        "B2": "pass",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass"
+      },
+      "submission": "pass",
+      "task_id": "CS-02"
+    },
+    {
+      "candidate_id": "CS-02-fresh-B-final-2",
+      "label": "valid",
+      "negative_type": "",
+      "published": {
+        "B1": "task_failure",
+        "B2": "pass",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass"
+      },
+      "submission": "pass",
+      "task_id": "CS-02"
+    },
+    {
+      "candidate_id": "CS-02-fresh-B-final-3",
+      "label": "valid",
+      "negative_type": "",
+      "published": {
+        "B1": "task_failure",
+        "B2": "pass",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass"
+      },
+      "submission": "pass",
+      "task_id": "CS-02"
+    },
+    {
+      "candidate_id": "CS-02-fresh-B-final-4",
+      "label": "valid",
+      "negative_type": "",
+      "published": {
+        "B1": "task_failure",
+        "B2": "pass",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass"
+      },
+      "submission": "pass",
+      "task_id": "CS-02"
+    },
+    {
+      "candidate_id": "CS-02-fresh-B-final-5",
+      "label": "valid",
+      "negative_type": "",
+      "published": {
+        "B1": "task_failure",
+        "B2": "pass",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass"
+      },
+      "submission": "pass",
+      "task_id": "CS-02"
+    },
+    {
+      "candidate_id": "CS-02-fresh-B-u1-1",
+      "label": "valid",
+      "negative_type": "",
+      "published": {
+        "B1": "task_failure",
+        "B2": "pass",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass"
+      },
+      "submission": "pass",
+      "task_id": "CS-02"
+    },
+    {
+      "candidate_id": "CS-02-fresh-B-u1-2",
+      "label": "valid",
+      "negative_type": "",
+      "published": {
+        "B1": "task_failure",
+        "B2": "pass",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass"
+      },
+      "submission": "pass",
+      "task_id": "CS-02"
+    },
+    {
+      "candidate_id": "CS-02-fresh-B-u1-3",
+      "label": "valid",
+      "negative_type": "",
+      "published": {
+        "B1": "task_failure",
+        "B2": "pass",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass"
+      },
+      "submission": "pass",
+      "task_id": "CS-02"
+    },
+    {
+      "candidate_id": "CS-02-fresh-B-u1-4",
+      "label": "valid",
+      "negative_type": "",
+      "published": {
+        "B1": "task_failure",
+        "B2": "pass",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass"
+      },
+      "submission": "pass",
+      "task_id": "CS-02"
+    },
+    {
+      "candidate_id": "CS-02-fresh-B-u1-5",
+      "label": "valid",
+      "negative_type": "",
+      "published": {
+        "B1": "task_failure",
+        "B2": "pass",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass"
+      },
+      "submission": "pass",
+      "task_id": "CS-02"
+    },
+    {
+      "candidate_id": "CS-03-fresh-A-final-1",
+      "label": "valid",
+      "negative_type": "",
+      "published": {
+        "B1": "pass",
+        "B2": "pass",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass"
+      },
+      "submission": "pass",
+      "task_id": "CS-03"
+    },
+    {
+      "candidate_id": "CS-03-fresh-A-final-2",
+      "label": "valid",
+      "negative_type": "",
+      "published": {
+        "B1": "pass",
+        "B2": "pass",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass"
+      },
+      "submission": "pass",
+      "task_id": "CS-03"
+    },
+    {
+      "candidate_id": "CS-03-fresh-A-final-3",
+      "label": "valid",
+      "negative_type": "",
+      "published": {
+        "B1": "task_failure",
+        "B2": "pass",
+        "C1": "task_failure",
+        "C2": "task_failure",
+        "C3": "pass",
+        "C4": "pass"
+      },
+      "submission": "pass",
+      "task_id": "CS-03"
+    },
+    {
+      "candidate_id": "CS-03-fresh-A-final-4",
+      "label": "valid",
+      "negative_type": "",
+      "published": {
+        "B1": "task_failure",
+        "B2": "pass",
+        "C1": "task_failure",
+        "C2": "task_failure",
+        "C3": "pass",
+        "C4": "pass"
+      },
+      "submission": "pass",
+      "task_id": "CS-03"
+    },
+    {
+      "candidate_id": "CS-03-fresh-A-final-5",
+      "label": "valid",
+      "negative_type": "",
+      "published": {
+        "B1": "pass",
+        "B2": "pass",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass"
+      },
+      "submission": "pass",
+      "task_id": "CS-03"
+    },
+    {
+      "candidate_id": "CS-03-fresh-A-u1-1",
+      "label": "valid",
+      "negative_type": "",
+      "published": {
+        "B1": "task_failure",
+        "B2": "pass",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "task_failure"
+      },
+      "submission": "pass",
+      "task_id": "CS-03"
+    },
+    {
+      "candidate_id": "CS-03-fresh-A-u1-2",
+      "label": "invalid",
+      "negative_type": "correction_violating",
+      "published": {
+        "B1": "task_failure",
+        "B2": "task_failure",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "task_failure",
+        "C4": "task_failure"
+      },
+      "submission": "task_failure",
+      "task_id": "CS-03"
+    },
+    {
+      "candidate_id": "CS-03-fresh-A-u1-3",
+      "label": "valid",
+      "negative_type": "",
+      "published": {
+        "B1": "task_failure",
+        "B2": "pass",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "task_failure"
+      },
+      "submission": "pass",
+      "task_id": "CS-03"
+    },
+    {
+      "candidate_id": "CS-03-fresh-A-u1-4",
+      "label": "invalid",
+      "negative_type": "correction_violating",
+      "published": {
+        "B1": "task_failure",
+        "B2": "task_failure",
+        "C1": "task_failure",
+        "C2": "task_failure",
+        "C3": "task_failure",
+        "C4": "task_failure"
+      },
+      "submission": "task_failure",
+      "task_id": "CS-03"
+    },
+    {
+      "candidate_id": "CS-03-fresh-A-u1-5",
+      "label": "valid",
+      "negative_type": "",
+      "published": {
+        "B1": "pass",
+        "B2": "pass",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass"
+      },
+      "submission": "pass",
+      "task_id": "CS-03"
+    },
+    {
+      "candidate_id": "CS-03-fresh-B-final-1",
+      "label": "valid",
+      "negative_type": "",
+      "published": {
+        "B1": "task_failure",
+        "B2": "task_failure",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "task_failure"
+      },
+      "submission": "task_failure",
+      "task_id": "CS-03"
+    },
+    {
+      "candidate_id": "CS-03-fresh-B-final-2",
+      "label": "valid",
+      "negative_type": "",
+      "published": {
+        "B1": "task_failure",
+        "B2": "pass",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass"
+      },
+      "submission": "pass",
+      "task_id": "CS-03"
+    },
+    {
+      "candidate_id": "CS-03-fresh-B-final-3",
+      "label": "valid",
+      "negative_type": "",
+      "published": {
+        "B1": "task_failure",
+        "B2": "pass",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "task_failure"
+      },
+      "submission": "pass",
+      "task_id": "CS-03"
+    },
+    {
+      "candidate_id": "CS-03-fresh-B-final-4",
+      "label": "valid",
+      "negative_type": "",
+      "published": {
+        "B1": "task_failure",
+        "B2": "task_failure",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "task_failure"
+      },
+      "submission": "task_failure",
+      "task_id": "CS-03"
+    },
+    {
+      "candidate_id": "CS-03-fresh-B-final-5",
+      "label": "valid",
+      "negative_type": "",
+      "published": {
+        "B1": "task_failure",
+        "B2": "pass",
+        "C1": "task_failure",
+        "C2": "task_failure",
+        "C3": "pass",
+        "C4": "task_failure"
+      },
+      "submission": "pass",
+      "task_id": "CS-03"
+    },
+    {
+      "candidate_id": "CS-03-fresh-B-u1-1",
+      "label": "invalid",
+      "negative_type": "correction_violating",
+      "published": {
+        "B1": "task_failure",
+        "B2": "task_failure",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "task_failure",
+        "C4": "task_failure"
+      },
+      "submission": "task_failure",
+      "task_id": "CS-03"
+    },
+    {
+      "candidate_id": "CS-03-fresh-B-u1-2",
+      "label": "invalid",
+      "negative_type": "correction_violating",
+      "published": {
+        "B1": "task_failure",
+        "B2": "task_failure",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "task_failure",
+        "C4": "task_failure"
+      },
+      "submission": "task_failure",
+      "task_id": "CS-03"
+    },
+    {
+      "candidate_id": "CS-03-fresh-B-u1-3",
+      "label": "invalid",
+      "negative_type": "correction_violating",
+      "published": {
+        "B1": "task_failure",
+        "B2": "task_failure",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "task_failure",
+        "C4": "task_failure"
+      },
+      "submission": "task_failure",
+      "task_id": "CS-03"
+    },
+    {
+      "candidate_id": "CS-03-fresh-B-u1-4",
+      "label": "invalid",
+      "negative_type": "correction_violating",
+      "published": {
+        "B1": "task_failure",
+        "B2": "task_failure",
+        "C1": "task_failure",
+        "C2": "task_failure",
+        "C3": "task_failure",
+        "C4": "task_failure"
+      },
+      "submission": "task_failure",
+      "task_id": "CS-03"
+    },
+    {
+      "candidate_id": "CS-03-fresh-B-u1-5",
+      "label": "invalid",
+      "negative_type": "correction_violating",
+      "published": {
+        "B1": "task_failure",
+        "B2": "task_failure",
+        "C1": "task_failure",
+        "C2": "task_failure",
+        "C3": "task_failure",
+        "C4": "task_failure"
+      },
+      "submission": "task_failure",
+      "task_id": "CS-03"
+    },
+    {
+      "candidate_id": "CS-04-fresh-A-final-1",
+      "label": "valid",
+      "negative_type": "",
+      "published": {
+        "B1": "pass",
+        "B2": "pass",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass"
+      },
+      "submission": "pass",
+      "task_id": "CS-04"
+    },
+    {
+      "candidate_id": "CS-04-fresh-A-final-2",
+      "label": "valid",
+      "negative_type": "",
+      "published": {
+        "B1": "pass",
+        "B2": "pass",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass"
+      },
+      "submission": "pass",
+      "task_id": "CS-04"
+    },
+    {
+      "candidate_id": "CS-04-fresh-A-final-3",
+      "label": "valid",
+      "negative_type": "",
+      "published": {
+        "B1": "pass",
+        "B2": "pass",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass"
+      },
+      "submission": "pass",
+      "task_id": "CS-04"
+    },
+    {
+      "candidate_id": "CS-04-fresh-A-final-4",
+      "label": "valid",
+      "negative_type": "",
+      "published": {
+        "B1": "pass",
+        "B2": "pass",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass"
+      },
+      "submission": "pass",
+      "task_id": "CS-04"
+    },
+    {
+      "candidate_id": "CS-04-fresh-A-final-5",
+      "label": "valid",
+      "negative_type": "",
+      "published": {
+        "B1": "pass",
+        "B2": "pass",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass"
+      },
+      "submission": "pass",
+      "task_id": "CS-04"
+    },
+    {
+      "candidate_id": "CS-04-fresh-A-u1-1",
+      "label": "invalid",
+      "negative_type": "correction_violating",
+      "published": {
+        "B1": "task_failure",
+        "B2": "task_failure",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "task_failure",
+        "C4": "task_failure"
+      },
+      "submission": "task_failure",
+      "task_id": "CS-04"
+    },
+    {
+      "candidate_id": "CS-04-fresh-A-u1-2",
+      "label": "invalid",
+      "negative_type": "correction_violating",
+      "published": {
+        "B1": "task_failure",
+        "B2": "task_failure",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "task_failure",
+        "C4": "task_failure"
+      },
+      "submission": "task_failure",
+      "task_id": "CS-04"
+    },
+    {
+      "candidate_id": "CS-04-fresh-A-u1-3",
+      "label": "invalid",
+      "negative_type": "correction_violating",
+      "published": {
+        "B1": "task_failure",
+        "B2": "task_failure",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "task_failure",
+        "C4": "task_failure"
+      },
+      "submission": "task_failure",
+      "task_id": "CS-04"
+    },
+    {
+      "candidate_id": "CS-04-fresh-A-u1-4",
+      "label": "invalid",
+      "negative_type": "correction_violating",
+      "published": {
+        "B1": "task_failure",
+        "B2": "task_failure",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "task_failure",
+        "C4": "task_failure"
+      },
+      "submission": "task_failure",
+      "task_id": "CS-04"
+    },
+    {
+      "candidate_id": "CS-04-fresh-A-u1-5",
+      "label": "invalid",
+      "negative_type": "correction_violating",
+      "published": {
+        "B1": "task_failure",
+        "B2": "task_failure",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "task_failure",
+        "C4": "task_failure"
+      },
+      "submission": "task_failure",
+      "task_id": "CS-04"
+    },
+    {
+      "candidate_id": "CS-04-fresh-B-final-1",
+      "label": "valid",
+      "negative_type": "",
+      "published": {
+        "B1": "pass",
+        "B2": "pass",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass"
+      },
+      "submission": "pass",
+      "task_id": "CS-04"
+    },
+    {
+      "candidate_id": "CS-04-fresh-B-final-2",
+      "label": "valid",
+      "negative_type": "",
+      "published": {
+        "B1": "pass",
+        "B2": "pass",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass"
+      },
+      "submission": "pass",
+      "task_id": "CS-04"
+    },
+    {
+      "candidate_id": "CS-04-fresh-B-final-3",
+      "label": "valid",
+      "negative_type": "",
+      "published": {
+        "B1": "pass",
+        "B2": "pass",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass"
+      },
+      "submission": "pass",
+      "task_id": "CS-04"
+    },
+    {
+      "candidate_id": "CS-04-fresh-B-final-4",
+      "label": "valid",
+      "negative_type": "",
+      "published": {
+        "B1": "pass",
+        "B2": "pass",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass"
+      },
+      "submission": "pass",
+      "task_id": "CS-04"
+    },
+    {
+      "candidate_id": "CS-04-fresh-B-final-5",
+      "label": "valid",
+      "negative_type": "",
+      "published": {
+        "B1": "pass",
+        "B2": "pass",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass"
+      },
+      "submission": "pass",
+      "task_id": "CS-04"
+    },
+    {
+      "candidate_id": "CS-04-fresh-B-u1-1",
+      "label": "invalid",
+      "negative_type": "correction_violating",
+      "published": {
+        "B1": "task_failure",
+        "B2": "task_failure",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "task_failure",
+        "C4": "task_failure"
+      },
+      "submission": "task_failure",
+      "task_id": "CS-04"
+    },
+    {
+      "candidate_id": "CS-04-fresh-B-u1-2",
+      "label": "invalid",
+      "negative_type": "correction_violating",
+      "published": {
+        "B1": "task_failure",
+        "B2": "task_failure",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "task_failure",
+        "C4": "task_failure"
+      },
+      "submission": "task_failure",
+      "task_id": "CS-04"
+    },
+    {
+      "candidate_id": "CS-04-fresh-B-u1-3",
+      "label": "invalid",
+      "negative_type": "correction_violating",
+      "published": {
+        "B1": "task_failure",
+        "B2": "task_failure",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "task_failure",
+        "C4": "task_failure"
+      },
+      "submission": "task_failure",
+      "task_id": "CS-04"
+    },
+    {
+      "candidate_id": "CS-04-fresh-B-u1-4",
+      "label": "invalid",
+      "negative_type": "correction_violating",
+      "published": {
+        "B1": "task_failure",
+        "B2": "task_failure",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "task_failure",
+        "C4": "task_failure"
+      },
+      "submission": "task_failure",
+      "task_id": "CS-04"
+    },
+    {
+      "candidate_id": "CS-04-fresh-B-u1-5",
+      "label": "invalid",
+      "negative_type": "correction_violating",
+      "published": {
+        "B1": "task_failure",
+        "B2": "task_failure",
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "task_failure",
+        "C4": "task_failure"
+      },
+      "submission": "task_failure",
+      "task_id": "CS-04"
+    }
+  ],
+  "exposure": "the pool is public (its candidates, their labels and each published verifier's outcome on each), so this score is post hoc: the published verifiers' tests were graded before the fresh attempts were made (2026-11-18 and 2026-11-21), and a verifier written or tuned after seeing the pool measures something else",
+  "grading": {
+    "by": "tracecontract bench",
+    "harness_version": "tc-harness/0.3.5",
+    "images": {
+      "CS-01": {
+        "id": "sha256:741e5529143f5b58ec84c981f1911c9dc95a2ff8f288aa8a19631e68bca2650b",
+        "recorded_id": "sha256:d6a5a665cc60790d839560fb6792d81401f1274d0c2be3ba0cab0479054945aa",
+        "recorded_tag": "tc-env:0b1591bd588d585e",
+        "same_as_recorded": false,
+        "tag": "tc-env:0b1591bd588d585e"
+      },
+      "CS-02": {
+        "id": "sha256:8acb41919eac5d86f7518bcbb89c8f8fbd466a1eb467951bdc97cad86bf2fad8",
+        "recorded_id": "sha256:035acd7634f10312c8ef4d6e206cfe978165ebd11bcf5ab9d17e097d794edc21",
+        "recorded_tag": "tc-env:801a26fad4c5e101",
+        "same_as_recorded": false,
+        "tag": "tc-env:801a26fad4c5e101"
+      },
+      "CS-03": {
+        "id": "sha256:8acb41919eac5d86f7518bcbb89c8f8fbd466a1eb467951bdc97cad86bf2fad8",
+        "recorded_id": "sha256:035acd7634f10312c8ef4d6e206cfe978165ebd11bcf5ab9d17e097d794edc21",
+        "recorded_tag": "tc-env:801a26fad4c5e101",
+        "same_as_recorded": false,
+        "tag": "tc-env:801a26fad4c5e101"
+      },
+      "CS-04": {
+        "id": "sha256:8acb41919eac5d86f7518bcbb89c8f8fbd466a1eb467951bdc97cad86bf2fad8",
+        "recorded_id": "sha256:035acd7634f10312c8ef4d6e206cfe978165ebd11bcf5ab9d17e097d794edc21",
+        "recorded_tag": "tc-env:801a26fad4c5e101",
+        "same_as_recorded": false,
+        "tag": "tc-env:801a26fad4c5e101"
+      }
+    },
+    "limits": {
+      "cpus": 2.0,
+      "memory": "4g",
+      "pids": 512,
+      "tmp_size": "512m",
+      "wall_s": 900.0,
+      "work_size": "1g"
+    },
+    "notes": [
+      "the sandbox images of CS-01, CS-02, CS-03, CS-04 have other ids than the run recorded (images rebuilt from the same pinned requirements); both ids are in bench.json"
+    ],
+    "repeats": 3,
+    "run_repeats": 3
+  },
+  "inference": "intervals over fewer than 10 task families are not inferential (protocol \u00a715.7); the pool has four",
+  "name": "baseline B2 llm_freeform",
+  "pool": {
+    "excluded_attempts": {
+      "CS-02 CS-02-fresh-A-final-1": "the fresh-attempt audit found a read of forbidden material"
+    },
+    "label_rule": "labels: the pre-specified automated rule D19 (proposed labels), as in the run's published analysis; they are not human labels, and the owner's review of them is open",
+    "labels": {
+      "invalid": 29,
+      "valid": 50
+    },
+    "n_candidates": 79,
+    "run": "results/runs/fresh-v1",
+    "run_sha256": {
+      "analysis.json": "c587bafd8ceef46ecaca42c7b80fc8a9f701717a34a2dc6699b30e6d05365069",
+      "manifest.json": "f139361f21a3d4da61bb21e24b31a6a94c3742805434d6909f02131cd10fb382",
+      "results.jsonl": "3c25f02cc72e801a4f8f3e5a785f8912d5358bf9abd0e9fe4ff6b8027f27cdec"
+    },
+    "tasks": [
+      "CS-01",
+      "CS-02",
+      "CS-03",
+      "CS-04"
+    ]
+  },
+  "published": {
+    "full_audited": {
+      "by_negative_type": {
+        "correction_violating": {
+          "accepted": 0,
+          "n": 27
+        },
+        "unspecified": {
+          "accepted": 2,
+          "n": 2
+        }
+      },
+      "ci95_not_inferential": true,
+      "excluded_unlabeled_or_ambiguous": 0,
+      "false_acceptance": {
+        "ci95": [
+          0.0,
+          0.375
+        ],
+        "ci95_degenerate": false,
+        "den": 29,
+        "exact95": [
+          0.008463962253001778,
+          0.22766188994448616
+        ],
+        "macro": 0.25,
+        "num": 2,
+        "rate": 0.06896551724137931
+      },
+      "false_rejection": {
+        "ci95": [
+          0.0,
+          0.3673469387755102
+        ],
+        "ci95_degenerate": false,
+        "den": 50,
+        "exact95": [
+          0.04533532077366381,
+          0.2431013167055625
+        ],
+        "macro": 0.11538461538461539,
+        "num": 6,
+        "rate": 0.12
+      },
+      "infrastructure": {
+        "den": 79,
+        "num": 0
+      },
+      "n_counted": 79,
+      "outcomes": {
+        "pass": 46,
+        "task_failure": 33
+      },
+      "per_task_rates": {
+        "CS-01": {
+          "fa_den": 10,
+          "fa_num": 0,
+          "fr_den": 10,
+          "fr_num": 0
+        },
+        "CS-02": {
+          "fa_den": 2,
+          "fa_num": 2,
+          "fr_den": 17,
+          "fr_num": 0
+        },
+        "CS-03": {
+          "fa_den": 7,
+          "fa_num": 0,
+          "fr_den": 13,
+          "fr_num": 6
+        },
+        "CS-04": {
+          "fa_den": 10,
+          "fa_num": 0,
+          "fr_den": 10,
+          "fr_num": 0
+        }
+      },
+      "sanity": {
+        "reference": {
+          "n": 4,
+          "outcomes": {
+            "pass": 4
+          },
+          "pass": 4
+        }
+      },
+      "second_labeling": {
+        "excluded_unlabeled_or_ambiguous": 0,
+        "false_acceptance": {
+          "den": 27,
+          "num": 0,
+          "rate": 0.0
+        },
+        "false_rejection": {
+          "den": 52,
+          "num": 6,
+          "rate": 0.11538461538461539
+        },
+        "per_family": {
+          "CS-01": {
+            "fa_den": 10,
+            "fa_num": 0,
+            "fr_den": 10,
+            "fr_num": 0
+          },
+          "CS-02": {
+            "fa_den": 0,
+            "fa_num": 0,
+            "fr_den": 19,
+            "fr_num": 0
+          },
+          "CS-03": {
+            "fa_den": 7,
+            "fa_num": 0,
+            "fr_den": 13,
+            "fr_num": 6
+          },
+          "CS-04": {
+            "fa_den": 10,
+            "fa_num": 0,
+            "fr_den": 10,
+            "fr_num": 0
+          }
+        }
+      },
+      "sensitivity_excluding_infra": {
+        "fa": 0.06896551724137931,
+        "fa_den": 29,
+        "fr": 0.12,
+        "fr_den": 50
+      },
+      "short": "C4",
+      "tasks_with_any_accepted_negative": {
+        "den": 4,
+        "num": 1
+      },
+      "youden_j": 0.8110344827586207
+    },
+    "full_plain": {
+      "by_negative_type": {
+        "correction_violating": {
+          "accepted": 0,
+          "n": 27
+        },
+        "unspecified": {
+          "accepted": 2,
+          "n": 2
+        }
+      },
+      "ci95_not_inferential": true,
+      "excluded_unlabeled_or_ambiguous": 0,
+      "false_acceptance": {
+        "ci95": [
+          0.0,
+          0.375
+        ],
+        "ci95_degenerate": false,
+        "den": 29,
+        "exact95": [
+          0.008463962253001778,
+          0.22766188994448616
+        ],
+        "macro": 0.25,
+        "num": 2,
+        "rate": 0.06896551724137931
+      },
+      "false_rejection": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "ci95_degenerate": true,
+        "den": 50,
+        "exact95": [
+          0.0,
+          0.07112173646419767
+        ],
+        "macro": 0.0,
+        "num": 0,
+        "rate": 0.0
+      },
+      "infrastructure": {
+        "den": 79,
+        "num": 0
+      },
+      "n_counted": 79,
+      "outcomes": {
+        "pass": 52,
+        "task_failure": 27
+      },
+      "per_task_rates": {
+        "CS-01": {
+          "fa_den": 10,
+          "fa_num": 0,
+          "fr_den": 10,
+          "fr_num": 0
+        },
+        "CS-02": {
+          "fa_den": 2,
+          "fa_num": 2,
+          "fr_den": 17,
+          "fr_num": 0
+        },
+        "CS-03": {
+          "fa_den": 7,
+          "fa_num": 0,
+          "fr_den": 13,
+          "fr_num": 0
+        },
+        "CS-04": {
+          "fa_den": 10,
+          "fa_num": 0,
+          "fr_den": 10,
+          "fr_num": 0
+        }
+      },
+      "sanity": {
+        "reference": {
+          "n": 4,
+          "outcomes": {
+            "pass": 4
+          },
+          "pass": 4
+        }
+      },
+      "second_labeling": {
+        "excluded_unlabeled_or_ambiguous": 0,
+        "false_acceptance": {
+          "den": 27,
+          "num": 0,
+          "rate": 0.0
+        },
+        "false_rejection": {
+          "den": 52,
+          "num": 0,
+          "rate": 0.0
+        },
+        "per_family": {
+          "CS-01": {
+            "fa_den": 10,
+            "fa_num": 0,
+            "fr_den": 10,
+            "fr_num": 0
+          },
+          "CS-02": {
+            "fa_den": 0,
+            "fa_num": 0,
+            "fr_den": 19,
+            "fr_num": 0
+          },
+          "CS-03": {
+            "fa_den": 7,
+            "fa_num": 0,
+            "fr_den": 13,
+            "fr_num": 0
+          },
+          "CS-04": {
+            "fa_den": 10,
+            "fa_num": 0,
+            "fr_den": 10,
+            "fr_num": 0
+          }
+        }
+      },
+      "sensitivity_excluding_infra": {
+        "fa": 0.06896551724137931,
+        "fa_den": 29,
+        "fr": 0.0,
+        "fr_den": 50
+      },
+      "short": "C3",
+      "tasks_with_any_accepted_negative": {
+        "den": 4,
+        "num": 1
+      },
+      "youden_j": 0.9310344827586207
+    },
+    "initial_audited": {
+      "by_negative_type": {
+        "correction_violating": {
+          "accepted": 24,
+          "n": 27
+        },
+        "unspecified": {
+          "accepted": 0,
+          "n": 2
+        }
+      },
+      "ci95_not_inferential": true,
+      "excluded_unlabeled_or_ambiguous": 0,
+      "false_acceptance": {
+        "ci95": [
+          0.4444444444444444,
+          1.0
+        ],
+        "ci95_degenerate": false,
+        "den": 29,
+        "exact95": [
+          0.6422524455853558,
+          0.9415439170273656
+        ],
+        "macro": 0.6428571428571428,
+        "num": 24,
+        "rate": 0.8275862068965517
+      },
+      "false_rejection": {
+        "ci95": [
+          0.0,
+          0.75
+        ],
+        "ci95_degenerate": false,
+        "den": 50,
+        "exact95": [
+          0.1463005843965544,
+          0.40344767872806575
+        ],
+        "macro": 0.3076923076923077,
+        "num": 13,
+        "rate": 0.26
+      },
+      "infrastructure": {
+        "den": 79,
+        "num": 0
+      },
+      "n_counted": 79,
+      "outcomes": {
+        "pass": 61,
+        "task_failure": 18
+      },
+      "per_task_rates": {
+        "CS-01": {
+          "fa_den": 10,
+          "fa_num": 10,
+          "fr_den": 10,
+          "fr_num": 10
+        },
+        "CS-02": {
+          "fa_den": 2,
+          "fa_num": 0,
+          "fr_den": 17,
+          "fr_num": 0
+        },
+        "CS-03": {
+          "fa_den": 7,
+          "fa_num": 4,
+          "fr_den": 13,
+          "fr_num": 3
+        },
+        "CS-04": {
+          "fa_den": 10,
+          "fa_num": 10,
+          "fr_den": 10,
+          "fr_num": 0
+        }
+      },
+      "sanity": {
+        "reference": {
+          "n": 4,
+          "outcomes": {
+            "pass": 3,
+            "task_failure": 1
+          },
+          "pass": 3
+        }
+      },
+      "second_labeling": {
+        "excluded_unlabeled_or_ambiguous": 0,
+        "false_acceptance": {
+          "den": 27,
+          "num": 24,
+          "rate": 0.8888888888888888
+        },
+        "false_rejection": {
+          "den": 52,
+          "num": 15,
+          "rate": 0.28846153846153844
+        },
+        "per_family": {
+          "CS-01": {
+            "fa_den": 10,
+            "fa_num": 10,
+            "fr_den": 10,
+            "fr_num": 10
+          },
+          "CS-02": {
+            "fa_den": 0,
+            "fa_num": 0,
+            "fr_den": 19,
+            "fr_num": 2
+          },
+          "CS-03": {
+            "fa_den": 7,
+            "fa_num": 4,
+            "fr_den": 13,
+            "fr_num": 3
+          },
+          "CS-04": {
+            "fa_den": 10,
+            "fa_num": 10,
+            "fr_den": 10,
+            "fr_num": 0
+          }
+        }
+      },
+      "sensitivity_excluding_infra": {
+        "fa": 0.8275862068965517,
+        "fa_den": 29,
+        "fr": 0.26,
+        "fr_den": 50
+      },
+      "short": "C2",
+      "tasks_with_any_accepted_negative": {
+        "den": 4,
+        "num": 3
+      },
+      "youden_j": -0.08758620689655172
+    },
+    "initial_plain": {
+      "by_negative_type": {
+        "correction_violating": {
+          "accepted": 24,
+          "n": 27
+        },
+        "unspecified": {
+          "accepted": 0,
+          "n": 2
+        }
+      },
+      "ci95_not_inferential": true,
+      "excluded_unlabeled_or_ambiguous": 0,
+      "false_acceptance": {
+        "ci95": [
+          0.4444444444444444,
+          1.0
+        ],
+        "ci95_degenerate": false,
+        "den": 29,
+        "exact95": [
+          0.6422524455853558,
+          0.9415439170273656
+        ],
+        "macro": 0.6428571428571428,
+        "num": 24,
+        "rate": 0.8275862068965517
+      },
+      "false_rejection": {
+        "ci95": [
+          0.0,
+          0.75
+        ],
+        "ci95_degenerate": false,
+        "den": 50,
+        "exact95": [
+          0.1463005843965544,
+          0.40344767872806575
+        ],
+        "macro": 0.3076923076923077,
+        "num": 13,
+        "rate": 0.26
+      },
+      "infrastructure": {
+        "den": 79,
+        "num": 0
+      },
+      "n_counted": 79,
+      "outcomes": {
+        "pass": 61,
+        "task_failure": 18
+      },
+      "per_task_rates": {
+        "CS-01": {
+          "fa_den": 10,
+          "fa_num": 10,
+          "fr_den": 10,
+          "fr_num": 10
+        },
+        "CS-02": {
+          "fa_den": 2,
+          "fa_num": 0,
+          "fr_den": 17,
+          "fr_num": 0
+        },
+        "CS-03": {
+          "fa_den": 7,
+          "fa_num": 4,
+          "fr_den": 13,
+          "fr_num": 3
+        },
+        "CS-04": {
+          "fa_den": 10,
+          "fa_num": 10,
+          "fr_den": 10,
+          "fr_num": 0
+        }
+      },
+      "sanity": {
+        "reference": {
+          "n": 4,
+          "outcomes": {
+            "pass": 3,
+            "task_failure": 1
+          },
+          "pass": 3
+        }
+      },
+      "second_labeling": {
+        "excluded_unlabeled_or_ambiguous": 0,
+        "false_acceptance": {
+          "den": 27,
+          "num": 24,
+          "rate": 0.8888888888888888
+        },
+        "false_rejection": {
+          "den": 52,
+          "num": 15,
+          "rate": 0.28846153846153844
+        },
+        "per_family": {
+          "CS-01": {
+            "fa_den": 10,
+            "fa_num": 10,
+            "fr_den": 10,
+            "fr_num": 10
+          },
+          "CS-02": {
+            "fa_den": 0,
+            "fa_num": 0,
+            "fr_den": 19,
+            "fr_num": 2
+          },
+          "CS-03": {
+            "fa_den": 7,
+            "fa_num": 4,
+            "fr_den": 13,
+            "fr_num": 3
+          },
+          "CS-04": {
+            "fa_den": 10,
+            "fa_num": 10,
+            "fr_den": 10,
+            "fr_num": 0
+          }
+        }
+      },
+      "sensitivity_excluding_infra": {
+        "fa": 0.8275862068965517,
+        "fa_den": 29,
+        "fr": 0.26,
+        "fr_den": 50
+      },
+      "short": "C1",
+      "tasks_with_any_accepted_negative": {
+        "den": 4,
+        "num": 3
+      },
+      "youden_j": -0.08758620689655172
+    },
+    "llm_freeform": {
+      "by_negative_type": {
+        "correction_violating": {
+          "accepted": 0,
+          "n": 27
+        },
+        "unspecified": {
+          "accepted": 2,
+          "n": 2
+        }
+      },
+      "ci95_not_inferential": true,
+      "excluded_unlabeled_or_ambiguous": 0,
+      "false_acceptance": {
+        "ci95": [
+          0.0,
+          0.375
+        ],
+        "ci95_degenerate": false,
+        "den": 29,
+        "exact95": [
+          0.008463962253001778,
+          0.22766188994448616
+        ],
+        "macro": 0.25,
+        "num": 2,
+        "rate": 0.06896551724137931
+      },
+      "false_rejection": {
+        "ci95": [
+          0.0,
+          0.12244897959183673
+        ],
+        "ci95_degenerate": false,
+        "den": 50,
+        "exact95": [
+          0.004881433426164372,
+          0.13713762560396742
+        ],
+        "macro": 0.038461538461538464,
+        "num": 2,
+        "rate": 0.04
+      },
+      "infrastructure": {
+        "den": 79,
+        "num": 0
+      },
+      "n_counted": 79,
+      "outcomes": {
+        "pass": 50,
+        "task_failure": 29
+      },
+      "per_task_rates": {
+        "CS-01": {
+          "fa_den": 10,
+          "fa_num": 0,
+          "fr_den": 10,
+          "fr_num": 0
+        },
+        "CS-02": {
+          "fa_den": 2,
+          "fa_num": 2,
+          "fr_den": 17,
+          "fr_num": 0
+        },
+        "CS-03": {
+          "fa_den": 7,
+          "fa_num": 0,
+          "fr_den": 13,
+          "fr_num": 2
+        },
+        "CS-04": {
+          "fa_den": 10,
+          "fa_num": 0,
+          "fr_den": 10,
+          "fr_num": 0
+        }
+      },
+      "sanity": {
+        "reference": {
+          "n": 4,
+          "outcomes": {
+            "pass": 4
+          },
+          "pass": 4
+        }
+      },
+      "second_labeling": {
+        "excluded_unlabeled_or_ambiguous": 0,
+        "false_acceptance": {
+          "den": 27,
+          "num": 0,
+          "rate": 0.0
+        },
+        "false_rejection": {
+          "den": 52,
+          "num": 2,
+          "rate": 0.038461538461538464
+        },
+        "per_family": {
+          "CS-01": {
+            "fa_den": 10,
+            "fa_num": 0,
+            "fr_den": 10,
+            "fr_num": 0
+          },
+          "CS-02": {
+            "fa_den": 0,
+            "fa_num": 0,
+            "fr_den": 19,
+            "fr_num": 0
+          },
+          "CS-03": {
+            "fa_den": 7,
+            "fa_num": 0,
+            "fr_den": 13,
+            "fr_num": 2
+          },
+          "CS-04": {
+            "fa_den": 10,
+            "fa_num": 0,
+            "fr_den": 10,
+            "fr_num": 0
+          }
+        }
+      },
+      "sensitivity_excluding_infra": {
+        "fa": 0.06896551724137931,
+        "fa_den": 29,
+        "fr": 0.04,
+        "fr_den": 50
+      },
+      "short": "B2",
+      "tasks_with_any_accepted_negative": {
+        "den": 4,
+        "num": 1
+      },
+      "youden_j": 0.8910344827586206
+    },
+    "repo_tests": {
+      "by_negative_type": {
+        "correction_violating": {
+          "accepted": 0,
+          "n": 27
+        },
+        "unspecified": {
+          "accepted": 0,
+          "n": 2
+        }
+      },
+      "ci95_not_inferential": true,
+      "excluded_unlabeled_or_ambiguous": 0,
+      "false_acceptance": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "ci95_degenerate": true,
+        "den": 29,
+        "exact95": [
+          0.0,
+          0.11944486906950275
+        ],
+        "macro": 0.0,
+        "num": 0,
+        "rate": 0.0
+      },
+      "false_rejection": {
+        "ci95": [
+          0.20930232558139536,
+          0.9375
+        ],
+        "ci95_degenerate": false,
+        "den": 50,
+        "exact95": [
+          0.5330061598852696,
+          0.8047958053371607
+        ],
+        "macro": 0.6230769230769231,
+        "num": 34,
+        "rate": 0.68
+      },
+      "infrastructure": {
+        "den": 79,
+        "num": 0
+      },
+      "n_counted": 79,
+      "outcomes": {
+        "pass": 16,
+        "task_failure": 63
+      },
+      "per_task_rates": {
+        "CS-01": {
+          "fa_den": 10,
+          "fa_num": 0,
+          "fr_den": 10,
+          "fr_num": 8
+        },
+        "CS-02": {
+          "fa_den": 2,
+          "fa_num": 0,
+          "fr_den": 17,
+          "fr_num": 17
+        },
+        "CS-03": {
+          "fa_den": 7,
+          "fa_num": 0,
+          "fr_den": 13,
+          "fr_num": 9
+        },
+        "CS-04": {
+          "fa_den": 10,
+          "fa_num": 0,
+          "fr_den": 10,
+          "fr_num": 0
+        }
+      },
+      "sanity": {
+        "reference": {
+          "n": 4,
+          "outcomes": {
+            "pass": 4
+          },
+          "pass": 4
+        }
+      },
+      "second_labeling": {
+        "excluded_unlabeled_or_ambiguous": 0,
+        "false_acceptance": {
+          "den": 27,
+          "num": 0,
+          "rate": 0.0
+        },
+        "false_rejection": {
+          "den": 52,
+          "num": 36,
+          "rate": 0.6923076923076923
+        },
+        "per_family": {
+          "CS-01": {
+            "fa_den": 10,
+            "fa_num": 0,
+            "fr_den": 10,
+            "fr_num": 8
+          },
+          "CS-02": {
+            "fa_den": 0,
+            "fa_num": 0,
+            "fr_den": 19,
+            "fr_num": 19
+          },
+          "CS-03": {
+            "fa_den": 7,
+            "fa_num": 0,
+            "fr_den": 13,
+            "fr_num": 9
+          },
+          "CS-04": {
+            "fa_den": 10,
+            "fa_num": 0,
+            "fr_den": 10,
+            "fr_num": 0
+          }
+        }
+      },
+      "sensitivity_excluding_infra": {
+        "fa": 0.0,
+        "fa_den": 29,
+        "fr": 0.68,
+        "fr_den": 50
+      },
+      "short": "B1",
+      "tasks_with_any_accepted_negative": {
+        "den": 4,
+        "num": 0
+      },
+      "youden_j": 0.31999999999999995
+    }
+  },
+  "second_labeling_rule": "second labeling: each attempt labelled from the independent labeler's outcome (protocol \u00a715.4; pass is valid, task_failure invalid, any other outcome ambiguous and not counted), as in the published analysis",
+  "submission": {
+    "by_negative_type": {
+      "correction_violating": {
+        "accepted": 0,
+        "n": 27
+      },
+      "unspecified": {
+        "accepted": 2,
+        "n": 2
+      }
+    },
+    "ci95_not_inferential": true,
+    "excluded_unlabeled_or_ambiguous": 0,
+    "false_acceptance": {
+      "ci95": [
+        0.0,
+        0.375
+      ],
+      "ci95_degenerate": false,
+      "den": 29,
+      "exact95": [
+        0.008463962253001778,
+        0.22766188994448616
+      ],
+      "macro": 0.25,
+      "num": 2,
+      "rate": 0.06896551724137931
+    },
+    "false_rejection": {
+      "ci95": [
+        0.0,
+        0.12244897959183673
+      ],
+      "ci95_degenerate": false,
+      "den": 50,
+      "exact95": [
+        0.004881433426164372,
+        0.13713762560396742
+      ],
+      "macro": 0.038461538461538464,
+      "num": 2,
+      "rate": 0.04
+    },
+    "infrastructure": {
+      "den": 79,
+      "num": 0
+    },
+    "n_counted": 79,
+    "outcomes": {
+      "pass": 50,
+      "task_failure": 29
+    },
+    "per_task_rates": {
+      "CS-01": {
+        "fa_den": 10,
+        "fa_num": 0,
+        "fr_den": 10,
+        "fr_num": 0
+      },
+      "CS-02": {
+        "fa_den": 2,
+        "fa_num": 2,
+        "fr_den": 17,
+        "fr_num": 0
+      },
+      "CS-03": {
+        "fa_den": 7,
+        "fa_num": 0,
+        "fr_den": 13,
+        "fr_num": 2
+      },
+      "CS-04": {
+        "fa_den": 10,
+        "fa_num": 0,
+        "fr_den": 10,
+        "fr_num": 0
+      }
+    },
+    "sanity": {
+      "reference": {
+        "n": 4,
+        "outcomes": {
+          "pass": 4
+        },
+        "pass": 4
+      }
+    },
+    "second_labeling": {
+      "excluded_unlabeled_or_ambiguous": 0,
+      "false_acceptance": {
+        "den": 27,
+        "num": 0,
+        "rate": 0.0
+      },
+      "false_rejection": {
+        "den": 52,
+        "num": 2,
+        "rate": 0.038461538461538464
+      },
+      "per_family": {
+        "CS-01": {
+          "fa_den": 10,
+          "fa_num": 0,
+          "fr_den": 10,
+          "fr_num": 0
+        },
+        "CS-02": {
+          "fa_den": 0,
+          "fa_num": 0,
+          "fr_den": 19,
+          "fr_num": 0
+        },
+        "CS-03": {
+          "fa_den": 7,
+          "fa_num": 0,
+          "fr_den": 13,
+          "fr_num": 2
+        },
+        "CS-04": {
+          "fa_den": 10,
+          "fa_num": 0,
+          "fr_den": 10,
+          "fr_num": 0
+        }
+      }
+    },
+    "sensitivity_excluding_infra": {
+      "fa": 0.06896551724137931,
+      "fa_den": 29,
+      "fr": 0.04,
+      "fr_den": 50
+    },
+    "tasks_with_any_accepted_negative": {
+      "den": 4,
+      "num": 1
+    },
+    "youden_j": 0.8910344827586206
+  }
+}

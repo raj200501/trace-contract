@@ -153,7 +153,11 @@ tracecontract bench-score results/runs/fresh-v1/results.jsonl --verifier-id init
   in every field: the rates, the counts, the macro averages, the intervals, the per-task table, the
   negative-type breakdown, the reference solutions' outcomes and the second labeling (`tests/test_bench.py`).
 * **Grading.** The five process-separated published verifiers (C1 to C4 and B2) were graded again as submissions over
-  the whole pool, in images rebuilt from the same pins. The outcomes are compared with the run's in decision log D89.
+  the whole pool, the 79 analysed attempts and the 4 reference solutions, with the run's limits, repeats and harness,
+  in images rebuilt from the same pins. Each gave the run's recorded outcome on all 83 candidates, and the same status
+  for every check (decision log D89). The records, without the per-attempt logs, are in
+  [`results/bench_validation/fresh-v1-baselines/`](../results/bench_validation/fresh-v1-baselines/README.md), and
+  `tests/test_bench.py` checks them offline.
 * **Image ids.** An image rebuilt from the same pinned requirements gets a different image id from the one the run
   recorded.
   * `tracecontract evaluate` refuses such an image for a recorded run.

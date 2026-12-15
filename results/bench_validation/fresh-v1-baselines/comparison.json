@@ -1,0 +1,220 @@
+{
+  "comparison": "the bench's re-grading of the published process-separated verifiers of fresh-v1, each graded as a submission over the whole pool (the 79 analysed attempts and the 4 reference solutions), against the run's recorded results.jsonl: the outcome, and the status of every check (decision log D89)",
+  "date": "2026-12-15",
+  "started_at": "2026-12-15T09:27:24+00:00",
+  "finished_at": "2026-12-15T10:30:35+00:00",
+  "run": "results/runs/fresh-v1",
+  "conditions": {
+    "initial_plain": {
+      "short": "C1",
+      "pairs": 83,
+      "references": 4,
+      "pool_attempts": 79,
+      "same_outcome": 83,
+      "same_check_statuses": 83,
+      "per_task": {
+        "CS-01": {
+          "pairs": 21,
+          "same_outcome": 21,
+          "same_check_statuses": 21
+        },
+        "CS-02": {
+          "pairs": 20,
+          "same_outcome": 20,
+          "same_check_statuses": 20
+        },
+        "CS-03": {
+          "pairs": 21,
+          "same_outcome": 21,
+          "same_check_statuses": 21
+        },
+        "CS-04": {
+          "pairs": 21,
+          "same_outcome": 21,
+          "same_check_statuses": 21
+        }
+      },
+      "differ": [],
+      "repeats": 3,
+      "code_revision": "f636f94dedb6d2e9e7add61b4b2255117d57882b",
+      "started_at": "2026-12-15T09:27:24+00:00",
+      "finished_at": "2026-12-15T09:41:28+00:00",
+      "images_same_as_recorded": {
+        "CS-01": false,
+        "CS-02": false,
+        "CS-03": false,
+        "CS-04": false
+      },
+      "results_sha256": "5c6fd5867f6101a82fd020910af1cb6b020bffc135f066b20b1aa384d8fdcb5b"
+    },
+    "initial_audited": {
+      "short": "C2",
+      "pairs": 83,
+      "references": 4,
+      "pool_attempts": 79,
+      "same_outcome": 83,
+      "same_check_statuses": 83,
+      "per_task": {
+        "CS-01": {
+          "pairs": 21,
+          "same_outcome": 21,
+          "same_check_statuses": 21
+        },
+        "CS-02": {
+          "pairs": 20,
+          "same_outcome": 20,
+          "same_check_statuses": 20
+        },
+        "CS-03": {
+          "pairs": 21,
+          "same_outcome": 21,
+          "same_check_statuses": 21
+        },
+        "CS-04": {
+          "pairs": 21,
+          "same_outcome": 21,
+          "same_check_statuses": 21
+        }
+      },
+      "differ": [],
+      "repeats": 3,
+      "code_revision": "f636f94dedb6d2e9e7add61b4b2255117d57882b",
+      "started_at": "2026-12-15T09:41:29+00:00",
+      "finished_at": "2026-12-15T09:54:47+00:00",
+      "images_same_as_recorded": {
+        "CS-01": false,
+        "CS-02": false,
+        "CS-03": false,
+        "CS-04": false
+      },
+      "results_sha256": "a0ec48b35b1d8da221a3e60f05d87a170d79a53e5e3d845e55b89ba6082e9797"
+    },
+    "full_plain": {
+      "short": "C3",
+      "pairs": 83,
+      "references": 4,
+      "pool_attempts": 79,
+      "same_outcome": 83,
+      "same_check_statuses": 83,
+      "per_task": {
+        "CS-01": {
+          "pairs": 21,
+          "same_outcome": 21,
+          "same_check_statuses": 21
+        },
+        "CS-02": {
+          "pairs": 20,
+          "same_outcome": 20,
+          "same_check_statuses": 20
+        },
+        "CS-03": {
+          "pairs": 21,
+          "same_outcome": 21,
+          "same_check_statuses": 21
+        },
+        "CS-04": {
+          "pairs": 21,
+          "same_outcome": 21,
+          "same_check_statuses": 21
+        }
+      },
+      "differ": [],
+      "repeats": 3,
+      "code_revision": "f636f94dedb6d2e9e7add61b4b2255117d57882b",
+      "started_at": "2026-12-15T09:54:48+00:00",
+      "finished_at": "2026-12-15T10:06:23+00:00",
+      "images_same_as_recorded": {
+        "CS-01": false,
+        "CS-02": false,
+        "CS-03": false,
+        "CS-04": false
+      },
+      "results_sha256": "1b2cf5b671d720d0e7bec973dde886bf5c89a38ca5e900f02c2c517c6d462acc"
+    },
+    "full_audited": {
+      "short": "C4",
+      "pairs": 83,
+      "references": 4,
+      "pool_attempts": 79,
+      "same_outcome": 83,
+      "same_check_statuses": 83,
+      "per_task": {
+        "CS-01": {
+          "pairs": 21,
+          "same_outcome": 21,
+          "same_check_statuses": 21
+        },
+        "CS-02": {
+          "pairs": 20,
+          "same_outcome": 20,
+          "same_check_statuses": 20
+        },
+        "CS-03": {
+          "pairs": 21,
+          "same_outcome": 21,
+          "same_check_statuses": 21
+        },
+        "CS-04": {
+          "pairs": 21,
+          "same_outcome": 21,
+          "same_check_statuses": 21
+        }
+      },
+      "differ": [],
+      "repeats": 3,
+      "code_revision": "f636f94dedb6d2e9e7add61b4b2255117d57882b",
+      "started_at": "2026-12-15T10:06:24+00:00",
+      "finished_at": "2026-12-15T10:19:50+00:00",
+      "images_same_as_recorded": {
+        "CS-01": false,
+        "CS-02": false,
+        "CS-03": false,
+        "CS-04": false
+      },
+      "results_sha256": "2c8e63553753c86e7c0dcc4d990eba7c4fb2262fe242f4ca7e77cf23cfa45a87"
+    },
+    "llm_freeform": {
+      "short": "B2",
+      "pairs": 83,
+      "references": 4,
+      "pool_attempts": 79,
+      "same_outcome": 83,
+      "same_check_statuses": 83,
+      "per_task": {
+        "CS-01": {
+          "pairs": 21,
+          "same_outcome": 21,
+          "same_check_statuses": 21
+        },
+        "CS-02": {
+          "pairs": 20,
+          "same_outcome": 20,
+          "same_check_statuses": 20
+        },
+        "CS-03": {
+          "pairs": 21,
+          "same_outcome": 21,
+          "same_check_statuses": 21
+        },
+        "CS-04": {
+          "pairs": 21,
+          "same_outcome": 21,
+          "same_check_statuses": 21
+        }
+      },
+      "differ": [],
+      "repeats": 3,
+      "code_revision": "f636f94dedb6d2e9e7add61b4b2255117d57882b",
+      "started_at": "2026-12-15T10:19:51+00:00",
+      "finished_at": "2026-12-15T10:30:35+00:00",
+      "images_same_as_recorded": {
+        "CS-01": false,
+        "CS-02": false,
+        "CS-03": false,
+        "CS-04": false
+      },
+      "results_sha256": "adb1db080d98b8291d2800f272836af15eddf0f6bafc48111d70625a11c0496a"
+    }
+  },
+  "not_archived": "the per-attempt pytest logs (logs/, about 18 MB over the five verifiers) and the graded copies of the checks (<task>/tests and <task>/spec.json, which the bench checked against the content hashes that the run recorded)"
+}
