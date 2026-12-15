@@ -300,10 +300,15 @@ Contract reviews alone cannot open the gate. It also needs the task's provenance
 reconstruction record made from the current files; and every contract the task lists
 to pass, the initial-only and full-session contracts included, whose inferred and
 unresolved requirements the packet does not show. Recording reviews by hand, like the
-merge, writes into a task file that decision log D47 freezes. Whether reviews may be
-written there, where the provenance review is recorded, and whether the gate should
-check reviews on the condition contracts or on the reference contract only are open
-decisions for the repository owner.
+merge, writes into a task file that decision log D47 freezes. Decision log D84 settled
+the rules: `merge-reviews` may append human labels to the frozen candidate files, the
+reference contracts and the fresh attempts' stratum files, and the decision-log entry
+of the merge gives the new hashes; the provenance review goes in a sidecar beside
+`provenance.json`; and the gate keeps checking every contract the task lists, the
+condition contracts included. What those rules still lack (the
+sidecar's format and the gate reading it, a procedure for the condition contracts'
+items, and a frozen-input check that accepts a recorded merge) is listed in
+[`human_review.md`](human_review.md), with the review's order and commands.
 
 ## 2a. After your labels are merged: the queue and the evidence
 

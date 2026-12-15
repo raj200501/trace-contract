@@ -511,6 +511,25 @@ def cmd_triage(a) -> None:
           "note": "rule-based proposals (high recall); not ground truth"})
 
 
+def _mapping_problem(path: Path) -> str | None:
+    """What is wrong with a contract mapping file (``contracts/mapping_<variant>.json`` or ``mapping2_<variant>.json``)
+    in the format that :func:`tracecontract.analysis.contract_coverage` reads, or None."""
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:  # unreadable, or not JSON
+        return str(exc)
+    if not isinstance(raw, dict) or not isinstance(raw.get("mapper"), str):
+        return "a mapping needs a mapper"
+    if raw.get("mapper_kind") not in ("human", "model"):
+        return "a mapping needs a mapper_kind of human or model"
+    for field in ("map", "contradicts"):
+        v = raw.get(field, {})
+        if not isinstance(v, dict) or not all(isinstance(ids, list) and all(isinstance(i, str) for i in ids)
+                                              for ids in v.values()):
+            return f"{field} must map each requirement id to a list of reference requirement ids"
+    return None
+
+
 def cmd_schema_check(a) -> None:
     from . import schemas as S
 
@@ -519,6 +538,11 @@ def cmd_schema_check(a) -> None:
     bad = 0
     for f in a.files:
         p = Path(f)
+        if p.parent.name == "contracts" and p.name.startswith("mapping"):  # not a contract: a mapping between contracts
+            problem = _mapping_problem(p)
+            bad += problem is not None
+            print(f"FAIL {f}: {problem}" if problem else f"OK   {f} (contract mapping)")
+            continue
         cls = kinds.get(p.name) or (S.Candidate if p.parent.name == "candidates" else
                                     S.TaskContract if p.parent.name == "contracts" else None)
         if cls is None:
@@ -971,6 +995,20 @@ def cmd_bench_score(a) -> None:
     _out(bench.summary(report))
 
 
+def cmd_task_card(a) -> None:
+    """Write (or check) the task cards of controlled tasks (:mod:`tracecontract.taskcard`, D88)."""
+    from .taskcard import OUT, CardError, write_cards
+
+    out = Path(a.out) if a.out else REPO / OUT
+    try:
+        same = write_cards([Path(t) for t in a.tasks], REPO, out, check=a.check)
+    except CardError as exc:
+        raise SystemExit(f"task-card refused: {exc}") from None
+    _out({"out": str(out), "files": same, "checked": a.check})
+    if a.check and not all(same.values()):
+        raise SystemExit(1)
+
+
 def cmd_report(a) -> None:
     from .report import build_report
 
@@ -1252,6 +1290,12 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--out", help="also write score.json and score.md to this directory")
     p.add_argument("--n-boot", type=int, default=2000)
     p.set_defaults(fn=cmd_bench_score)
+    p = sub.add_parser("task-card", help="write each controlled task's card: the checks that need no human, run, and "
+                       "what still needs a human (docs/task_cards/)")
+    p.add_argument("tasks", nargs="+", metavar="TASK", help="task directories, e.g. tasks/CS-01")
+    p.add_argument("--out", help="output directory (default: docs/task_cards)")
+    p.add_argument("--check", action="store_true", help="write nothing; exit 1 unless the cards on disk are identical")
+    p.set_defaults(fn=cmd_task_card)
     p = sub.add_parser("reconstruction-check", help="check a task's base snapshot against its session transcript and captured "
                        "states; for a natural PR-review task, print its recorded PR reconstruction check")
     p.add_argument("task"); p.add_argument("--write", action="store_true", help="write tasks/<id>/reconstruction_check.json "

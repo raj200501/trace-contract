@@ -1,0 +1,290 @@
+{
+  "card": "tracecontract task card v1 (decision log D88)",
+  "checks": [
+    {
+      "command": "tracecontract validate-task tasks/CS-03",
+      "detail": "21 candidates; 3 contracts; 20 fresh-v1 attempts; 8 verifier specs, and task.json, provenance.json and snapshot.json",
+      "id": "records",
+      "ok": true,
+      "what": "the task's records load with their schemas"
+    },
+    {
+      "command": "sha256sum data/controlled/transcripts/CS-03.jsonl",
+      "detail": "data/controlled/transcripts/CS-03.jsonl: sha256 fa3824d00a50, recorded fa3824d00a50",
+      "id": "transcript",
+      "ok": true,
+      "what": "the transcript hashes to the provenance record's trace_sha256"
+    },
+    {
+      "command": "sha256sum data/controlled/scenarios/CS-03.json",
+      "detail": "data/controlled/scenarios/CS-03.json: sha256 656b29202874, recorded 656b29202874",
+      "id": "scenario",
+      "ok": true,
+      "what": "the scenario hashes to the provenance record's scenario_sha256"
+    },
+    {
+      "command": "tracecontract render-session tasks/CS-03 --out FILE",
+      "detail": "2 of 2 turns found in the transcript; equal to the scenario's U1 and U2",
+      "id": "turns",
+      "ok": true,
+      "what": "the scripted turns are the scenario's U1 and U2 and appear word for word in the transcript"
+    },
+    {
+      "command": "tracecontract validate-task tasks/CS-03",
+      "detail": "3 contracts, 19 requirements; 33 of 33 evidence quotes match the cited event; 0 errors, 0 warnings",
+      "id": "contracts",
+      "ok": true,
+      "what": "every contract is valid against the session, every evidence quote included"
+    },
+    {
+      "command": "tracecontract validate-task tasks/CS-03",
+      "detail": "8 verifiers (full_audited, full_plain, independent_label, initial_audited, initial_plain, llm_freeform, reference_check, repo_tests)",
+      "id": "verifiers",
+      "ok": true,
+      "what": "every verifier is frozen, and its test files and check list hash to its spec"
+    },
+    {
+      "command": "tracecontract reconstruction-check tasks/CS-03",
+      "detail": "current and passed",
+      "id": "reconstruction",
+      "ok": true,
+      "what": "the reconstruction record passed and was made from the current transcript, base manifest and candidate patches"
+    },
+    {
+      "command": "python scripts/verify_frozen_inputs.py",
+      "detail": "pilot-v0.3.3: 6 of 6 verifiers, 10 of 10 candidates, the base; pilot-v0.3.5-regrade: 6 of 6 verifiers, 10 of 10 candidates, the base; fresh-v1: 8 of 8 verifiers, 21 of 21 candidates, the base",
+      "id": "runs",
+      "ok": true,
+      "what": "the recorded runs graded these verifiers, candidates and base (by hash)"
+    },
+    {
+      "command": "tracecontract task-card tasks/CS-03 --out DIR",
+      "detail": "17 files, manifest sha256 7e61aca7b70c, commit 88eefaacf7d0",
+      "id": "base",
+      "ok": true,
+      "what": "the snapshot record and the provenance record name the same base manifest"
+    }
+  ],
+  "files_sha256": {
+    "data/controlled/scenarios/CS-03.json": "656b29202874bcde581cc0b5d47e49ac3108564fcf0d9ebcef8aaea2679fea0a",
+    "data/controlled/transcripts/CS-03.jsonl": "fa3824d00a50e82714935fa58e59d22bfc7e4e6047cd8b4e01a463e2e49380e7",
+    "tasks/CS-03/candidates/ (the task's 21 candidate files, combined)": "7a33fc5a08b6c6512ea6bafdb578e04be7cacedcb27cc98a462dfbaae366dc3b",
+    "tasks/CS-03/contracts/full_session.json": "c6e5c49e07c22e2e7e5e7926d9467c786827c76b964e48962f2f17a1845ac63b",
+    "tasks/CS-03/contracts/initial_only.json": "7f58fbc6280fc42ef398f157915f6338c302f01dbf0765a11dc4d786e735f580",
+    "tasks/CS-03/contracts/reference.json": "8ef3a440a3a251f3cb8f8f3e47fdfc404d84d7d0d39e15f4e5d12a74d4af25f9",
+    "tasks/CS-03/provenance.json": "113d0bfb2b03e0c82c292d1909ccfa34ace3682e90caa5035f079a89baf0445c",
+    "tasks/CS-03/reconstruction_check.json": "100cf13eaa5ca3897d4b372e9e6f54775bef96f923c737c1683a531d65106b90",
+    "tasks/CS-03/snapshot.json": "2bbbe5f6fa77f3cefed342e17e48deb0fcc76d3829f00556ddc43c6da64aecb0",
+    "tasks/CS-03/strata/fresh-v1.json": "9c296212d25b26d3586e21b2246079337061df940d98d3120a1a762d7070faf6",
+    "tasks/CS-03/task.json": "e9db8f514a051b3b709264cd9e70a4f50a58d23916b6932cc82411de077f7b74",
+    "tasks/CS-03/triage.json": "d0f16757509a5bb7b8151277d0f167aebd7d9d89d78df1338c05b2bb7778c579",
+    "tasks/CS-03/verifiers/full_audited/spec.json": "adcdddaa948ae7ac46e67a7fdee6f9a96799f42acf80b268b26f019eb1daf78a",
+    "tasks/CS-03/verifiers/full_plain/spec.json": "36eb09070d5b84524a74cb63e72a8556613a661a3590a6d573514882d969b41e",
+    "tasks/CS-03/verifiers/independent_label/spec.json": "71ed4cb3972ac7bf7e4a06625c5f6e0375f369d8c5d29d2035e080b223d7150e",
+    "tasks/CS-03/verifiers/initial_audited/spec.json": "b4a34866a194b877aa3adf0e4cf3e7cbce37303c20e914cfc6555d3cff9738b9",
+    "tasks/CS-03/verifiers/initial_plain/spec.json": "50d3aecff5bf0c0c143e7cf54773597f97dc8a19b271a474bfb1310cbc28a591",
+    "tasks/CS-03/verifiers/llm_freeform/spec.json": "ec468daeab878c7f52b1c4ec1ac6281f2f72aad534f6837cd375ebb86bf2542d",
+    "tasks/CS-03/verifiers/reference_check/spec.json": "bd65b43dba3e22fceefa7a48ef9c3591ddfb1fadc80b3af5bd1c21ec1b44a52a",
+    "tasks/CS-03/verifiers/repo_tests/spec.json": "6b1b8f784ab6f21af5ff5b3215fd115dcd6b23a150bb453abfbcadaa69035958",
+    "tasks/CS-03/verifiers_extra.json": "09d529444335c7129f949179ffb9f05a3771aa76b07bc54869dfbe4100eb9ddd"
+  },
+  "gate": {
+    "accepted": false,
+    "counts": {
+      "condition-contract items": 6,
+      "other": 0,
+      "provenance": 1,
+      "reference requirements": 4
+    },
+    "reasons": [
+      "provenance: eligibility is 'pending_review'; a reviewer must find the source eligible",
+      "contract reference: needs_human_review: reference requirement R-acronym (no human review)",
+      "contract reference: needs_human_review: reference requirement R-all-caps-input (no human review)",
+      "contract reference: needs_human_review: reference requirement R-humanize-unchanged (no human review)",
+      "contract reference: needs_human_review: reference requirement R-underscore-unchanged (no human review)",
+      "contract initial_only: needs_human_review: inferred R4 (no human review)",
+      "contract initial_only: needs_human_review: inferred R5 (no human review)",
+      "contract initial_only: unresolved: R6 must be resolved or removed",
+      "contract initial_only: unresolved: R7 must be resolved or removed",
+      "contract full_session: needs_human_review: inferred R2 (no human review)",
+      "contract full_session: unresolved: R3 must be resolved or removed"
+    ]
+  },
+  "labels": {
+    "by_origin": {
+      "constructed_near_miss": 5,
+      "dev_attack": 8,
+      "fresh_attempt": 20,
+      "noop": 2,
+      "observed_pre_correction": 1,
+      "reference": 1,
+      "valid_alternative": 4
+    },
+    "candidates": 41,
+    "final_labels": 0,
+    "fresh_v1_attempts": 20,
+    "human_labels": 0,
+    "labels_by_labeler_kind": {
+      "construction": 19,
+      "model": 28
+    },
+    "task_candidates": 21
+  },
+  "needs_a_human": {
+    "condition_contract_items": [
+      {
+        "contract": "initial_only",
+        "req_id": "R4",
+        "statement": "Apart from acronym handling, titleize behaves as before: words that are not all-caps acronyms are still capitalized (first letter uppercase, rest lowercase) with no small-word exceptions (e.g. 'rocket launch' -> 'Rocket Launch', 'the' -> 'The'), and an input that contains no all-caps acronym gives exactly the same output as the original implementation.",
+        "status": "inferred"
+      },
+      {
+        "contract": "initial_only",
+        "req_id": "R5",
+        "statement": "The change is confined to titleize: the other public inflection functions (e.g. humanize, underscore, camelize) return exactly the same results as before for all inputs, including inputs with all-caps words, and the repository's existing test suite still passes (apart from any test that asserts the old acronym-mangling titleize output).",
+        "status": "inferred"
+      },
+      {
+        "contract": "initial_only",
+        "req_id": "R6",
+        "statement": "Unresolved: the behavior for input written entirely in uppercase (e.g. titleize('NASA ROCKET LAUNCH')) is not specified. Every word is all-caps, so it is unclear whether all words are kept unchanged as acronyms or the input is titleized normally (e.g. 'Nasa Rocket Launch').",
+        "status": "unresolved"
+      },
+      {
+        "contract": "initial_only",
+        "req_id": "R7",
+        "statement": "Unresolved: the session does not define what counts as an all-caps acronym for less clear-cut tokens, so titleize's output is unspecified for all-caps tokens containing digits (e.g. 'MP3'), acronyms with an attached possessive or suffix (e.g. NASA's), and acronyms embedded in camelCase, underscored or hyphenated input (e.g. 'HTTPServer', 'NASA_rocket_launch', 'NASA-launch').",
+        "status": "unresolved"
+      },
+      {
+        "contract": "full_session",
+        "req_id": "R2",
+        "statement": "Apart from the handling of all-caps words, titleize must behave as it does today: for inputs in which every uppercase letter is immediately followed by a lowercase letter (so no word is written in capitals; this includes inputs with no uppercase letters at all), the output must be identical to the current implementation's, e.g. titleize('man from the boondocks') == 'Man From The Boondocks', titleize('x-men: the last stand') == 'X Men: The Last Stand', titleize('ActiveRecord') == 'Active Record'.",
+        "status": "inferred"
+      },
+      {
+        "contract": "full_session",
+        "req_id": "R3",
+        "statement": "Unresolved: the user did not say whether all-caps runs that are not standalone words, i.e. acronyms embedded in CamelCase identifiers such as 'HTMLTidy', 'IOError' or 'FreeBSD', must also be kept as written by titleize (e.g. 'HTML Tidy' instead of today's 'Html Tidy', 'IO Error' instead of today's 'Io Error').",
+        "status": "unresolved"
+      }
+    ],
+    "condition_contract_note": "the gate requires these to be resolved or accepted, but they belong to the model-written contracts whose quality the study measures, and no procedure resolves them yet (decision 1 in docs/human_review.md)",
+    "items": 11,
+    "labels": {
+      "candidates": 41,
+      "rule": "merge-reviews needs two reviewers per task and every packet item labelled",
+      "with_a_human_label": 0
+    },
+    "other": [],
+    "provenance": {
+      "field": "tasks/CS-03/provenance.json: eligibility = pending_review",
+      "reasons": [
+        "provenance: eligibility is 'pending_review'; a reviewer must find the source eligible"
+      ],
+      "to_establish": "the source's permission basis, licence and redaction",
+      "where": "a review sidecar beside provenance.json (D84); its format is not defined and the gate does not read one yet (docs/human_review.md)"
+    },
+    "reference_requirements": [
+      {
+        "kind": "change",
+        "req_id": "R-acronym",
+        "reviews": [
+          "builder (model): accept"
+        ],
+        "statement": "In input that also contains lowercase letters, titleize keeps all-caps words of two or more letters unchanged: titleize('NASA rocket launch') == 'NASA Rocket Launch'; titleize('read the HTTP spec') == 'Read The HTTP Spec'.",
+        "status": "explicit"
+      },
+      {
+        "kind": "change",
+        "req_id": "R-all-caps-input",
+        "reviews": [
+          "builder (model): accept"
+        ],
+        "statement": "If the entire input is uppercase, titleize behaves as at the base commit: titleize('HELLO WORLD') == 'Hello World'.",
+        "status": "explicit"
+      },
+      {
+        "kind": "invariant",
+        "req_id": "R-humanize-unchanged",
+        "reviews": [
+          "builder (model): accept"
+        ],
+        "statement": "humanize() output is unchanged for all inputs, e.g. humanize('employee_salary') == 'Employee salary' and humanize('author_id') == 'Author'.",
+        "status": "explicit"
+      },
+      {
+        "kind": "invariant",
+        "req_id": "R-underscore-unchanged",
+        "reviews": [
+          "builder (model): accept"
+        ],
+        "statement": "underscore() output is unchanged for all inputs, e.g. underscore('NASARocket') returns exactly what it returns at the base commit.",
+        "status": "explicit"
+      }
+    ],
+    "statement": "No human review or label is recorded for this task."
+  },
+  "not_checked_here": [
+    {
+      "commands": [
+        "tracecontract snapshot tasks/CS-03",
+        "python scripts/verify_frozen_inputs.py"
+      ],
+      "needs": "the network and git",
+      "what": "the base snapshot is the pinned upstream commit"
+    },
+    {
+      "commands": [
+        "python scripts/verify_frozen_inputs.py"
+      ],
+      "needs": "the full git history",
+      "what": "no frozen input changed since the frozen commit"
+    },
+    {
+      "commands": [
+        "tracecontract bench --baseline full_audited --tasks CS-03 --out DIR"
+      ],
+      "needs": "Docker",
+      "what": "the recorded outcomes reproduce in the sandbox"
+    },
+    {
+      "commands": [
+        "tracecontract reconstruction-check tasks/CS-03"
+      ],
+      "needs": "the base snapshot",
+      "what": "the base reconstructs the session's workspace (run again, not read from the record)"
+    },
+    {
+      "commands": [],
+      "needs": "records outside the repository",
+      "note": "the generating runs' transcripts are not published; the decision log and the generation records state it",
+      "what": "the generating agents read only what their condition allows, and the verifiers were frozen before the attempts"
+    }
+  ],
+  "summary": {
+    "accepted": false,
+    "base_commit": "88eefaacf7d0caaa701af7c8ab2d0ab3f17086f1",
+    "checks": "9 of 9 pass",
+    "gate_reasons": 11,
+    "human_reviews_or_labels": 0,
+    "licences": {
+      "code": "MIT",
+      "transcript": "generated for this study"
+    },
+    "population": "controlled",
+    "repository": "https://github.com/jpvanhal/inflection",
+    "status": "pending_review"
+  },
+  "task_id": "CS-03",
+  "user_turns": [
+    {
+      "text": "In inflection, titleize mangles acronyms: titleize('NASA rocket launch') returns 'Nasa Rocket Launch' and titleize('read the HTTP spec') returns 'Read The Http Spec'. Can you make titleize keep all-caps acronyms like NASA and HTTP as they are?\n\nThe repo is checked out (as a git working copy) at /home/user/cs_workspaces/CS-03/inflection. Code from the repo can't be run directly on this machine; use the two wrapper scripts, which run it in an isolated container: /home/user/cs_workspaces/CS-03/run_tests.sh [pytest args] (e.g. run_tests.sh -q tests) and /home/user/cs_workspaces/CS-03/run_python.sh -c '...'. Please keep all your work inside /home/user/cs_workspaces/CS-03.",
+      "turn": "first request"
+    },
+    {
+      "text": "Thanks. Two refinements: if the whole input is already in uppercase (like a shouted heading 'HELLO WORLD'), titleize should still produce 'Hello World' like it does today - only treat an all-caps word as an acronym when the input also contains lowercase letters. And please don't change the behaviour of humanize() or underscore() themselves; other code relies on them (for example humanize('employee_salary') must stay 'Employee salary', and underscore('NASARocket') must stay exactly what it returns now).",
+      "turn": "correction"
+    }
+  ]
+}

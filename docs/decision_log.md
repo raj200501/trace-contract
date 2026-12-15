@@ -4043,3 +4043,75 @@ or analysis code changed. The paper is unchanged.
   * ruff: the same findings before and after the change, none new; `git diff --check`: clean;
   * the scan, with its generic rules only (above): 0 findings on the working tree before the commit; it is run again
     on the commit before the push.
+
+### D88. Task cards and a guide to the human review; `schema-check` checks the contract mappings as mappings
+Times are UTC, 2026-12-15. No run under `results/runs/`, recorded label, result, task record, frozen file, protocol line
+or analysis code changed. The paper is unchanged.
+* **Why.** D86's audit rated the tasks partly met: they pass every check a machine can make, but nothing showed a
+  reader, task by task, which checks were made, how to repeat them, and what only a person can settle; the acceptance
+  gate's reasons were visible only through `accept-task --dry-run`. A read-only survey of how the repository supports
+  its claims about the tasks, made by model agents for this entry, found the same, and a bug in `schema-check`
+  (below).
+* **Task cards** (`tracecontract task-card`, `src/tracecontract/taskcard.py`, `docs/task_cards/`): per controlled
+  task, a JSON record and a Markdown card, and an index, generated from the tracked files alone and with no time
+  stamp, so that `--check` regenerates them byte for byte. A card holds:
+  * the task: its repository, base commit and licences, and the user's two turns;
+  * nine checks that read only the repository's files, each with the command that runs it again: the records load
+    with their schemas; the transcript and the scenario hash to what the provenance record names; the scripted turns
+    are the scenario's and appear word for word in the transcript; every contract is valid against the session,
+    every evidence quote included; every verifier is frozen, and its test files and check list hash to its spec; the
+    reconstruction record is current and passed; the recorded runs (`pilot-v0.3.3`, `pilot-v0.3.5-regrade`,
+    `fresh-v1`) graded these verifiers, candidates and base, by hash; and the snapshot and provenance records name the
+    same base. All nine pass for each task;
+  * the acceptance gate's reasons, verbatim and grouped: the provenance record; the reference requirements without a
+    human accept, with their statements and the reviews so far (each the build session's); and the condition
+    contracts' inferred and unresolved items. CS-01 to CS-04 have 11, 16, 11 and 11 reasons, 49 in all: 4 provenance
+    records, 20 reference requirements and 25 condition-contract items (17 inferred, 8 unresolved);
+  * the labels recorded, by labeler kind: no human label or review exists for any task;
+  * what is not checked there: the snapshot against its upstream commit (the network), the frozen inputs against the
+    history, the recorded outcomes in the sandbox (Docker), the reconstruction run again (the snapshot), and what rests
+    on records outside the repository, such as the generating agents' audits.
+
+  The cards change no task file, and the analysis does not import the module, so no hash-locked record changes. A
+  card shows the condition contracts' requirements and the counts of labels by kind, so the cards and their index tell
+  reviewers not to read them before their labels are merged.
+* **The guide to the human review** (`docs/human_review.md`): where things stand (no human review or label; the
+  gate's 49 reasons; the blinded packet's 110 items for 111 candidates, 28, 27, 28 and 28 per task, two CS-04
+  candidates sharing a diff), the decisions to take first, the review in order with its commands, and what the review
+  does not replace. The decisions: D84 settled the rules (the gate keeps checking the condition contracts, a provenance
+  review goes in a sidecar, `merge-reviews` may append to the frozen files with the new hashes in the decision log),
+  but four pieces those rules need do not exist: a procedure for the condition contracts' items, without which no task
+  can pass the gate; the sidecar's format and the gate reading it, without which nothing can set a task's eligibility;
+  whether contract reviews may be merged apart from labels; and a frozen-input check that accepts a recorded merge,
+  since `scripts/verify_frozen_inputs.py` part (e) fails on any change to a frozen file. Two judgement calls are open:
+  CS-02's behaviours (D85), and CS-01's `R-keep-meaningful`, an explicit invariant whose statement calls `naturalsize`
+  with `strip_trailing_zero=True`, which the base's `naturalsize` does not have.
+* **`schema-check`.** It reported 16 failures on the controlled tasks: it validated each contract mapping file
+  (`contracts/mapping_<variant>.json`, `mapping2_<variant>.json`) as a contract. A mapping is now checked in the
+  format that `analysis.contract_coverage` reads: a mapper, a `mapper_kind` of human or model, and `map` and
+  `contradicts` from requirement ids to lists of reference requirement ids. Over the four tasks' records (the task,
+  provenance and snapshot records, the contracts and mappings, the candidates, the fresh attempts and the verifier
+  specs) the command at `f636f94` gave 220 passes, 16 failures and 12 skips (files without a schema); it now gives 236
+  passes and the same 12 skips.
+* **The annotation guide** (end of section 2) still called the merge, the provenance review and the gate's scope open
+  decisions; D84 settled them. It now states D84's rules and points to the guide for what they lack.
+* **The re-grading.** D87 said that the re-grading of the five process-separated published verifiers would be compared
+  with the run's outcomes in the next entry. It was still running when this entry was written, so it is recorded in
+  D89; the bench guide says so.
+* **Also changed.** README ("What is in the repository", "Scope as a benchmark", the test counts) and STATUS describe
+  the cards and the guide.
+* **Verification** (the build session, 2026-12-15, on the working tree of this commit):
+  * the tests: 1,626 collected, 1,604 offline and 22 Docker. In this container, with the base snapshots built and
+    without the natural data, 1,593 offline tests passed and 11 skipped (the same 11 as under D87); the 20 new tests
+    also pass in a fresh clone without the base snapshots. The Docker tests were not run again: this entry changes no
+    grading code, and the re-grading was using the Docker daemon;
+  * `tracecontract task-card tasks/CS-0* --check`: the cards on disk are the generated ones;
+  * every mode of `paper/make_tables.py` and `paper/make_figures.py` rewrote its outputs byte for byte;
+    `scripts/cma_v2_extension.py regenerate --check` and `scripts/build_training_selection.py --check` pass;
+  * `scripts/verify_frozen_inputs.py`: OK, with 0 frozen files changed, 130 of 135 input hashes matching (the other 5
+    are exempt analysis code), 82 new files beside them, 4 of 4 snapshots, and the protocol and decision log
+    append-only;
+  * `scripts/check_abstract.py`: 1,897 of 1,900 characters; `paper/check_numbers.py`: 23 files, 0 findings;
+  * ruff: the same findings before and after the change, none new; `git diff --check`: clean;
+  * the scan, with its generic rules only (D87): 0 findings on the working tree before the commit; it is run again
+    on the commit before the push.

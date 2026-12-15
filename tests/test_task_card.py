@@ -1,0 +1,203 @@
+"""Task cards (``tracecontract task-card``, decision log D88) and the human-review guide that points to them.
+
+The cards in ``docs/task_cards/`` regenerate byte for byte from the tracked files; each card's gate section is the
+acceptance gate's reasons, verbatim and counted; carding writes nothing under ``tasks/``; every command a card or the
+guide gives parses; the guide's counts are the cards' and the review packet's; and no card names a model or a
+provider. Offline; reads the controlled tasks and never changes them.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import shlex
+from collections import Counter
+from pathlib import Path
+
+import pytest
+
+from tracecontract import taskcard
+from tracecontract.cli import main
+from tracecontract.contract import task_gate
+
+REPO = Path(__file__).resolve().parents[1]
+TASKS = sorted(p for p in (REPO / "tasks").glob("CS-0*") if (p / "task.json").is_file())
+GUIDE = REPO / "docs" / "human_review.md"
+# Names of model families, providers and agent products; the cards are generated, so none may slip in from a record.
+NAMES = re.compile(r"(?i)\b(?:claude|anthropic|openai|chatgpt|gpt-?\d|gemini|sonnet|opus|haiku|llama|mistral|codex|"
+                   r"copilot|deepseek|qwen)\b")
+
+
+@pytest.fixture(scope="module")
+def cards() -> dict[str, dict]:
+    return {t.name: taskcard.build_card(t, REPO) for t in TASKS}
+
+
+def test_the_four_controlled_tasks_are_carded():
+    assert [t.name for t in TASKS] == ["CS-01", "CS-02", "CS-03", "CS-04"]
+
+
+def test_the_cards_on_disk_regenerate_byte_for_byte():
+    same = taskcard.write_cards(TASKS, REPO, REPO / taskcard.OUT, check=True)
+    assert sorted(same) == sorted([f"{t.name}.{ext}" for t in TASKS for ext in ("json", "md")] + ["README.md"])
+    assert all(same.values()), f"regenerate with `tracecontract task-card tasks/CS-0*`: {[f for f, ok in same.items() if not ok]}"
+
+
+def test_the_check_option_writes_nothing_and_fails_on_a_difference(tmp_path, capsys):
+    main(["task-card", *map(str, TASKS), "--out", str(tmp_path)])
+    capsys.readouterr()
+    written = sorted(p.name for p in tmp_path.iterdir())
+    assert len(written) == 2 * len(TASKS) + 1
+    main(["task-card", *map(str, TASKS), "--out", str(tmp_path), "--check"])
+    (tmp_path / "CS-01.md").write_text("edited by hand\n", encoding="utf-8")
+    with pytest.raises(SystemExit) as exc:
+        main(["task-card", *map(str, TASKS), "--out", str(tmp_path), "--check"])
+    assert exc.value.code == 1
+    assert (tmp_path / "CS-01.md").read_text(encoding="utf-8") == "edited by hand\n"
+
+
+def test_carding_writes_nothing_under_tasks(tmp_path):
+    def tree() -> dict[str, str]:
+        return {p.relative_to(REPO).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+                for p in sorted((REPO / "tasks").rglob("*")) if p.is_file() and "__pycache__" not in p.parts}
+
+    before = tree()
+    taskcard.write_cards(TASKS, REPO, tmp_path / "cards")
+    assert tree() == before
+    assert sorted(p.parent.name for p in (tmp_path / "cards").iterdir()) == ["cards"] * (2 * len(TASKS) + 1)
+
+
+def test_a_card_gives_the_gates_reasons_verbatim_and_sorts_every_one(cards):
+    for t in TASKS:
+        c, gate = cards[t.name], task_gate(t, REPO)
+        assert c["gate"]["reasons"] == gate.reasons
+        assert c["gate"]["accepted"] is c["summary"]["accepted"] is False
+        counts = c["gate"]["counts"]
+        assert counts["other"] == 0 and c["needs_a_human"]["other"] == []
+        assert sum(counts.values()) == len(gate.reasons) == c["summary"]["gate_reasons"] == c["needs_a_human"]["items"]
+        n = c["needs_a_human"]
+        assert counts["provenance"] == len(n["provenance"]["reasons"])
+        assert counts["reference requirements"] == len(n["reference_requirements"])
+        assert counts["condition-contract items"] == len(n["condition_contract_items"])
+        listed = {r["req_id"] for r in n["reference_requirements"]}
+        assert all(any(f" {rid}" in reason for reason in gate.reasons) for rid in listed)
+
+
+def test_every_machine_check_passes_and_a_card_states_that_no_human_review_exists(cards):
+    for c in cards.values():
+        assert [x["ok"] for x in c["checks"]] == [True] * len(c["checks"]), [x["id"] for x in c["checks"] if not x["ok"]]
+        assert [x["id"] for x in c["checks"]] == ["records", "transcript", "scenario", "turns", "contracts", "verifiers",
+                                                  "reconstruction", "runs", "base"]
+        human = c["labels"]["human_labels"] + sum("(human)" in rv for r in c["needs_a_human"]["reference_requirements"]
+                                                  for rv in r["reviews"])
+        assert c["summary"]["human_reviews_or_labels"] == human
+        assert (c["needs_a_human"]["statement"] == taskcard.NO_HUMAN) is (human == 0)
+
+
+def _parses(argv: list[str], monkeypatch) -> None:
+    """``argv`` parses as a ``tracecontract`` command line; the command itself is not run."""
+    orig = argparse.ArgumentParser.parse_args
+
+    def parse_only(self, args=None, namespace=None):
+        ns = orig(self, args, namespace)
+        ns.fn = lambda _a: None
+        return ns
+
+    monkeypatch.setattr(argparse.ArgumentParser, "parse_args", parse_only)
+    try:
+        main(argv)
+    except SystemExit as exc:  # argparse's exit on a bad command line
+        pytest.fail(f"`tracecontract {shlex.join(argv)}` does not parse (exit {exc.code})")
+    finally:
+        monkeypatch.setattr(argparse.ArgumentParser, "parse_args", orig)
+
+
+PLACEHOLDERS = {"FILE", "DIR", "PACKET", "KEY", "SEED", "LABELS_A.json", "LABELS_B.json"}
+
+
+def _check_command(cmd: str, monkeypatch) -> None:
+    words: list[str] = []
+    for w in shlex.split(cmd.replace("<id>", "CS-01")):
+        words += sorted(p.relative_to(REPO).as_posix() for p in REPO.glob(w)) if "*" in w else [w]
+    paths = [w for w in words[1:] if "/" in w and w not in PLACEHOLDERS]
+    assert all((REPO / w).exists() for w in paths), f"{cmd}: {[w for w in paths if not (REPO / w).exists()]}"
+    if words[0] == "tracecontract":
+        _parses(["1" if w == "SEED" else w for w in words[1:]], monkeypatch)
+    else:
+        assert words[0] in ("sha256sum", "python"), cmd
+        assert (REPO / words[1]).is_file(), cmd
+
+
+def test_every_command_a_card_gives_parses(cards, monkeypatch, capsys):
+    seen = 0
+    for c in cards.values():
+        for cmd in [x["command"] for x in c["checks"]] + [y for x in c["not_checked_here"] for y in x["commands"]]:
+            _check_command(cmd, monkeypatch)
+            seen += 1
+    assert seen >= 9 * len(cards)
+
+
+def _guide_commands(text: str) -> list[str]:
+    fenced = [line.strip() for block in re.findall(r"```bash\n(.*?)```", text, re.DOTALL) for line in block.splitlines()]
+    inline = re.findall(r"`(tracecontract [^`]+)`", text)
+    return [c for c in fenced + inline if c.startswith("tracecontract ")]
+
+
+def test_every_command_the_review_guide_gives_parses(monkeypatch):
+    cmds = _guide_commands(GUIDE.read_text(encoding="utf-8"))
+    assert {c.split()[1] for c in cmds} >= {"review-packet", "merge-reviews", "accept-task", "task-card"}
+    for cmd in cmds:
+        _check_command(cmd, monkeypatch)
+
+
+def _packet() -> tuple[dict[str, int], dict[str, int]]:
+    """Candidates and items per task of the blinded packet over the task's own and the fresh-v1 attempts (as
+    ``review.write_packet`` groups them: one item per distinct normalised diff)."""
+    from tracecontract.analysis import _norm_patch
+    from tracecontract.review import held_out, stratum_held_out
+
+    cands, items = {}, {}
+    for t in TASKS:
+        every = held_out(t) + [c for _, _, c in stratum_held_out(t, ["fresh-v1"])[0]]
+        cands[t.name], items[t.name] = len(every), len({_norm_patch(c.patch) for c in every})
+    return cands, items
+
+
+def test_the_review_guide_gives_the_cards_and_the_packets_counts(cards):
+    text = re.sub(r"\s+", " ", GUIDE.read_text(encoding="utf-8"))
+    per_task = [cards[t.name]["summary"]["gate_reasons"] for t in TASKS]
+    assert f"gives {sum(per_task)} reasons" in text
+    assert (f"{per_task[0]} for CS-01, {per_task[1]} for CS-02, {per_task[2]} for CS-03 and {per_task[3]} for CS-04"
+            in text)
+    total = Counter()
+    for c in cards.values():
+        total.update(c["gate"]["counts"])
+    ref = [cards[t.name]["gate"]["counts"]["reference requirements"] for t in TASKS]
+    status = Counter(r["status"] for c in cards.values() for r in c["needs_a_human"]["condition_contract_items"])
+    assert f"| provenance | {total['provenance']} |" in text
+    assert f"| reference requirements | {sum(ref)} ({', '.join(map(str, ref))}) |" in text
+    assert (f"| condition-contract items | {total['condition-contract items']} ({status['inferred']} inferred, "
+            f"{status['unresolved']} unresolved) |") in text
+    assert sum(status.values()) == total["condition-contract items"]
+    cands, items = _packet()
+    assert f"holds {sum(items.values())} items for {sum(cands.values())} candidates" in text
+    assert f"{', '.join(str(cands[t.name]) for t in TASKS[:-1])} and {cands[TASKS[-1].name]} per task" in text
+    assert all(c["summary"]["human_reviews_or_labels"] == 0 for c in cards.values())
+    assert "No human review or label exists." in text
+
+
+def test_no_card_names_a_model_or_a_provider(tmp_path):
+    taskcard.write_cards(TASKS, REPO, tmp_path)
+    for p in sorted(tmp_path.iterdir()):
+        found = NAMES.findall(p.read_text(encoding="utf-8"))
+        assert not found, f"{p.name}: {sorted(set(found))}"
+
+
+def test_a_task_of_another_population_is_refused(tmp_path):
+    raw = json.loads((TASKS[0] / "task.json").read_text(encoding="utf-8"))
+    raw["population"] = "fixture"
+    (tmp_path / "task.json").write_text(json.dumps(raw), encoding="utf-8")
+    with pytest.raises(taskcard.CardError, match="population is fixture"):
+        taskcard.build_card(tmp_path, REPO)

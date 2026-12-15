@@ -111,6 +111,11 @@ paper Sections 3 and 5; for item 7, `results/analyses/mutation-audit-v2/README.m
 * **A bench for outside verifiers** (`tracecontract bench`, [`docs/benchmark.md`](docs/benchmark.md), D87): a verifier
   written outside the repository is graded on the 79 analysed fresh-agent attempts in the same sandbox and scored with
   the published analysis' code, beside the published conditions.
+* **Task cards and the human review** ([`docs/task_cards/`](docs/task_cards/README.md),
+  [`docs/human_review.md`](docs/human_review.md), D88): a card per controlled task, generated from the tracked files,
+  lists the checks that need no human (each passes, with the command that runs it again), what needs the base
+  snapshot, Docker or the git history, and the reasons the acceptance gate gives (49 over the four tasks; no human
+  review exists yet); the guide says what the human review covers, in what order, and which decisions it waits on.
 * **Harbor export** (`tc-harbor-export/0.3.0`), validated with a pinned Harbor 0.25.0: the oracle gets reward 1.0, a
   wrong candidate and a no-op 0.0, and two probes that plant their own reward file get none, while the earlier
   exporter (`c5ede4c`) gives them 1.0 (`results/harbor_validation/tc-harbor-export-0.3.0/`).
@@ -138,12 +143,13 @@ paper Sections 3 and 5; for item 7, `results/analyses/mutation-audit-v2/README.m
   asks); the probe (`scripts/mutation_probe.py`), the analysis (`scripts/mutation_audit_analysis.py`) and the later
   extensions (`scripts/cma_v2_extension.py`), whose `regenerate --check` rebuilds the published analysis from the
   records byte for byte. It is exploratory, not a protocol amendment, and changes no run.
-* **Tests:** 1,606 (1,584 offline, 22 Docker). On 2026-12-15, in a new container with the base snapshots built, 1,573
+* **Tests:** 1,626 (1,604 offline, 22 Docker). On 2026-12-15, in a new container with the base snapshots built, 1,593
   offline tests passed and 11 skipped: 9 need the unpublished natural data, and 2 need files kept outside the
-  repository where the natural arm was built (its wheelhouses and the private records); the 22 Docker tests passed.
+  repository where the natural arm was built (its wheelhouses and the private records); the 22 Docker tests passed
+  (D87; D88 added offline tests only).
   Before the snapshots are built, 22 more skip (14 before CMA-v2, and 8 of its probe's tests).
 * **Records:** a protocol hashed and logged locally before each run it governs (`experiments/protocol.md`; not a
-  formal preregistration), a decision log (D1 to D87), run manifests with code revisions, image identifiers and
+  formal preregistration), a decision log (D1 to D88), run manifests with code revisions, image identifiers and
   hashes, and the prompts that produced the model-written artifacts (`experiments/prompts/`).
 
 ## Scope as a benchmark
@@ -157,7 +163,8 @@ user correction changes what counts as correct.
   contract.
 * **Candidates:** the 79 analysed fresh-agent attempts (`fresh-v1`), and the construction pilot's 32 held-out candidates
   (per family the pre-correction state, 2 alternatives and 5 near misses), graded in a Docker sandbox.
-* **Labels:** proposed by the pre-specified rule D19 and compared with a second model labeler; no human labels exist.
+* **Labels:** proposed by the pre-specified rule D19 and compared with a second model labeler; no human labels exist
+  ([`docs/human_review.md`](docs/human_review.md) says what the human review needs).
 * **Not covered:** other languages, sessions with several or conflicting corrections, natural user sessions (the six
   natural pull-request-review families are case studies, published as identifiers, hashes and outcomes), verifiers under
   optimisation pressure, and human judgement.
@@ -659,11 +666,11 @@ uv venv --python 3.13 .venv && uv pip install --python .venv/bin/python -c const
 ```
 
 `.venv/bin/python -m pytest --collect-only -q` lists the tests, all of them only with a reachable Docker daemon: without
-one, `tests/test_sandbox_isolation.py` is skipped whole at collection, and 19 fewer are listed. It lists 1,606: 1,584
+one, `tests/test_sandbox_isolation.py` is skipped whole at collection, and 19 fewer are listed. It lists 1,626: 1,604
 offline and 22 Docker. In a fresh clone 33 offline tests skip: 22 until the base snapshots are built (next block; 8 of
 them are CMA-v2's probe tests), 9 that need the git-ignored natural data (`data/natural/`), which is not published,
 and 2 that need files kept outside the repository where the natural arm was built. On 2026-12-15, in a new container
-with the snapshots built, 1,573 offline tests passed and 11 skipped, and the 22 Docker tests passed (D87). On
+with the snapshots built, 1,593 offline tests passed and 11 skipped (D88), and the 22 Docker tests passed (D87). On
 2026-12-10, in the build checkout, which holds the natural data, all 1,553 offline tests and the 20 Docker tests then
 collected passed (D86).
 

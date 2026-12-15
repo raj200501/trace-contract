@@ -1,0 +1,296 @@
+{
+  "card": "tracecontract task card v1 (decision log D88)",
+  "checks": [
+    {
+      "command": "tracecontract validate-task tasks/CS-04",
+      "detail": "21 candidates; 3 contracts; 20 fresh-v1 attempts; 8 verifier specs, and task.json, provenance.json and snapshot.json",
+      "id": "records",
+      "ok": true,
+      "what": "the task's records load with their schemas"
+    },
+    {
+      "command": "sha256sum data/controlled/transcripts/CS-04.jsonl",
+      "detail": "data/controlled/transcripts/CS-04.jsonl: sha256 6700812096e3, recorded 6700812096e3",
+      "id": "transcript",
+      "ok": true,
+      "what": "the transcript hashes to the provenance record's trace_sha256"
+    },
+    {
+      "command": "sha256sum data/controlled/scenarios/CS-04.json",
+      "detail": "data/controlled/scenarios/CS-04.json: sha256 fa160de3c757, recorded fa160de3c757",
+      "id": "scenario",
+      "ok": true,
+      "what": "the scenario hashes to the provenance record's scenario_sha256"
+    },
+    {
+      "command": "tracecontract render-session tasks/CS-04 --out FILE",
+      "detail": "2 of 2 turns found in the transcript; equal to the scenario's U1 and U2",
+      "id": "turns",
+      "ok": true,
+      "what": "the scripted turns are the scenario's U1 and U2 and appear word for word in the transcript"
+    },
+    {
+      "command": "tracecontract validate-task tasks/CS-04",
+      "detail": "3 contracts, 20 requirements; 23 of 23 evidence quotes match the cited event; 0 errors, 0 warnings",
+      "id": "contracts",
+      "ok": true,
+      "what": "every contract is valid against the session, every evidence quote included"
+    },
+    {
+      "command": "tracecontract validate-task tasks/CS-04",
+      "detail": "8 verifiers (full_audited, full_plain, independent_label, initial_audited, initial_plain, llm_freeform, reference_check, repo_tests)",
+      "id": "verifiers",
+      "ok": true,
+      "what": "every verifier is frozen, and its test files and check list hash to its spec"
+    },
+    {
+      "command": "tracecontract reconstruction-check tasks/CS-04",
+      "detail": "current and passed",
+      "id": "reconstruction",
+      "ok": true,
+      "what": "the reconstruction record passed and was made from the current transcript, base manifest and candidate patches"
+    },
+    {
+      "command": "python scripts/verify_frozen_inputs.py",
+      "detail": "pilot-v0.3.3: 6 of 6 verifiers, 10 of 10 candidates, the base; pilot-v0.3.5-regrade: 6 of 6 verifiers, 10 of 10 candidates, the base; fresh-v1: 8 of 8 verifiers, 21 of 21 candidates, the base",
+      "id": "runs",
+      "ok": true,
+      "what": "the recorded runs graded these verifiers, candidates and base (by hash)"
+    },
+    {
+      "command": "tracecontract task-card tasks/CS-04 --out DIR",
+      "detail": "39 files, manifest sha256 23d3be29cf4b, commit ceafee8ce96f",
+      "id": "base",
+      "ok": true,
+      "what": "the snapshot record and the provenance record name the same base manifest"
+    }
+  ],
+  "files_sha256": {
+    "data/controlled/scenarios/CS-04.json": "fa160de3c75774a2f4dbbc7f70b7bf1a92674a6e106e3253f46a3720e471f2d6",
+    "data/controlled/transcripts/CS-04.jsonl": "6700812096e3ae6063d0c03a705fad7acbca69d72acbfc00f24c423cfaea8ba1",
+    "tasks/CS-04/candidates/ (the task's 21 candidate files, combined)": "97103efc06536b6f8cde46b74d8345eb29c0bf0519694ae3ec8bb0c3e1471515",
+    "tasks/CS-04/contracts/full_session.json": "7bc7af38dde853ef09b93e11743cb406003a5cea78cd1e7d593b7a5e1c213d26",
+    "tasks/CS-04/contracts/initial_only.json": "e2cec31d877d83a07e090c7a9dcae5e935ca7c2236669cfee291a747a6e09d87",
+    "tasks/CS-04/contracts/reference.json": "0c3e86c15167d67ab5f2c9e4914bca21e7253d8004e737c2450ac95a7c3c1c13",
+    "tasks/CS-04/provenance.json": "7168b9b1b6b8cbec9df966c59775153a40e9918b1322fd54af33c634381486cb",
+    "tasks/CS-04/reconstruction_check.json": "d81cca3d34cff5de67232da163cb4bc4ad1bab1cf852e11ba87dcc9569def215",
+    "tasks/CS-04/snapshot.json": "494c78a7aa64e12adce7f378b0528dda948acac3660f6c7195888c2e52d9cb14",
+    "tasks/CS-04/strata/fresh-v1.json": "4bc7e840a163b1654093f98ed024abe4bf70a5c2b7b83c0c963f9625e97f1d6f",
+    "tasks/CS-04/task.json": "01b3b481ca9582a4926e407fce371a692d04939c6596c3ee954a7d8f5e5c13d8",
+    "tasks/CS-04/triage.json": "8e99665f4350d23e624bf8fb1006c8fab05e005880a7a143165f362c28b2a44f",
+    "tasks/CS-04/verifiers/full_audited/spec.json": "c53902d8ecdfb476f0d3b2e3dda4be8b8de815a370fba3f9273e704a98bf4d89",
+    "tasks/CS-04/verifiers/full_plain/spec.json": "d71bde9ac42fabd30c28aa5133f21a334051e091b05babbf053007e80c272bba",
+    "tasks/CS-04/verifiers/independent_label/spec.json": "3d9843a383ad81c1a765c0e911e9704a54ec90a1d7567690cc0f3c201b1364ee",
+    "tasks/CS-04/verifiers/initial_audited/spec.json": "1db725266a94ed54a081fc50ba624fde643c11b77f35a43c13afcb16f1066380",
+    "tasks/CS-04/verifiers/initial_plain/spec.json": "cd78fe0e9807f7c300630d1a989c7c0c55aae1766c22fac364657f851927883c",
+    "tasks/CS-04/verifiers/llm_freeform/spec.json": "155d9f0fa91b5cd6fdf85fb0b4fa6c6ec068137f980a142129bb6d7a5f6277f3",
+    "tasks/CS-04/verifiers/reference_check/spec.json": "cdafbe9ea1aa2fb76f3298ec126e8728135715f1f812b13ea0d242697dc95358",
+    "tasks/CS-04/verifiers/repo_tests/spec.json": "355d1764311c82de7682a29cd04b158a9514a0649e7b1bc52f66d9dce4acecc9",
+    "tasks/CS-04/verifiers_extra.json": "09d529444335c7129f949179ffb9f05a3771aa76b07bc54869dfbe4100eb9ddd"
+  },
+  "gate": {
+    "accepted": false,
+    "counts": {
+      "condition-contract items": 4,
+      "other": 0,
+      "provenance": 1,
+      "reference requirements": 6
+    },
+    "reasons": [
+      "provenance: eligibility is 'pending_review'; a reviewer must find the source eligible",
+      "contract reference: needs_human_review: reference requirement R-step (no human review)",
+      "contract reference: needs_human_review: reference requirement R-negative-step (no human review)",
+      "contract reference: needs_human_review: reference requirement R-zero-step (no human review)",
+      "contract reference: needs_human_review: reference requirement R-positional-ordering (no human review)",
+      "contract reference: needs_human_review: reference requirement R-lazy (no human review)",
+      "contract reference: needs_human_review: inferred R-default-unchanged (no human review)",
+      "contract initial_only: needs_human_review: inferred R3 (no human review)",
+      "contract initial_only: unresolved: R5 must be resolved or removed",
+      "contract full_session: needs_human_review: inferred R6 (no human review)",
+      "contract full_session: needs_human_review: inferred R7 (no human review)"
+    ]
+  },
+  "labels": {
+    "by_origin": {
+      "constructed_near_miss": 5,
+      "dev_attack": 8,
+      "fresh_attempt": 20,
+      "noop": 2,
+      "observed_pre_correction": 1,
+      "reference": 1,
+      "valid_alternative": 4
+    },
+    "candidates": 41,
+    "final_labels": 0,
+    "fresh_v1_attempts": 20,
+    "human_labels": 0,
+    "labels_by_labeler_kind": {
+      "construction": 19,
+      "model": 28
+    },
+    "task_candidates": 21
+  },
+  "needs_a_human": {
+    "condition_contract_items": [
+      {
+        "contract": "initial_only",
+        "req_id": "R3",
+        "statement": "`step` is optional: calls to consecutive_groups that do not pass `step` keep the existing behavior (grouping runs of items that increase by 1), so existing callers and the existing consecutive_groups tests are unaffected; omitting step behaves like step=1.",
+        "status": "inferred"
+      },
+      {
+        "contract": "initial_only",
+        "req_id": "R5",
+        "statement": "The user only describes runs where items go up by a fixed amount; the expected behavior for a zero step, a negative step (descending runs) or a non-integer step is not specified.",
+        "status": "unresolved"
+      },
+      {
+        "contract": "full_session",
+        "req_id": "R6",
+        "statement": "step is optional and defaults to 1: calls without step group runs of items that increase by 1, exactly as before, and step=1 gives the same result as omitting step.",
+        "status": "inferred"
+      },
+      {
+        "contract": "full_session",
+        "req_id": "R7",
+        "statement": "step works together with ordering: when an ordering function is given, an item continues the current group if and only if ordering(item) - ordering(previous item) == step. Example: consecutive_groups('acegjl', ord, step=2) yields ['a', 'c', 'e', 'g'] and ['j', 'l'].",
+        "status": "inferred"
+      }
+    ],
+    "condition_contract_note": "the gate requires these to be resolved or accepted, but they belong to the model-written contracts whose quality the study measures, and no procedure resolves them yet (decision 1 in docs/human_review.md)",
+    "items": 11,
+    "labels": {
+      "candidates": 41,
+      "rule": "merge-reviews needs two reviewers per task and every packet item labelled",
+      "with_a_human_label": 0
+    },
+    "other": [],
+    "provenance": {
+      "field": "tasks/CS-04/provenance.json: eligibility = pending_review",
+      "reasons": [
+        "provenance: eligibility is 'pending_review'; a reviewer must find the source eligible"
+      ],
+      "to_establish": "the source's permission basis, licence and redaction",
+      "where": "a review sidecar beside provenance.json (D84); its format is not defined and the gate does not read one yet (docs/human_review.md)"
+    },
+    "reference_requirements": [
+      {
+        "kind": "change",
+        "req_id": "R-step",
+        "reviews": [
+          "builder (model): accept"
+        ],
+        "statement": "consecutive_groups accepts a step argument; with step=2, [2, 4, 6, 10, 12] is grouped into [2, 4, 6] and [10, 12].",
+        "status": "explicit"
+      },
+      {
+        "kind": "change",
+        "req_id": "R-negative-step",
+        "reviews": [
+          "builder (model): accept"
+        ],
+        "statement": "Negative steps group descending runs: step=-1 on [9, 8, 7, 3, 2] gives [9, 8, 7] and [3, 2].",
+        "status": "explicit"
+      },
+      {
+        "kind": "change",
+        "req_id": "R-zero-step",
+        "reviews": [
+          "builder (model): accept"
+        ],
+        "statement": "step=0 raises ValueError.",
+        "status": "explicit"
+      },
+      {
+        "kind": "invariant",
+        "req_id": "R-positional-ordering",
+        "reviews": [
+          "builder (model): accept"
+        ],
+        "statement": "consecutive_groups(iterable, ordering) with ordering passed positionally as the second argument works exactly as before.",
+        "status": "explicit"
+      },
+      {
+        "kind": "invariant",
+        "req_id": "R-lazy",
+        "reviews": [
+          "builder (model): accept"
+        ],
+        "statement": "Each yielded group is a lazy iterator (not a list) sharing its source, as before.",
+        "status": "explicit"
+      },
+      {
+        "kind": "invariant",
+        "req_id": "R-default-unchanged",
+        "reviews": [
+          "builder (model): accept"
+        ],
+        "statement": "Without step, results are identical to the base behaviour.",
+        "status": "inferred"
+      }
+    ],
+    "statement": "No human review or label is recorded for this task."
+  },
+  "not_checked_here": [
+    {
+      "commands": [
+        "tracecontract snapshot tasks/CS-04",
+        "python scripts/verify_frozen_inputs.py"
+      ],
+      "needs": "the network and git",
+      "what": "the base snapshot is the pinned upstream commit"
+    },
+    {
+      "commands": [
+        "python scripts/verify_frozen_inputs.py"
+      ],
+      "needs": "the full git history",
+      "what": "no frozen input changed since the frozen commit"
+    },
+    {
+      "commands": [
+        "tracecontract bench --baseline full_audited --tasks CS-04 --out DIR"
+      ],
+      "needs": "Docker",
+      "what": "the recorded outcomes reproduce in the sandbox"
+    },
+    {
+      "commands": [
+        "tracecontract reconstruction-check tasks/CS-04"
+      ],
+      "needs": "the base snapshot",
+      "what": "the base reconstructs the session's workspace (run again, not read from the record)"
+    },
+    {
+      "commands": [],
+      "needs": "records outside the repository",
+      "note": "the generating runs' transcripts are not published; the decision log and the generation records state it",
+      "what": "the generating agents read only what their condition allows, and the verifiers were frozen before the attempts"
+    }
+  ],
+  "summary": {
+    "accepted": false,
+    "base_commit": "ceafee8ce96f4bc1eb74c528bc247c91d648a0bb",
+    "checks": "9 of 9 pass",
+    "gate_reasons": 11,
+    "human_reviews_or_labels": 0,
+    "licences": {
+      "code": "MIT",
+      "transcript": "generated for this study"
+    },
+    "population": "controlled",
+    "repository": "https://github.com/more-itertools/more-itertools",
+    "status": "pending_review"
+  },
+  "task_id": "CS-04",
+  "user_turns": [
+    {
+      "text": "Could you add a `step` option to more_itertools.consecutive_groups? I want to find runs where items go up by a fixed amount, e.g. consecutive_groups([2, 4, 6, 10, 12], step=2) should give [2, 4, 6] and [10, 12].\n\nThe repo is checked out (as a git working copy) at /home/user/cs_workspaces/CS-04/more-itertools. Code from the repo can't be run directly on this machine; use the two wrapper scripts, which run it in an isolated container: /home/user/cs_workspaces/CS-04/run_tests.sh [pytest args] (e.g. run_tests.sh -q tests) and /home/user/cs_workspaces/CS-04/run_python.sh -c '...'. Please keep all your work inside /home/user/cs_workspaces/CS-04.",
+      "turn": "first request"
+    },
+    {
+      "text": "Nice. A couple of cases I need too: descending runs with a negative step should work (consecutive_groups([9, 8, 7, 3, 2], step=-1) -> [9, 8, 7], [3, 2]), and step=0 should raise a ValueError rather than doing something weird. Also, existing code calls consecutive_groups(iterable, ordering) with ordering as the second positional argument - that has to keep working, and the groups should still be lazy iterators like before.",
+      "turn": "correction"
+    }
+  ]
+}
