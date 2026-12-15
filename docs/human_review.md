@@ -1,9 +1,11 @@
 # Human review: what is left, and how to do it
 
-The four controlled tasks pass every check that a machine can make from the repository's files. The task cards in
-[`task_cards/`](task_cards/README.md) list those checks per task, with the command that runs each one again. No task is
-accepted: acceptance needs human review, and none has been done. This page says what that review covers, in what
-order and with which commands, and which decisions the author has to take before it can start (decision log D88).
+The four controlled tasks pass the nine checks that their task cards make from the repository's files alone. The task
+cards in [`task_cards/`](task_cards/README.md) list those checks per task, with the command that runs each one again.
+One mismatch that a machine can see is not among them: CS-02's scenario registers `R-new-content` as inferred, and its
+reference contract records it as explicit (D86; [data card](data_card.md)). No task is accepted: acceptance needs
+human review, and none has been done. This page says what that review covers, in what order and with which commands,
+and which decisions the author has to take before it can start (decision log D88).
 
 ## Where things stand
 

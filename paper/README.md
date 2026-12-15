@@ -64,9 +64,9 @@ Rules for this directory:
 
 Tables and figures of the later runs (decision log D66):
 
-* `make_tables.py` writes the pilot's tables to `generated/*.tex` and `evidence_ledger.md` (the top-level README's
-  command, which `tests/test_make_tables.py` checks byte for byte). Its other modes write their own subdirectories and
-  ledgers and leave the pilot's untouched:
+* `make_tables.py` writes the pilot's tables to `generated/*.tex` and `evidence_ledger.md` (the first `make_tables.py`
+  command under "Rebuild and check" below, also in `docs/reproduce.md`; `tests/test_make_tables.py` checks its output
+  byte for byte). Its other modes write their own subdirectories and ledgers and leave the pilot's untouched:
   `.venv/bin/python paper/make_tables.py --fresh results/runs/fresh-v1 --regrade results/runs/pilot-v0.3.5-regrade --natural`
   writes `generated/fresh/` with `evidence_ledger_fresh.md` (fresh-v1 and the 0.3.5 re-grade) and `generated/natural/`
   with `evidence_ledger_natural.md` (the natural arm's funnel, S10 and the Trace Commons screen). The extension's S10
@@ -112,9 +112,10 @@ Tables and figures of the later runs (decision log D66):
 * `.venv/bin/python paper/make_tables.py --common-mode results/analyses/mutation-audit-v2` writes
   `generated/common_mode/numbers.tex` (`\cmv{key}`), Appendix J's three tables (`common_mode_phase0.tex`,
   `common_mode_dx_fresh.tex`, `common_mode_mutants.tex`) and `evidence_ledger_common_mode.md` from the published records
-  of CMA-v2, the post hoc audit of D85. It refuses a directory whose standing is not post hoc and exploratory, or whose
-  analysis, extensions, lock, plan or gradings differ from the sha256 its manifest records, before anything is written;
-  `tests/test_make_tables_common_mode.py` recomputes the tables' counts from the records.
+  of CMA-v2, the post hoc, exploratory (not pre-specified) audit of D85. It refuses a directory whose standing is not
+  post hoc and exploratory, or whose analysis, extensions, lock, plan or gradings differ from the sha256 its manifest
+  records, before anything is written; `tests/test_make_tables_common_mode.py` recomputes the tables' counts from the
+  records.
 * `main.tex` defines `\fv`, `\nat`, `\nrv`, `\plv`, `\dv` and `\cmv` alike and inputs each namespace's `numbers.tex` where it
   exists. `check_numbers.py` reports every digit and every count written as a word (zero to twenty, thirty to ninety,
   hundred, half, dozen; zeros and zeroes; single, once, twice, thrice and "a pair of") outside a number macro in `main.tex`'s title and body and the sections it inputs, and every macro
@@ -290,6 +291,14 @@ regeneration must leave `git status` empty.
       pre-specified)", although the split of B1 by the checks' origin is post hoc, exploratory (not pre-specified)
       (protocol §12; the other sections label it since D86). If the abstract may change, the removed
       `docs/submission_readiness.md` (git history) suggests a wording that fits the character limit.
+- [ ] The changes of D91, made after the reviews of D84 to D86: in Section 10, the sentences on re-grading (the
+      evaluation matrix reruns only in the recorded images, since the evaluation command refuses an image rebuilt
+      from the same pins, whose id differs; D87, D89); in Section 1, the post hoc labels of contributions (b) and (c),
+      and the sentence that no cited pipeline builds C1 as such.
+- [ ] The abstract (unchanged since D86) opens with the risk that C1 stands for, without saying that no cited
+      pipeline builds C1 as such; Sections 1 and 6 and the README say so.
+- [ ] Who read the fresh attempts' audit flags (D57, D58, D62): the records do not name the reader. If it was the
+      build session, Section 9's list of what the agent produced should name that reading.
 - [ ] Appendix J (post hoc, exploratory (not pre-specified); D85) against `results/analyses/mutation-audit-v2/`, its
       records and README, and whether the preprint keeps it.
 - [ ] Data rights and privacy: the controlled repositories' MIT licences, the natural repositories' MIT or Apache-2.0

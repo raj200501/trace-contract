@@ -50,8 +50,10 @@ history keeps them). Nothing here is peer reviewed, and no human labels exist.
   reject (C3 and C4, 6 of them). Whether the CS-02 behaviours are requirements is the owner's adjudication, which is
   open (Blocked).
 * **Manuscript (`paper/`).** Restructured after an independent review by model agents (D79) and revised after a fresh
-  verification by model agents (D80); every number in it is a generated macro with a ledger entry. The author's own
-  review before any upload remains; [`paper/README.md`](paper/README.md) gives the steps for posting.
+  verification by model agents (D80); every number in its text is a generated macro with a ledger entry, apart from
+  identifiers, version names, protocol section numbers and the fixed date (`paper/check_numbers.py`). D91 corrected
+  Section 10's sentences on re-grading and two passages of Section 1. The author's own review before any upload
+  remains; [`paper/README.md`](paper/README.md) gives the steps for posting.
 
 ## What remains for the natural arm
 
@@ -101,7 +103,20 @@ Protocol v0.12 §20.2 (D71) gives each sample its own run, so what remains is th
   SWE-chat's terms, and any upload or submission.
 * **The owner's steps on GitHub** (D90), which the build session's access refused: make `main` the default branch, set
   the repository's description and topics, and create the release `v0.1.0` that the paper's §10 names, with the PDF
-  built from the release commit; set `date-released` in `CITATION.cff` to the release's date.
+  built from the release commit; set `date-released` in `CITATION.cff` to the release's date. The PDF carries the
+  paper's fixed date, December 10, 2026 (`\date` in `paper/main.tex`, D84), unless it is changed first. Until the
+  release exists, the PDF is not on GitHub (`paper/main.pdf` is git-ignored), and a reader has to build it.
+* **The full scan of the commits after D86** (`f636f94` onwards), which were pushed after a scan with the generic
+  rules only: the private markers, the AIDev files and the natural data were not available to the build session
+  (D87 to D91). Run the pre-push scan of [`paper/README.md`](paper/README.md), with the private markers and the
+  natural checks, on a branch whose upstream is a branch at `04682b5` (D86), so that it scans exactly those
+  commits; it must exit 0. With `--all-history` it would also report the findings in the earlier, disclosed history
+  (D44, D46).
+
+  ```bash
+  git branch scan-base 04682b5 && git switch -c scan-after-d86 origin/main && git branch --set-upstream-to=scan-base
+  .venv/bin/python -I scripts/scan_tracked_files.py --private-markers <file kept outside the repository> --aidev-logins <AIDev directory> --natural-texts data/natural/tasks
+  ```
 
 ## Not run
 
@@ -115,7 +130,7 @@ Protocol v0.12 §20.2 (D71) gives each sample its own run, so what remains is th
 
 * D85: CMA-v2 (above). D86: a final audit for release v0.1.0, and its corrections. `main` holds the same history as
   `claude/new-session-2khocq`; making it the default branch, setting the repository's description and topics, and
-  publishing the release are the owner's steps, since the build session's GitHub access refused them (D90).
+  creating the release are the owner's steps, since the build session's GitHub access refused them (D90).
 * D87: the bench for outside verifiers ([`docs/benchmark.md`](docs/benchmark.md)); any score it gives is post hoc,
   exploratory (not pre-specified). D88: task cards and a guide to the human review.
 * D89: the five process-separated published verifiers (C1 to C4 and B2) graded again by the bench as submissions over
@@ -125,3 +140,7 @@ Protocol v0.12 §20.2 (D71) gives each sample its own run, so what remains is th
 * D90: a cleanup of the documentation: the README's long sections moved to `docs/`, this page cut to the current state,
   one document renamed (`docs/questions_and_exercises.md`) and one removed after its steps moved to `paper/README.md`
   ([`docs/README.md`](docs/README.md)); and a correction to D86 (above).
+* D91: a final audit of the published state by model agents, and its corrections: `docs/reproduce.md` and
+  `docs/benchmark.md` say that `evaluate` refuses images rebuilt from the pins, whose ids differ (D87); the paper's
+  Section 10 says the same, and Section 1 labels its post hoc contributions; the full scan of the commits after D86
+  is an owner's step (above).

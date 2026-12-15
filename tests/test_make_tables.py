@@ -20,7 +20,7 @@ spec = importlib.util.spec_from_file_location("make_tables", SCRIPT)
 mt = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mt)
 
-# The command documented in README.md (Reproduce), without the interpreter.
+# The command documented in docs/reproduce.md and paper/README.md, without the interpreter.
 README_ARGS = ["results/runs/pilot-v0.3.3", "--compare", "results/runs/pilot-v0.3.2", "results/runs/pilot-v0.3.1",
                "results/runs/pilot-v0.3", "results/runs/pilot-v0.2", "results/runs/pilot-v0.2-h2"]
 

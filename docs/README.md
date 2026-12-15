@@ -96,8 +96,10 @@ review.
 **"Registered", "pre-registered" (older records).** In decision-log entries D5, D10 and D11, and in the legacy label
 `study-design:pre-registered` of `tasks/*/contracts/reference.json`, these words mean hashed and logged locally before
 the session or run, not a formal preregistration on a public registry (decision log D41, citing D15). The protocol
-says the same of itself: it is locally timestamped, not a formal preregistration. Newer text says "hashed and logged
-locally" or "pre-specified".
+says the same of itself: it is locally timestamped, not a formal preregistration. The model-written literature notes
+(`research_brief.md` and `research/notes/`) use the words for what they planned or recommended; the study was hashed
+and logged locally instead, not formally preregistered. Newer text says "hashed and logged locally" or
+"pre-specified".
 
 **`/home/user` and `ext` paths.** Absolute paths such as `/home/user/cs_workspaces/…` or `/home/user/ext` (the build
 host's directory of third-party data kept outside the repository) in transcripts, task records, task cards, prompts,

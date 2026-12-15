@@ -4254,3 +4254,91 @@ line, analysis code or paper source changed; the paper is unchanged.
   * ruff: the same findings before and after the change, none new; `git diff --check`: clean;
   * the scan, with its generic rules only (D87): 0 findings on the working tree before the commit; it is run again
     on the commit before the push.
+
+### D91. A final audit of the published state; `evaluate` and rebuilt images; the paper's Section 10; the full scan
+Times are UTC, 2026-12-15. No run under `results/runs/`, recorded label, result, task record, frozen file, protocol
+line or analysis code changed. The paper's Sections 1 and 10 changed (below); its abstract did not.
+* **The audit.** After D90 was pushed (`ee339d7`), two read-only model agents audited `main`: one read it as a
+  first-time outside reader would and checked its numbers, commands, links and wording against the records; the other
+  assessed it against the owner's goal and looked for claims that go beyond the records. A model verifier then tried
+  to refute each finding. Of 24 findings, 22 were confirmed and 2 refuted: the construction-intent view of the pilot,
+  which its lead-in already labels exploratory, and the title, which names the phenomenon and claims no prevalence.
+  For most confirmed findings the verifier corrected the proposed fix, and the changes below start from its
+  corrections. The audit left the paper's findings to the author; Section 10's is corrected here because its
+  sentence is false for a reader of the release, and the author's checklist lists the change. Every number the
+  reader audit checked in `README.md`, `STATUS.md` and `docs/results.md` matched its record, and every command it
+  checked matched the code.
+* **The main finding.** `tracecontract evaluate` grades a task only in an image whose id equals the one its
+  `snapshot.json` records (`evaluate.image_problem`, called for every task of every run), and an image rebuilt from
+  the same pinned requirements gets another id (D87). In a fresh clone `evaluate` therefore refuses every controlled
+  task, for a new run as for a recorded one, and the analysis, report and comparison commands that `docs/reproduce.md`
+  gave after it have no run to read. The page now says so after the command, and names `tracecontract grade` and
+  `tracecontract bench`, which build and use the rebuilt images; `docs/benchmark.md` no longer limits the refusal to
+  "a recorded run".
+* **The paper.**
+  * Section 10 said that the repository holds the commands to "rerun the evaluation matrix". It now says that any
+    verifier and candidate pair can be re-graded in an image rebuilt from the same pinned requirements, that the
+    evaluation matrix itself reruns only in the recorded images, since the evaluation command refuses a rebuilt
+    image's identifier, and that the bench's re-grade of the process-separated verifiers in rebuilt images gave every
+    candidate its recorded outcome (D89).
+  * Section 1: contribution (b)'s silent loss is marked as a post hoc reading and contribution (c) as split post hoc
+    (exploratory, not pre-specified), as the sections that report them say; the paragraph on how far the evidence
+    goes says that C1 is a baseline built for this measurement and that no cited pipeline builds it as such
+    (Section 6, which said so already).
+  * The abstract is unchanged: a change needs the author's review and a new length check. That it does not say that
+    no cited pipeline builds C1 as such is on the author's checklist (`paper/README.md`).
+  * A build from a clean copy of the tracked paper files gives 82 pages (81 before; Section 10 now runs onto page 24,
+    and the references and the appendices start a page later); no overfull box, LaTeX or Biber warning or undefined
+    reference; no TODO and no `UNFILLED` marker; the date December 10, 2026 on page 1; the PDF's title and author
+    fields set; no model, provider or agent-product name in the PDF text.
+* **The documents:**
+  * `README.md`: the pipeline's list says what the package does for verifiers: isolated workspaces for the model
+    agents that wrote the generated verifiers' tests, agents that ran outside the package (their workflow scripts and
+    prompts are in `experiments/`), and the building, linting, freezing and audit of verifiers; `docs/method.md` says
+    the same. The manuscript has 82 pages, and the decision log runs from D1 to D91.
+  * `docs/benchmark.md`: the bench's standing has the exact label, post hoc, exploratory (not pre-specified). A new
+    bullet, "Not many behaviours": the 27 correction violators form 4 outcome patterns within their families, the
+    violators of a family break the same requirements, and four of the six published verifiers accept none of them,
+    so the violator column tells few kinds of verifier apart.
+  * `docs/results.md`: the excluded attempt's audit flags were read in the transcripts, and the records do not name
+    the reader (D57, D58, D62); "Robustness" is now "Second labeling and sensitivity view", whose second labeler is a
+    model of the same family working from the same reference contract; "the effect" is "the contrast".
+  * `docs/human_review.md`: the tasks pass the nine checks of their task cards, not every check a machine can make;
+    the mismatch of CS-02's `R-new-content` (inferred in the scenario, explicit in the reference contract; D86) is
+    named.
+  * `docs/README.md`: the glossary's entry on "pre-registered" covers the model-written literature notes, which use
+    the word for what they planned.
+  * `docs/reproduce.md`: the Docker suite's comment names the bench's sandbox tests; the scan's AIDev logins are
+    those of the first S9 sample (D66).
+  * `paper/README.md`: the pilot's table command is under "Rebuild and check" (the README has not held it since D90,
+    and the comment in `tests/test_make_tables.py` now says the same); CMA-v2's label is exact; the author's
+    checklist gains the changes of D91, the abstract's missing caveat on C1, and who read the fresh attempts' audit
+    flags.
+  * `STATUS.md`: the manuscript's numbers are generated macros apart from the exemptions of `paper/check_numbers.py`;
+    the release is to be created, not published (D90); until it exists the PDF is not on GitHub, since
+    `paper/main.pdf` is git-ignored, and the PDF carries the paper's fixed date unless `paper/main.tex` changes it
+    first; the full scan below is an owner's step; D91 is under the recent work.
+* **The full scan.** D87 to D91 were pushed after a scan with the generic rules only: the private markers, the AIDev
+  files and the natural data were not available to the build session. The pre-push scan with them, as
+  `paper/README.md` gives it, is to be run on the commits after D86 (`04682b5`), from a branch whose upstream is a
+  branch at that commit; `STATUS.md` gives the commands. With `--all-history` the scan would also report the findings
+  in the earlier history that D44 and D46 disclosed and D84 kept.
+* **Not changed:** the paper's other post hoc labels; the title; the dated records (`docs/internal_review.md`,
+  `docs/questions_and_exercises.md`, whose page counts are those of D86); and the append-only entries that findings
+  concerned, among them D57's "Read by hand", which does not name the reader.
+* **Verification** (the build session, 2026-12-15, on the working tree of this commit):
+  * the tests: 1,637 collected, 1,615 offline and 22 Docker (D91 adds none); with the base snapshots built and
+    without the natural data, 1,604 offline tests passed and 11 skipped. The Docker tests were not run again: D91
+    changes no code, apart from a comment in `tests/test_make_tables.py`;
+  * every relative link in the tracked Markdown files resolves to a tracked file or directory, and every anchor to a
+    heading (133 links in 97 tracked Markdown files; the 3 external ones were not fetched);
+  * `tracecontract task-card tasks/CS-0* --check`: the cards on disk are the generated ones;
+  * every mode of `paper/make_tables.py` and `paper/make_figures.py` rewrote its outputs byte for byte;
+    `scripts/cma_v2_extension.py regenerate --check` and `scripts/build_training_selection.py --check` pass;
+  * `scripts/verify_frozen_inputs.py`: OK, as in D89 (130 of 135 input hashes match, the 5 others being the hashes of
+    analysis code changed since the run; no frozen file changed, 82 new files beside them; 4 of 4 snapshots match;
+    the protocol and the decision log are append-only);
+  * `scripts/check_abstract.py`: 1,897 of 1,900 characters; `paper/check_numbers.py`: 23 files, 0 findings;
+  * ruff: the same findings before and after the change, none new; `git diff --check`: clean;
+  * the scan, with its generic rules only: 0 findings on the working tree before the commit; it is run again on the
+    commit before the push.

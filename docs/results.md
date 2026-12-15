@@ -79,7 +79,8 @@ paper Sections 3 and 5; for item 7, `results/analyses/mutation-audit-v2/README.m
 Run `results/runs/fresh-v1` (decision log D61, D62):
 * 80 new agent attempts on the four controlled tasks, in two agent configurations, each given the first request only
   (`u1`) or the first request with its correction (`final`), 5 attempts per cell;
-* 1 attempt excluded after the reviewed audit, so 79 distinct graded patches: 29 invalid, 50 valid (D19);
+* 1 attempt excluded after its audit flags were read in the transcripts (protocol §18.1; D57, D58, D62; the records do
+  not name the reader), so 79 distinct graded patches: 29 invalid, 50 valid (D19);
 * 672 pairs under harness 0.3.5, every pair graded 3 times, no unresolved outcome.
 
 The analysis is `results/runs/fresh-v1/analysis.md`; the paper's Section 3 reports it, with the per-family table as
@@ -114,13 +115,14 @@ How to read this:
   added to the reference state. The base commit's tests reject none, and alone they would accept 17 of the 29 invalid
   attempts. Both follow from the label rule, whose regression norm the base tests are; what the run measures is that
   the 40 added checks reject 34 valid attempts and catch those 17.
-* **The effect is concentrated and largely fixed by construction.** Each violator breaks a requirement that only the
-  correction states; C1's contract lacks it and C3's covers it, and the reference checks behind the labels were
+* **The contrast is concentrated and largely fixed by construction.** Each violator breaks a requirement that only
+  the correction states; C1's contract lacks it and C3's covers it, and the reference checks behind the labels were
   written from a reference contract that states it (paper, Section 3.1). The 27 violators form 4 distinct outcome
   patterns within their families, and C1's false acceptances come from three families (CS-01, CS-03, CS-04).
-* **Robustness.**
-  * The independent labeler agrees with D19 on 77 of 79 units (κ 0.94); its 2 disagreements are the CS-02 attempts
-    above. Under its labels C1 accepts 24 of 27 invalid attempts and C3 none.
+* **Second labeling and sensitivity view.**
+  * The independent labeler, a model of the same model family working from the same reference contract, agrees with
+    D19 on 77 of 79 units (κ 0.94); its 2 disagreements are the CS-02 attempts above. Under its labels C1 accepts 24
+    of 27 invalid attempts and C3 none.
   * Excluding all 26 attempts that the automated audit flagged (`analysis_sensitivity.md`) leaves the ordering: C1
     accepts 18 of the 20 correction violators left and C3 none (paper §3.4); counting all 21 invalid units left, C1
     accepts 18 and C3 1 (D61).

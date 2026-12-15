@@ -19,7 +19,7 @@ and grades them in a sandbox on held-out agent patches, against labels from a pr
 >   the corrections included, the study scripted. They are not natural user traffic.
 > * **Natural case studies.** Six pull-request-review families from AIDev v5 were built and graded (run
 >   `natural-pr-v1`) and are reported as exploratory case studies, family by family.
-> * **Manuscript.** [`paper/`](paper/README.md) builds an 81-page preprint (main text about 23 pages) by Raj Kashikar
+> * **Manuscript.** [`paper/`](paper/README.md) builds an 82-page preprint (main text about 23 pages) by Raj Kashikar
 >   (Cornell University), not peer reviewed. Current state and decisions: [STATUS.md](STATUS.md).
 > * **AI assistance.** The software, the protocol, the decision log, the scenarios, the sessions, the contracts, the
 >   verifiers, the candidates, the label proposals, the internal reviews and the manuscript text were produced with an
@@ -119,8 +119,10 @@ requirements.
 The full list, as this page gave it before the cleanup: [docs/method.md](docs/method.md#what-is-in-the-repository).
 
 * **The pipeline** (`src/tracecontract/`, command `tracecontract`): session ingestion and sanitisation, contracts whose
-  requirements carry a status, the turn that introduced them and exact quotes, verifier generation, freezing and the
-  audit, label proposals, the analysis, reports and an acceptance gate for tasks ([docs/method.md](docs/method.md)).
+  requirements carry a status, the turn that introduced them and exact quotes, isolated workspaces for the model
+  agents that wrote the generated verifiers' tests (the agents ran outside the package; their workflow scripts and
+  prompts are in `experiments/`), the building, linting, freezing and audit of verifiers, label proposals, the
+  analysis, reports and an acceptance gate for tasks ([docs/method.md](docs/method.md)).
 * **Sandboxed grading** (`tc-harness/0.3.5`): hidden tests run in a trusted grader and candidate code as an
   unprivileged UID, with a Docker regression probe for each path to a forged result that the study's reviews found.
 * **Task cards and the human review** ([`docs/task_cards/`](docs/task_cards/README.md),
@@ -147,7 +149,7 @@ The full list, as this page gave it before the cleanup: [docs/method.md](docs/me
   passed (D87; D88 and D89 added offline tests only).
   Before the snapshots are built, 22 more skip (14 before CMA-v2, and 8 of its probe's tests).
 * **Records:** a protocol hashed and logged locally before each run it governs (`experiments/protocol.md`; not a
-  formal preregistration), a decision log (D1 to D90), run manifests with code revisions, image identifiers and
+  formal preregistration), a decision log (D1 to D91), run manifests with code revisions, image identifiers and
   hashes, and the prompts that produced the model-written artifacts (`experiments/prompts/`).
 
 ## Scope as a benchmark

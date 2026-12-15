@@ -4,7 +4,7 @@
 scored. A verifier here is a set of pytest checks that grades a coding attempt (a patch) and so acts as its reward
 function. The bench asks how often your verifier accepts attempts that ignore a correction the user made mid-session,
 and how often it rejects attempts that are correct. It was added after the `fresh-v1` run was graded and analysed
-(decision log D87), so any score it gives is post hoc and exploratory. It is not part of the pre-specified analysis.
+(decision log D87), so any score it gives is post hoc, exploratory (not pre-specified).
 
 ## What it measures
 
@@ -50,6 +50,13 @@ against `results/runs/fresh-v1/analysis.json`):
 * **Not ground truth.** The labels come from an automated rule, and no human has labelled the attempts.
 * **Not inferential.** Four task families give intervals that are not inferential (protocol §15.7). The tasks are
   small Python libraries, and each has one scripted correction.
+* **Not many behaviours.** Over the six published verifiers, the 27 correction violators form only 4 distinct
+  pass/non-pass patterns, counted within each family (1 in CS-01, 2 in CS-03, 1 in CS-04). Within a family the
+  violators break the same requirements: `R-all-caps-input` in CS-03, `R-zero-step` in CS-04, and in CS-01
+  `R-default-unchanged`, `R-keep-meaningful`, `R-opt-in` and a base-commit test (`REGRESSION`), 6 of the 10 also
+  `R-custom-format-unchanged` (the violated sets in `results/runs/fresh-v1/analysis.json`). Four of the six
+  published verifiers (C3, C4, B2 and B1) accept none of them, so this column says little more than whether a
+  verifier rejects attempts that break these requirements.
 * **Not blind.**
   * The pool, its labels and the published verifiers' outcomes on each attempt are all in this repository.
   * The published verifiers' tests were graded on 2026-11-18, in the construction pilot, before the fresh attempts
@@ -160,5 +167,6 @@ tracecontract bench-score results/runs/fresh-v1/results.jsonl --verifier-id init
   `tests/test_bench.py` checks them offline.
 * **Image ids.** An image rebuilt from the same pinned requirements gets a different image id from the one the run
   recorded.
-  * `tracecontract evaluate` refuses such an image for a recorded run.
+  * `tracecontract evaluate` refuses such an image for any run of these tasks, recorded or new: it grades a task
+    only in an image whose id equals the one its `snapshot.json` records (`evaluate.image_problem`).
   * The bench uses it, and records both ids in `bench.json` and `score.md`.

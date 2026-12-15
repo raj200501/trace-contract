@@ -28,7 +28,7 @@ uv venv --python 3.13 .venv && uv pip install --python .venv/bin/python -c const
 ```
 
 ```bash
-.venv/bin/python -m pytest -q -m docker          # grading-isolation probes and the fresh-agent wrappers (needs Docker)
+.venv/bin/python -m pytest -q -m docker          # grading-isolation probes, the bench's sandbox tests and the fresh-agent wrappers (needs Docker)
 ```
 
 `.venv/bin/python -m pytest --collect-only -q` lists the tests, all of them only with a reachable Docker daemon: without
@@ -74,6 +74,14 @@ for t in CS-01 CS-02 CS-03 CS-04; do .venv/bin/tracecontract snapshot tasks/$t; 
 and writes nothing. A new run grades every pair three times under harness 0.3.5 or later; the pre-flight fails
 otherwise (protocol §15.3, §16.1). The recorded re-grade of these 240 pairs with three repeats ran for about an hour
 (07:21:53 to 08:18:38 UTC, `pilot-v0.3.5-regrade`, D54).
+
+In a fresh clone this command is refused: `evaluate` grades a task only in an image whose id equals the one its
+`snapshot.json` records, and an image rebuilt from the same pinned requirements gets another id (decision log D87).
+The three commands below then have no run to read: they need a run made where the recorded images are present.
+`tracecontract grade` (above) re-grades single pairs, and `tracecontract bench --baseline <condition> --out <dir>`
+re-grades a process-separated published verifier (C1 to C4 or B2, not B1) over the fresh-agent pool
+([`benchmark.md`](benchmark.md)); both build and use the rebuilt images. The recorded runs are re-analysed in the
+[next section](#re-analyse-the-recorded-runs).
 
 ```bash
 .venv/bin/tracecontract analyze results/runs/my-run --allow-proposed-labels   # --reporting-rules auto (the default): the v0.8 reporting rules for a run graded with harness 0.3.4 or later, the pilot's analysis otherwise
@@ -208,8 +216,9 @@ Before each push, `.venv/bin/python -I scripts/scan_tracked_files.py --private-m
 repository> --aidev-logins <AIDev directory> --natural-texts data/natural/tasks` is run as a manual step, not as a git
 hook (`-I`, since the AIDev parquet files are third-party data). It checks the working tree and every file version in
 the commits the push would send for credentials, session-local paths, e-mail addresses and the private markers
-(decision log D44). With `--aidev-logins` it also checks for the 119 logins and names tied to the sampled AIDev pull
-requests, loaded in memory from the AIDev files, and for @handles in files under `tasks/` and `data/` (D48, D52).
+(decision log D44). With `--aidev-logins` it also checks for the 119 logins and names tied to the pull requests of
+the first S9 sample (not the extension's; D66), loaded in memory from the AIDev files, and for @handles in files
+under `tasks/` and `data/` (D48, D52).
 With `--natural-texts` (since D69) it also checks for the natural tasks' thread texts, their repositories' names and
 owners, and the upstream code lines of their candidates, verifiers and base snapshots, and for @handles under
 `results/` and `experiments/` (protocol §17.4); `--screening-texts <file.jsonl>` (the S9 and S9x sample texts, kept
