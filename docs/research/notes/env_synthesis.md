@@ -2,7 +2,7 @@
 
 Cluster: executable SWE task / environment synthesis (SWE-smith, R2E-Gym, SWE-Hub, ScaleSWE, and successors).
 Access date for every source below: **2026-11-13 (UTC)**. Publication / version dates are recorded separately in each entry.
-No commits were made in this research step. No git commands were run inside `/home/user/trace-contract`; the only file written there is this notes file. Read-only `git log -1` was run in the reference clones listed below.
+No commits were made in this research step. No git commands were run inside the study repository; the only file written there is this notes file. Read-only `git log -1` was run in the reference clones listed below.
 
 Conventions:
 - "States:" or a quotation means the source says it (section given). "Code:" means I read it in the cloned source (path given). "Inference:" or "My check:" means my own reasoning or a probe I ran, not a claim by the source.
@@ -35,9 +35,9 @@ Conventions:
 | # | Source | URL / path | Kind | Version / pub date | Full text read? | Notes |
 |---|---|---|---|---|---|---|
 | S1 | SWE-smith paper (Yang et al.) | https://arxiv.org/abs/2504.21798 (HTML v2) | paper | v1 30 Apr 2025; v2 21 May 2025; NeurIPS 2025 D&B Spotlight (README) | yes (main + App. A–C, D partial) | arXiv HTML license line: CC BY-SA 4.0 |
-| S2 | SWE-smith code | `/home/user/SWE-bench/SWE-smith` @ `9b74ac08118a85c39c356802f7961893af73e07f` (2026-03-21, "Add PHP language support (#233)") | code | MIT (LICENSE: "Copyright (c) 2025 John Yang") | key modules read | harness/, profiles/base.py, profiles/python.py, build_repo/, bug_gen/procedural/python/, configs/install_repo.sh, docs/guides/* |
+| S2 | SWE-smith code | `<clone-dir>/SWE-bench/SWE-smith` @ `9b74ac08118a85c39c356802f7961893af73e07f` (2026-03-21, "Add PHP language support (#233)") | code | MIT (LICENSE: "Copyright (c) 2025 John Yang") | key modules read | harness/, profiles/base.py, profiles/python.py, build_repo/, bug_gen/procedural/python/, configs/install_repo.sh, docs/guides/* |
 | S3 | R2E-Gym paper (Jain et al.) | https://arxiv.org/abs/2504.07164 (HTML v1) | paper | v1 9 Apr 2025 (only version) | yes (Sec. 2–4, App. A, C) | HTML license CC BY 4.0; NeurIPS 2025 page found by search (not opened) |
-| S4 | R2E-Gym code | `/home/user/R2E-Gym/R2E-Gym` @ `0d94c4eb9431cd195c55a7ea3abd54006c9a1735` (2025-07-13) | code | Apache-2.0 | key modules read | runtime/docker.py, repo_analysis/*, docs/ENV_GENERATION.md |
+| S4 | R2E-Gym code | `<clone-dir>/R2E-Gym/R2E-Gym` @ `0d94c4eb9431cd195c55a7ea3abd54006c9a1735` (2025-07-13) | code | Apache-2.0 | key modules read | runtime/docker.py, repo_analysis/*, docs/ENV_GENERATION.md |
 | S5 | SWE-Hub (Qianfan Team, Baidu; Zeng et al.) | https://arxiv.org/abs/2603.00575 | paper | v1 28 Feb 2026 | yes | HTML license CC BY 4.0; system description, no numbers (see §2.3) |
 | S6 | ScaleSWE: "Immersion in the GitHub Universe: Scaling Coding Agents to Mastery" (Zhao et al.) | https://arxiv.org/abs/2602.09892 | paper | v1 10 Feb 2026 … v4 24 Mar 2026 (read v4) | yes (Sec. 2–3, App. D) | HTML license CC BY 4.0 |
 | S7 | ScaleSWE repo README + LICENSE | https://raw.githubusercontent.com/AweAI-Team/ScaleSWE/main/{README.md,LICENSE} | repo files | main as fetched 2026-11-13 (commit not resolved) | yes | LICENSE text in §2.4 |
@@ -53,12 +53,12 @@ Conventions:
 | S17 | SWE-Flow (Zhang et al.) | https://arxiv.org/abs/2506.09003 | paper | v1 10 Jun 2025; v2 11 Jun 2025; "Accepted by ICML2025" | partial (by grep) | code MIT |
 | S18 | SWE-Dev, feature-driven (Du et al.) | https://arxiv.org/abs/2505.16975 | paper | v1 22 May 2025; v3 6 Feb 2026 | partial (by grep) | repo DorothyDUUU/SWE-Dev: no LICENSE found at main/master |
 | S19 | SWE-Dev, agent + test synthesis (Wang et al., THUDM) | https://arxiv.org/abs/2506.07636 | paper | v1 9 Jun 2025; v2 23 Jun 2025; "Accepted to Findings of ACL'25" | partial (Sec. 3.2) | code MIT |
-| S20 | TRACE (Kang et al.) | https://arxiv.org/abs/2604.05336 | paper (abstract) + code | v1 7 Apr 2026; v2 2 Jul 2026 | abstract only; code read | `/home/user/ScalingIntelligence/TRACE` @ `d2db23085409555b3f13ea426f42d62cf0bbc43d` (2026-07-12), MIT |
+| S20 | TRACE (Kang et al.) | https://arxiv.org/abs/2604.05336 | paper (abstract) + code | v1 7 Apr 2026; v2 2 Jul 2026 | abstract only; code read | `<clone-dir>/ScalingIntelligence/TRACE` @ `d2db23085409555b3f13ea426f42d62cf0bbc43d` (2026-07-12), MIT |
 | S21 | The Verification Horizon (Wang et al., alphabetical) | https://arxiv.org/abs/2606.26300 | paper | v1 24 Jun 2026; v2 29 Jun 2026 (read v2) | Sec. 2 and 4 read | adjacent, not env synthesis; novelty threat |
 | S22 | SWE-bench harness (upstream dependency) | shallow clone of https://github.com/SWE-bench/SWE-bench @ `02e7a74ffd0b707aab73d203fe87bdc7c76afc8e` (2026-09-02), `__version__ = "5.0.2"` | code | MIT | relevant modules | plus PyPI wheel swebench 4.1.0 (uploaded 2025-09-11) inspected |
 | S23 | HF Hub API / dataset cards | https://huggingface.co/api/datasets/..., datasets-server `/info` | metadata | per-dataset `lastModified` in §5 | cards: SWE-rebench-V2, SWE-prime, CalibForge (heads) | |
 | S24 | Abstract-only: Skywork-SWE (2506.19290, 24 Jun 2025), SWE-bench-Live (2505.23419, v2 1 Jun 2025), BugPilot (2510.19898, v2 28 Oct 2025), SWE-Synth (2504.14757, v2 20 Dec 2025), SWE-Mirror (2509.08724, 10 Sep 2025), SWE-Lego (2601.01426, v2 7 Jan 2026) | arxiv.org/abs/<id> | abstracts | as listed | no | §2.18 |
-| S25 | Sibling notes `harbor.md` | `/home/user/trace-contract/docs/research/notes/harbor.md` | internal notes | 2026-11-13 | network section only | Harbor no-network behaviour on this host |
+| S25 | Sibling notes `harbor.md` | `docs/research/notes/harbor.md` | internal notes | 2026-11-13 | network section only | Harbor no-network behaviour on this host |
 | S26 | My Docker probe | `docker run --rm --network none --read-only python:3.12-slim` (Docker Engine 29.9.2) | experiment | 2026-11-13 | n/a | §6.3 |
 
 Search engines were used only to find arXiv IDs. Every fact below comes from the primary source (arXiv page or HTML, code, dataset card or API), unless it is marked as coming from a search summary.
@@ -580,7 +580,7 @@ Search engines were used only to find arXiv IDs. Every fact below comes from the
 | SWE-smith install script | `configs/install_repo.sh`, `build_repo/try_install_py.py` | MIT | conda env + editable install + test extras; exported env yml | uses network at build time (fine) |
 | R2E-Gym status comparison + metric definitions | `repo_analysis/execution_result_analysis.py`; paper App. C.3 | Apache-2.0 | old vs new classification; toxicity and distinguishability formulas | exact-match reward and substring matching are false-reject/false-accept risks (inference) |
 | SWE-rebench V2 builder | `SWE-rebench/SWE-rebench-V2` (`prompts/installer/log_parser.j2`, `scripts/eval.py --golden-eval`) | MIT | LLM log-parser synthesis prompt; golden eval loop; 3-run stability | multi-language, heavier than needed |
-| Harbor task format + verifier phases | `/home/user/harbor-framework/harbor` (see `harbor.md`) | Apache-2.0 | separate verifier phase, artifacts, reward files | `no-network` needs nftables egress control; rejected on this host in the sibling probe |
+| Harbor task format + verifier phases | `<clone-dir>/harbor-framework/harbor` (see `harbor.md`) | Apache-2.0 | separate verifier phase, artifacts, reward files | `no-network` needs nftables egress control; rejected on this host in the sibling probe |
 | TRACE self-test pattern | `TRACE/swebench/qwen3.6_self_trace/phase4_env_validation.py` | MIT | target fails pre-fix, ≥N regression guards pass, oracle passes, no regressions | synthetic scenarios only |
 | ScaleSWE git sanitization | paper App. D (script) | paper CC BY 4.0 | remove future history, refs, tags and reflogs from the task repo | reimplement |
 | SWE-Bench++ parser validation idea | paper Sec. 3.3.3 | n/a (idea) | synthetic failure injection to check that a parser flips PASS→FAIL | no code released |

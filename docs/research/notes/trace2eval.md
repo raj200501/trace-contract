@@ -50,7 +50,7 @@ Model roles the paper states (AI use statement, Appendix A.1, A.2, A.3.2, A.5.1)
 | 10 | BenchJack (cited by Trace2Eval) | https://arxiv.org/abs/2605.12673 | arXiv abstract | v1, 2026-05-12 | 2026-11-13 | **No**, abstract only | |
 | 11 | WatchPoint (not cited by Trace2Eval; found in search) | https://arxiv.org/abs/2609.26204 | arXiv abstract | v1, 2026-08-10 | 2026-11-13 | **No**, abstract only | peripheral pointer |
 | 12 | Third-party PoC `shimpeiws/spike-trace2eval` README | https://raw.githubusercontent.com/shimpeiws/spike-trace2eval/main/README.md | third-party repo README | `main` branch, commit not recorded | 2026-11-13 | README only | single-case PoC "inspired by" the paper; not a replication |
-| 13 | Local Harbor README (read-only reference clone) | /home/user/harbor-framework/harbor/README.md (main@3bf4cb3) | official docs | main@3bf4cb3 | 2026-11-13 | README head only | states "Harbor is the official harness for Terminal-Bench-2.0" |
+| 13 | Local Harbor README (read-only reference clone) | <clone-dir>/harbor-framework/harbor/README.md (main@3bf4cb3) | official docs | main@3bf4cb3 | 2026-11-13 | README head only | states "Harbor is the official harness for Terminal-Bench-2.0" |
 
 Searches: WebSearch (standard) for "Trace2Eval contextualized evaluation coding agents real-world traces" found nothing relevant. WebSearch (extended) for `"Trace2Eval" arXiv 2611.06506` found the arXiv pages and some third-party repos. One of them, `rfioly/trace2eval`, only shares the name and is an unrelated "production LLM traces to regression eval" tool. I found no official code repository, project page or OpenReview page.
 

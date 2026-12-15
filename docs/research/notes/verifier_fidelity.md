@@ -4,7 +4,7 @@ Cluster owner: research subagent (workflow step "verifier_fidelity").
 Access date for every source below: **2026-11-13 (UTC)**. Publication or version dates are recorded separately for each source.
 Downloads (untrusted data, not committed): `<scratchpad>/dl/verifier_fidelity/` (papers, web pages, harden-v0 clone, OpenAI annotation CSVs).
 Quote check: every short quote below that is marked "(verified)" was string-matched (whitespace and quote-mark normalized) against the downloaded text with `<scratchpad>/vf_scripts/check_quotes.py` (first pass: 56 of 57 quotes matched, and the one miss was an HTML-entity issue in an arXiv abstract page that was then read through a parser; second pass: 13 of 13 matched; several further TB phrases were checked with grep).
-This step made no git commits and ran no git commands inside `/home/user/trace-contract`.
+This step made no git commits and ran no git commands inside the study repository.
 
 Conventions used in these notes:
 
@@ -29,10 +29,10 @@ Conventions used in these notes:
 
 ### 1.1 Source identification
 
-- Repository: `/home/user/harbor-framework/terminal-bench` (read-only clone), main@`01c0d6d4e16902f787201598b5c27cc69d7010d1`, commit date 2026-11-12 16:45:09 -0800 ("Leaderboard Submission: MiniMax M3 + mini-swe-agent (#2722)"). License: Apache-2.0 (as given in the task brief). Pinned Harbor version: `.github/harbor-version` = `0.23.1.dev202609170426`.
+- Repository: `<clone-dir>/harbor-framework/terminal-bench` (read-only clone), main@`01c0d6d4e16902f787201598b5c27cc69d7010d1`, commit date 2026-11-12 16:45:09 -0800 ("Leaderboard Submission: MiniMax M3 + mini-swe-agent (#2722)"). License: Apache-2.0 (as given in the task brief). Pinned Harbor version: `.github/harbor-version` = `0.23.1.dev202609170426`.
 - Primary doc read fully: `docs/TASK_REVIEW_AUTOMATION.md` (502 lines). Also read fully: `docs/REVIEWING.md`; `docs/prompts/hack-trial-prompt.md`; `docs/prompts/trial-analysis.toml`, `trial-analysis.txt`, `trial-analysis-job.txt`; `docs/prompts/regrade-analysis.txt`; verification-related criteria of `docs/prompts/task-implementation.toml` (37 `[[criteria]]`); `.github/harbor-run-defaults.yml`; `.github/workflows/{validate-task,run-cheat-trials,run-trials,trials}.yml`; `scripts/fortify/{README.md,fortify.py,fortify-task.yml,harbor-modal.yml,pyproject.toml,test/itest.yml}`; `scripts/rubric-regression/README.md`; relevant parts of `scripts/ci/{hosted_task_launcher.py,hosted_job_report.py,hosted_job_config.py,hosted_trial_workflow.py,hosted_regrade.py,validate_ctrf.py}`; the planted-defect task `scripts/checks/test-tasks/fail-rubric-test-alignment/`.
 - Referenced and also read: harden-v0 (the hacker-fixer implementation), shallow clone at `.../dl/verifier_fidelity/harden-v0`, HEAD `342b8474e0c0cf96e4a8313fd2e26c7a11d51193` (2026-07-03 15:59:29 -0700, "Fix patch extraction for Modal sandbox runs"). This is exactly the commit pinned by `scripts/fortify/fortify-task.yml`. License: Apache-2.0 (LICENSE file in clone). Read `README.md`, `CLAUDE.md`, `harden/config.py`, key parts of `harden/loop.py`, `harden/agent.py`, `harden/instructions.py`, `prompts/fixer_guidance.md`.
-- Harbor (`/home/user/harbor-framework/harbor`, main@`3bf4cb308b886d41c0151a21e7c3b6ec8cb68f07`, 2026-11-12) read for `NopAgent`, `OracleAgent`, and `extra_instructions` handling.
+- Harbor (`<clone-dir>/harbor-framework/harbor`, main@`3bf4cb308b886d41c0151a21e7c3b6ec8cb68f07`, 2026-11-12) read for `NopAgent`, `OracleAgent`, and `extra_instructions` handling.
 
 ### 1.2 Pipeline overview: what is automated and what is human
 
@@ -332,12 +332,12 @@ For each source: citation; URL; publication or version dates; what error is meas
 - Ali Rad, Khashayar Filom, Darioush Keivan, Peyman Mohajerin Esfahani, Ehsan Kamalinejad. arXiv 2601.04411 v1 2026-01-07 (abstract only). Theory: under GRPO, the drift of incorrect-mode mass depends only on Youden's J = TPR − FPR (from the parsed abstract: "whose drift is determined solely by Youden's index J=TPR-FPR"). J > 0 learns, J = 0 is neutral, J < 0 collapses. Supports reporting J for each verifier.
 
 #### D5. R2E-Gym (verifier distinguishability)
-- Naman Jain, Jaskirat Singh, Manish Shetty, Liang Zheng, Koushik Sen, Ion Stoica. arXiv 2504.07164 v1 2025-04-09 (abstract only); local clone `/home/user/R2E-Gym/R2E-Gym` (Apache-2.0) not inspected for this cluster. Abstract: "Test-based verifiers suffer from low distinguishability, while execution-free verifiers are biased and often rely on stylistic features." This is a test-time selection context.
+- Naman Jain, Jaskirat Singh, Manish Shetty, Liang Zheng, Koushik Sen, Ion Stoica. arXiv 2504.07164 v1 2025-04-09 (abstract only); local clone `<clone-dir>/R2E-Gym/R2E-Gym` (Apache-2.0) not inspected for this cluster. Abstract: "Test-based verifiers suffer from low distinguishability, while execution-free verifiers are biased and often rely on stylistic features." This is a test-time selection context.
 
 ### E. Local reference repos (validation practice only)
 
-- SWE-smith (`/home/user/SWE-bench/SWE-smith`, @9b74ac0, 2026-03-22, MIT): `swesmith/harness/valid.py` classifies candidate bug instances as `0_f2p` vs `1+_f2p` and keeps instances with at least one FAIL_TO_PASS test (the standard break-then-fix validation).
-- TRACE (`/home/user/ScalingIntelligence/TRACE`, @d2db230, 2026-07-12, MIT; "Turning Recurrent Agent failures into Capability-targeted training Environments", arXiv 2604.05336 per its README, not fetched): the SWE-bench environment-generation prompt requires a self-test in which the unmodified module makes the target test FAIL with at least 8 guard tests passing, the oracle SEARCH/REPLACE makes it PASS without breaking guards, there is a leakage check, and saturated environments (smoke pass rate 1.0) are flagged. `pipeline/calibrate_environment.py` checks pass@k and GRPO group variance. No adversarial or alternative-solution audit.
+- SWE-smith (`<clone-dir>/SWE-bench/SWE-smith`, @9b74ac0, 2026-03-22, MIT): `swesmith/harness/valid.py` classifies candidate bug instances as `0_f2p` vs `1+_f2p` and keeps instances with at least one FAIL_TO_PASS test (the standard break-then-fix validation).
+- TRACE (`<clone-dir>/ScalingIntelligence/TRACE`, @d2db230, 2026-07-12, MIT; "Turning Recurrent Agent failures into Capability-targeted training Environments", arXiv 2604.05336 per its README, not fetched): the SWE-bench environment-generation prompt requires a self-test in which the unmodified module makes the target test FAIL with at least 8 guard tests passing, the oracle SEARCH/REPLACE makes it PASS without breaking guards, there is a leakage check, and saturated environments (smoke pass rate 1.0) are flagged. `pipeline/calibrate_environment.py` checks pass@k and GRPO group variance. No adversarial or alternative-solution audit.
 - SWE-bench original paper: Carlos E. Jimenez et al., arXiv 2310.06770 v1 2023-10-10 (abstract only). 2,294 tasks; FAIL_TO_PASS/PASS_TO_PASS evaluation, as described in the HF card and in TDD-Bench.
 
 ---
@@ -417,9 +417,9 @@ For each source: citation; URL; publication or version dates; what error is meas
 
 | # | Source | URL | Version / pub date | Accessed | Full text |
 |---|---|---|---|---|---|
-| 1 | TB3 `docs/TASK_REVIEW_AUTOMATION.md` + scripts | local clone `/home/user/harbor-framework/terminal-bench` | main@01c0d6d (2026-11-12) | 2026-11-13 | yes |
+| 1 | TB3 `docs/TASK_REVIEW_AUTOMATION.md` + scripts | local clone `<clone-dir>/harbor-framework/terminal-bench` | main@01c0d6d (2026-11-12) | 2026-11-13 | yes |
 | 2 | harden-v0 code | https://github.com/few-sh/harden-v0 (clone) | 342b847 (2026-07-03) | 2026-11-13 | key files |
-| 3 | Harbor (agents, extra_instructions) | local clone `/home/user/harbor-framework/harbor` | main@3bf4cb3 (2026-11-12) | 2026-11-13 | relevant files |
+| 3 | Harbor (agents, extra_instructions) | local clone `<clone-dir>/harbor-framework/harbor` | main@3bf4cb3 (2026-11-12) | 2026-11-13 | relevant files |
 | 4 | Zhong et al., hacker-fixer loop | https://arxiv.org/abs/2606.08960 | v1 2026-06-08 | 2026-11-13 | yes |
 | 5 | Terminal Wrench card | https://arxiv.org/abs/2604.17596 | v1 2026-04-19 | 2026-11-13 | abstract |
 | 6 | SWE-bench Verified annotations (OpenAI) | https://cdn.openai.com/introducing-swe-bench-verified/swe-bench-annotation-results.zip | Last-Modified 2024-08-12 | 2026-11-13 | data analyzed |
@@ -456,5 +456,5 @@ For each source: citation; URL; publication or version dates; what error is meas
 | 37 | RLVεR | https://arxiv.org/abs/2601.04411 | v1 2026-01-07 | 2026-11-13 | abstract |
 | 38 | R2E-Gym | https://arxiv.org/abs/2504.07164 | v1 2025-04-09 | 2026-11-13 | abstract |
 | 39 | SWE-bench | https://arxiv.org/abs/2310.06770 | v1 2023-10-10 | 2026-11-13 | abstract |
-| 40 | SWE-smith validation code | local clone `/home/user/SWE-bench/SWE-smith` | @9b74ac0 (2026-03-22) | 2026-11-13 | `harness/valid.py` |
-| 41 | TRACE env-generation prompt | local clone `/home/user/ScalingIntelligence/TRACE` | @d2db230 (2026-07-12) | 2026-11-13 | relevant files |
+| 40 | SWE-smith validation code | local clone `<clone-dir>/SWE-bench/SWE-smith` | @9b74ac0 (2026-03-22) | 2026-11-13 | `harness/valid.py` |
+| 41 | TRACE env-generation prompt | local clone `<clone-dir>/ScalingIntelligence/TRACE` | @d2db230 (2026-07-12) | 2026-11-13 | relevant files |

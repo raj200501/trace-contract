@@ -12,7 +12,7 @@ Conventions
 - Depth: **full** (HTML read in the sections named), **partial** (targeted sections), **abs** (abstract or API record only).
 - **INFERENCE** marks my own judgment or arithmetic. "not stated" = I checked and the source does not say it; "could not verify" = the primary text was not reachable.
 - "Not in brief" was checked against every arXiv ID and title in `docs/research_brief.md`, the nine notes in `docs/research/notes/`, and `docs/research/review_novelty_close.md` (221 distinct IDs).
-- Downloads (untrusted data, not committed): `/home/user/tc_review_dl/novelty_search_b/` (`abs/`, `html/`, `lists/`, `search/`, `s2/`, `openreview/`, `hf/`). Helper scripts are in the session scratchpad (`scripts_nsb/`). No project file other than this one was modified.
+- Downloads (untrusted data, not committed): `<download-dir>/novelty_search_b/` (`abs/`, `html/`, `lists/`, `search/`, `s2/`, `openreview/`, `hf/`). Helper scripts are in the session scratchpad (`scripts_nsb/`). No project file other than this one was modified.
 
 ---
 

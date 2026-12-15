@@ -7,7 +7,7 @@
   - Quotes were checked by exact string match against the extracted page text. Whitespace was normalised only where HTML wraps lines; apostrophes and diacritics were kept as published.
   - Numbers were read from the tables. SWE-chat Figure 8 was rendered from its SVG and read from the printed values.
   - Other sources: HF API and dataset pages, PyPI JSON, GitHub through WebFetch and `raw.githubusercontent.com` (the session proxy blocks `github.com` for curl), and the ICML virtual page.
-- **Downloads.** `/home/user/tc_review_dl/fact_check/` (untrusted copies, not committed).
+- **Downloads.** `<download-dir>/fact_check/` (untrusted copies, not committed).
 - **Verdict counts.** 26 ok; 2 factual errors (medium); 1 citation error (low); 1 overclaim (low). No checked number was wrong. Every SF Data quote matches exactly.
 
 ## Corrections needed

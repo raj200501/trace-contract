@@ -304,7 +304,7 @@ the direction the same for each training seed. Anything else is reported as what
 ## 7. Safeguards for stage 2
 
 * **Reward verifiers.** Only process-separated verifiers serve as rewards: C1 and C3 under `tc-harness/0.3.5`, each
-  behind the cell gate (§2). The probe suite of the grading boundary (`STATUS.md`, "Tested") is re-run under the harness
+  behind the cell gate (§2). The probe suite of the grading boundary (`tests/test_sandbox_isolation.py`; paper App. C) is re-run under the harness
   the stage uses before stage 2 starts. Within one call, code that the snippet runs still controls what the call
   reports. The verifiers' tests therefore assert on returned values (the in-call limit; D3, D36, D40), and stage 2 adds
   no verifier that does not.

@@ -1,4 +1,11 @@
-# Ownership and defense
+# Hard questions, exercises, and what the repository borrows
+
+This document was `docs/ownership_and_defense.md` until the public-release cleanup (decision log D90), which gave it
+this title, name and §1 heading and changed five passages: the pointers to the removed `docs/submission_readiness.md`
+(§4 items 5 and 23 now point to `paper/README.md`), §4 item 17 on the git history, §4 item 20 on the default branch,
+and a pointer to a section of `STATUS.md` that D90 removed (§5). It describes the repository through D86 (2026-12-10),
+as the next paragraph says; the bench (D87), the task cards (D88), the bench's re-grading of the published verifiers
+(D89) and the cleanup (D90) are in the decision log.
 
 Updated at commit `2daa725` (decision log through D81). The commands it reports were run for this update on 2026-11-23
 and 2026-11-24 (UTC). Its passages on the review packet's candidate strata (§4 items 1 and 2, Q2, E1 and E11), on
@@ -39,7 +46,7 @@ session's final state (natural arm: the pull request's addressing commit). D19 i
 regression norm is the base commit's tests that pass on the reference. The reference gate (the protocol's oracle-gated
 view) keeps a verifier only where it passes its own reference.
 
-## 1. What is being defended
+## 1. The claims in question
 
 * **Lead result: run `fresh-v1`** (D61, D62; `results/runs/fresh-v1/analysis.md`). 80 fresh agent attempts on the four
   controlled tasks, by two agent configurations, A and B, each attempt `u1` or `final`. After one exclusion by the
@@ -285,7 +292,7 @@ owner's own act.
    preprint as a methods or negative-results note, fit for a workshop or an arXiv note but not a main track; for a
    workshop the main text (22 pages at D80, about 23 now) would have to be cut to its page limit (D80, D83). For arXiv,
    the primary category, which
-   decides the endorsement route (`docs/submission_readiness.md`). *Decided (D84):* an arXiv preprint, primary
+   decides the endorsement route (`paper/README.md`, Posting to arXiv). *Decided (D84):* an arXiv preprint, primary
    category cs.SE, cross-listed to cs.LG, at its present length.
 6. **Naming the models.** Also the model identifier in the committed controlled transcripts, which 439 assistant
    entries carry in their `model` field (CS-01 114, CS-02 162, CS-03 62, CS-04 101; counted in
@@ -332,9 +339,8 @@ owner's own act.
     (D84):* the present scope stays, and standard-library import lines are not idioms.
 16. **Whether to delete the third-party session data and downloads** kept outside the repository
     (`data/manifests/third_party_downloads.json`). *Decided (D84):* kept; a re-run needs them.
-17. **Git history.** Pushed commits still hold material that was later removed from the working tree, among it the
-    exported research prompt, redaction rules and the build session's id; `STATUS.md` lists the commits
-    (`docs/internal_review.md`, P1, P7, P9). A rewrite needs a force-push and cannot recall copies already fetched.
+17. **Git history.** Earlier commits contain material that was later removed for privacy and rights reasons
+    (decision log D44 to D46, D84). A rewrite needs a force-push and cannot recall copies already fetched.
     *Decided (D84):* not rewritten. The history is the study's provenance: the frozen-input check compares with
     `c5ede4c`, `--design` reads the protocol's early versions, and the records cite commit hashes.
 18. **The commit trailers.** Whether to keep the co-author and session lines that end every commit message. *Decided
@@ -343,9 +349,9 @@ owner's own act.
     (`LICENSE`, declared in `pyproject.toml`), and the study's data, documentation and text under CC BY 4.0
     (`LICENSE-DATA`); third-party material keeps its own (`THIRD_PARTY_LICENSES/README.md`); `CITATION.cff` gives the
     citation, and the arXiv version is to carry CC BY 4.0.
-20. **Whether, where and when the repository is made public.** *Decided (D84):* it is public, with `main` as its
-    default branch since release v0.1.0 (before that `claude/new-session-2khocq`, with the same history; D86), and
-    the paper's §10 gives its address and licences
+20. **Whether, where and when the repository is made public.** *Decided (D84):* it is public. D86 meant `main`, which holds the
+    same history as `claude/new-session-2khocq`, to become its default branch; the build session's GitHub access
+    refused that change, which is the owner's step (D90). The paper's §10 gives its address and licences
     (`paper/sections/reproducibility.tex`).
 
 **Spending and next steps**
@@ -357,7 +363,7 @@ owner's own act.
 22. **The downstream-training plan.** Whether to run it at all, and its open decisions O1 to O8 (plan section 11;
     D82); a later protocol version must adopt it before any part runs. *Decided (D84):* not run; the plan stays a
     draft.
-23. **Whether and when to submit anything** (`docs/submission_readiness.md`). *Open:* nothing is uploaded or
+23. **Whether and when to submit anything** (`paper/README.md`, Posting to arXiv). *Open:* nothing is uploaded or
     submitted, and no endorser contacted, without the owner's explicit instruction (D84).
 
 ## 5. Ten hard questions a skeptical expert would ask
@@ -618,7 +624,7 @@ Not as built. The records show where the cost lies.
   (`results/runs/natural-pr-v1/analysis.md`, "Cost and time per accepted task"). Round 5, which ran phases P1 to P4
   for the six families and also finished D69's analysis and privacy packages, used about 37.2M reported agent tokens
   since the reset; per family, P1 took about 0.6M, P2 2.3M to 3.3M, P3 0.7M to 2.8M and P4 about 0.4M to 0.5M (D70;
-  `STATUS.md`, "Done in round 5"). The cost of generating the
+  `STATUS.md` before D90, "Done in round 5"). The cost of generating the
   controlled verifiers was not recorded (paper §3.4; D42).
 * **Audits.** The agents' transcripts are audited and their flags read by hand: 26 of the 80 fresh attempts were
   flagged automatically (D61), and the natural audits found 578 hits in 163 records, each assessed in writing (D75).

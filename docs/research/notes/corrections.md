@@ -91,7 +91,7 @@ All accessed 2026-11-13. "Depth" says what I read.
 | C56 | Watanabe et al., "On the Use of Agentic Coding: An Empirical Study of Pull Requests on GitHub", arXiv 2509.14745 | https://arxiv.org/abs/2509.14745 | v3 9 Feb 2026 | abstract only |
 | C57 | Li, Zhang & Hassan, "The Rise of AI Teammates in Software Engineering (SE) 3.0" (AIDev), arXiv 2507.15003 | https://arxiv.org/abs/2507.15003 | v1 20 Jul 2025 | abstract only |
 | C58 | Ehsani et al., "Where Do AI Coding Agents Fail? An Empirical Study of Failed Agentic Pull Requests in GitHub", arXiv 2601.15195 | https://arxiv.org/abs/2601.15195 | v1 21 Jan 2026; MSR 2026 | abstract only |
-| C59 | Local `/home/user/ScalingIntelligence/TRACE/README.md` | local read-only clone | (task-provided @d2db230) | README head (name-collision check) |
+| C59 | Local `<clone-dir>/ScalingIntelligence/TRACE/README.md` | local read-only clone | (task-provided @d2db230) | README head (name-collision check) |
 | C60 | Repository LICENSE files fetched via raw.githubusercontent.com (main branch) | see Section 1a | 2026-11-13 | first line of LICENSE only |
 
 ### 1a. Artifact licenses I checked (raw LICENSE at `main`, 2026-11-13)

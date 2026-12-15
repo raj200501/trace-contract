@@ -4162,3 +4162,95 @@ or analysis code changed. The paper is unchanged.
   * ruff: the same findings before and after the change, none new; `git diff --check`: clean;
   * the scan, with its generic rules only (D87): 0 findings on the working tree before the commit; it is run again
     on the commit before the push.
+
+### D90. The public-release cleanup of the documentation, and a correction to D86's release steps
+Times are UTC, 2026-12-15. No run under `results/runs/`, recorded label, result, task record, frozen file, protocol
+line, analysis code or paper source changed; the paper is unchanged.
+* **The instruction.** The owner asked the build session to clean the repository up for public release, in a final
+  commit, after committing the work along the way (D88, D89).
+* **The README** went from 893 lines to 318. It keeps the question, the status, the lead result, the post hoc,
+  exploratory (not pre-specified) analyses, the natural case studies, the lessons in brief, what is in the repository,
+  the scope as a benchmark, a quick start, every limitation, and the licence and citation. Its long sections moved to
+  `docs/` word for word, each file opening with its title and a line saying it was moved in this cleanup:
+  `docs/method.md` (how the measurement works; the full lists of the repository's contents and layout),
+  `docs/results.md` (the results in detail, with the former summary), `docs/reproduce.md` (reproducing in full) and
+  `docs/lessons.md`. The moved text changed only where a move needs it, or where it broke a rule of the repository's
+  wording:
+  * links and section references fixed for the new location;
+  * the post hoc label made exact wherever a post hoc, exploratory (not pre-specified) view was labelled only "post
+    hoc" or "exploratory", among them the split of B1's false rejections by the checks' origin, and the pilot's views
+    that its `analysis.md` lists under its post hoc heading;
+  * the near misses that the correction-aware verifiers accept are described by the label rule's judgement, as the
+    results already described them ("near misses that the label rule marks invalid for breaking a correction
+    requirement");
+  * a pointer to `docs/ownership_and_defense.md` replaced by the paper sections that D84 names for the claim (§1
+    Contributions, §6 Positioning), and the README's sentence on what earlier commits hold replaced by a neutral one:
+    earlier commits contain material that was later removed for privacy and rights reasons (D44 to D46, D84).
+  The README's own new wording shortens the moved text, and every sentence it shortens stands in the moved file.
+* **New indexes:** `docs/README.md`, every file in `docs/` with what it is and whether it is kept up to date, dated or
+  model-written and not reviewed by a person, and a glossary (the append-only files, the frozen and hash-locked paths,
+  the build session, configurations A and B, the owner, builder decisions, "registered" in older entries, the build
+  host's paths); `experiments/README.md`, the protocol's versions and the draft plans' status; and
+  `docs/research/README.md`, the research notes with the date each states.
+* **STATUS.md** went from 490 lines to 127: where the study stands, what remains for the natural arm, what is
+  blocked, the owner's decisions, what was not run and the recent entries. The lists it held before (what was built
+  and tested, the pilot's findings, the reviews by model agents) are in the decision log and in git history.
+* **One document renamed, one removed.** `docs/ownership_and_defense.md` is now `docs/questions_and_exercises.md`,
+  titled "Hard questions, exercises, and what the repository borrows", with a note on the rename, §1 retitled "The
+  claims in question", and five passages changed: §4 items 5 and 23 point to `paper/README.md` instead of the removed
+  document, item 17 says what earlier commits hold in the neutral sentence above, item 20 says what became of D86's
+  default branch (below), and a pointer in §5 to a section of `STATUS.md` that D90 removed says so. It is otherwise as
+  D86 left it, and says so. `docs/submission_readiness.md` was removed: its arXiv packaging steps, the
+  checks before an upload, what the author must check by hand and a summary of arXiv's rules as read on 2026-11-23 are
+  now in `paper/README.md` ("Posting to arXiv"), with one new step: TeX comments, which hold this repository's
+  provenance notes, are removed from the upload copy only, since arXiv publishes a TeX submission's source. The
+  downloads manifest's records that named either document now name the new places, and `LICENSE-DATA`'s example no
+  longer names the removed file.
+* **Edits in files that stay** (70, in 19 files; none frozen, append-only or locked):
+  * `docs/internal_review.md`: a banner saying that it is a dated record of reviews by model agents, that its paths and
+    line numbers are those of the commits the reviews read, and what D90 renamed and removed; `privacy:P1` keeps its
+    list of the kinds of material earlier commits hold, without commit pointers or a description of the removed
+    material, and its open decisions, like those of P6 and DIFF-19, point to D84;
+  * `docs/data_card.md`: the decision on the history is stated (D84), and the commit messages' session line is
+    described without the product's name;
+  * `docs/research_brief.md`: its status line says that model agents wrote and checked it and that no person has
+    reviewed it; where it left points open, a note gives the later decision (D84) without changing the dated text; two
+    sentences no longer name the agent product; and the build host's paths are placeholders;
+  * the research notes and reviews: the build host's paths are placeholders (`<download-dir>`, `<clone-dir>`, "the
+    study repository"; glossary of `docs/README.md`); the SF Data note's revision notices no longer say what the
+    removed material was about, and its empty §2.7 and §2.8 are gone; the citation check notes that commit `6b7e5ac`
+    removed a TODO it describes, and that the manuscript's restructure (D79) moved a citation it describes to
+    `paper/sections/app_natural.tex`;
+  * `paper/README.md` no longer lists `STATUS.md` among the files that name the agent tool, and
+    `experiments/downstream_plan_v0.1-draft.md` points to the probe suite (`tests/test_sandbox_isolation.py`, paper App.
+    C) instead of a section of `STATUS.md` that no longer exists;
+  * the full layout (`docs/method.md`) now lists the bench and task-card modules, `results/audits/` and
+    `results/bench_validation/`, and the documentation's pages.
+* **Not changed:** the paper. A subsection heading of the results ("Robustness") was proposed for renaming and kept,
+  since any change to the paper needs a rebuild and the author's review.
+* **A correction to D86.** D86 says that `main` became the repository's default branch, that a draft release `v0.1.0`
+  with the PDF attached targets its commit, and that the repository's description and topics were set. None of these
+  was done: the build session's GitHub access refused each write (HTTP 403, "Repository settings writes are not
+  permitted through this proxy" for the default branch, and "Creating, editing, or deleting releases is not permitted
+  for this session type" for the release), and a check on 2026-12-15 found the default branch still
+  `claude/new-session-2khocq`, no description, no topics and no release. `main` and `claude/new-session-2khocq` hold
+  the same history. Making `main` the default branch, setting the description and topics, and creating the release
+  are the owner's steps (STATUS.md). The paper's §10 names release `v0.1.0`, which does not exist until the owner
+  creates it; the paper is unchanged since D86, so a release at this commit carries the paper that §10 describes, and
+  `CITATION.cff`'s `date-released` (2026-12-10, set in D86) is to be set to the release's date when it is made.
+* **Verification** (the build session, 2026-12-15, on the working tree of this commit):
+  * the tests: 1,637 collected, 1,615 offline and 22 Docker (D90 adds none); with the base snapshots built and
+    without the natural data, 1,604 offline tests passed and 11 skipped. The Docker tests were not run again: D90
+    changes no code;
+  * every relative link in the tracked Markdown files resolves to a tracked file or directory, and every anchor to a
+    heading (129 links in 97 tracked Markdown files; the 3 external ones were not fetched);
+  * `tracecontract task-card tasks/CS-0* --check`: the cards on disk are the generated ones;
+  * every mode of `paper/make_tables.py` and `paper/make_figures.py` rewrote its outputs byte for byte;
+    `scripts/cma_v2_extension.py regenerate --check` and `scripts/build_training_selection.py --check` pass;
+  * `scripts/verify_frozen_inputs.py`: OK, as in D89 (130 of 135 input hashes match, the 5 others being the hashes of
+    analysis code changed since the run; no frozen file changed, 82 new files beside them; 4 of 4 snapshots match;
+    the protocol and the decision log are append-only);
+  * `scripts/check_abstract.py`: 1,897 of 1,900 characters; `paper/check_numbers.py`: 23 files, 0 findings;
+  * ruff: the same findings before and after the change, none new; `git diff --check`: clean;
+  * the scan, with its generic rules only (D87): 0 findings on the working tree before the commit; it is run again
+    on the commit before the push.

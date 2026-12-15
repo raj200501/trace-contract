@@ -2,7 +2,7 @@
 
 Cluster: newest/closest work, 2025-2026 (focus Aug-Nov 2026), for the TraceContract (working name) related-work review.
 Access date for every source below: **2026-11-13 (UTC)**. Publication and version dates are recorded separately from the access date.
-No commits were made in this research step, and no git commands were run inside `/home/user/trace-contract`. The only file written in the repository is this notes file.
+No commits were made in this research step, and no git commands were run inside the study repository. The only file written in the repository is this notes file.
 
 Conventions:
 - "States:" or a quotation means the source says it. "Inference:" or "My check:" marks my own reasoning or arithmetic.

@@ -9,7 +9,7 @@
   - GitHub: the repositories were checked with `git ls-remote`, raw files (LICENSE, README, CITATION.cff, pyproject) and two blobless clones for commit dates. The GitHub web and API pages returned 403 in this environment.
   - Zenodo and Crossref: their APIs.
   - Blogs, ICML/ICLR and COLM: the pages themselves.
-  - Downloads are stored, untrusted and uncommitted, under `/home/user/tc_review_dl/citation_verifier/`.
+  - Downloads are stored, untrusted and uncommitted, under `<download-dir>/citation_verifier/`.
 - **Keys.** Each key is the lowercase ASCII first-author surname (or the organisation or HF user), then the year of the first version (or of creation or publication), then the first title word. Leading "a", "an" and "the" are skipped and non-alphanumerics are removed (example: `wu2026swetogether`). The brief's own key for each work is shown in the status column as "brief ref …".
 - **Columns.** "First version date" is arXiv v1 (`citation_date`, which equals the v1 date for all 156 works), with the latest version in brackets. For other works it is the creation or publication date that the primary page states. "Venue claim" quotes the arXiv comment or journal-ref verbatim when it names a venue or status. It also names any independent confirmation found (COLM 2026 list, ICLR 2026 page, Crossref). "none stated on arXiv" means the abstract page states no venue.
 
@@ -25,7 +25,7 @@
 | 6 | low | brief §2.2–§2.3 rows | Some rows leave out a venue that the primary record states: SWE-Gym (arXiv comment "Accepted at ICML 2025"); SWE-Factory ("To appear at FSE'2026"); DevGPT (MSR 2024 Mining Challenge; ACM DOI 10.1145/3643991.3648400; v1 2023-08-31 not given); AIDev 2602.09185 (MSR '26, DOI 10.1145/3793302.3797249) | arXiv abs pages; Crossref |
 | 7 | low | brief §2.4 PROBE row; §9.1 `li2026probe` | The brief gives the v2 title next to the v1 date without noting the title change. The v1 (2026-04-02) title was "Are Benchmark Tests Strong Enough? Mutation-Guided Diagnosis and Augmentation of Regression Suites". The arXiv `citation_author` metas split "Tse-Hsun (Peter) Chen" into two authors. The brief's five-author list is correct, but an automatic import would give six | arXiv 2604.01518 and 2604.01518v1 |
 | 8 | low | brief §9.1 | Some titles are elided or short: TestJack ("TestJack: … Agentic Coding Benchmarks Auditing via Evaluator Evolution"), "DevGPT", "EnvGen" and "WebRL". The full titles are in the .bib | arXiv 2610.10619, 2309.03914, 2403.12014, 2411.02337 |
-| 9 | low | `paper/sections/related.tex` TODO | The TODO names arXiv 2606.13174 by its v1 title "Getting Better at Working With You". The current (v2, 2026-10-25) title is "TellOnce: Correcting Coding Agents Once, Improving Their Future Actions". Cite it with the version | arXiv 2606.13174 and v1 |
+| 9 | low | `paper/sections/related.tex` TODO | The TODO names arXiv 2606.13174 by its v1 title "Getting Better at Working With You". The current (v2, 2026-10-25) title is "TellOnce: Correcting Coding Agents Once, Improving Their Future Actions". Cite it with the version. Later: the TODO was removed from `related.tex` on 2026-11-18 (commit `6b7e5ac`), and `paper/references.bib` holds the entry `zhou2026tellonce` under the v2 title | arXiv 2606.13174 and v1 |
 | 10 | low | brief §2.4 and §2.8 OpenAI items | The blog posts "Introducing SWE-bench Verified" and "Why we no longer evaluate SWE-bench Verified" still return HTTP 403, so their date and authorship could not be verified, and neither is in the .bib. Verifiable substitutes are the HF dataset princeton-nlp/SWE-bench_Verified (created 2024-08-13) and the annotation zip (HTTP Last-Modified Mon, 12 Aug 2024 13:37:59 GMT) | openai.com (403); HF API; HTTP HEAD |
 
 Confirmations that upgrade hedged wording in the brief:
@@ -267,8 +267,8 @@ Works named only in `paper/sections/related.tex` TODOs map to these verified key
 
 ## Added for the paper on 2026-11-21 (AIDev and Trace Commons)
 
-`paper/sections/data.tex` now cites the two natural data sources the study screens (decision
-log D47). Four entries were added to `paper/references.bib`. Each was checked on 2026-11-21
+`paper/sections/data.tex` then cited the two natural data sources the study screens (decision
+log D47); since the manuscript's restructure (D79), `paper/sections/app_natural.tex` cites them. Four entries were added to `paper/references.bib`. Each was checked on 2026-11-21
 (about 07:49 UTC) against its primary page. The downloads are kept in the build session's
 scratch directory, as untrusted data, and are not committed.
 

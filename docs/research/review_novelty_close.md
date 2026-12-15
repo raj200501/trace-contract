@@ -8,7 +8,7 @@ Claim under test (decision log D25 / brief §3.1): a pre-specified, verifier-lev
 Conventions
 - Quotes are verbatim, at most two sentences, with the section named. Numbers that arXiv HTML renders as MathML are written as plain digits. Curly apostrophes are normalised to straight ones.
 - **TRUE** / **FALSE** / **OVERSTATED** refer to the brief's sentence as written. **INFERENCE** marks my own reasoning or arithmetic.
-- All downloads (untrusted data, not committed) are under `/home/user/tc_review_dl/novelty_close/` (one folder per arXiv ID with `abs.html`, `full.html`, `full.txt`; `traj2envs/repo` is a shallow clone at HEAD `a09204ed`; `traj2envs/hf` holds the HF API JSON, card, `sources.json` and two `task.toml` files).
+- All downloads (untrusted data, not committed) are under `<download-dir>/novelty_close/` (one folder per arXiv ID with `abs.html`, `full.html`, `full.txt`; `traj2envs/repo` is a shallow clone at HEAD `a09204ed`; `traj2envs/hf` holds the HF API JSON, card, `sources.json` and two `task.toml` files).
 - No project file other than this one was modified.
 
 ---

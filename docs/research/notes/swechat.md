@@ -5,7 +5,7 @@
 - Local copies (untrusted data, not part of the repo) live under
   `<scratchpad>/dl/` (`swechat/`, `swechat_card/`, `swechat_tex/`, `swechat_repo/`, `entire_cli_src/`, `entire_docs/`, `entire_example/`, `swetogether_repo/`, `odcby/`).
 - Gate respected: no SWE-chat data file was downloaded. The only SWE-chat request that touched a data file was a 4-byte range GET of `repositories.parquet`, which returned **HTTP 401** (gate confirmation). No mirror or derived copy was used to obtain gated content (see section 4 for what was and was not read).
-- Process note: this step only created this notes file. No git command was run inside `/home/user/trace-contract`.
+- Process note: this step only created this notes file. No git command was run inside the study repository.
 
 ---
 

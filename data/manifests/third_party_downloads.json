@@ -1,7 +1,7 @@
 {
   "schema": "tracecontract.third_party_downloads/v1",
-  "updated": "2026-11-24",
-  "note": "One record per third-party download documented in the research notes, the review files, the brief, the task manifests or the submission notes, rebuilt on 2026-11-18 (privacy and rights review, finding P6). Nothing listed here is in the repository unless in_repo is true. Sizes: du -sb on 2026-11-18 (sum over all listed paths), or 'unknown (deleted)'. <scratchpad> is the study's session scratchpad, a temporary directory outside the repository whose absolute path is not recorded. Deleting any copy is an owner decision; nothing was deleted. The arXiv help pages record was added on 2026-11-18 after the dispositions review (decision log D40). The records pages-arxiv-help-2026-11-23 and clone-arxiv-docs, for the arXiv re-check of 2026-11-23, were added on 2026-11-24; their sizes are du -sb on that date.",
+  "updated": "2026-12-15",
+  "note": "One record per third-party download documented in the research notes, the review files, the brief, the task manifests or the submission notes, rebuilt on 2026-11-18 (privacy and rights review, finding P6). Nothing listed here is in the repository unless in_repo is true. Sizes: du -sb on 2026-11-18 (sum over all listed paths), or 'unknown (deleted)'. <scratchpad> is the study's session scratchpad, a temporary directory outside the repository whose absolute path is not recorded. Deleting any copy is an owner decision; nothing was deleted. The arXiv help pages record was added on 2026-11-18 after the dispositions review (decision log D40). The records pages-arxiv-help-2026-11-23 and clone-arxiv-docs, for the arXiv re-check of 2026-11-23, were added on 2026-11-24; their sizes are du -sb on that date. On 2026-12-15 (D90) docs/ownership_and_defense.md was renamed docs/questions_and_exercises.md, which the wheelhouse records now cite, and docs/submission_readiness.md left the tree (git history keeps it): the arXiv records say so and also cite paper/README.md.",
   "license_refs": {
     "NOASSERTION": "SPDX: no licence assertion is made (mixed per-item licences or no licence stated; see license_note)",
     "LicenseRef-all-rights-reserved": "the source carries a copyright notice and states no open licence",
@@ -262,12 +262,12 @@
       "source": "https://pypi.org/ (pip download --only-binary)",
       "version": "pinned versions listed in contents_note",
       "license": "MIT AND MPL-2.0 AND Apache-2.0 AND (Apache-2.0 OR BSD-2-Clause)",
-      "license_note": "licence per wheel as declared in its METADATA (License-Expression, else the License field); see contents_note and docs/ownership_and_defense.md",
+      "license_note": "licence per wheel as declared in its METADATA (License-Expression, else the License field); see contents_note and docs/questions_and_exercises.md",
       "size_bytes": 1101186,
       "local_path": "/root/.cache/tracecontract/images/wheelhouse-137c25ab71f8dfe8",
       "documented_in": [
         "src/tracecontract/sandbox/docker_runner.py (ensure_wheelhouse)",
-        "docs/ownership_and_defense.md"
+        "docs/questions_and_exercises.md (named docs/ownership_and_defense.md until D90)"
       ],
       "purpose": "offline wheelhouse for grading images: default test requirements in src/tracecontract/sandbox/docker_runner.py (pytest 8.3.5); image tc-env:137c25ab71f8dfe8",
       "contents_note": "attrs 26.1.0 (MIT); hypothesis 6.131.0 (MPL-2.0); iniconfig 2.3.1 (MIT); packaging 26.3 (Apache-2.0 OR BSD-2-Clause); pluggy 1.7.0 (MIT); pytest 8.3.5 (MIT); sortedcontainers 2.4.0 (Apache-2.0)",
@@ -281,12 +281,12 @@
       "source": "https://pypi.org/ (pip download --only-binary)",
       "version": "pinned versions listed in contents_note",
       "license": "MIT AND MPL-2.0 AND Apache-2.0 AND (Apache-2.0 OR BSD-2-Clause)",
-      "license_note": "licence per wheel as declared in its METADATA (License-Expression, else the License field); see contents_note and docs/ownership_and_defense.md",
+      "license_note": "licence per wheel as declared in its METADATA (License-Expression, else the License field); see contents_note and docs/questions_and_exercises.md",
       "size_bytes": 1101186,
       "local_path": "/root/.cache/tracecontract/images/images/wheelhouse-137c25ab71f8dfe8",
       "documented_in": [
         "src/tracecontract/sandbox/docker_runner.py (ensure_wheelhouse)",
-        "docs/ownership_and_defense.md"
+        "docs/questions_and_exercises.md (named docs/ownership_and_defense.md until D90)"
       ],
       "purpose": "offline wheelhouse for grading images: byte-identical duplicate of the wheelhouse above (nested cache directory)",
       "contents_note": "same seven wheels as above",
@@ -300,12 +300,12 @@
       "source": "https://pypi.org/ (pip download --only-binary)",
       "version": "pinned versions listed in contents_note",
       "license": "MIT AND MPL-2.0 AND Apache-2.0 AND (Apache-2.0 OR BSD-2-Clause) AND BSD-2-Clause AND BSD-3-Clause",
-      "license_note": "licence per wheel as declared in its METADATA (License-Expression, else the License field); see contents_note and docs/ownership_and_defense.md",
+      "license_note": "licence per wheel as declared in its METADATA (License-Expression, else the License field); see contents_note and docs/questions_and_exercises.md",
       "size_bytes": 2879876,
       "local_path": "/home/user/.cache/tracecontract/images/wheelhouse-0b1591bd588d585e",
       "documented_in": [
         "src/tracecontract/sandbox/docker_runner.py (ensure_wheelhouse)",
-        "docs/ownership_and_defense.md"
+        "docs/questions_and_exercises.md (named docs/ownership_and_defense.md until D90)"
       ],
       "purpose": "offline wheelhouse for grading images: env_requirements of tasks/CS-01/task.json; image tc-env:0b1591bd588d585e",
       "contents_note": "attrs 26.1.0 (MIT); freezegun 1.5.5 (Apache-2.0); hypothesis 6.131.0 (MPL-2.0); iniconfig 2.3.1 (MIT); packaging 26.3 (Apache-2.0 OR BSD-2-Clause); pluggy 1.7.0 (MIT); Pygments 2.21.0 (BSD-2-Clause); pytest 9.2.0 (MIT); python-dateutil 4.0.0 (BSD-3-Clause); sortedcontainers 2.4.0 (Apache-2.0); tzdata 2026.6 (Apache-2.0)",
@@ -319,12 +319,12 @@
       "source": "https://pypi.org/ (pip download --only-binary)",
       "version": "pinned versions listed in contents_note",
       "license": "MIT AND MPL-2.0 AND Apache-2.0 AND (Apache-2.0 OR BSD-2-Clause) AND BSD-2-Clause",
-      "license_note": "licence per wheel as declared in its METADATA (License-Expression, else the License field); see contents_note and docs/ownership_and_defense.md",
+      "license_note": "licence per wheel as declared in its METADATA (License-Expression, else the License field); see contents_note and docs/questions_and_exercises.md",
       "size_bytes": 2419492,
       "local_path": "/home/user/.cache/tracecontract/images/wheelhouse-801a26fad4c5e101",
       "documented_in": [
         "src/tracecontract/sandbox/docker_runner.py (ensure_wheelhouse)",
-        "docs/ownership_and_defense.md"
+        "docs/questions_and_exercises.md (named docs/ownership_and_defense.md until D90)"
       ],
       "purpose": "offline wheelhouse for grading images: env_requirements of tasks/CS-02, CS-03 and CS-04; image tc-env:801a26fad4c5e101",
       "contents_note": "attrs 26.1.0 (MIT); hypothesis 6.131.0 (MPL-2.0); iniconfig 2.3.1 (MIT); packaging 26.3 (Apache-2.0 OR BSD-2-Clause); pluggy 1.7.0 (MIT); Pygments 2.21.0 (BSD-2-Clause); pytest 9.2.0 (MIT); sortedcontainers 2.4.0 (Apache-2.0)",
@@ -338,12 +338,12 @@
       "source": "https://pypi.org/ (pip download --only-binary)",
       "version": "pinned versions listed in contents_note",
       "license": "MIT AND MPL-2.0 AND Apache-2.0 AND (Apache-2.0 OR BSD-2-Clause) AND BSD-2-Clause",
-      "license_note": "licence per wheel as declared in its METADATA (License-Expression, else the License field); see contents_note and docs/ownership_and_defense.md",
+      "license_note": "licence per wheel as declared in its METADATA (License-Expression, else the License field); see contents_note and docs/questions_and_exercises.md",
       "size_bytes": 2419359,
       "local_path": "/home/user/.cache/tracecontract/resolve/resolve-e457340c7003c96b",
       "documented_in": [
         "src/tracecontract/sandbox/docker_runner.py (ensure_wheelhouse)",
-        "docs/ownership_and_defense.md"
+        "docs/questions_and_exercises.md (named docs/ownership_and_defense.md until D90)"
       ],
       "purpose": "offline wheelhouse for grading images: pip download used to resolve the CS-02 to CS-04 pins",
       "contents_note": "same eight wheels as wheelhouse-801a26fad4c5e101",
@@ -1353,7 +1353,8 @@
       "size_bytes": 653605,
       "local_path": "<scratchpad>/arxiv_pages",
       "documented_in": [
-        "docs/submission_readiness.md (arXiv requirements, re-checked 2026-11-18)"
+        "docs/submission_readiness.md (arXiv requirements, re-checked 2026-11-18; removed from the tree in D90, kept in git history)",
+        "paper/README.md (Posting to arXiv: a summary of the rules, without quotations; D90)"
       ],
       "purpose": "submission requirements (endorsement, licence, moderation, format rules)",
       "third_party_personal_data": "none",
@@ -4071,7 +4072,7 @@
       ],
       "version": "as served on 2026-11-23, in two fetches (UTC): the arXiv check, 22:18:27Z to 22:27:13Z, and the readiness check, 22:47:45Z to 22:47:48Z",
       "license": "NOASSERTION",
-      "license_note": "The copies state no licence for their text; every copy's footer links to arXiv's copyright page, which was not fetched. The info.arxiv.org copies embed the licence comments of their site theme and icon font, which cover those components only. Basis: public help pages and blog posts, read without an account to check arXiv's submission requirements, and kept only to check quotes word for word; they are not redistributed, and the repository quotes them only in docs/submission_readiness.md",
+      "license_note": "The copies state no licence for their text; every copy's footer links to arXiv's copyright page, which was not fetched. The info.arxiv.org copies embed the licence comments of their site theme and icon font, which cover those components only. Basis: public help pages and blog posts, read without an account to check arXiv's submission requirements, and kept only to check quotes word for word; they are not redistributed, and the repository quoted them only in docs/submission_readiness.md, which D90 removed from the tree (git history keeps it); paper/README.md summarises the rules without quoting them",
       "size_bytes": 4869842,
       "size_note": "du -sb on 2026-11-24 over the local paths: 2,861,729 bytes in the arXiv check's 23 folders and 2,008,113 bytes in the readiness check's folder. The downloaded copies alone, the 39 HTML files listed in copies, are 2,406,485 and 1,780,673 bytes; the rest are text and link lists extracted from them, the readiness check's fetch log and curl's error files (all empty)",
       "fetched_utc": "2026-11-23T22:18:27Z to 2026-11-23T22:47:48Z",
@@ -4080,13 +4081,14 @@
         "<scratchpad>/wf054_readiness/dl"
       ],
       "documented_in": [
-        "docs/submission_readiness.md (arXiv guidance re-checked on 2026-11-23: the 16 pages of the readiness check)",
+        "docs/submission_readiness.md (arXiv guidance re-checked on 2026-11-23: the 16 pages of the readiness check; removed from the tree in D90, kept in git history)",
+        "paper/README.md (Posting to arXiv: a summary of the rules, without quotations; D90)",
         "<scratchpad>/legibility/arxiv.json (outside the repository: the arXiv check's report, with the URL and access time of the 15 pages it cites)",
         "<scratchpad>/legibility/write_readiness.json (outside the repository: the readiness check's report)",
         "<scratchpad>/wf054_readiness/dl/access_log.tsv (outside the repository: the readiness check's fetch log, one line per page: name, time, HTTP status, bytes, Last-Modified and URL)",
         "<scratchpad>/wf054_readiness/tools/fetch.sh (outside the repository: the readiness check's fetch command)"
       ],
-      "purpose": "arXiv's submission requirements (submission and moderation, endorsement, licence and Submittal Agreement, format and content types, TeX source, metadata, privacy, third-party submission, rate limits) for docs/submission_readiness.md; the arXiv check also read the policy index, identity and affiliation, code of conduct, registration, oversized submissions and the blog index and its policy category",
+      "purpose": "arXiv's submission requirements (submission and moderation, endorsement, licence and Submittal Agreement, format and content types, TeX source, metadata, privacy, third-party submission, rate limits) for docs/submission_readiness.md (removed from the tree in D90); the arXiv check also read the policy index, identity and affiliation, code of conduct, registration, oversized submissions and the blog index and its policy category",
       "contents_note": "Two checks fetched these pages on 2026-11-23; the earlier record pages-arxiv-help covers only the fetch of 2026-11-18. (1) The arXiv check: 23 pages, each into its own folder, with bounded curl GETs (60 s, 5 MB), as its report states; no fetch script or log of it was found, and no HTTP status was recorded. Its report gives the URL and access time of 15 pages; for the other 8, which it lists as also read, the URL is the copy's canonical link (6 pages) or og:url (1), or not recorded (1), and the time is the copy's modification time. It also sent HTTP HEAD requests to seven info.arxiv.org pages, between 22:25Z and 22:27Z, for their Last-Modified header; no body was kept. (2) The readiness check: 16 pages, each with one GET (curl -sS -L --max-time 60 --max-filesize 5242880, the 5 MiB cap) and one HEAD request (curl -sS -I -L --max-time 60) for its Last-Modified header, logged in access_log.tsv; every GET returned HTTP 200, and each copy has the logged size. 13 of its 16 copies, the 13 info.arxiv.org pages, are byte-identical (same sha256) to the arXiv check's copies of the same pages; the 3 blog posts differ in size between the fetches. Each copy is listed in copies with its URL, time, size and sha256 and the basis of each value. No form was submitted, no account page was opened and no one was contacted",
       "copies": [
         {

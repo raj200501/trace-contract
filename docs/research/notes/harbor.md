@@ -2,12 +2,12 @@
 
 Cluster: exact, version-pinned Harbor integration spec, for the TraceContract (working name) project.
 Access date for every source below: **2026-11-13 (UTC)**. Publication/version dates are recorded separately.
-No commits were made as part of this research step. No files under `/home/user/trace-contract` were modified except this notes file.
+No commits were made as part of this research step. No files in the study repository were modified except this notes file.
 
 Conventions in this file:
 - "States:" / a quotation / "code:" means the source says it (code path:line or doc section given). "Probe:" / "My check:" / "Inference:" means my own reasoning or an experiment I ran, not a Harbor claim.
 - `INST` = the INSTALLED 0.25.0 package `…/scratchpad/harbor-venv/.venv/lib/python3.13/site-packages/harbor`. All API facts and path:line references are from INST unless prefixed `MAIN`.
-- `MAIN` = the clone `/home/user/harbor-framework/harbor` at `main @ 3bf4cb308b886d41c0151a21e7c3b6ec8cb68f07` (committed 2026-11-12), which is **ahead** of 0.25.0. MAIN differences are flagged explicitly in §9.
+- `MAIN` = the clone `<clone-dir>/harbor-framework/harbor` at `main @ 3bf4cb308b886d41c0151a21e7c3b6ec8cb68f07` (committed 2026-11-12), which is **ahead** of 0.25.0. MAIN differences are flagged explicitly in §9.
 - Short quotes are verbatim, at most 2 sentences, with the file/section they come from.
 
 ---
@@ -35,7 +35,7 @@ Local host for probes: Docker Engine **29.9.2**, Compose **v5.6.1**, daemon OSTy
 | # | Source | URL / path | Kind | Version / pub date | Full text read? | Notes |
 |---|---|---|---|---|---|---|
 | 1 | Installed `harbor` package source | `INST/...` | primary code | 0.25.0 (2026-10-25) | key modules in full | authoritative for API facts |
-| 2 | Harbor clone (main) | `/home/user/harbor-framework/harbor` | primary code | main@3bf4cb3 (2026-11-12) | diffed vs INST | ahead of 0.25.0; see §9 |
+| 2 | Harbor clone (main) | `<clone-dir>/harbor-framework/harbor` | primary code | main@3bf4cb3 (2026-11-12) | diffed vs INST | ahead of 0.25.0; see §9 |
 | 3 | Tasks → Overview | docs.harborframework.com/tasks/overview | docs | fetched 2026-11-13 | yes | task dir layout |
 | 4 | Tasks → Separate verifier | .../tasks/separate-verifier | docs | 2026-11-13 | yes | artifact transfer, image selection, sanitization |
 | 5 | Tasks → Configuration | .../tasks/configuration | docs | 2026-11-13 | yes | full task.toml field reference |

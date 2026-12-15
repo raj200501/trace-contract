@@ -7,7 +7,7 @@
   - **Dataset content: none.** For every dataset I read only the card (README), the HF API metadata, the datasets-server `/info` and `/statistics` aggregates, file trees and the HF commit/discussion listings. No session or trajectory file was opened.
   - **Three exceptions, all metadata-sized.** For `harness-hub/traj2envs-rl` I read `sources.json` (30.6 KB), `registry.json` (32.6 KB), `images.txt` and one `task.toml`. These are provenance and config files, not trajectories. For the pi session-format documentation I downloaded the npm tarball of `@mariozechner/pi-coding-agent` 0.73.1 (4.6 MB) and extracted only `docs/session-format.md` and `docs/sessions.md`.
   - **Code: two shallow clones.** `trace-commons-ai/donate-trace` and `huggingface/traj2envs` were cloned (read-only), and only their docs and source were read. Nothing was installed or executed from them.
-- No git command was run inside `/home/user/trace-contract`. This step only created this notes file.
+- No git command was run inside the study repository. This step only created this notes file.
 - Related cluster notes, cited where relevant and not repeated: `swechat.md` (SWE-chat, SWE-Together, SecureForge), `corrections.md` (TellOnce / TRACE-v1), `env_synthesis.md` (SWE task synthesis, including a short TRACE entry) and `trace2eval.md`.
 
 ---
@@ -80,7 +80,7 @@
 | A2 | TRACE v2 full text (HTML) | https://arxiv.org/html/2604.05336 (served v2) | v2 (2 Jul 2026); page says "License: CC BY 4.0" | **yes, all sections and appendices A–K** |
 | A3 | TRACE v1 abstract | https://arxiv.org/abs/2604.05336v1 | v1 (7 Apr 2026) | abstract only |
 | A4 | TRACE blog | https://scalingintelligence.stanford.edu/blogs/trace/ | undated (corresponds to v1 content) | WebFetch summary only |
-| A5 | TRACE code (local clone) | `/home/user/ScalingIntelligence/TRACE` (github.com/ScalingIntelligence/TRACE) | `main@d2db230` (2026-07-12, "Update README.md"); MIT, "Copyright (c) 2026 Scaling Intelligence Lab" | yes: README, prompts (general, swebench, tau-bench excerpts), configs, `pipeline/*`, SWE reference-run scripts, game class, `moe_gate/README.md`, train headers |
+| A5 | TRACE code (local clone) | `<clone-dir>/ScalingIntelligence/TRACE` (github.com/ScalingIntelligence/TRACE) | `main@d2db230` (2026-07-12, "Update README.md"); MIT, "Copyright (c) 2026 Scaling Intelligence Lab" | yes: README, prompts (general, swebench, tau-bench excerpts), configs, `pipeline/*`, SWE reference-run scripts, game class, `moe_gate/README.md`, train headers |
 | A6 | TRACE LoRA model card | https://huggingface.co/ScalingIntelligence/qwen3.6-trace-semantic-logic-precision-v1 | created 2026-06-10T11:38:11Z, sha `bd472a99…`; tag `license:apache-2.0`; subfolders `iter_30/50/100/130` | yes (card) |
 | A7 | Other TRACE-named papers (arXiv abs pages) | see §3 | see §3 | abstracts only |
 | A8 | TellOnce / TRACE-v1 HTML v2 | https://arxiv.org/html/2606.13174v2 | v2 25 Oct 2026 | targeted (§3.1, §4.2, App. A.1, D.3); full analysis in `corrections.md` |

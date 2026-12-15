@@ -3,7 +3,7 @@
 - Access date for every source below: **2026-11-13 (UTC)**. Publication/version dates are recorded separately.
 - Scope: **the company's public essay**. Company statements are recorded only where the essay supports them. Nothing here describes or guesses at any private implementation.
 - Privacy and rights revision (2026-11-18), after an internal review:
-  - **Removed:** all material from company pages other than the essay, the statements quoted from them, and every mapping of this project onto that material. Section numbers are kept, so §2.7 and §2.8 are now empty.
+  - **Removed:** all material other than the essay, and the statements quoted from it. Section numbers are kept, so the note has no §2.7 or §2.8.
   - **Quotations trimmed:** the essay carries "© 2026 San Francisco Data" and states no open licence. This note quotes only one sentence (V8) and one phrase (in V7), the wording the research brief relies on. Everything else is paraphrased.
 - Retrieval: all pages were static HTML or XML and were fetched with `curl` (no JS rendering needed). Local copies (untrusted data, not part of the repo) are in `<scratchpad>/dl/sfdata/`, where `<scratchpad>` is the study's session scratchpad; see `data/manifests/third_party_downloads.json` (`web-sfdata`).
 - Convention: **VERIFIED** = stated in the essay. The quoted sentence and phrase match the downloaded copy exactly; the paraphrases were checked against it. **INFERENCE** = my reading or judgment; the essay does not state it.
@@ -31,7 +31,7 @@ Other checks:
 
 ## 2. VERIFIED statements in the essay (S2)
 
-Statement ids V3–V15 are shared with the research brief §1.2. Former V1–V2 were homepage statements and were removed on 2026-11-18. Section names are the essay's headings. Only V8 and one phrase of V7 are quoted.
+Statement ids V3–V15 are shared with the research brief §1.2; ids of removed statements are not reused. Section names are the essay's headings. Only V8 and one phrase of V7 are quoted.
 
 ### 2.1 Framing (untitled introduction)
 
@@ -74,10 +74,6 @@ Statement ids V3–V15 are shared with the research brief §1.2. Former V1–V2 
 
 - The essay's commercial argument (a market that connects companies producing traces with frontier labs, in which source companies keep their other advantages and share in the proceeds) is not research-relevant to TraceContract beyond §2.4 and is not summarised further.
 
-### 2.7 and 2.8 (removed 2026-11-18)
-
-- Removed in the privacy and rights revision: material from company pages other than the essay.
-
 ### 2.9 What the essay does NOT state (checked absences, as of 2026-11-13)
 
 - No method, algorithm, prompt, schema or task format is described for reconstruction or verification.
@@ -91,7 +87,7 @@ Statement ids V3–V15 are shared with the research brief §1.2. Former V1–V2 
 
 ## 3. INFERENCES: how the essay's stated problems relate to the TraceContract design
 
-Everything in this section is my judgment. It positions this research against a public problem statement. None of it is an SF Data statement or a claim about SF Data's internal methods. Rows and items that were based on material other than the essay were removed on 2026-11-18.
+Everything in this section is my judgment. It positions this research against a public problem statement. None of it is an SF Data statement or a claim about SF Data's internal methods.
 
 ### 3.1 Mapping from the essay's stated problems to the TraceContract design
 
@@ -120,13 +116,11 @@ Everything in this section is my judgment. It positions this research against a 
 6. **A downstream-value proxy** (V12), for example best-of-n reranking or rejection sampling where each verifier picks among candidate patches and the adjudicated acceptability of the picks is measured. This is a cheap step toward P4 without RL training. A small RL or fine-tuning experiment would be stronger but is outside the current plan.
 7. **Exploit-style candidates** in the held-out pool (tests edited, hard-coded expected values, special-cased inputs). These would test the requirement that verifiers withstand gaming (V11) explicitly.
 
-(Item 8 of the earlier version was removed on 2026-11-18; it was based on material other than the essay.)
-
 ### 3.3 Novelty implications (inference)
 
 - The **problem framing is not new**. As of 2026-10-01, the essay states that keeping only the initial prompt "may produce a task that rewards precisely the behavior the user rejected" (V8), and that verifiers must check what the user actually needed and withstand gaming (V11). TraceContract should cite it as an industry statement of the problem and should not claim to have identified it.
 - The essay contains **no method, data, labels or measurements**, so it does not pre-empt an empirical contribution. Whether academic prior work does is for the other clusters to establish. Its mention of internal post-training experiments means unpublished internal evidence may exist, so TraceContract can claim at most a *public* measurement.
-- The essay's supply argument (V15) treats failures observed in real deployments as the data source and contrasts it with expert-written data (§2.1). This supports making **naturally observed pre-correction states the primary candidate class** in TraceContract, with constructed near-misses reported separately. (Until 2026-11-18 this point rested on a homepage statement.)
+- The essay's supply argument (V15) treats failures observed in real deployments as the data source and contrasts it with expert-written data (§2.1). This supports making **naturally observed pre-correction states the primary candidate class** in TraceContract, with constructed near-misses reported separately.
 
 ---
 

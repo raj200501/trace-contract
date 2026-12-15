@@ -55,7 +55,7 @@ Rules for this directory:
   default model and B as the smallest model tier the tool offers, of one model family of one provider; the commit
   messages' co-author lines and the committed controlled-session transcripts carry model names; the decision log also
   names the model family (D14, D47); the agent tool, its session directories or the commit messages' session trailer
-  are named, among other places, in `STATUS.md`, `docs/data_card.md`, `docs/internal_review.md`,
+  are named, among other places, in `docs/data_card.md`, `docs/internal_review.md`,
   `docs/research_brief.md`, `data/controlled/README.md`, `data/manifests/provenance_index.json`, the screening and audit
   records under `data/`, the exported prompts under `experiments/prompts/` and the ingestion module's name
   (`src/tracecontract/ingest/`); these stay, as D84 decided. The paper names none
@@ -194,3 +194,141 @@ Tables and figures of the later runs (decision log D66):
   template's header lists what changed after the analysis, in D79's round, in D80's and in D82's.
 * All labels behind these numbers are model proposals; no human labels exist. The natural run `natural-pr-v1` is
   published (`results/runs/natural-pr-v1`), and its tables and `\nrv` numbers are generated.
+
+## Posting to arXiv
+
+Nothing is uploaded or submitted without the owner's explicit instruction (D84). These steps come from
+`docs/submission_readiness.md`, which D90 removed from the tree; git history keeps it, with the results of each check
+before a commit and the arXiv rules as read on 2026-11-13, 2026-11-18 and 2026-11-23. The pages read are listed in
+`data/manifests/third_party_downloads.json` (`pages-arxiv-help`, `pages-arxiv-help-2026-11-23` and
+`clone-arxiv-docs`). arXiv's rules change: read its current pages again before an upload.
+
+**Rebuild and check.** Run from the repository root, with the environment that
+[`docs/reproduce.md`](../docs/reproduce.md) sets up and a TeX distribution with `latexmk` and `biber`. Each
+regeneration must leave `git status` empty.
+
+- [ ] Rebuild the base snapshots from their pinned commits (needs github.com):
+      `for t in CS-01 CS-02 CS-03 CS-04; do .venv/bin/tracecontract snapshot tasks/$t; done`
+- [ ] Regenerate the tables, numbers and figures:
+
+  ```bash
+  .venv/bin/python paper/make_tables.py results/runs/pilot-v0.3.3 --compare results/runs/pilot-v0.3.2 results/runs/pilot-v0.3.1 results/runs/pilot-v0.3 results/runs/pilot-v0.2 results/runs/pilot-v0.2-h2
+  .venv/bin/python paper/make_tables.py --fresh results/runs/fresh-v1 --regrade results/runs/pilot-v0.3.5-regrade --natural
+  .venv/bin/python paper/make_tables.py --pilot-numbers results/runs/pilot-v0.3.3
+  .venv/bin/python paper/make_tables.py --design
+  .venv/bin/python paper/make_tables.py --natural-run results/runs/natural-pr-v1
+  .venv/bin/python paper/make_tables.py --common-mode results/analyses/mutation-audit-v2
+  .venv/bin/python paper/make_figures.py results/runs/fresh-v1
+  ```
+- [ ] `.venv/bin/python scripts/verify_frozen_inputs.py`: the frozen pilot's inputs and outputs (it needs the
+      snapshots).
+- [ ] `.venv/bin/python scripts/check_abstract.py`: at most 1,900 characters with the macros expanded (arXiv's limit
+      is 1,920). Its `--print` gives the text for arXiv's abstract field, which takes ASCII only.
+- [ ] `.venv/bin/python paper/check_numbers.py`: no digit or count word outside a number macro, and no missing key.
+- [ ] `.venv/bin/python -m pytest -q -m "not docker"` and `.venv/bin/python -m pytest -q -m docker`.
+- [ ] From a clean copy of the tracked paper files, `cd paper && latexmk -pdf main.tex`. The log must have no overfull
+      box, no LaTeX warning and no undefined reference or citation. The PDF text must have no `UNFILLED` marker, no
+      TODO, and no model, provider or agent-product name.
+- [ ] Before any push, the pre-push scan with the private markers and the natural checks, which must exit 0 (D44,
+      D69): `.venv/bin/python -I scripts/scan_tracked_files.py --private-markers <file kept outside the repository>
+      --aidev-logins <AIDev directory> --natural-texts data/natural/tasks`.
+
+**The source package** (only on the owner's instruction).
+
+- [x] The author line (D84). The author is the only author, so the consent is the submitter's own.
+- [x] The working-draft subtitle removed, since arXiv expects complete final drafts; its disclosure is also in the
+      title note and the abstract (D84).
+- [ ] The date: `\date{\today}` was replaced by a fixed date (November 25, 2026; D84), moved to December 10, 2026 for
+      release v0.1.0, after Appendix J was added (D86); set it to the upload day.
+- [ ] The bibliography for arXiv's default TeX Live 2025 (D84): upload `references.bib` and leave `main.bbl` out, so
+      that arXiv runs Biber. The local `main.bbl` is in format 3.2 (TeX Live 2023, Biber 2.19), which TeX Live 2025
+      does not support, and arXiv uses an uploaded `.bbl` that carries the main file's name instead of running Biber.
+      Then check the compiled result. If it has no reference list or prints citation keys, and arXiv offers TeX Live
+      2023 for the submission, reprocess with it and upload the local `main.bbl` (format 3.2, which TeX Live 2023's
+      biblatex reads) with the sources.
+- [ ] Only the files the build reads, as latexmk's `main.fls` lists them: `main.tex`, `sections/`, the generated `.tex`
+      files with the two figure PDFs, and `references.bib` in place of the `main.bbl` that `main.fls` lists. No `aux`,
+      `log` or `pdf` file of the main document, no ledger and no script. All 107 tracked names under `paper/` (at D86,
+      and again on 2026-12-15) are within arXiv's character set, and none is hidden.
+- [ ] The TeX comments removed from the upload copy only (D90). arXiv lets readers download the source of a TeX
+      submission, and the comments are this repository's provenance notes (which round changed what, and why): they
+      stay in the repository and are left out of the upload. In a copy of the files above, empty each comment but keep
+      its `%`, because a `%` at the end of a line also removes the line break's space: for example with `latexpand
+      --empty-comments` (TeX Live; it also inlines the `\input` files unless told not to) or with
+      `arxiv_latex_cleaner`. Neither was installed where this step was written, so check the options of the version
+      used. A `%` escaped as `\%`, or inside a URL, is text. Treat `references.bib` apart: delete its comment lines
+      outside the entries (134 lines; none of its 42 entries holds one). Then build the copy with the same TeX Live as
+      the repository's build and compare the two: the same page count, the same `pdftotext` output and the same
+      `main.bbl`, and a search for `%` in the copy finds no comment text.
+- [x] A link to the public repository in Section 10, with its licences (D84).
+- [x] The arXiv licence: CC BY 4.0 (D84); it is irrevocable for each version.
+- [ ] The abstract pasted from `check_abstract.py --print` (1,897 of 1,900 characters at D86).
+- [ ] Endorsement checked for cs.SE: automatic endorsement needs both an institutional address and a claimed arXiv
+      paper in the same domain; otherwise a personal endorsement.
+- [ ] The owner's explicit instruction to submit.
+
+**What the author must check by hand.**
+
+- [ ] The author line (name, affiliation and address) on page 1, in `CITATION.cff` and in `pyproject.toml`, as the
+      author wants it to appear (D84 records where the name comes from).
+- [ ] The whole paper, read against the records: the scope of the lead contrast (largely fixed by the design), the
+      post hoc, exploratory (not pre-specified) reading and its families, the natural case studies read with the
+      reference gate, and the statements that hold only by the study's procedure. Spot-check numbers against the
+      evidence ledgers (`paper/evidence_ledger*.md`) and the run analyses.
+- [ ] The AI-assistance statement (Section 9): what the agent produced, what the author did, and that the
+      responsibility is the author's (the text says so since D84). Its sentence that no human has written, reviewed
+      or adjudicated the scenarios, the reference contracts, the labels and the internal reviews must still be true at
+      posting, or be revised.
+- [ ] A competing-interests statement: none is added (D84); if one applies, the author adds it.
+- [ ] The references against their primary pages (`references.bib` records the checks of 2026-11-18, 2026-11-21,
+      2026-11-23 and 2026-12-09).
+- [ ] Novelty: re-run the related-work search (last run 2026-11-18, `docs/research/review_novelty_search.md`) and read
+      in full the works that §6 could read only at abstract level or not at all (Agentic Auto-Rubrics, VibeSWEBench and
+      the later revision of SessionFarmer; `docs/research_brief.md`, "Moving prior work"); revise §6 and the
+      contributions if any of them narrows the claim.
+- [ ] The abstract's sentence on the tests the session agent added carries no label "post hoc, exploratory (not
+      pre-specified)", although the split of B1 by the checks' origin is post hoc, exploratory (not pre-specified)
+      (protocol §12; the other sections label it since D86). If the abstract may change, the removed
+      `docs/submission_readiness.md` (git history) suggests a wording that fits the character limit.
+- [ ] Appendix J (post hoc, exploratory (not pre-specified); D85) against `results/analyses/mutation-audit-v2/`, its
+      records and README, and whether the preprint keeps it.
+- [ ] Data rights and privacy: the controlled repositories' MIT licences, the natural repositories' MIT or Apache-2.0
+      licences, AIDev's CC-BY-4.0 compilation licence, any removal request, SWE-chat's terms (not used), and that the
+      paper prints no thread text, repository name, login or agent product of the natural data.
+- [ ] Internal reviews: every review so far was by model agents (`docs/internal_review.md`, and the decision log from
+      D40 on). Tick this only after a human review of the final version.
+
+**arXiv's rules as read on 2026-11-23**, in summary; the removed `docs/submission_readiness.md` (git history) gives
+each with the page it comes from.
+
+* **Endorsement** (since 21 January 2026). A first submission, or a first one in a new category, needs endorsement,
+  and an institutional e-mail address alone no longer qualifies. Automatic endorsement needs both an institutional
+  address and authorship of an arXiv paper, claimed on arXiv, in the same endorsement domain; anyone else needs a
+  personal endorsement from an established arXiv author in that domain, which arXiv's staff cannot give or waive. One
+  endorsement per category suffices; endorsers endorse authors who submit their own work.
+* **Who submits.** Registered authors submit their own work; a third party submits only as a proxy that arXiv has
+  approved in advance. The submitter ensures that every author consents, and anonymous submissions are not accepted.
+* **Use of AI tools.** Authors report in the work any substantial use of sophisticated tools, text-to-text generative
+  AI included, as their field reports methodology. Each author is responsible for all of the content however it was
+  produced, and AI tools are not listed as authors. Section 9 reports the agent's use and names no model (D84).
+* **Moderation.** Moderation is not peer review. Work must be self-contained, carefully prepared and neutral in tone;
+  it can be declined, among other reasons, for lacking originality or novelty, or because it needs substantial
+  revision.
+* **Content type.** Research articles must be complete final drafts. Since 31 October 2025, review and position
+  papers in computer science need prior acceptance after peer review; research articles are not affected.
+* **Format.** A title and authors, complete references, single spacing, 10 to 14 point type and margins of at least
+  1 inch; no line numbers, obstructing watermarks, highlighted text, margin notes or referee remarks. Links to code or
+  data must lead to a public repository. A submission that does not comply may be returned.
+* **Source files.** TeX source is preferred, and PDF made from TeX is not accepted. Figures are included as PDF, JPEG
+  or PNG under PDFLaTeX, and file names use only `a-z A-Z 0-9 _ + - . , =`. TeX Live 2025 is the default, beside
+  2023, and reads only `.bbl` format 3.3; a `.bbl` must carry the main file's name. Auxiliary and output files are
+  left out, hidden files are deleted at announcement, and `\today` in `\date` is discouraged.
+* **Metadata.** An abstract of at most 1,920 characters; the metadata fields take ASCII only.
+* **Licence and rights.** The options are CC BY 4.0, CC BY-SA 4.0, CC BY-NC-SA 4.0, CC BY-NC-ND 4.0, arXiv's
+  perpetual, non-exclusive licence 1.0 and CC Zero; the licence chosen for a version cannot be changed. The submitter
+  warrants authorship, the co-authors' consent, and that distribution violates no one's rights, privacy included.
+* **Permanence.** Every version, a rejected one included, stays part of the record and cannot be removed.
+* **Rate limits.** At most two new submissions per calendar month and three active at once; rejected submissions
+  count toward the month, and a submission deleted before its announcement does not.
+* **Ancillary files.** Limited facilities, for TeX submissions only, with no TeX file in the ancillary directory; the
+  code and data stay in the repository.

@@ -412,13 +412,13 @@ The construction facts per family (requirements, checks, audits) are in
   notes, `scripts/compile_controlled.py`, three generator audit files and a redaction
   rule of `scripts/export_prompts.py`.
 
-  See the owner decisions in `STATUS.md`.
+  The git history is kept as it is (decision log D84).
 * The repository owner is the study's author. The name, affiliation and e-mail address
   are in the paper's author line, `CITATION.cff` and `README.md`, the name and address in
   `pyproject.toml`, and the name in `LICENSE` and `LICENSE-DATA` (D84); the owner's
   identity also appears as the git commit author. `scripts/scan_tracked_files.py` allows
   that address alone (D84). Every commit message ends with a co-author line and a
-  `Claude-Session` line (a link to the claude.ai session that built the study), which
+  session line (a link to the session that built the study), which
   the session's attribution rules add; they stay (D84).
 
 ## Known biases and limitations
