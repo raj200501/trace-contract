@@ -120,9 +120,9 @@ How to read this:
   written from a reference contract that states it (paper, Section 3.1). The 27 violators form 4 distinct outcome
   patterns within their families, and C1's false acceptances come from three families (CS-01, CS-03, CS-04).
 * **Second labeling and sensitivity view.**
-  * The independent labeler, a model of the same model family working from the same reference contract, agrees with
-    D19 on 77 of 79 units (κ 0.94); its 2 disagreements are the CS-02 attempts above. Under its labels C1 accepts 24
-    of 27 invalid attempts and C3 none.
+  * The independent labeler, per-requirement checks that an agent of the same model family wrote from the same
+    reference contract (protocol §15.5, D55), agrees with D19 on 77 of 79 units (κ 0.94); its 2 disagreements are
+    the CS-02 attempts above. Under its labels C1 accepts 24 of 27 invalid attempts and C3 none.
   * Excluding all 26 attempts that the automated audit flagged (`analysis_sensitivity.md`) leaves the ordering: C1
     accepts 18 of the 20 correction violators left and C3 none (paper §3.4); counting all 21 invalid units left, C1
     accepts 18 and C3 1 (D61).

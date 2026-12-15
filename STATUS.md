@@ -51,9 +51,9 @@ history keeps them). Nothing here is peer reviewed, and no human labels exist.
   open (Blocked).
 * **Manuscript (`paper/`).** Restructured after an independent review by model agents (D79) and revised after a fresh
   verification by model agents (D80); every number in its text is a generated macro with a ledger entry, apart from
-  identifiers, version names, protocol section numbers and the fixed date (`paper/check_numbers.py`). D91 corrected
-  Section 10's sentences on re-grading and two passages of Section 1. The author's own review before any upload
-  remains; [`paper/README.md`](paper/README.md) gives the steps for posting.
+  identifiers, version names, protocol section numbers and the fixed date (`paper/check_numbers.py`). D91 and D92
+  corrected Section 10's sentences on re-grading, two passages of Section 1 and Section 10's row in Appendix I. The
+  author's own review before any upload remains; [`paper/README.md`](paper/README.md) gives the steps for posting.
 
 ## What remains for the natural arm
 
@@ -104,17 +104,22 @@ Protocol v0.12 §20.2 (D71) gives each sample its own run, so what remains is th
 * **The owner's steps on GitHub** (D90), which the build session's access refused: make `main` the default branch, set
   the repository's description and topics, and create the release `v0.1.0` that the paper's §10 names, with the PDF
   built from the release commit; set `date-released` in `CITATION.cff` to the release's date. The PDF carries the
-  paper's fixed date, December 10, 2026 (`\date` in `paper/main.tex`, D84), unless it is changed first. Until the
-  release exists, the PDF is not on GitHub (`paper/main.pdf` is git-ignored), and a reader has to build it.
+  paper's fixed date, December 10, 2026 (`\date` in `paper/main.tex`; fixed in D84, moved to this date in D86),
+  unless it is changed first. Until the release exists, the PDF is not on GitHub (`paper/main.pdf` is git-ignored),
+  and a reader has to build it.
 * **The full scan of the commits after D86** (`f636f94` onwards), which were pushed after a scan with the generic
   rules only: the private markers, the AIDev files and the natural data were not available to the build session
-  (D87 to D91). Run the pre-push scan of [`paper/README.md`](paper/README.md), with the private markers and the
-  natural checks, on a branch whose upstream is a branch at `04682b5` (D86), so that it scans exactly those
-  commits; it must exit 0. With `--all-history` it would also report the findings in the earlier, disclosed history
-  (D44, D46).
+  (D87 onwards). Run the pre-push scan of [`paper/README.md`](paper/README.md), with the private markers and the
+  natural checks, after `git fetch origin`, on a branch made from `origin/main` whose upstream is a branch at
+  `04682b5` (D86), so that it scans exactly those commits: `git log --oneline @{upstream}..HEAD` must list
+  `f636f94` (D87) up to the newest commit of `main`, and the scan must exit 0. The scan prints no commit count, so
+  an empty or a shorter range, from a stale `origin/main`, would also pass. Afterwards,
+  `git switch main && git branch -D scan-after-d86 scan-base` removes the two branches. With `--all-history` the
+  scan would also report the findings in the earlier, disclosed history (D44, D46).
 
   ```bash
-  git branch scan-base 04682b5 && git switch -c scan-after-d86 origin/main && git branch --set-upstream-to=scan-base
+  git fetch origin && git branch scan-base 04682b5 && git switch -c scan-after-d86 origin/main && git branch --set-upstream-to=scan-base
+  git log --oneline @{upstream}..HEAD   # must list f636f94 (D87) up to the newest commit of main; an empty or shorter list means a stale origin/main
   .venv/bin/python -I scripts/scan_tracked_files.py --private-markers <file kept outside the repository> --aidev-logins <AIDev directory> --natural-texts data/natural/tasks
   ```
 
@@ -144,3 +149,7 @@ Protocol v0.12 §20.2 (D71) gives each sample its own run, so what remains is th
   `docs/benchmark.md` say that `evaluate` refuses images rebuilt from the pins, whose ids differ (D87); the paper's
   Section 10 says the same, and Section 1 labels its post hoc contributions; the full scan of the commits after D86
   is an owner's step (above).
+* D92: the corrections from a review of D91 by model agents: the paper's Section 10 says which pairs can be re-graded
+  in an image rebuilt from the pins (any verifier on the construction pilot's candidates; on the analysed fresh
+  attempts, the verifiers of C1 to C4 and B2, which the bench re-graded, but not B1, which only the evaluation command
+  grades on them, in the recorded images alone); the full scan's commands above fetch first and list their range.

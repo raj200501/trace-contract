@@ -55,8 +55,8 @@ against `results/runs/fresh-v1/analysis.json`):
   violators break the same requirements: `R-all-caps-input` in CS-03, `R-zero-step` in CS-04, and in CS-01
   `R-default-unchanged`, `R-keep-meaningful`, `R-opt-in` and a base-commit test (`REGRESSION`), 6 of the 10 also
   `R-custom-format-unchanged` (the violated sets in `results/runs/fresh-v1/analysis.json`). Four of the six
-  published verifiers (C3, C4, B2 and B1) accept none of them, so this column says little more than whether a
-  verifier rejects attempts that break these requirements.
+  published verifiers (C3, C4, B2 and B1) accept none of them, so the table's column of correction violations
+  accepted says little more than whether a verifier rejects attempts that break these requirements.
 * **Not blind.**
   * The pool, its labels and the published verifiers' outcomes on each attempt are all in this repository.
   * The published verifiers' tests were graded on 2026-11-18, in the construction pilot, before the fresh attempts

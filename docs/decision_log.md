@@ -4342,3 +4342,99 @@ line or analysis code changed. The paper's Sections 1 and 10 changed (below); it
   * ruff: the same findings before and after the change, none new; `git diff --check`: clean;
   * the scan, with its generic rules only: 0 findings on the working tree before the commit; it is run again on the
     commit before the push.
+
+### D92. Corrections from a review of D91: re-grading in rebuilt images, the bench's verifiers, the full scan's range
+Times are UTC, 2026-12-15. No run under `results/runs/`, recorded label, result, task record, frozen file, protocol
+line or analysis code changed. The paper's Sections 1 and 10 and its Appendix I changed (below); its abstract did not.
+* **The review.** Two read-only model agents reviewed D91's changes (`ee339d7..bb7a708`): one the documents and the
+  decision-log entry, the other the paper. They tested their findings in scratch clones and in clean builds of the
+  paper at both commits. For each reviewer, a model verifier then tried to refute each finding and corrected the
+  proposed fix where it fell short. All 21 findings held, and the changes below start from the verifiers' fixes. D91
+  is pushed and the log is append-only, so its errors are corrected here. Before this commit, a model reviewer and a
+  model verifier read D92's own changes in the same way; their 5 findings held, and their fixes are in the text
+  described below.
+* **Corrections to D91.**
+  * D91 said that any verifier and candidate pair can be re-graded in a rebuilt image. `tracecontract grade` finds a
+    candidate only among a task's own in `task.json` (the construction pilot's pool and the development candidates),
+    not among the fresh attempts, and only `evaluate` grades B1 on them, in the recorded images alone (D87); Section
+    10 now says so.
+  * D91 said that the bench re-graded "the process-separated verifiers" in rebuilt images. It re-graded the
+    process-separated published verifiers, C1 to C4 and B2, over the 79 analysed fresh attempts and the 4 reference
+    solutions (D89): not B1, the label-support verifiers or the excluded attempt.
+  * D91 said that after its change the references and the appendices start a page later. The references start on
+    page 24, as before (D86): Section 10 now runs onto page 24, where they start, and only the appendices start a
+    page later (Appendix A on page 28, Appendix J on pages 79 to 82).
+  * D91's account of the audit said that the audit left the paper's findings to the author and that Section 10's was
+    corrected. D91 also changed Section 1 (the post hoc labels of contributions (b) and (c), and the sentence that no
+    cited pipeline builds C1 as such), as its bullet on the paper and `STATUS.md` say, and the author's checklist
+    lists both changes.
+  * D91 called the independent labeler a model of the same family. It is a set of per-requirement checks that a
+    configuration-B agent of the same model family wrote for each task family from the reference contract and the
+    base snapshot (protocol §15.5, D55).
+  * D91's list of changes left out two: `STATUS.md`'s manuscript bullet gained the sentence that D91 corrected
+    Section 10's sentences on re-grading and two passages of Section 1, and `docs/method.md`'s decision-log range
+    became D1 to D91.
+* **The paper.**
+  * Section 10: the controlled arm "can be re-graded in part": any verifier on the construction pilot's candidates,
+    the reference among them, in an image rebuilt from the same pinned requirements; only the evaluation command
+    grades B1 on the fresh attempts, and it reruns the evaluation matrix only in the recorded images, which the
+    repository does not hold (D87). The bench is named as the repository's benchmark command, `tracecontract bench`,
+    "added after the analyses reported here" (D91's "after this analysis" had no antecedent), and its re-grade is of
+    the process-separated verifiers of C1 to C4 and B2 over the analysed fresh attempts and the reference solutions
+    (D89). The section's header comment names the same set and this narrowing.
+  * Section 1: contribution (c)'s label says what was split post hoc: B1's checks, by origin.
+  * Appendix I: Section 10's row adds D87, D89 and the bench's record
+    (`results/bench_validation/fresh-v1-baselines/`).
+  * A build from a clean copy of the tracked paper files gives 82 pages, laid out as in D91 (Section 10 on pages 23
+    and 24, the references from page 24, Appendix A on page 28, Appendix I on page 77, Appendix J on pages 79 to
+    82); no overfull box, LaTeX or Biber warning or undefined reference; no TODO and no `UNFILLED` marker; the date
+    December 10, 2026 on page 1; the PDF's title and author fields set; no model, provider or agent-product name in
+    the PDF text.
+* **Checked before Section 10 was narrowed.** `tracecontract grade` in the images rebuilt from the pins on the build
+  session's host: on CS-01's reference, B1 (`repo_tests`), `reference_check`, `independent_label`, C1
+  (`initial_plain`) and B2 (`llm_freeform`) each gave the outcome that `fresh-v1` records for that pair (C1
+  `task_failure`, the others `pass`), and a fresh attempt's id (`CS-01-fresh-A-u1-1`) was refused as an unknown
+  candidate. The command wrote nothing in the repository.
+* **The documents and the code:**
+  * `STATUS.md`: the full scan's commands fetch `origin` first and list the range before the scan, since the scan
+    prints no commit count and a stale `origin/main` gives an empty or a shorter range that also passes; they remove
+    the two branches afterwards. The entries pushed after the generic rules only are "D87 onwards", since the build
+    session still lacks the private data. The paper's date is credited to D84 and D86, and the manuscript bullet and
+    the recent work name D92.
+  * `docs/reproduce.md`: `tracecontract grade` re-grades a task's own candidates, not the fresh attempts; the bench's
+    `--baseline` takes the condition names (`initial_plain` to `llm_freeform`), not the labels C1 to C4 or B2. The
+    paragraph on the scan says that the full scan runs before each push; it now adds that the commits after D86
+    (`f636f94` onwards) were pushed after the generic rules only and that their full scan is an owner's step.
+    `docs/data_card.md` adds the same, at the end of its bullet on the scan.
+  * `docs/results.md`, and `README.md`'s status box and its line on the labels: the independent labeler (above), not
+    "a second model labeler".
+  * `README.md` and `docs/method.md`: the package made the workspaces of the agents that wrote the tests of the
+    controlled tasks' generated verifiers, and `scripts/make_agent_workspace.py` those of the natural arm and of the
+    fresh agents (`tracecontract export-gen-workspace` refuses natural tasks). That the agents' workflow scripts and
+    prompts are in `experiments/` is said of the controlled test writers alone: the fresh agents' four workflows (D57)
+    are not exported. The README's link to the full list says that the list moved in D90 and is kept up to date
+    there, and the decision log runs from D1 to D92.
+  * `docs/benchmark.md`: "this column", under a heading without the table, is now the table's column of correction
+    violations accepted.
+  * `src/tracecontract/bench.py`: the module docstring says that `evaluate` refuses a rebuilt image for any run of
+    these tasks, as `docs/benchmark.md` says since D91 (a docstring only; no record hashes the module, and the
+    analysis never imports it).
+  * `paper/README.md`: the author's checklist names the changes of D91 and D92; its item on the abstract says that
+    the abstract last changed in D83 and has 1,897 of 1,900 characters, and that the top-level `README.md` gives the
+    caveat on C1.
+* **Verification** (the build session, 2026-12-15, on the working tree of this commit):
+  * the tests: 1,637 collected, 1,615 offline and 22 Docker (D92 adds none); with the base snapshots built and
+    without the natural data, 1,604 offline tests passed and 11 skipped. The Docker tests were not run again: D92
+    changes no code, apart from the bench module's docstring;
+  * every relative link in the tracked Markdown files resolves to a tracked file or directory, and every anchor to a
+    heading (135 links in 97 tracked Markdown files; the 3 external ones were not fetched);
+  * `tracecontract task-card tasks/CS-0* --check`: the cards on disk are the generated ones;
+  * every mode of `paper/make_tables.py` and `paper/make_figures.py` rewrote its outputs byte for byte;
+    `scripts/cma_v2_extension.py regenerate --check` and `scripts/build_training_selection.py --check` pass;
+  * `scripts/verify_frozen_inputs.py`: OK, as in D91 (130 of 135 input hashes match, the 5 others being the hashes of
+    analysis code changed since the run; no frozen file changed, 82 new files beside them; 4 of 4 snapshots match;
+    the protocol and the decision log are append-only);
+  * `scripts/check_abstract.py`: 1,897 of 1,900 characters; `paper/check_numbers.py`: 23 files, 0 findings;
+  * ruff: the same findings before and after the change, none new; `git diff --check`: clean;
+  * the scan, with its generic rules only: 0 findings on the working tree before the commit; it is run again on the
+    commit before the push.

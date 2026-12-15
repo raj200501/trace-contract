@@ -13,8 +13,8 @@ and grades them in a sandbox on held-out agent patches, against labels from a pr
 
 > **Status: research prototype; an automated study with model-proposed labels; not peer reviewed.**
 > * **No human labels exist.** Every rate rests on labels proposed by a pre-specified rule (D19; "D*n*" is entry *n*
->   of the [decision log](docs/decision_log.md)). On the fresh attempts, a second model labeler, of the same model
->   family and written from the same reference contract, agrees with it on 77 of 79 units.
+>   of the [decision log](docs/decision_log.md)). On the fresh attempts, a second labeler, per-requirement checks
+>   that an agent of the same model family wrote from the same reference contract, agrees with it on 77 of 79 units.
 > * **Controlled tasks.** The verifier results come from four task families: real agent sessions whose user turns,
 >   the corrections included, the study scripted. They are not natural user traffic.
 > * **Natural case studies.** Six pull-request-review families from AIDev v5 were built and graded (run
@@ -116,12 +116,14 @@ requirements.
 
 ## What is in the repository
 
-The full list, as this page gave it before the cleanup: [docs/method.md](docs/method.md#what-is-in-the-repository).
+The full list, moved from this page in the cleanup (D90) and kept up to date there:
+[docs/method.md](docs/method.md#what-is-in-the-repository).
 
 * **The pipeline** (`src/tracecontract/`, command `tracecontract`): session ingestion and sanitisation, contracts whose
   requirements carry a status, the turn that introduced them and exact quotes, isolated workspaces for the model
-  agents that wrote the generated verifiers' tests (the agents ran outside the package; their workflow scripts and
-  prompts are in `experiments/`), the building, linting, freezing and audit of verifiers, label proposals, the
+  agents that wrote the tests of the controlled tasks' generated verifiers (those agents ran outside the package, and
+  their workflow scripts and prompts are in `experiments/`; `scripts/make_agent_workspace.py` made the natural arm's
+  and the fresh agents' workspaces), the building, linting, freezing and audit of verifiers, label proposals, the
   analysis, reports and an acceptance gate for tasks ([docs/method.md](docs/method.md)).
 * **Sandboxed grading** (`tc-harness/0.3.5`): hidden tests run in a trusted grader and candidate code as an
   unprivileged UID, with a Docker regression probe for each path to a forged result that the study's reviews found.
@@ -149,7 +151,7 @@ The full list, as this page gave it before the cleanup: [docs/method.md](docs/me
   passed (D87; D88 and D89 added offline tests only).
   Before the snapshots are built, 22 more skip (14 before CMA-v2, and 8 of its probe's tests).
 * **Records:** a protocol hashed and logged locally before each run it governs (`experiments/protocol.md`; not a
-  formal preregistration), a decision log (D1 to D91), run manifests with code revisions, image identifiers and
+  formal preregistration), a decision log (D1 to D92), run manifests with code revisions, image identifiers and
   hashes, and the prompts that produced the model-written artifacts (`experiments/prompts/`).
 
 ## Scope as a benchmark
@@ -163,7 +165,8 @@ user correction changes what counts as correct.
   contract.
 * **Candidates:** the 79 analysed fresh-agent attempts (`fresh-v1`), and the construction pilot's 32 held-out candidates
   (per family the pre-correction state, 2 alternatives and 5 near misses), graded in a Docker sandbox.
-* **Labels:** proposed by the pre-specified rule D19 and compared with a second model labeler; no human labels exist
+* **Labels:** proposed by the pre-specified rule D19 and compared with a second labeler, per-requirement checks that
+  an agent of the same model family wrote from the reference contract; no human labels exist
   ([`docs/human_review.md`](docs/human_review.md) says what the human review needs).
 * **Not covered:** other languages, sessions with several or conflicting corrections, natural user sessions (the six
   natural pull-request-review families are case studies, published as identifiers, hashes and outcomes), verifiers under

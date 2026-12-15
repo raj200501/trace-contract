@@ -78,10 +78,11 @@ otherwise (protocol §15.3, §16.1). The recorded re-grade of these 240 pairs wi
 In a fresh clone this command is refused: `evaluate` grades a task only in an image whose id equals the one its
 `snapshot.json` records, and an image rebuilt from the same pinned requirements gets another id (decision log D87).
 The three commands below then have no run to read: they need a run made where the recorded images are present.
-`tracecontract grade` (above) re-grades single pairs, and `tracecontract bench --baseline <condition> --out <dir>`
-re-grades a process-separated published verifier (C1 to C4 or B2, not B1) over the fresh-agent pool
-([`benchmark.md`](benchmark.md)); both build and use the rebuilt images. The recorded runs are re-analysed in the
-[next section](#re-analyse-the-recorded-runs).
+`tracecontract grade` (above) re-grades single pairs of a task's own candidates, not the fresh attempts, and
+`tracecontract bench --baseline <condition> --out <dir>` re-grades a process-separated published verifier
+(`initial_plain`, `initial_audited`, `full_plain`, `full_audited` or `llm_freeform`: C1 to C4 or B2, not B1) over the
+fresh-agent pool ([`benchmark.md`](benchmark.md)); both build and use the rebuilt images. The recorded runs are
+re-analysed in the [next section](#re-analyse-the-recorded-runs).
 
 ```bash
 .venv/bin/tracecontract analyze results/runs/my-run --allow-proposed-labels   # --reporting-rules auto (the default): the v0.8 reporting rules for a run graded with harness 0.3.4 or later, the pilot's analysis otherwise
@@ -223,4 +224,7 @@ With `--natural-texts` (since D69) it also checks for the natural tasks' thread 
 owners, and the upstream code lines of their candidates, verifiers and base snapshots, and for @handles under
 `results/` and `experiments/` (protocol §17.4); `--screening-texts <file.jsonl>` (the S9 and S9x sample texts, kept
 outside the repository) adds the texts of every sampled comment.
+The commits after D86 (`f636f94` onwards) were pushed after a scan with the generic rules only: the private markers,
+the AIDev files and the natural data were not available to the build session, and their full scan is an owner's step
+([`STATUS.md`](../STATUS.md)).
 Earlier commits contain material that was later removed for privacy and rights reasons (decision log D44 to D46, D84).

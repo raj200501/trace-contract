@@ -124,10 +124,11 @@ The pool's departures from blindness are listed under [Limitations](../README.md
 
 * **The pipeline** (`src/tracecontract/`, command `tracecontract`): session ingestion and sanitisation; contracts whose
   requirements carry a status (explicit, inferred, superseded or unresolved), the turn that introduced them and exact
-  quotes; isolated workspaces for the model agents that wrote the generated verifiers' tests (the agents ran outside
-  the package; their workflow scripts and prompts are in `experiments/`); the building, linting, freezing and audit of
-  verifiers; candidate pools and strata; label proposals; an analysis with per-family tables and exact sign-flip
-  tests; static HTML reports; and an acceptance gate for tasks.
+  quotes; isolated workspaces for the model agents that wrote the tests of the controlled tasks' generated verifiers
+  (those agents ran outside the package, and their workflow scripts and prompts are in `experiments/`;
+  `scripts/make_agent_workspace.py` made the natural arm's and the fresh agents' workspaces); the building, linting,
+  freezing and audit of verifiers; candidate pools and strata; label proposals; an analysis with per-family tables
+  and exact sign-flip tests; static HTML reports; and an acceptance gate for tasks.
 * **Sandboxed grading** (`tc-harness/0.3.5`). Hidden tests run in a trusted grader; candidate code runs only as an
   unprivileged UID unique to its container and cannot read the tests or write the results; per-call results are
   authenticated, and the host recomputes outcomes. Docker probes test the boundary, with a regression probe for each
@@ -176,7 +177,7 @@ The pool's departures from blindness are listed under [Limitations](../README.md
   passed (D87; D88 and D89 added offline tests only).
   Before the snapshots are built, 22 more skip (14 before CMA-v2, and 8 of its probe's tests).
 * **Records:** a protocol hashed and logged locally before each run it governs (`experiments/protocol.md`; not a
-  formal preregistration), a decision log (D1 to D91), run manifests with code revisions, image identifiers and
+  formal preregistration), a decision log (D1 to D92), run manifests with code revisions, image identifiers and
   hashes, and the prompts that produced the model-written artifacts (`experiments/prompts/`).
 
 ## Layout

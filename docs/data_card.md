@@ -378,14 +378,17 @@ The construction facts per family (requirements, checks, audits) are in
   names tied to the pull requests of the first sample's 150 sampled comments and for
   @handles under `tasks/` and `data/` (decision log D48, D52); the logins of the
   extension's sample are not loaded until its S10 is redone, and loading them then
-  needs a rule for organisation accounts (D66, D84). Since D69 the scan also runs with `--natural-texts data/natural/tasks`,
-  which looks for the natural tasks' texts, code lines and repository names. The
-  published files of `natural-pr-v1` were checked in the same way before they were
-  written: against the natural texts of 32 task directories, the 684 screened comments of
-  S9 and S9x, the AIDev logins that the scan loads, the repositories' names, the tasks'
-  code lines and the private markers (D78). The extension's paraphrases were checked
-  against 289 names: the participants of the pull requests of both samples and the
-  repositories' owner names (`screening_natural_aidev_s9x.json`, `paraphrase_policy`).
+  needs a rule for organisation accounts (D66, D84). Since D69 the scan also runs with
+  `--natural-texts data/natural/tasks`, which looks for the natural tasks' texts, code
+  lines and repository names. The published files of `natural-pr-v1` were checked in
+  the same way before they were written: against the natural texts of 32 task
+  directories, the 684 screened comments of S9 and S9x, the AIDev logins that the scan
+  loads, the repositories' names, the tasks' code lines and the private markers (D78).
+  The extension's paraphrases were checked against 289 names: the participants of the
+  pull requests of both samples and the repositories' owner names
+  (`screening_natural_aidev_s9x.json`, `paraphrase_policy`). The commits after D86
+  (`f636f94` onwards) were pushed after a scan with the generic rules only; their full
+  scan is an owner's step ([`STATUS.md`](../STATUS.md)).
 * Paths in transcripts refer to this study's sandbox workspaces, temporary files
   and standard system locations, with two exceptions: tool results in CS-01
   (line 107) and CS-04 (line 43) list host tool locations under `/root/.local/bin`

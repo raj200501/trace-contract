@@ -291,12 +291,14 @@ regeneration must leave `git status` empty.
       pre-specified)", although the split of B1 by the checks' origin is post hoc, exploratory (not pre-specified)
       (protocol §12; the other sections label it since D86). If the abstract may change, the removed
       `docs/submission_readiness.md` (git history) suggests a wording that fits the character limit.
-- [ ] The changes of D91, made after the reviews of D84 to D86: in Section 10, the sentences on re-grading (the
-      evaluation matrix reruns only in the recorded images, since the evaluation command refuses an image rebuilt
-      from the same pins, whose id differs; D87, D89); in Section 1, the post hoc labels of contributions (b) and (c),
-      and the sentence that no cited pipeline builds C1 as such.
-- [ ] The abstract (unchanged since D86) opens with the risk that C1 stands for, without saying that no cited
-      pipeline builds C1 as such; Sections 1 and 6 and the README say so.
+- [ ] The changes of D91 and D92, made after the reviews of D84 to D86: in Section 10, the sentences on re-grading (a
+      task's own candidates can be re-graded in an image rebuilt from the same pins; the evaluation matrix, and B1 on
+      the fresh attempts with it, only in the recorded images, since the evaluation command refuses a rebuilt image,
+      whose id differs; D87, D89); in Section 1, the post hoc labels of contributions (b) and (c), and the sentence
+      that no cited pipeline builds C1 as such; in Appendix I, Section 10's row.
+- [ ] The abstract (unchanged since D83; 1,897 of 1,900 characters) opens with the risk that C1 stands for, without
+      saying that no cited pipeline builds C1 as such; Sections 1 and 6 and the top-level `README.md` (its lead
+      result) say so.
 - [ ] Who read the fresh attempts' audit flags (D57, D58, D62): the records do not name the reader. If it was the
       build session, Section 9's list of what the agent produced should name that reading.
 - [ ] Appendix J (post hoc, exploratory (not pre-specified); D85) against `results/analyses/mutation-audit-v2/`, its

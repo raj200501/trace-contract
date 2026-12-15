@@ -17,7 +17,8 @@ are computed exactly as the published conditions' rates are (``docs/benchmark.md
   requirements when it is missing, :func:`tracecontract.sandbox.docker_runner.build_env_image`), with the run's
   limits and repeats (:func:`tracecontract.sandbox.docker_runner.verify_candidate`; repeats that disagree are
   ``unresolved``). The image ids on this host are recorded beside the ids the run recorded: an image rebuilt from the
-  same pins can have another id (D87), and ``tracecontract evaluate`` refuses such an image for a recorded run.
+  same pins can have another id (D87), and ``tracecontract evaluate`` refuses such an image for any run of these
+  tasks, recorded or new.
 * **Scoring.** :func:`score`: the published analysis' rows of the pool (:func:`tracecontract.analysis.build_rows`,
   under the run's label rule) with the submission's outcomes, each distinct graded patch counted once
   (:func:`tracecontract.analysis.distinct_patch_rows`, the run's reporting rules), summarised by
