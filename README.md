@@ -108,6 +108,9 @@ paper Sections 3 and 5; for item 7, `results/analyses/mutation-audit-v2/README.m
   authenticated, and the host recomputes outcomes. Docker probes test the boundary, with a regression probe for each
   path to a forged result that the study's reviews found (a module shadowing the standard library, an `encodings`
   package loaded at interpreter start, an `ast.py` loaded while an exception is formatted).
+* **A bench for outside verifiers** (`tracecontract bench`, [`docs/benchmark.md`](docs/benchmark.md), D87): a verifier
+  written outside the repository is graded on the 79 analysed fresh-agent attempts in the same sandbox and scored with
+  the published analysis' code, beside the published conditions.
 * **Harbor export** (`tc-harbor-export/0.3.0`), validated with a pinned Harbor 0.25.0: the oracle gets reward 1.0, a
   wrong candidate and a no-op 0.0, and two probes that plant their own reward file get none, while the earlier
   exporter (`c5ede4c`) gives them 1.0 (`results/harbor_validation/tc-harbor-export-0.3.0/`).
@@ -135,11 +138,12 @@ paper Sections 3 and 5; for item 7, `results/analyses/mutation-audit-v2/README.m
   asks); the probe (`scripts/mutation_probe.py`), the analysis (`scripts/mutation_audit_analysis.py`) and the later
   extensions (`scripts/cma_v2_extension.py`), whose `regenerate --check` rebuilds the published analysis from the
   records byte for byte. It is exploratory, not a protocol amendment, and changes no run.
-* **Tests:** 1,573 (1,553 offline, 20 Docker). On 2026-12-10 all of them passed in the build checkout; in a clone
-  with the base snapshots built, 9 offline tests skip, since they need the unpublished natural data; in a fresh clone,
-  before the snapshots are built, 22 more skip (14 before CMA-v2, and 8 of its probe's tests).
+* **Tests:** 1,606 (1,584 offline, 22 Docker). On 2026-12-15, in a new container with the base snapshots built, 1,573
+  offline tests passed and 11 skipped: 9 need the unpublished natural data, and 2 need files kept outside the
+  repository where the natural arm was built (its wheelhouses and the private records); the 22 Docker tests passed.
+  Before the snapshots are built, 22 more skip (14 before CMA-v2, and 8 of its probe's tests).
 * **Records:** a protocol hashed and logged locally before each run it governs (`experiments/protocol.md`; not a
-  formal preregistration), a decision log (D1 to D86), run manifests with code revisions, image identifiers and
+  formal preregistration), a decision log (D1 to D87), run manifests with code revisions, image identifiers and
   hashes, and the prompts that produced the model-written artifacts (`experiments/prompts/`).
 
 ## Scope as a benchmark
@@ -157,11 +161,13 @@ user correction changes what counts as correct.
 * **Not covered:** other languages, sessions with several or conflicting corrections, natural user sessions (the six
   natural pull-request-review families are case studies, published as identifiers, hashes and outcomes), verifiers under
   optimisation pressure, and human judgement.
-* **Scoring another verifier:** in the controlled arm the evaluated conditions are fixed (C1 to C4, B1 and B2;
-  `VerifierCondition` in `src/tracecontract/schemas.py`), and the analysis keys each task's rows by condition, one
-  verifier each. `tracecontract build-verifier` and `tracecontract grade` grade a new verifier on one candidate at a
-  time (in Docker); scoring it across a pool means putting it in place of a condition's verifier in a copy of the task.
-  No documented command does that yet.
+* **Scoring another verifier:** `tracecontract bench` grades a verifier written outside the repository (pytest checks
+  per task, in the format of the published verifiers) on the 79 analysed `fresh-v1` attempts, in the same sandbox, and
+  scores it with the published analysis' own code, beside the published conditions; `tracecontract bench-score` scores
+  results graded elsewhere. Scoring the run's own outcomes this way reproduces its published analysis in every field
+  compared. [`docs/benchmark.md`](docs/benchmark.md) says how to write and run a submission, and what the bench is not:
+  the pool, its labels and the published verifiers are public, so a verifier tuned on them measures nothing (D87). The
+  construction pilot's candidates are not in its pool.
 
 ## Quick start
 
@@ -653,11 +659,13 @@ uv venv --python 3.13 .venv && uv pip install --python .venv/bin/python -c const
 ```
 
 `.venv/bin/python -m pytest --collect-only -q` lists the tests, all of them only with a reachable Docker daemon: without
-one, `tests/test_sandbox_isolation.py` is skipped whole at collection, and 19 fewer are listed. It lists 1,573: 1,553
-offline and 20 Docker. In a fresh clone 31 offline tests skip: 22 until the base snapshots are built (next block; 8 of
-them are CMA-v2's probe tests), and 9 that need the git-ignored natural data (`data/natural/`), which is not published.
-On 2026-11-25, in a clone with the snapshots built, 1,436 offline tests passed and 9 skipped (D84). On 2026-12-10, in
-the build checkout, which holds the natural data, all 1,553 offline tests and the 20 Docker tests passed (D86).
+one, `tests/test_sandbox_isolation.py` is skipped whole at collection, and 19 fewer are listed. It lists 1,606: 1,584
+offline and 22 Docker. In a fresh clone 33 offline tests skip: 22 until the base snapshots are built (next block; 8 of
+them are CMA-v2's probe tests), 9 that need the git-ignored natural data (`data/natural/`), which is not published,
+and 2 that need files kept outside the repository where the natural arm was built. On 2026-12-15, in a new container
+with the snapshots built, 1,573 offline tests passed and 11 skipped, and the 22 Docker tests passed (D87). On
+2026-12-10, in the build checkout, which holds the natural data, all 1,553 offline tests and the 20 Docker tests then
+collected passed (D86).
 
 ### Tasks, grading and runs
 

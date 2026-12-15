@@ -534,8 +534,10 @@ def test_s10_wheelhouse_record_matches_the_wheelhouses_on_disk() -> None:
     file names with its own family's current wheelhouse, as its note says (names are compared, never printed)."""
     rec = records()[WHEELS_ID]
     cache, template = Path(rec["local_path"]).parent, Path(rec["local_path"]).name
-    if not cache.is_dir():
-        pytest.skip("no wheelhouse cache here (it is outside the repository)")
+    # The cache also holds the controlled tasks' wheelhouses once a sandbox image has been built, so the directory alone
+    # does not mean that the natural arm was built here: skip only when none of the recorded wheelhouses is present.
+    if not any((cache / template.replace("<image hash>", i["image"].split(":", 1)[1])).is_dir() for i in rec["images"]):
+        pytest.skip("no natural wheelhouse here (they are outside the repository, where the natural arm was built)")
     names: dict[str, set[str]] = {}
     differ = []
     for i in rec["images"]:

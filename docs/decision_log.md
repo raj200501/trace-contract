@@ -3959,3 +3959,87 @@ post hoc split, a note in App. D and the release name in §10 changed.
   * ruff: no new finding in the changed Python files;
   * the scan: with the private markers, the AIDev logins and the natural texts given, 0 findings and exit code 0 on
     the working tree before the commit; it is run again on the commit before the push.
+
+### D87. The bench: an outside verifier graded on the controlled pool and scored as the published conditions are
+Times are UTC, 2026-12-15. No run under `results/runs/`, recorded label, result, task record, frozen file, protocol line
+or analysis code changed. The paper is unchanged.
+* **The instruction.** The owner asked the build session to continue until the goal of the original instruction is
+  met, to commit along the way and push to `main`, and to clean the repository up for a public release in a final
+  commit. D86's audit rated the benchmark partly met: no documented command scored an outside verifier across a pool of
+  candidates.
+* **What was added.** `tracecontract bench` and `tracecontract bench-score` (`src/tracecontract/bench.py`), a guide
+  (`docs/benchmark.md`) and tests (`tests/test_bench.py`, offline; `tests/test_bench_docker.py`, Docker):
+  * the pool: the 79 fresh attempts of `fresh-v1` that its analysis counts (CS-02-fresh-A-final-1 stays excluded), each
+    with the label of the published analysis (D19's proposed labels); the four reference solutions are graded too and
+    reported apart, as the analysis' sanity check reports them, and never counted in a rate;
+  * a submission: per task, a directory of process-separated pytest checks in the format of the published verifiers,
+    which must pass their linter (every published process-separated verifier does, and the checks found in each equal
+    its frozen spec's check list); a symbolic link in it is refused;
+  * grading: `docker_runner.verify_candidate` in the task's image, built from its pins when missing, with the run's
+    limits and, by default, its 3 repeats; a sandbox harness other than the one the run's results record
+    (`tc-harness/0.3.5`) is refused, and other repeats are said in the report; `bench.json` records the image ids on
+    the host beside the ids the run recorded, and the code revision, with `+dirty` when tracked files differ from it,
+    as `evaluate` records it;
+  * scoring: the analysis' own functions (`build_rows` under the run's label rule, `distinct_patch_rows`, `summarize`,
+    and for the second labeling `independent_label` and `_labeling_rates`), the submission beside every published
+    condition, which the same functions score from the run's recorded outcomes;
+  * `--baseline CONDITION` grades a published process-separated verifier's frozen tests as a submission, after
+    checking that the copy hashes to the content hash the run recorded;
+  * every report says that its score is post hoc: the pool, its labels and each published verifier's outcome on each
+    attempt are public, and the published verifiers' tests were graded in `pilot-v0.3.3` (2026-11-18), with the
+    content that `fresh-v1` graded, before the first fresh attempt started (2026-11-21), which a test checks against
+    the records;
+  * an output directory inside `tasks/`, `results/` or `snapshots/` is refused, and nothing is written there.
+* **Two constraints kept.** `scripts/build_training_selection.py` records the sha256 of every module that importing
+  the analysis loads, and its `--check` compares byte for byte. So `VerifierCondition` (`schemas.py`) gains no member:
+  a submission's spec is a subclass of `VerifierSpec` whose condition is the literal `submission`, which the task's own
+  specs refuse to load; and the bench is not imported by the analysis, which a test checks. `contract.py`, whose hash
+  the natural run's analysis records, is not changed either.
+* **The scorer's check.** Scoring each published condition's recorded outcomes (C1 to C4, B1, B2) reproduces
+  `results/runs/fresh-v1/analysis.json` in every field compared: the false acceptance and false rejection counts,
+  rates, macro averages, cluster-bootstrap and exact intervals and their degeneracy flags, the infrastructure counts,
+  the per-task and per-family tables, the sensitivity without infrastructure outcomes, Youden's J, the
+  non-inferential flag, the tasks with an accepted negative, the counts by negative type, the reference solutions'
+  outcomes (`sanity`) and the second labeling (`independent_labeling.conditions`).
+* **A finding: rebuilt images get other ids.** In this session's new container, the images rebuilt from the same pins
+  got the recorded tags but other ids: CS-01 `sha256:741e5529…` (recorded `sha256:d6a5a665…`), CS-02 to CS-04
+  `sha256:8acb4191…` (recorded `sha256:035acd76…`). `tracecontract evaluate` refuses an image whose id differs from the
+  one `snapshot.json` records (`evaluate.image_problem`), so the recorded runs cannot be graded again with `evaluate`
+  in a fresh clone; `tracecontract grade` and the bench use the rebuilt image, and the bench records both ids and says
+  so in its report.
+* **The re-grading.** The five process-separated published verifiers (C1 to C4 and B2), graded as submissions over
+  the whole pool in the rebuilt images with the run's limits and repeats by the code of this commit, are compared with
+  the run's outcomes in the next entry. A first pass of C1, made with this entry's code before its last changes (the
+  reference solutions, the second labeling, the harness check, the notes and the `+dirty` revision), gave the run's
+  recorded outcome, and the recorded status of every check, on each of the 79 attempts: 24 of the 29 invalid ones
+  accepted and 13 of the 50 valid ones rejected, as published.
+* **A read-only review** of the bench's design, made while it was written, suggested the reference solutions, the
+  second labeling, the harness check, the note on repeats, the refusal of links and the post hoc note; all of them were
+  taken. It also suggested reporting the sensitivity view and paired comparisons for a submission; they are not
+  reported, and the guide says the bench reports the primary measures, the sanity check and the second labeling.
+* **Also changed.** `tests/test_third_party_records.py`: the test of the natural arm's S10 wheelhouse record skipped only
+  when the image cache directory was missing, but building any sandbox image creates that directory, so in a fresh
+  environment without the natural arm's wheelhouses the test failed. It now skips unless one of the recorded
+  wheelhouses is present. README ("What is in the repository", "Scope as a benchmark", the test counts) and STATUS
+  describe the bench.
+* **The environment.** This session ran in a new container: the virtual environment, the Docker daemon, the base
+  snapshots and TeX Live were set up again, and the clone was made complete (`git fetch --unshallow`), which the
+  frozen-input check needs, since it compares with `c5ede4c`. Docker Hub refused the pinned base image's pull (HTTP
+  429), and it was pulled by the same sha256 digest from a registry mirror; the digest fixes the content. The private
+  markers file and the natural arm's data were not available here, so the scan ran its generic rules only.
+* **Verification** (the build session, 2026-12-15, on the working tree of this commit):
+  * the tests: 1,606 collected, 1,584 offline and 22 Docker. In this container, with the base snapshots built and
+    without the natural data, 1,573 offline tests passed and 11 skipped (9 for want of the natural data, 2 for want
+    of files kept outside the repository where the natural arm was built), and the 22 Docker tests passed;
+  * `tracecontract bench --baseline full_plain --tasks CS-02 --repeats 1` graded the 19 analysed CS-02 attempts and
+    the reference solution and gave C3's published CS-02 numbers (2 of 2 invalid attempts accepted, 0 of 17 valid ones
+    rejected, the reference passed), with the report's notes on the repeats and the rebuilt image;
+  * every mode of `paper/make_tables.py` and `paper/make_figures.py` rewrote its outputs byte for byte;
+    `scripts/cma_v2_extension.py regenerate --check` and `scripts/build_training_selection.py --check` pass;
+  * `scripts/verify_frozen_inputs.py`: OK, with 0 frozen files changed, 130 of 135 input hashes matching (the other 5
+    are exempt analysis code), 82 new files beside them, 4 of 4 snapshots, and the protocol and decision log
+    append-only;
+  * `scripts/check_abstract.py`: 1,897 of 1,900 characters; `paper/check_numbers.py`: 23 files, 0 findings;
+  * ruff: the same findings before and after the change, none new; `git diff --check`: clean;
+  * the scan, with its generic rules only (above): 0 findings on the working tree before the commit; it is run again
+    on the commit before the push.

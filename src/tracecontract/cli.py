@@ -937,6 +937,40 @@ def cmd_analyze(a) -> None:
           "reporting_rules": rules["rules"], **pooled, **sens})
 
 
+def cmd_bench(a) -> None:
+    """Grade an outside verifier (or a published condition's frozen tests, ``--baseline``) on the controlled pool of
+    fresh attempts and score it as the published analysis scores a condition (:mod:`tracecontract.bench`, D87)."""
+    from . import bench
+
+    try:
+        report = bench.run(REPO, out_dir=Path(a.out), submission=Path(a.submission) if a.submission else None,
+                           baseline=a.baseline, tasks=a.tasks, repeats=a.repeats, cache_dir=CACHE / "images",
+                           n_boot=a.n_boot, progress=lambda line: print(line, file=sys.stderr, flush=True))
+    except bench.BenchError as exc:
+        raise SystemExit(f"bench refused: {exc}") from None
+    _out(bench.summary(report))
+
+
+def cmd_bench_score(a) -> None:
+    """Score results graded elsewhere (a results.jsonl, e.g. the run's own) on the pool, as ``bench`` does."""
+    from . import bench
+    from .schemas import VerificationResult
+    from .store import read_jsonl, write_json
+
+    try:
+        pool = bench.load_pool(REPO)
+        outcomes = bench.outcomes_from_results(read_jsonl(Path(a.results), VerificationResult), a.verifier_id)
+        report = bench.score_report(pool, outcomes, tasks=a.tasks, n_boot=a.n_boot, name=a.verifier_id)
+    except bench.BenchError as exc:
+        raise SystemExit(f"bench-score refused: {exc}") from None
+    if a.out:
+        out = Path(a.out)
+        bench.check_out_dir(out, REPO)
+        write_json(report, out / "score.json")
+        (out / "score.md").write_text(bench.render_markdown(report), encoding="utf-8")
+    _out(bench.summary(report))
+
+
 def cmd_report(a) -> None:
     from .report import build_report
 
@@ -1199,6 +1233,25 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--tasks-root", help="the directory holding the run's task directories (default: tasks/; "
                    "data/natural/tasks for a natural run)")
     p.set_defaults(fn=cmd_report)
+    p = sub.add_parser("bench", help="grade an outside verifier on the controlled pool of fresh attempts and score it "
+                       "as the published conditions are scored (docs/benchmark.md)")
+    p.add_argument("submission", nargs="?", help="a directory of process-separated checks, <submission>/<task id>/test_*.py")
+    p.add_argument("--baseline", choices=["initial_plain", "initial_audited", "full_plain", "full_audited", "llm_freeform"],
+                   help="grade a published condition's frozen tests as the submission instead (a check of the bench)")
+    p.add_argument("--out", required=True, help="output directory, outside the repository's tasks/, results/ and "
+                   "snapshots/; running again with the same submission resumes")
+    p.add_argument("--tasks", nargs="+", metavar="TASK", help="only these tasks of the pool (default: every task the "
+                   "submission has a directory for)")
+    p.add_argument("--repeats", type=int, help="runs per pair (default: the run's, 3); runs that disagree are unresolved")
+    p.add_argument("--n-boot", type=int, default=2000)
+    p.set_defaults(fn=cmd_bench)
+    p = sub.add_parser("bench-score", help="score a results file graded elsewhere on the pool, as bench does")
+    p.add_argument("results", help="a results.jsonl (one VerificationResult per line)")
+    p.add_argument("--verifier-id", required=True, help="whose results to score, e.g. submission or initial_plain")
+    p.add_argument("--tasks", nargs="+", metavar="TASK", help="only these tasks of the pool (default: every task)")
+    p.add_argument("--out", help="also write score.json and score.md to this directory")
+    p.add_argument("--n-boot", type=int, default=2000)
+    p.set_defaults(fn=cmd_bench_score)
     p = sub.add_parser("reconstruction-check", help="check a task's base snapshot against its session transcript and captured "
                        "states; for a natural PR-review task, print its recorded PR reconstruction check")
     p.add_argument("task"); p.add_argument("--write", action="store_true", help="write tasks/<id>/reconstruction_check.json "

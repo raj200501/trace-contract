@@ -1,12 +1,12 @@
 # Status
 
-Last updated: 2026-12-10 (UTC), after the run `natural-pr-v1` (decision log D76 to D78), the manuscript's restructure
+Last updated: 2026-12-15 (UTC), after the run `natural-pr-v1` (decision log D76 to D78), the manuscript's restructure
 (D79), a final fix round after a fresh verification (D80), the scanner's idiom rule for screened texts (D81), a round
 before human review (D82), the corrections that followed a final review of `f3ae845` by model agents (D83) and the
 open owner decisions that the build session settled on the owner's instruction of 2026-11-25 (D84), all with no new
 result; and after CMA-v2 (D85), a post hoc, exploratory audit of where the labels and the requirement-list verifiers
 accept the same changes, which graded perturbations in its own records, changed no run and added the paper's
-Appendix J; and for release v0.1.0, after a final audit (D86). D82 let the review packet take the fresh attempts,
+Appendix J; for release v0.1.0, after a final audit (D86); and after the bench for outside verifiers (D87). D82 let the review packet take the fresh attempts,
 revised the abstract and the stated scope of the evidence, added a downstream-training plan (not run) and brought the
 README and the stale passages below up to date from the records; D84 set the author line, the licences and the
 other open owner decisions. Nothing here is peer reviewed, and no human labels exist.
@@ -94,6 +94,10 @@ other open owner decisions. Nothing here is peer reviewed, and no human labels e
     the requirement until a re-review accepts it. It also requires an `eligible`
     provenance record and a passed reconstruction record made from the current files
     (D51, D52; the rules stand, DOCU-23, D84);
+  * the bench (`tracecontract bench`, `docs/benchmark.md`, D87): a verifier written
+    outside the repository, graded on the 79 analysed `fresh-v1` attempts in the
+    same sandbox and scored with the analysis' own functions, beside the published
+    conditions; scoring the run's own outcomes reproduces its analysis;
   * snapshots and the patch policy. The leakage check recorded in each
     `snapshot.json` was vacuous as called: it compared the base with itself, so it
     could flag only a `.git` directory (D47). New builds record none. Each base is
@@ -241,7 +245,7 @@ other open owner decisions. Nothing here is peer reviewed, and no human labels e
 * **Other documents:** annotation guide v0.4 (blinded review packet, D43, D44; its
   description of the acceptance gate corrected on 2026-11-21, and its section on candidate strata in the packet
   added on 2026-11-24, D82), data card, decision log
-  D1–D86 (round 4: D47 to D52; the later rounds: D53 onwards), the downstream-training plan
+  D1–D87 (round 4: D47 to D52; the later rounds: D53 onwards), the downstream-training plan
   (`experiments/downstream_plan_v0.1-draft.md`: a draft, not run and not adopted; D82),
   submission-readiness notes (arXiv pages re-checked 2026-11-23), the
   ownership/defense notes, workflow and agent prompts (`experiments/prompts/`), and
@@ -281,9 +285,13 @@ other open owner decisions. Nothing here is peer reviewed, and no human labels e
 
 ## Tested
 
-* **1,573 tests** (D86), 1,553 offline and 20 Docker (`.venv/bin/python -m pytest --collect-only -q`). Counting them
+* **1,606 tests** (D87), 1,584 offline and 22 Docker (`.venv/bin/python -m pytest --collect-only -q`). Counting them
   needs a reachable Docker daemon: without one, `tests/test_sandbox_isolation.py` is skipped whole at collection, and
-  the command lists 1,554. D86 added one offline test, for the preflight's Docker check
+  the command lists 1,587. D87 added 33, for the bench: 31 offline (`tests/test_bench.py`) and 2 Docker
+  (`tests/test_bench_docker.py`). On 2026-12-15, in a new container with the base snapshots built and without the
+  natural data, 1,573 offline tests passed and 11 skipped (9 for want of the natural data, 2 for want of files kept
+  outside the repository where the natural arm was built), and the 22 Docker tests passed. D86 added one offline
+  test, for the preflight's Docker check
   (`tests/test_preflight_run_rules.py`). CMA-v2 added 107 offline tests (D85): 70 for its probe and analysis
   (`tests/test_mutation_probe.py`), 27 for its extensions (`tests/test_cma_v2_extension.py`) and 10 for the paper's
   `--common-mode` (`tests/test_make_tables_common_mode.py`). On 2026-12-10 the build checkout passed all 1,553 offline
