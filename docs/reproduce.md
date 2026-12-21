@@ -227,4 +227,5 @@ outside the repository) adds the texts of every sampled comment.
 The commits after D86 (`f636f94` onwards) were pushed after a scan with the generic rules only: the private markers,
 the AIDev files and the natural data were not available to the build session, and their full scan is an owner's step
 ([`STATUS.md`](../STATUS.md)).
-Earlier commits contain material that was later removed for privacy and rights reasons (decision log D44 to D46, D84).
+Earlier commits contain material that was later removed for privacy and rights reasons (decision log D44 to D46, D84);
+the owner decided to keep the history as it is (D93).

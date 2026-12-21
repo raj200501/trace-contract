@@ -415,7 +415,8 @@ The construction facts per family (requirements, checks, audits) are in
   notes, `scripts/compile_controlled.py`, three generator audit files and a redaction
   rule of `scripts/export_prompts.py`.
 
-  The git history is kept as it is (decision log D84).
+  The git history is kept as it is (decision log D84), by the owner's own decision of
+  2026-12-21 (D93).
 * The repository owner is the study's author. The name, affiliation and e-mail address
   are in the paper's author line, `CITATION.cff` and `README.md`, the name and address in
   `pyproject.toml`, and the name in `LICENSE` and `LICENSE-DATA` (D84); the owner's

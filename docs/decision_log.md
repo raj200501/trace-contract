@@ -4438,3 +4438,32 @@ line or analysis code changed. The paper's Sections 1 and 10 and its Appendix I 
   * ruff: the same findings before and after the change, none new; `git diff --check`: clean;
   * the scan, with its generic rules only: 0 findings on the working tree before the commit; it is run again on the
     commit before the push.
+
+### D93. The owner's decision: the git history is kept as it is
+Times are UTC, 2026-12-21. No run under `results/runs/`, recorded label, result, task record, frozen file, protocol
+line, analysis code or paper file changed.
+* **The decision.** D84 kept the git history as it was, on the owner's instruction to settle the open decisions. D86
+  found that this was the build session's reading of that instruction, not the owner's own words, and put the
+  question to the owner. After D92 the build session asked again: keep the pushed history as it is, or rewrite it,
+  which would mean force-pushing `main` and deleting `claude/new-session-2khocq`. The owner answered on 2026-12-21:
+  keep the history. Nothing was rewritten or force-pushed.
+* **What it keeps.** D84's reasons stand: the history is the study's provenance (the frozen-input check compares with
+  `c5ede4c`, `paper/make_tables.py --design` reads the protocol's early versions, and the records cite commit
+  hashes), and a rewrite could not recall copies already fetched from the public repository. Every earlier version of
+  the files stays in the pushed history, among them the material that later commits removed for privacy and rights
+  reasons (D44 to D46, D84).
+* **The documents.** `STATUS.md` (its section on the owner's decisions, the recent work and the date it was last
+  updated), `docs/data_card.md` and `docs/reproduce.md` cite this entry. The dated records
+  (`docs/internal_review.md`, `docs/questions_and_exercises.md`) are not changed.
+* **Verification** (the build session, 2026-12-21, on the working tree of this commit):
+  * the tests: this container has no Docker daemon, so `tests/test_sandbox_isolation.py` skips itself as a module and
+    1,618 tests are collected (1,637 with Docker, D92), 1,615 of them offline; 1,604 passed and 12 skipped (the 11 of
+    D92 and that module). D93 changes no code;
+  * every relative link in the tracked Markdown files resolves to a tracked file or directory, and every anchor to a
+    heading (135 links in 97 tracked Markdown files; the 3 external ones were not fetched);
+  * `scripts/verify_frozen_inputs.py`: OK, as in D92 (130 of 135 input hashes match, the 5 others being the hashes of
+    analysis code changed since the run; no frozen file changed, 82 new files beside them; 4 of 4 snapshots match;
+    the protocol and the decision log are append-only);
+  * `git diff --check`: clean; every added line is 118 characters or fewer;
+  * the scan, with its generic rules only: 0 findings on the working tree before the commit; it is run again on the
+    commit before the push.

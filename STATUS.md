@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-15 (UTC). The results and their caveats are in the [README](README.md) and
+Last updated: 2026-12-21 (UTC). The results and their caveats are in the [README](README.md) and
 [`docs/results.md`](docs/results.md), the method and how to reproduce it in [`docs/method.md`](docs/method.md) and
 [`docs/reproduce.md`](docs/reproduce.md), every decision, run and correction in
 [`docs/decision_log.md`](docs/decision_log.md), and an index and glossary in [`docs/README.md`](docs/README.md). Earlier
@@ -97,7 +97,8 @@ Protocol v0.12 §20.2 (D71) gives each sample its own run, so what remains is th
 ## Owner decisions (D84)
 
 * **Settled** on 2026-11-25, on the owner's instruction to settle them (D84), none by a review of the work; decision log
-  D84 records each. The git history is kept as it is (D84, D90).
+  D84 records each. The git history is kept as it is: D84 kept it on that instruction, D86 put the question to the
+  owner, and the owner decided on 2026-12-21 to keep it (D93).
 * **Open**, because it needs people or money: human labels, the provenance reviews, human coding of the S9 screening,
   the author's own review before upload, any spending (a second model family, `natural-pr-v2`, the downstream plan),
   SWE-chat's terms, and any upload or submission.
@@ -153,3 +154,4 @@ Protocol v0.12 §20.2 (D71) gives each sample its own run, so what remains is th
   in an image rebuilt from the pins (any verifier on the construction pilot's candidates; on the analysed fresh
   attempts, the verifiers of C1 to C4 and B2, which the bench re-graded, but not B1, which only the evaluation command
   grades on them, in the recorded images alone); the full scan's commands above fetch first and list their range.
+* D93: the owner's decision to keep the git history as it is (above).
