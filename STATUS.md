@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-21 (UTC). The results and their caveats are in the [README](README.md) and
+Last updated: 2026-12-22 (UTC). The results and their caveats are in the [README](README.md) and
 [`docs/results.md`](docs/results.md), the method and how to reproduce it in [`docs/method.md`](docs/method.md) and
 [`docs/reproduce.md`](docs/reproduce.md), every decision, run and correction in
 [`docs/decision_log.md`](docs/decision_log.md), and an index and glossary in [`docs/README.md`](docs/README.md). Earlier
@@ -52,8 +52,10 @@ history keeps them). Nothing here is peer reviewed, and no human labels exist.
 * **Manuscript (`paper/`).** Restructured after an independent review by model agents (D79) and revised after a fresh
   verification by model agents (D80); every number in its text is a generated macro with a ledger entry, apart from
   identifiers, version names, protocol section numbers and the fixed date (`paper/check_numbers.py`). D91 and D92
-  corrected Section 10's sentences on re-grading, two passages of Section 1 and Section 10's row in Appendix I. The
-  author's own review before any upload remains; [`paper/README.md`](paper/README.md) gives the steps for posting.
+  corrected Section 10's sentences on re-grading, two passages of Section 1 and Section 10's row in Appendix I. D94
+  set its date to the release's, December 22, 2026, and added the PDF of release `v0.1.0` to the repository
+  ([`paper/TraceContract-v0.1.0.pdf`](paper/TraceContract-v0.1.0.pdf)). The author's own review before any upload
+  remains; [`paper/README.md`](paper/README.md) gives the steps for posting.
 
 ## What remains for the natural arm
 
@@ -102,12 +104,18 @@ Protocol v0.12 §20.2 (D71) gives each sample its own run, so what remains is th
 * **Open**, because it needs people or money: human labels, the provenance reviews, human coding of the S9 screening,
   the author's own review before upload, any spending (a second model family, `natural-pr-v2`, the downstream plan),
   SWE-chat's terms, and any upload or submission.
-* **The owner's steps on GitHub** (D90), which the build session's access refused: make `main` the default branch, set
-  the repository's description and topics, and create the release `v0.1.0` that the paper's §10 names, with the PDF
-  built from the release commit; set `date-released` in `CITATION.cff` to the release's date. The PDF carries the
-  paper's fixed date, December 10, 2026 (`\date` in `paper/main.tex`; fixed in D84, moved to this date in D86),
-  unless it is changed first. Until the release exists, the PDF is not on GitHub (`paper/main.pdf` is git-ignored),
-  and a reader has to build it.
+* **The owner's steps on GitHub**, which the build session's access refused (D90; on 2026-12-22, the default branch
+  and the release again, D94):
+  * make `main` the default branch (the repository's Settings, General, Default branch);
+  * set the repository's description and topics (the About panel of the repository's page), for example the
+    description in `pyproject.toml` and the keywords of `CITATION.cff`, hyphenated;
+  * publish the release `v0.1.0` that the paper's §10 names: on the Releases page, draft a new release from the
+    tag `v0.1.0`, which marks the release commit (D94), attach
+    [`paper/TraceContract-v0.1.0.pdf`](paper/TraceContract-v0.1.0.pdf), and take its notes from
+    [`CHANGELOG.md`](CHANGELOG.md), with each link made absolute, the path after
+    `https://github.com/raj200501/trace-contract/blob/v0.1.0/`. The PDF is the build of that commit's paper
+    files; it carries the paper's date, December 22, 2026, the release's date (`\date` in `paper/main.tex`;
+    fixed in D84, moved in D86 and D94), which `date-released` in `CITATION.cff` also gives.
 * **The full scan of the commits after D86** (`f636f94` onwards), which were pushed after a scan with the generic
   rules only: the private markers, the AIDev files and the natural data were not available to the build session
   (D87 onwards). Run the pre-push scan of [`paper/README.md`](paper/README.md), with the private markers and the
@@ -155,3 +163,9 @@ Protocol v0.12 §20.2 (D71) gives each sample its own run, so what remains is th
   attempts, the verifiers of C1 to C4 and B2, which the bench re-graded, but not B1, which only the evaluation command
   grades on them, in the recorded images alone); the full scan's commands above fetch first and list their range.
 * D93: the owner's decision to keep the git history as it is (above).
+* D94: release `v0.1.0`: the paper's date set to the release's; its PDF added to the repository, built with a fixed
+  date so that a rebuild can be compared with its sha256 ([`docs/reproduce.md`](docs/reproduce.md)); the release
+  notes ([`CHANGELOG.md`](CHANGELOG.md)); and the tag `v0.1.0`. The release page, the default branch, the
+  description and the topics remain the owner's steps (above). A review by model agents before the release
+  corrected the release notes and the README's status box, which now says that the paper awaits the author's
+  own review.

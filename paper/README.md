@@ -3,7 +3,10 @@
 `main.tex` is the manuscript, prepared as an arXiv preprint (D84); it is not peer reviewed and awaits
 the author's review before upload. Build it from this directory with `latexmk -pdf main.tex` (needs `biber`); send the
 console output to a file of another name than `main.out`, which hyperref writes. Regenerate the tables, numbers and
-figures first (the commands below and the top-level README).
+figures first (the commands below and the top-level README). The PDF of release v0.1.0 is
+`TraceContract-v0.1.0.pdf`, built from the release's tracked files with a fixed date (D94;
+[`docs/reproduce.md`](../docs/reproduce.md) gives the command and the sha256); a build writes `main.pdf`, which is
+git-ignored, and leaves it unchanged.
 
 ## Structure
 
@@ -239,8 +242,9 @@ regeneration must leave `git status` empty.
 - [x] The author line (D84). The author is the only author, so the consent is the submitter's own.
 - [x] The working-draft subtitle removed, since arXiv expects complete final drafts; its disclosure is also in the
       title note and the abstract (D84).
-- [ ] The date: `\date{\today}` was replaced by a fixed date (November 25, 2026; D84), moved to December 10, 2026 for
-      release v0.1.0, after Appendix J was added (D86); set it to the upload day.
+- [ ] The date: `\date{\today}` was replaced by a fixed date (November 25, 2026; D84), moved to December 10, 2026
+      after Appendix J was added (D86), and to December 22, 2026, the date of release v0.1.0 (D94); set it to the
+      upload day.
 - [ ] The bibliography for arXiv's default TeX Live 2025 (D84): upload `references.bib` and leave `main.bbl` out, so
       that arXiv runs Biber. The local `main.bbl` is in format 3.2 (TeX Live 2023, Biber 2.19), which TeX Live 2025
       does not support, and arXiv uses an uploaded `.bbl` that carries the main file's name instead of running Biber.

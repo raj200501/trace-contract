@@ -160,6 +160,19 @@ The first command writes the construction pilot's tables, frozen at `c5ede4c`, t
 (`paper/evidence_ledger_*.md`) and leaves the rest untouched; each regenerates the committed files byte for byte, so
 `git status` stays empty. [`paper/README.md`](../paper/README.md) documents every mode and the rules for numbers.
 
+The PDF of release `v0.1.0`, [`paper/TraceContract-v0.1.0.pdf`](../paper/TraceContract-v0.1.0.pdf), was built
+from the tracked files under `paper/` at that release, with TeX Live 2023 from Ubuntu 24.04's packages
+(texlive-base 2023.20240207-1, texlive-binaries 2023.20230311.66589-9build3; the PDF's banner reads "TeX Live
+2023/Debian"; pdfTeX 1.40.25, Biber 2.19) and the date fixed to 2026-12-22 00:00 UTC, so that the build does not
+stamp its own time (D94). Two such builds, in different directories, gave the same bytes; another TeX Live, or
+another packaging of TeX Live 2023, was not tried. To rebuild it and compare:
+
+```bash
+mkdir /tmp/tc-v0.1.0 && git archive v0.1.0 paper | tar -x -C /tmp/tc-v0.1.0
+(cd /tmp/tc-v0.1.0/paper && SOURCE_DATE_EPOCH=1797897600 FORCE_SOURCE_DATE=1 latexmk -pdf main.tex && sha256sum main.pdf)
+# b709f6da07bfc1e6320a208d39d7170ae4f86f09eed6890012c3e20bce2b839e, the sha256 of paper/TraceContract-v0.1.0.pdf
+```
+
 ## Inspect a candidate, check the Harbor export, build attempts
 
 To write one candidate's final file state to a directory without running any code (reviewers label from the blinded

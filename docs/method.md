@@ -177,7 +177,7 @@ The pool's departures from blindness are listed under [Limitations](../README.md
   passed (D87; D88 and D89 added offline tests only).
   Before the snapshots are built, 22 more skip (14 before CMA-v2, and 8 of its probe's tests).
 * **Records:** a protocol hashed and logged locally before each run it governs (`experiments/protocol.md`; not a
-  formal preregistration), a decision log (D1 to D92), run manifests with code revisions, image identifiers and
+  formal preregistration), a decision log (D1 to D94), run manifests with code revisions, image identifiers and
   hashes, and the prompts that produced the model-written artifacts (`experiments/prompts/`).
 
 ## Layout
@@ -210,9 +210,10 @@ docs/                the documentation (index: docs/README.md): this page, the r
                      bench, the task cards and the human review, the research brief and notes, decision log, data
                      card, annotation guide, internal review, hard questions and exercises
 THIRD_PARTY_LICENSES/ licence notices of the redistributed upstream code
-paper/               LaTeX manuscript, bibliography checked by model agents, table and figure generators, number
-                     checker, evidence ledgers
+paper/               LaTeX manuscript, the PDF of release v0.1.0 (TraceContract-v0.1.0.pdf, D94), bibliography
+                     checked by model agents, table and figure generators, number checker, evidence ledgers
 LICENSE              MIT licence of the code
 LICENSE-DATA         CC BY 4.0 licence of the study's data, documentation and text
 CITATION.cff         citation metadata
+CHANGELOG.md         the release notes (D94)
 ```

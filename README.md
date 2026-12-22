@@ -19,8 +19,11 @@ and grades them in a sandbox on held-out agent patches, against labels from a pr
 >   the corrections included, the study scripted. They are not natural user traffic.
 > * **Natural case studies.** Six pull-request-review families from AIDev v5 were built and graded (run
 >   `natural-pr-v1`) and are reported as exploratory case studies, family by family.
-> * **Manuscript.** [`paper/`](paper/README.md) builds an 82-page preprint (main text about 23 pages) by Raj Kashikar
->   (Cornell University), not peer reviewed. Current state and decisions: [STATUS.md](STATUS.md).
+> * **Manuscript.** An 82-page preprint (main text about 23 pages) by Raj Kashikar (Cornell University), not peer
+>   reviewed and awaiting the author's own review:
+>   [`paper/TraceContract-v0.1.0.pdf`](paper/TraceContract-v0.1.0.pdf), the PDF of release `v0.1.0`
+>   (2026-12-22; [release notes](CHANGELOG.md)), built from [`paper/`](paper/README.md). Current state and
+>   decisions: [STATUS.md](STATUS.md).
 > * **AI assistance.** The software, the protocol, the decision log, the scenarios, the sessions, the contracts, the
 >   verifiers, the candidates, the label proposals, the internal reviews and the manuscript text were produced with an
 >   AI coding agent under the author's instructions; the records call the agent session that ran the study the build
@@ -151,7 +154,7 @@ The full list, moved from this page in the cleanup (D90) and kept up to date the
   passed (D87; D88 and D89 added offline tests only).
   Before the snapshots are built, 22 more skip (14 before CMA-v2, and 8 of its probe's tests).
 * **Records:** a protocol hashed and logged locally before each run it governs (`experiments/protocol.md`; not a
-  formal preregistration), a decision log (D1 to D92), run manifests with code revisions, image identifiers and
+  formal preregistration), a decision log (D1 to D94), run manifests with code revisions, image identifiers and
   hashes, and the prompts that produced the model-written artifacts (`experiments/prompts/`).
 
 ## Scope as a benchmark
@@ -305,7 +308,8 @@ results/              runs/ (logs are local only; the natural run as identifiers
 scripts/              label proposals, checks, preflight, run comparison, publication scan, frozen-input check, ...
 tests/                offline and Docker tests
 docs/                 documentation (index: docs/README.md)
-paper/                LaTeX manuscript, bibliography checked by model agents, generators, number checker, ledgers
+paper/                LaTeX manuscript, the PDF of release v0.1.0, bibliography checked by model agents,
+                      generators, number checker, ledgers
 THIRD_PARTY_LICENSES/ licence notices of the redistributed upstream code
 snapshots/            git-ignored: the base snapshots that `tracecontract snapshot` builds
 ```

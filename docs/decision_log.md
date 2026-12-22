@@ -4467,3 +4467,76 @@ line, analysis code or paper file changed.
   * `git diff --check`: clean; every added line is 118 characters or fewer;
   * the scan, with its generic rules only: 0 findings on the working tree before the commit; it is run again on the
     commit before the push.
+
+### D94. Release v0.1.0: the paper's date, its PDF in the repository, the release notes and the tag
+Times are UTC, 2026-12-22. No run under `results/runs/`, recorded label, result, task record, frozen file, protocol
+line or analysis code changed; in the paper, only the date changed.
+* **The instruction.** The owner asked the build session to make `main` the default branch and create the release
+  `v0.1.0`, to take the next steps toward the project's goal before the release, and afterwards to finalize the
+  branch for public viewing.
+* **What GitHub refused.** The build session's GitHub access refused both writes again, as in D90 and with the same
+  messages: the default branch (HTTP 403, "Repository settings writes are not permitted through this proxy") and the
+  release, tried here as a draft (HTTP 403, "Creating, editing, or deleting releases is not permitted for this session
+  type"). The default branch is still `claude/new-session-2khocq`, with no description, no topics and no release.
+  Making `main` the default branch, setting the description and topics, and publishing the release page remain the
+  owner's steps, which `STATUS.md` describes. A git tag is not a release page, and git can push it: the build session
+  tags the commit of this entry `v0.1.0` and pushes the tag, and the owner publishes the release page from it.
+* **The steps toward the goal.** Those that remain need people or files outside the repository: human labels and
+  reviews, the owner's adjudication of CS-02, the author's reading of the paper, and the full scan of the commits
+  after D86. None of them was done. The build session took the steps of the release itself:
+  * The paper's date is the release's, December 22, 2026 (`\date` in `paper/main.tex`; fixed in D84 and moved to
+    December 10, 2026 in D86), since D91 and D92 changed the paper after December 10 and it cites D87 and D89, of
+    2026-12-15. `CITATION.cff`'s `date-released` is 2026-12-22 (2026-12-10 since D86). Apart from the date, the
+    PDF's text is the same as that of the build of `e700801` (D92), on 82 pages.
+  * The PDF is in the repository, `paper/TraceContract-v0.1.0.pdf`, so that a reader can read the paper without TeX
+    and before the release page exists. It was built from a copy of the tracked files under `paper/`, with TeX Live
+    2023 from Ubuntu 24.04's packages (texlive-base 2023.20240207-1, texlive-binaries 2023.20230311.66589-9build3;
+    pdfTeX 1.40.25, Biber 2.19) and the date fixed to 2026-12-22 00:00 UTC (`SOURCE_DATE_EPOCH=1797897600` and
+    `FORCE_SOURCE_DATE=1`), so that the build does not stamp its own time. Two such builds, in different directories,
+    gave the same bytes (sha256 `b709f6da07bfc1e6320a208d39d7170ae4f86f09eed6890012c3e20bce2b839e`); another TeX
+    Live, or another packaging of TeX Live 2023, was not tried. The build's log has no overfull box and no warning,
+    and the PDF's text has no `UNFILLED` marker, no TODO and no model, provider or agent-product name.
+    `paper/main.pdf`, which a build writes, stays git-ignored.
+  * The release notes are in `CHANGELOG.md`; the README's status box links them and the PDF.
+  * The README and `docs/method.md` still gave the decision log as D1 to D92 after D93; they now give D1 to D94.
+* **The documents.** `STATUS.md` (the date it was last updated, the manuscript, the owner's steps on GitHub and the
+  recent work), `README.md` (the status box and the layout), `docs/method.md` (the layout), `docs/reproduce.md` (how
+  to rebuild the PDF and compare its sha256), `paper/README.md` (the PDF, and the checklist's item on the date) and
+  `CHANGELOG.md` cite this entry or follow it. The dated records (`docs/internal_review.md`,
+  `docs/questions_and_exercises.md`) are not changed.
+* **A review before the release.** Two model agents reviewed the change before the commit, one its diff against the
+  repository and one the public pages as an outside reader would read them, and two others tried to refute each of
+  their 19 findings, some of which name the same defect: 16 stood and 3 were refuted. The corrections:
+  * `CHANGELOG.md` headed its list of the study's limits "What it is not", which negated the list. It now also says
+    that the study scripted the controlled sessions' user turns, that the natural case studies are published as
+    identifiers, hashes and outcomes only, that one model family holds by the study's procedure, which the release
+    cannot confirm for several roles, and that the bench's pool is the 79 analysed `fresh-v1` attempts, whose scores
+    are post hoc, exploratory (not pre-specified); and it carries the README's statement of AI assistance.
+  * The README's status box and `CHANGELOG.md` say, beside "not peer reviewed", that the paper awaits the author's
+    own review, as `STATUS.md` and `paper/README.md` already did.
+  * `STATUS.md` gives each refusal its entry, since the description and topics were not tried again on
+    2026-12-22, and asks for the release notes with absolute links, which do not depend on how a release page
+    resolves relative ones.
+  * `docs/reproduce.md` and this entry name the packaging of TeX Live 2023 (Ubuntu's, whose PDFs carry the banner
+    "TeX Live 2023/Debian"), since another packaging can give other bytes.
+  * The layouts in the README and in `docs/method.md` list the release PDF and `CHANGELOG.md`.
+  * Not changed: `paper/README.md`'s count of the names under `paper/` (107, at D86 and on 2026-12-15), which is
+    accurate as dated and concerns the upload's files, among which the release PDF is not.
+* **Verification** (the build session, 2026-12-22, on the working tree of this commit):
+  * the tests: this container has no Docker daemon, so, as in D93, 1,618 tests are collected, 1,615 of them offline;
+    1,604 passed and 12 skipped (the 11 of D92 and the Docker tests' module). D94 changes no code;
+  * every mode of `paper/make_tables.py` and `paper/make_figures.py` rewrote its outputs byte for byte;
+    `scripts/cma_v2_extension.py regenerate --check` and `scripts/build_training_selection.py --check` exited 0;
+  * `paper/check_numbers.py`: 23 files, no number outside a macro and no missing key; `scripts/check_abstract.py`:
+    1,897 of 1,900 characters; the task cards regenerate unchanged (`tracecontract task-card ... --check`);
+  * every relative link in the tracked Markdown files resolves to a tracked file or directory, and every anchor to a
+    heading (158 links in 98 tracked Markdown files; the 3 external ones were not fetched);
+  * `scripts/verify_frozen_inputs.py`: OK, as in D93 (130 of 135 input hashes match, the 5 others being the hashes of
+    analysis code changed since the run; no frozen file changed, 82 new files beside them; 4 of 4 snapshots match;
+    the protocol and the decision log are append-only);
+  * ruff: the same findings as before the change; `git diff --check`: clean; every added line of prose is 118
+    characters or fewer;
+  * the PDF: a third build, from a copy of the final tracked files under `paper/` in another directory, gave the same
+    sha256;
+  * the scan, with its generic rules only: 0 findings on the working tree before the commit; it is run again on the
+    commit before the push.
