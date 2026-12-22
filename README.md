@@ -154,7 +154,7 @@ The full list, moved from this page in the cleanup (D90) and kept up to date the
   passed (D87; D88 and D89 added offline tests only).
   Before the snapshots are built, 22 more skip (14 before CMA-v2, and 8 of its probe's tests).
 * **Records:** a protocol hashed and logged locally before each run it governs (`experiments/protocol.md`; not a
-  formal preregistration), a decision log (D1 to D94), run manifests with code revisions, image identifiers and
+  formal preregistration), a decision log (D1 to D95), run manifests with code revisions, image identifiers and
   hashes, and the prompts that produced the model-written artifacts (`experiments/prompts/`).
 
 ## Scope as a benchmark

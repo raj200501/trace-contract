@@ -105,15 +105,16 @@ Protocol v0.12 §20.2 (D71) gives each sample its own run, so what remains is th
   the author's own review before upload, any spending (a second model family, `natural-pr-v2`, the downstream plan),
   SWE-chat's terms, and any upload or submission.
 * **The owner's steps on GitHub**, which the build session's access refused (D90; on 2026-12-22, the default branch
-  and the release again, D94):
+  and the release again, D94, and the push of the release's tag, D95):
   * make `main` the default branch (the repository's Settings, General, Default branch);
   * set the repository's description and topics (the About panel of the repository's page), for example the
     description in `pyproject.toml` and the keywords of `CITATION.cff`, hyphenated;
-  * publish the release `v0.1.0` that the paper's §10 names: on the Releases page, draft a new release from the
-    tag `v0.1.0`, which marks the release commit (D94), attach
-    [`paper/TraceContract-v0.1.0.pdf`](paper/TraceContract-v0.1.0.pdf), and take its notes from
+  * publish the release `v0.1.0` that the paper's §10 names, with its tag: on the Releases page, draft a new
+    release, create the tag `v0.1.0` on publish with the commit of D95 as its target (the newest commit of
+    `main` as the build session left it), attach
+    [`paper/TraceContract-v0.1.0.pdf`](paper/TraceContract-v0.1.0.pdf), and take the notes from
     [`CHANGELOG.md`](CHANGELOG.md), with each link made absolute, the path after
-    `https://github.com/raj200501/trace-contract/blob/v0.1.0/`. The PDF is the build of that commit's paper
+    `https://github.com/raj200501/trace-contract/blob/v0.1.0/`. The PDF is the build of the release's paper
     files; it carries the paper's date, December 22, 2026, the release's date (`\date` in `paper/main.tex`;
     fixed in D84, moved in D86 and D94), which `date-released` in `CITATION.cff` also gives.
 * **The full scan of the commits after D86** (`f636f94` onwards), which were pushed after a scan with the generic
@@ -164,8 +165,9 @@ Protocol v0.12 §20.2 (D71) gives each sample its own run, so what remains is th
   grades on them, in the recorded images alone); the full scan's commands above fetch first and list their range.
 * D93: the owner's decision to keep the git history as it is (above).
 * D94: release `v0.1.0`: the paper's date set to the release's; its PDF added to the repository, built with a fixed
-  date so that a rebuild can be compared with its sha256 ([`docs/reproduce.md`](docs/reproduce.md)); the release
-  notes ([`CHANGELOG.md`](CHANGELOG.md)); and the tag `v0.1.0`. The release page, the default branch, the
-  description and the topics remain the owner's steps (above). A review by model agents before the release
-  corrected the release notes and the README's status box, which now says that the paper awaits the author's
-  own review.
+  date so that a rebuild can be compared with its sha256 ([`docs/reproduce.md`](docs/reproduce.md)); and the
+  release notes ([`CHANGELOG.md`](CHANGELOG.md)). The release page and its tag, the default branch, the description
+  and the topics remain the owner's steps (above). A review by model agents before the release corrected the
+  release notes and the README's status box, which now says that the paper awaits the author's own review.
+* D95: the push of the tag `v0.1.0` was refused as well (HTTP 403), so the tag is created with the release page,
+  on the commit of D95; a fresh clone of `main` from GitHub rebuilt the PDF with the same sha256.

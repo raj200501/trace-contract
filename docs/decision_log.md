@@ -4540,3 +4540,35 @@ line or analysis code changed; in the paper, only the date changed.
     sha256;
   * the scan, with its generic rules only: 0 findings on the working tree before the commit; it is run again on the
     commit before the push.
+
+### D95. After the release commit: the tag's push refused, the tag's target, and a rebuild from the public repository
+Times are UTC, 2026-12-22. No run under `results/runs/`, recorded label, result, task record, frozen file, protocol
+line, analysis code or paper file changed.
+* **The tag.** D94 says that the build session tags D94's commit (`2b7f1cf`) `v0.1.0` and pushes the tag. The push
+  was refused: GitHub's git endpoint answered HTTP 403 ("RPC failed; HTTP 403"), a refusal by policy, like those of
+  the default branch and the release (D94), and it was not retried. The tag exists nowhere: the build session
+  deleted its local copy, which had never been pushed, and GitHub lists no tag and no release. The tag is therefore
+  the owner's step too: GitHub's release form creates it when the release is published (`STATUS.md`).
+* **Its target.** The tag is to mark the commit of this entry, not D94's, so that the release's own records tell how
+  its tag was made. From D94's commit to this one no paper file and no result changes, so the PDF is the build of
+  both. `CHANGELOG.md`, the README and `docs/method.md` give the decision log as D1 to D95.
+* **The published state after the push of D94.**
+  * On GitHub, `main` and `claude/new-session-2khocq` were at `2b7f1cf`, and the default branch was still
+    `claude/new-session-2khocq`, with no description, no topics, no tag and no release.
+  * A fresh clone of `main` from GitHub, as a reader would make it: its `paper/TraceContract-v0.1.0.pdf` has the
+    sha256 that D94 records, and the rebuild of `docs/reproduce.md`, from a `git archive` of the clone's tracked
+    files under `paper/` (of `HEAD`, since the tag does not exist yet) with the same fixed date, gave the same
+    sha256, `b709f6da07bfc1e6320a208d39d7170ae4f86f09eed6890012c3e20bce2b839e`.
+* **The documents.** `STATUS.md` (the owner's steps on GitHub, which now include the tag and name its target, and
+  the recent work, whose item for D94 no longer counts the tag among what D94 made), `CHANGELOG.md`, `README.md` and
+  `docs/method.md` (the decision log's range).
+* **Verification** (the build session, 2026-12-22, on the working tree of this commit):
+  * the tests: as in D94, 1,618 collected without a Docker daemon, 1,615 of them offline; 1,604 passed and 12 skipped.
+    D95 changes no code;
+  * every relative link in the tracked Markdown files resolves to a tracked file or directory, and every anchor to a
+    heading (158 links in 98 tracked Markdown files; the 3 external ones were not fetched);
+  * `scripts/verify_frozen_inputs.py`: OK, as in D94 (no frozen file changed; the protocol and the decision log are
+    append-only);
+  * `git diff --check`: clean; every added line of prose is 118 characters or fewer;
+  * the scan, with its generic rules only: 0 findings on the working tree before the commit; it is run again on the
+    commit before the push.
