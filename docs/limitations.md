@@ -29,8 +29,9 @@ for such an experiment, not run, is in `experiments/downstream_plan_v0.1-draft.m
 
 By the study's procedure, one model family produced the scenarios and reference contracts that define the labels
 (written by the study's AI agent, the same model as the session agent), the sessions, contracts, verifiers,
-candidates, label proposals, checks and both requirement mappers. For several roles no record holds the model's
-identifier, so the release cannot confirm this (paper Table 1).
+candidates, label proposals, checks and both requirement mappers, the agents that map each recovered requirement to
+the reference contract's. For several roles no record holds the model's identifier, so the release cannot confirm
+this (paper Table 1).
 
 ## Shared requirements
 
@@ -38,26 +39,29 @@ identifier, so the release cannot confirm this (paper Table 1).
 independent labeler are written from the reference contracts, and C1 to C4 from requirement lists reconstructed from
 the first request (C1, C2) or the whole session (C3, C4), which for C3 and C4 cover every reference requirement. Where
 the requirements, and the base's upstream tests that D19's regression norm keeps, omit a behaviour, they can be blind
-to it together. A post hoc, exploratory (not pre-specified) audit finds such changes in CS-02, accepted by all of them
-and rejected only by the session agent's own tests or by nothing (Appendix J;
-[`results/analyses/mutation-audit-v2/`](../results/analyses/mutation-audit-v2/README.md)). Whether those behaviours
+to it together. *The audit and the sensitivity below are post hoc, exploratory (not pre-specified).* CMA-v2, an audit
+of the labels' blind spots designed after the results (D85; paper Appendix J), finds such changes in CS-02, accepted
+by all of them and rejected only by the session agent's own tests or by nothing
+([`results/analyses/mutation-audit-v2/`](../results/analyses/mutation-audit-v2/README.md)). Whether those behaviours
 are requirements of the task is the author's adjudication, which is open. A preservation norm that also labels invalid
 the valid attempts which change such a behaviour, a sensitivity that CMA-v2's plan fixed, relabels 13 of them (CS-02
 11, CS-03 2): C3, C4 and B2 then accept 15 of 42 invalid attempts and C1 35 of 42, and 32 of the 39 attempts that saw
 the correction are valid ([`results.md`](results.md), the table under each labeling).
 
-## Gross negatives
+## Violators, not near misses
 
 *Setting the violators against built near misses is post hoc, exploratory (not pre-specified).* The 27 correction
 violators are what attempts without the correction happened to make, not near misses built to break a targeted
 requirement, and C3's, C4's and B2's acceptance of none of them is measured on them alone. Their margins differ by
 family ([`results.md`](results.md#margins-of-the-correction-violators); paper Appendix E): every CS-01 violator fails
-every check of C3 and C4, while in CS-04, where every violator breaks R-zero-step, each of C3, C4, B2 and B1 rejects
-all 10 through one check. Where near misses were built, these verifiers accept some invalid candidates. Of the
-construction pilot's 22 under construction-intent labels, its 20 near misses among them, C3 and C4 accept 3 and B2 5;
-of the natural case studies' invalid candidates under rule D19, C3, C4 and B2 accept 2, 2 and 1 of NP-04's 4 and 1, 1
-and 1 of NP-19's 4, each accepted candidate a near miss (paper §8). These pools were built, not sampled from agent
-attempts, and the pilot's counts rest on what each candidate was built to break, not on a check of it.
+every check of C3 and C4, 8 of the 14 of each on the correction's interface (a TypeError on `strip_trailing_zero`, a
+keyword that only the correction introduced), while in CS-04, where every violator breaks R-zero-step, each of C3, C4,
+B2 and B1 rejects all 10 through one check, C3's and C4's one check on R-zero-step. Where near misses were built,
+these verifiers accept some invalid candidates. Of the construction pilot's 22 under construction-intent labels, its
+20 near misses among them, C3 and C4 accept 3 and B2 5; of the natural case studies' invalid candidates under rule
+D19, C3, C4 and B2 accept 2, 2 and 1 of NP-04's 4 and 1, 1 and 1 of NP-19's 4, each accepted candidate a near miss
+(paper §8). These pools were built, not sampled from agent attempts, and the pilot's counts rest on what each
+candidate was built to break, not on a check of it.
 
 ## Four task families
 
@@ -130,8 +134,11 @@ can accept (D4). Two ungated, openly licensed sources were taken up for screenin
 
 ## The acceptance gate
 
-**No task passes the acceptance gate** (`tracecontract accept-task tasks/<id> --dry-run`), so every run is an
-automated pilot (`--pilot`).
+**No task passes the acceptance gate,** the check that a task is ready for evaluation: among other conditions, its
+provenance is eligible and a human review has accepted each requirement that needs one, and no requirement has one
+([How the measurement works](method.md), "Evidence-linked contracts"). `evaluate` runs a task that has not passed
+it only with `--pilot`, so every run is an automated pilot; `tracecontract accept-task tasks/<id> --dry-run` lists
+what each task lacks.
 
 ## What the tasks cover
 

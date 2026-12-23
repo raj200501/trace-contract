@@ -424,6 +424,7 @@ def test_the_gates_tied_to_practice_are_recomputed_from_the_records(made):
 def test_the_violators_margins_are_recomputed_from_results_jsonl(made):
     n, units, rows = made["n"], _units(made["a"]), made["rows"]
     viol = {t: sorted(cid for (tt, cid), u in units.items() if tt == t and u[1] == "correction_violating") for t in FAMS}
+    split = _interface_split(made)
     tab = (made["out"] / "fresh_margins.tex").read_text()
     body = {cells_of(r)[0]: cells_of(r)[1:] for r in tab[tab.index("\\midrule\n") + 9:tab.index("\\bottomrule")].strip().splitlines()}
     single: dict[str, dict[str, str]] = {}
@@ -440,6 +441,9 @@ def test_the_violators_margins_are_recomputed_from_results_jsonl(made):
             assert len(n_checks) == 1 and str(n_checks.pop()) == n[f"checks.{_fk(t)}.{SH[c]}"], (t, c)
             k = sorted(len(b) for b in bad)
             want += [n[f"checks.{_fk(t)}.{SH[c]}"], f"{k[0]} / {statistics.median(k):g} / {k[-1]}"]
+            if t == "CS-01":  # the only family with a failing check on the correction's interface: its column
+                i = sorted(len(on) for on in split[(t, c)]["on"])
+                want.append(f"{i[0]} / {statistics.median(i):g} / {i[-1]}")
             if all(len(b) == 1 for b in bad) and len({b[0] for b in bad}) == 1:
                 single.setdefault(t, {})[c] = bad[0][0]
         assert body[mt.COND_TEX[c]] == want, c
@@ -451,3 +455,196 @@ def test_the_violators_margins_are_recomputed_from_results_jsonl(made):
     assert "\\texttt{test\\_zero\\_step\\_raises\\_value\\_error}" in tab and "\\texttt{test\\_zero\\_step}" in tab
     assert tab.count(mt.POST_HOC_TAG) == 1 and "u1} attempt" not in tab
     assert "CS-01 (10 violators)" in tab and "CS-03 (7 violators)" in tab and "CS-02 has no violator" in tab
+    # the header: three columns for CS-01 (Checks, Failing, Interface), two for CS-03 and CS-04
+    head = tab[tab.index("\\toprule") + len("\\toprule"):tab.index("\\midrule")]
+    assert "\\multicolumn{3}{c}{CS-01 (10 violators)}" in head and "\\multicolumn{2}{c}{CS-03 (7 violators)}" in head
+    assert "\\multicolumn{2}{c}{CS-04 (10 violators)}" in head and "\\cmidrule(lr){2-4}\\cmidrule(lr){5-6}" in head
+    assert head.rstrip().endswith("Condition & Checks & Failing & Interface & Checks & Failing & Checks & Failing \\\\")
+    assert "\\begin{tabular}{lrrrrrrr}" in tab
+
+
+# --- the margins' split (post hoc, exploratory): the violators' failing checks on the correction's interface
+
+LABEL_SOURCES = ("reference_check", "independent_label")  # D19's reference checks, the second labeler's checks
+SUITE_KEY = {**SH, "reference_check": "ref", "independent_label": "il"}
+IFACE_KW = "strip_trailing_zero"
+
+
+def _turn_names(t: str) -> set[str]:
+    """The identifiers of a scenario's correction (turn U2) that its first request (turn U1) does not hold, read here."""
+    turns = json.loads((ROOT / "data" / "controlled" / "scenarios" / f"{t}.json").read_text())["turns"]
+    return set(re.findall(r"\b[A-Za-z_]\w*", turns["U2"], re.ASCII)) - set(re.findall(r"\b[A-Za-z_]\w*", turns["U1"], re.ASCII))
+
+
+def _on_interface(message: str, names: set[str], errors: set[str] | None = None) -> set[str]:
+    """The test's own reading of the split's rule: the identifiers of ``names`` that a line of a check's recorded message
+    holds, where that line reports a TypeError or an AttributeError, either quoted after the error (also with escaped
+    quotes, as a repr shows them) or as a keyword argument of a call on the line (``name=`` or ``'name':``); ``errors``
+    collects the errors those lines report."""
+    hit = set()
+    for line in message.split("\n"):
+        err = re.search(r"\b(?:TypeError|AttributeError)\b", line)
+        if err is None:
+            continue
+        for w in names:
+            if (re.search(r"\\?'" + w + r"\\?'", line[err.start():]) or re.search(r"(?<![\w.])" + w + r"=(?!=)", line, re.ASCII)
+                    or re.search(r"\\?'" + w + r"\\?':", line)):
+                hit.add(w)
+                if errors is not None:
+                    errors.update(re.findall(r"\b(?:TypeError|AttributeError)\b", line))
+    return hit
+
+
+def _violators(made: dict, t: str) -> list[str]:
+    return sorted(cid for (tt, cid), u in _units(made["a"]).items() if tt == t and u[1] == "correction_violating")
+
+
+def _interface_split(made: dict) -> dict:
+    """(family, suite) -> each correction violator's failing checks ("bad", a count) and, of them, the ids of those on
+    the correction's interface ("on"), with the identifiers each of those names ("names"); for the six conditions and the
+    two label sources."""
+    rows = made["rows"]
+    out = {}
+    for t in FAMS:
+        viol = _violators(made, t)
+        if not viol:
+            continue
+        names = _turn_names(t)
+        for c in (*CONDS, *LABEL_SOURCES):
+            d = out[(t, c)] = {"bad": [], "on": [], "names": [], "errors": []}
+            for cid in viol:
+                bad = [ch for ch in rows[(t, c, cid)]["checks"] if ch["status"] != "passed"]
+                errs = {ch["check_id"]: set() for ch in bad}
+                hits = {ch["check_id"]: _on_interface(ch["message"], names, errs[ch["check_id"]]) for ch in bad}
+                d["bad"].append(len(bad))
+                d["on"].append(sorted(k for k, h in hits.items() if h))
+                d["names"] += [h for h in hits.values() if h]
+                d["errors"] += [errs[k] for k, h in hits.items() if h]
+    return out
+
+
+def test_the_interface_rule_reads_the_recorded_forms_of_the_error_and_nothing_else():
+    new = {IFACE_KW, "format", "keyword", "argument"}  # the error's own words may be words of the correction's turn
+    # the three recorded forms: the error's text quoted (C3, C4), the error's type with the call (B2), and a repr (labels)
+    assert mt.interface_names(f'E  naturalsize(1) -> "<raised TypeError: naturalsize() got an unexpected keyword argument '
+                              f"'{IFACE_KW}'>\", expected '1 Byte'", new) == {IFACE_KW}
+    assert mt.interface_names(f"E  naturalsize(3000000, {IFACE_KW}=True) returned 'raised TypeError', expected '3 MB'",
+                              new) == {IFACE_KW}
+    assert mt.interface_names(f"E  {{'mismatches': [\"naturalsize(*(0,), **{{'{IFACE_KW}': False}}) returned 'raised "
+                              "TypeError', expected '0 Bytes'\"]}", new) == {IFACE_KW}
+    assert mt.interface_names(f"E  'naturalsize(1000): got [\\'raised\\', \"TypeError: naturalsize() got an unexpected keyword "
+                              f"argument \\'{IFACE_KW}\\'\"]'", new) == {IFACE_KW}
+    assert mt.interface_names(f"AttributeError: 'JSONStorage' object has no attribute '{IFACE_KW}'", new) == {IFACE_KW}
+    assert mt.interface_names(f"E  naturalsize(1, format='%.1f', {IFACE_KW}=True) returned 'raised TypeError'",
+                              new) == {IFACE_KW, "format"}
+    # not on the interface: no such error on the line, or another error; the error's own words; a name of the first
+    # request; a comparison, not a keyword argument; a name quoted before the error
+    for msg in (f"E  naturalsize('1000') -> '1 kB', expected '1.0 kB'  # {IFACE_KW}=True",
+                f"TypeError: naturalsize() got an unexpected keyword argument 'binary'\nnaturalsize(1, {IFACE_KW}=True)",
+                f"E  ValueError: naturalsize(1, {IFACE_KW}=True)",
+                "TypeError: naturalsize() takes from 1 to 4 positional arguments but 5 were given",
+                "TypeError: naturalsize() got an unexpected keyword argument 'binary'",
+                f"assert {IFACE_KW}==True, 'TypeError'",
+                f"'{IFACE_KW}' expected, got TypeError"):
+        assert mt.interface_names(msg, new) == set(), msg
+        assert mt.interface_errors(msg, new) == set(), msg
+    # the errors that the qualifying lines report, and those lines only
+    assert mt.interface_errors(f"E  ValueError: bad\nE  naturalsize(1, {IFACE_KW}=True) returned 'raised TypeError'", new) == {
+        "TypeError"}
+    assert mt.interface_errors(f"AttributeError: 'Storage' object has no attribute '{IFACE_KW}'", new) == {"AttributeError"}
+    names, src = mt.correction_identifiers("CS-01")
+    assert src == "data/controlled/scenarios/CS-01.json" and names == _turn_names("CS-01")
+    assert IFACE_KW in names and "format" in names and not {"naturalsize", "binary", "humanize"} & names
+
+
+def test_the_margins_split_counts_the_violators_failing_checks_on_the_correction_s_interface(made):
+    """Every family and suite of the margins table, and the two label sources: in CS-01 the checks on the interface are
+    those whose line names strip_trailing_zero, a keyword that no u1 attempt's patch holds; CS-03 and CS-04 have none.
+    Expected, as a critical reading of the paper counted them: C3 8, C4 8, B2 11, the reference checks 10 of each
+    violator's."""
+    n, led, split = made["n"], made["ledger"], _interface_split(made)
+    want = {"initial_plain": 0, "initial_audited": 0, "full_plain": 8, "full_audited": 8, "llm_freeform": 11,
+            "repo_tests": 11, "reference_check": 10, "independent_label": 5}
+    for c, k in want.items():
+        d, key = split[("CS-01", c)], f"mg.iface.cs01.{SUITE_KEY[c]}"
+        assert {len(on) for on in d["on"]} == {k}, c
+        assert (n[key], n[key + ".w"]) == (str(k), mt.COUNT_WORDS[k]), c
+        other = sorted({b - k for b in d["bad"]})
+        if len(other) == 1:
+            assert n[f"mg.other.cs01.{SUITE_KEY[c]}"] == str(other[0]), c
+        else:
+            assert (n[f"mg.other.cs01.{SUITE_KEY[c]}.min"], n[f"mg.other.cs01.{SUITE_KEY[c]}.max"]) == (
+                str(other[0]), str(other[-1])), c
+        assert all(IFACE_KW in h for h in d["names"]), c  # every such check names the keyword
+        assert len(d["errors"]) == k * len(d["bad"]) and all(e == {"TypeError"} for e in d["errors"]), c  # each a TypeError
+        assert len({tuple(on) for on in d["on"]}) == 1, c  # the same checks for every violator
+    # every CS-01 violator fails all of C3's and C4's checks; the other six report no such error
+    for c in ("full_plain", "full_audited"):
+        assert set(split[("CS-01", c)]["bad"]) == {int(n[f"checks.cs01.{SH[c]}"])} == {14}
+    assert (n["mg.iface.cs01.c3.w"], n["mg.other.cs01.c3"], n["mg.other.cs01.c3.w"]) == ("eight", "6", "six")
+    assert (n["mg.other.cs01.b2.min"], n["mg.other.cs01.b2.max"], n["mg.other.cs01.ref.min"], n["mg.other.cs01.ref.max"]) == (
+        "2", "3", "3", "6")
+    assert n["mg.iface.families"] == "CS-01" and n["mg.iface.cs01.names"] == "\\texttt{strip\\_trailing\\_zero}"
+    for t in ("CS-03", "CS-04"):
+        for c in (*CONDS, *LABEL_SOURCES):
+            assert split[(t, c)]["on"] == [[]] * len(split[(t, c)]["bad"]), (t, c)
+        assert not [k for k in n if k.startswith(f"mg.iface.{_fk(t)}") or k.startswith(f"mg.other.{_fk(t)}")]
+    # the ledger holds every family's and suite's split, the zeros included
+    for (t, c), d in split.items():
+        i = sorted(len(on) for on in d["on"])
+        entry = (f"- [fresh_margins] {mt.SHORT.get(c, c)} on the {t} violators: failing checks on the correction's interface, "
+                 f"min / median / max = {i[0]} / {statistics.median(i):g} / {i[-1]}")
+        assert entry in led, entry
+    hits = [h for c in (*CONDS, *LABEL_SOURCES) for h in split[("CS-01", c)]["names"]]
+    errs = [e for c in (*CONDS, *LABEL_SOURCES) for e in split[("CS-01", c)]["errors"]]
+    assert (f"- [fresh_margins] CS-01: identifiers named by its checks on the correction's interface (checks with each) = "
+            f"format ({sum('format' in h for h in hits)} of {len(hits)}); {IFACE_KW} ({len(hits)} of {len(hits)})") in led
+    assert (f"- [fresh_margins] CS-01: errors reported on the lines of its checks on the correction's interface (checks "
+            f"with each) = TypeError ({len(errs)} of {len(errs)})") in led
+    # every violator is an attempt made without the correction (u1); no u1 attempt of CS-01 has the keyword in its patch,
+    # every final attempt has it
+    for t in ("CS-01", "CS-03", "CS-04"):
+        att = json.loads((ROOT / "data" / "fresh" / "fresh-v1" / f"attempts_{t}.json").read_text())["attempts"]
+        variant = {json.loads((ROOT / x["candidate"]).read_text())["candidate_id"]: x["variant"] for x in att}
+        assert {variant[cid] for cid in _violators(made, t)} == {"u1"}, t
+    att = json.loads((ROOT / "data" / "fresh" / "fresh-v1" / "attempts_CS-01.json").read_text())["attempts"]
+    has = {x["variant"]: set() for x in att}
+    for x in att:
+        has[x["variant"]].add(IFACE_KW in json.loads((ROOT / x["candidate"]).read_text())["patch"])
+    assert has == {"u1": {False}, "final": {True}}
+    tab = (made["out"] / "fresh_margins.tex").read_text()
+    cap = re.search(r"\\caption\{(.*)\}\\label\{tab:fresh-margins\}", tab, re.DOTALL).group(1)
+    for phrase in ("TypeError", "AttributeError", "turn U2", "turn U1", "keyword argument",
+                   "\\texttt{strip\\_trailing\\_zero}", "no failing check of a CS-03 or CS-04 violator"):
+        assert phrase in cap, phrase
+
+
+def _mapped_in(t: str, cond: str, mapper: str, targets: set[str]) -> set[str]:
+    spec_ = json.loads((ROOT / "tasks" / t / "verifiers" / cond / "spec.json").read_text())
+    mp = json.loads((ROOT / "tasks" / t / "contracts" / f"{mapper}.json").read_text())["map"]
+    return {ch["check_id"] for ch in spec_["checks"] if {x for rid in ch["requirement_ids"] for x in mp.get(rid, [])} & targets}
+
+
+def test_c3_and_c4_have_one_check_on_r_zero_step_the_one_every_cs04_violator_fails(made):
+    """C3's and C4's checks on the requirements every violator breaks, under both model mappers; in CS-04 each has one
+    check on R-zero-step, the one check of each that every violator fails."""
+    n, split = made["n"], _interface_split(made)
+    for t in ("CS-01", "CS-03", "CS-04"):
+        broken = set(n[f"beh.{_fk(t)}.broken"].split(", "))
+        for c in ("full_plain", "full_audited"):
+            for mapper, key in (("mapping_full_session", ""), ("mapping2_full_session", ".mapper2")):
+                on = _mapped_in(t, c, mapper, broken)
+                assert n[f"mg.broken.{_fk(t)}.{SH[c]}{key}"] == str(len(on)), (t, c, mapper)
+                if t == "CS-04":  # that check, and only it, fails on every violator
+                    assert on == {"test_consecutive_groups_step.py::test_zero_step_raises_value_error"}, (c, mapper)
+                    for cid in _violators(made, "CS-04"):
+                        r = made["rows"][("CS-04", c, cid)]
+                        assert {ch["check_id"] for ch in r["checks"] if ch["status"] != "passed"} == on, (c, cid)
+    assert (n["mg.broken.cs04.c3"], n["mg.broken.cs04.c3.w"], n["mg.broken.cs04.c4.mapper2.w"]) == ("1", "one", "one")
+    assert split[("CS-04", "full_plain")]["bad"] == [1] * len(_violators(made, "CS-04"))
+    assert "mg.broken.cs02.c3" not in n  # no correction violator, no broken requirement
+    # the family's key, only where C3 and C4 agree under both mappers (a sentence about all four reads it)
+    for t in ("CS-01", "CS-03", "CS-04"):
+        four = {n[f"mg.broken.{_fk(t)}.{s}{m}"] for s in ("c3", "c4") for m in ("", ".mapper2")}
+        assert (n.get(f"mg.broken.{_fk(t)}") == four.pop()) if len(four) == 1 else f"mg.broken.{_fk(t)}" not in n, t
+    assert (n["mg.broken.cs04"], n["mg.broken.cs04.w"]) == ("1", "one")

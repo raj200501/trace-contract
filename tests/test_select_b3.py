@@ -442,7 +442,7 @@ def test_without_a_kept_test_b3_is_unavailable_and_the_verifier_is_taken_out_of_
     gen.write_text(_generation().model_dump_json(indent=2), encoding="utf-8")
     with pytest.raises(SystemExit, match="build-verifier refused: diff_derived is frozen"):
         cli.main(["build-verifier", str(td), "diff_derived", "--condition", "diff_derived", "--generation-record", str(gen)])
-    with pytest.raises(ValueError, match="already frozen"):
+    with pytest.raises(SystemExit, match="^freeze refused, nothing written: diff_derived: already frozen"):
         cli.main(["freeze", str(td), "diff_derived"])
     capsys.readouterr()
     assert _files(td) == files
@@ -983,7 +983,7 @@ def test_the_whole_pre_flight_passes_and_notes_b3_as_unavailable(tmp_path, tmp_p
     refused = _main(capsys, cli.main, "build-verifier", td, "diff_derived", "--condition", "diff_derived",
                     "--generation-record", gen)
     assert isinstance(refused, str) and "diff_derived is frozen" in refused
-    with pytest.raises(ValueError, match="already frozen"):
+    with pytest.raises(SystemExit, match="^freeze refused, nothing written: diff_derived: already frozen"):
         cli.main(["freeze", str(td), "diff_derived"])
     capsys.readouterr()
     assert {p: p.read_bytes() for p in sorted(td.rglob("*")) if p.is_file()} == files

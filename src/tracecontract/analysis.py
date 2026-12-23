@@ -2579,15 +2579,18 @@ def _duplicates(tasks_root: Path, task_ids: list[str], stratum_cands: dict[str, 
 
 
 def _b1_upstream_outcome(res: VerificationResult, upstream: set[str]) -> str:
-    """B1's outcome restricted to the upstream checks: pass only if every upstream check is recorded as passed.
+    """B1's outcome restricted to the upstream checks: a pass only if the task has at least one upstream check and every
+    upstream check is recorded as passed.
 
-    An outcome other than pass and task_failure (an infrastructure outcome, or repeats that disagree) stays as it is. A
-    result without check statuses (a timeout, or a patch rejected before grading) or without an upstream check is a
-    task failure, never a vacuous pass."""
+    An outcome other than pass and task_failure stays as it is: an infrastructure outcome (a timeout, an environment
+    failure, a verifier error) or repeats that disagree, which the analysis counts as a rejection and also as an
+    infrastructure outcome (``metrics.INFRA``). A pass or a task failure becomes a task failure when an upstream check
+    has no status or a status other than passed, as for a result without check statuses (a patch rejected before
+    grading), and for every result of a task whose upstream set is empty: never a vacuous pass."""
     if res.outcome.value not in ("pass", "task_failure"):
         return res.outcome.value
     status = {ch.check_id: ch.status for ch in res.checks}
-    return "pass" if all(status.get(i) == "passed" for i in upstream) else "task_failure"
+    return "pass" if upstream and all(status.get(i) == "passed" for i in upstream) else "task_failure"
 
 
 def _b1_upstream_rows(run_dir: Path, tasks_root: Path, rows: list[Row], primary: list[Row]) -> tuple[dict[str, set], list[Row]]:

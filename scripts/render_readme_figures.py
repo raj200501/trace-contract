@@ -17,13 +17,15 @@ repository's social preview; this script writes the canvas itself (zlib, one sRG
 ``docs/figures/figures.json`` records, for each PNG, the sha256 of its source PDF and of the figure's ``.tex`` (whose
 caption the README quotes), the PNG's sha256 and size, the command, and the version of ``pdftocairo``.
 
-The README's captions are the paper's captions with the LaTeX removed (``caption_markdown``): ``\\texttt`` becomes a
-code span, ``$U_1$`` becomes U<sub>1</sub>, the diamond marker becomes ◇, ``~`` a space, and each ``\\ref`` the number
-it has in the release's PDF, ``paper/TraceContract-v0.1.0.pdf``, which the README links (``REFS``; rendering checks
-them against that PDF's text). References to the paper's tables and sections say "paper", and "read post hoc" carries
-the repository's full label for an analysis that was not pre-specified: "read post hoc, exploratory (not
-pre-specified)". Any other LaTeX command in a caption is an error. Each caption is followed by the figure's ledger, as
-its ``.tex`` names it.
+``caption_markdown`` converts a figure's caption to Markdown: ``\\texttt`` becomes a code span, ``$U_1$`` becomes
+U<sub>1</sub>, the diamond marker becomes ◇, ``~`` a space, and each ``\\ref`` the number it has in the release's PDF,
+``paper/TraceContract-v0.1.0.pdf``, which the README links (``REFS``; rendering checks them against that PDF's text).
+References to the paper's tables and sections say "paper". Any other LaTeX command in a caption is an error. The README
+shows that caption with two changes (``readme_text``): the marker sentence at its end ("◇ Automated pilot; ..."),
+whose caveats the README states before its first figure, is left out, and a caption that says "post hoc" gets the
+repository's label for an analysis that was not pre-specified as an italic sentence of its own, "*Post hoc,
+exploratory (not pre-specified).*", after the sentence that says it. The paper's caption keeps its marker. Each
+caption is followed by the figure's ledger, as its ``.tex`` names it.
 
 Without ``--check`` the script renders (it needs poppler's ``pdftocairo`` and ``pdftotext``), rewrites ``docs/figures/``
 and then checks. Run it again whenever a figure, its caption or the poppler version changes. With ``--check`` it needs
@@ -56,7 +58,7 @@ FIGURES = ((1, "design_example"), (2, "fresh_fa_fr_by_family"))
 SOCIAL = {"name": "social_preview", "from": "design_example", "width": 1280, "height": 640, "figure_height": 600}
 # The number of each label that the captions reference, in the release's PDF (render() checks them against its text).
 REFS = {"tab:fresh-family": "3", "tab:fresh-behaviours": "4", "tab:fresh-cv": "15", "sec:intro": "1"}
-POST_HOC = "post hoc, exploratory (not pre-specified)"
+LABEL = "*Post hoc, exploratory (not pre-specified).*"
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
 _CAPTION = re.compile(r"\\caption\{")
@@ -68,6 +70,10 @@ _SECTION_REF = re.compile(r"\\S\\ref\{([^{}]*)\}")
 _TABLE_REF = re.compile(r"\b(Tables?)~(?=\\ref)")
 _REF = re.compile(r"\\ref\{([^{}]*)\}")
 _COMMAND = re.compile(r"\\[A-Za-z]+|\$")
+# The marker sentence that ends every generated caption, as caption_markdown converts it.
+_MARKER = re.compile(r"\s*◇ [^◇]*?\(paper §\d+\)\.$")
+# From "post hoc" to the end of its sentence: the first full stop followed by a space or the end of the text.
+_POST_HOC_SENTENCE = re.compile(r"\bpost hoc\b.*?\.(?= |$)", re.IGNORECASE)
 
 
 def sha256(path: Path) -> str:
@@ -98,11 +104,23 @@ def caption_markdown(tex: str, refs: dict[str, str] = REFS) -> str:
     text = _TABLE_REF.sub(r"paper \1~", text)
     text = _REF.sub(lambda m: refs[m.group(1)], text)
     text = text.replace("~", " ")
-    text = re.sub(r"\bread post hoc\b(?!, exploratory)", "read " + POST_HOC, text)
     left = _COMMAND.findall(text)
     if left:
         raise ValueError(f"LaTeX left in the caption: {left}")
     return " ".join(text.split())
+
+
+def readme_text(caption: str) -> str:
+    """A converted caption as the README shows it: without its marker sentence, and with the post hoc label as an
+    italic sentence of its own after the first sentence that says "post hoc". A caption without the marker is an
+    error, so that a changed marker cannot reach the README unnoticed."""
+    text, n = _MARKER.subn("", caption)
+    if n != 1:
+        raise ValueError("the caption does not end with the marker sentence ('◇ ... (paper §n).')")
+    m = _POST_HOC_SENTENCE.search(text)
+    if m:
+        text = f"{text[:m.end()]} {LABEL}{text[m.end():]}"
+    return text
 
 
 def ledger(tex: str) -> str:
@@ -115,8 +133,8 @@ def ledger(tex: str) -> str:
 
 def readme_caption(number: int, tex: str) -> str:
     """The caption paragraph that the README shows under the figure (whitespace aside)."""
-    led = ledger(tex)
-    return f"**Figure {number}** (paper Figure {number}). {caption_markdown(tex)} Every value: [`{led}`]({led})."
+    led, text = ledger(tex), readme_text(caption_markdown(tex))
+    return f"**Figure {number}** (paper Figure {number}). {text} Every value: [`{led}`]({led})."
 
 
 def png_chunks(data: bytes) -> list[tuple[str, bytes]]:
@@ -209,7 +227,7 @@ def tool_version() -> str:
 
 def _plain(caption: str) -> str:
     """A Markdown caption as pdftotext prints the PDF's, for comparing the two."""
-    text = caption.replace("read " + POST_HOC, "read post hoc").replace("paper Tables", "Tables")
+    text = caption.replace("paper Tables", "Tables")
     text = text.replace("paper Table", "Table").replace("paper §", "§").replace("`", "")
     text = re.sub(r"<sub>(.*?)</sub>", r"\1", text).replace("◇", "⋄")
     return text

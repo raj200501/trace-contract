@@ -9,6 +9,7 @@ import csv
 import hashlib
 import io
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -666,6 +667,12 @@ def test_an_outcomes_file_in_csv_or_json_lines_gives_the_published_score(tmp_pat
     ("task,candidate,outcome\nCS-01,x,pass\n", "the CSV header names no task_id, candidate_id column"),
     ("task_id,candidate_id,outcome\nCS-01,x,pass\nCS-01,x,timeout\n", "line 3: CS-01 x has two outcomes"),
     ("task_id,candidate_id,outcome,verifier_id\nCS-01,x,pass,a\nCS-01,y,pass,b\n", "the outcomes of 2 verifiers"),
+    # what two readers could read differently: a key or a column given twice, a field beyond the CSV reader's limit
+    ('{"task_id": "CS-01", "candidate_id": "x", "outcome": "pass", "outcome": "timeout"}\n',
+     "line 1 gives the key 'outcome' twice"),
+    ("task_id,candidate_id,outcome,outcome\nCS-01,x,pass,timeout\n", "the CSV header names the column 'outcome' twice"),
+    ("task_id,candidate_id,outcome\nCS-01," + "x" * 200_000 + ",pass\n",
+     "cannot be read as CSV after line 1 (field larger than field limit"),
 ])
 def test_a_malformed_outcomes_file_is_refused_with_its_line(tmp_path, text, message):
     f = tmp_path / "o.txt"
@@ -709,6 +716,12 @@ def test_a_results_file_problem_names_the_line(tmp_path):
     (tmp_path / "empty.jsonl").write_text("\n", encoding="utf-8")
     with pytest.raises(bench.BenchError, match="holds no result"):
         bench.read_results(tmp_path / "empty.jsonl", bench.SUBMISSION)
+    deep = tmp_path / "deep.jsonl"  # beyond the JSON parser's recursion limit: refused, not a RecursionError
+    deep.write_text('{"task_id": ' + "[" * 100_000 + "]" * 100_000 + "}\n", encoding="utf-8")
+    with pytest.raises(bench.BenchError, match=r"deep.jsonl line 1 is not a JSON object on one line \(its values are"):
+        bench.read_outcomes(deep)
+    with pytest.raises(bench.BenchError, match=r"deep.jsonl line 1 is not a VerificationResult \(its values are nested"):
+        bench.read_results(deep, bench.SUBMISSION)
 
 
 # ---------------------------------------------------------------------------
@@ -768,8 +781,8 @@ def block_after(marker: str, lang: str) -> str:
 
 
 def test_the_guides_first_step_prints_what_the_guide_shows(capsys):
-    command = "tracecontract bench-score results/runs/fresh-v1/results.jsonl --verifier-id initial_plain"
-    assert command in _guide()
+    command = ".venv/bin/tracecontract bench-score results/runs/fresh-v1/results.jsonl --verifier-id initial_plain"
+    assert f"```bash\n{command}\n```" in _guide()
     main(["bench-score", str(REPO / bench.POOL_RUN / "results.jsonl"), "--verifier-id", "initial_plain",
           "--n-boot", "200"])
     printed = json.loads(capsys.readouterr().out)
@@ -956,3 +969,324 @@ def test_bench_compare_gives_the_archived_comparison_and_reports_a_difference(po
         main(["bench-compare", str(d)])
     with pytest.raises(SystemExit, match="bench-compare refused: .* holds no bench.json"):
         main(["bench-compare", str(tmp_path)])
+
+
+# ---------------------------------------------------------------------------
+# Malformed, partial or adversarial input: refused with one line, nothing written
+# ---------------------------------------------------------------------------
+
+
+def _regrade_copy(tmp_path: Path, condition: str = "full_plain") -> tuple[Path, dict, list[dict]]:
+    """A copy of the archived re-grade of ``condition``: its directory, its record and its result lines."""
+    d = tmp_path / condition
+    d.mkdir()
+    for name in ("bench.json", "results.jsonl"):
+        shutil.copy(REGRADE / condition / name, d / name)
+    record = json.loads((d / "bench.json").read_text(encoding="utf-8"))
+    rows = [json.loads(line) for line in (d / "results.jsonl").read_text(encoding="utf-8").splitlines()]
+    return d, record, rows
+
+
+def _rewrite(d: Path, record: dict | None = None, rows: list[dict] | None = None) -> None:
+    if record is not None:
+        (d / "bench.json").write_text(json.dumps(record, indent=2), encoding="utf-8")
+    if rows is not None:
+        (d / "results.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+
+
+def _without(record: dict, key: str) -> dict:
+    return {k: v for k, v in record.items() if k != key}
+
+
+def _cut_last_line(d: Path) -> None:
+    text = (d / "results.jsonl").read_text(encoding="utf-8")
+    (d / "results.jsonl").write_text(text[:-40], encoding="utf-8")
+
+
+def _key_twice(d: Path, name: str, key: str) -> None:
+    lines = (d / name).read_text(encoding="utf-8").splitlines()
+    first = json.loads(lines[0]) if name == "results.jsonl" else json.loads("\n".join(lines))
+    doubled = "{" + json.dumps(key) + ": " + json.dumps(first[key]) + ", " + json.dumps(first)[1:]
+    (d / name).write_text("\n".join([doubled, *lines[1:]] if name == "results.jsonl" else [doubled]) + "\n",
+                          encoding="utf-8")
+
+
+def _replace_by(d: Path, name: str, kind: str) -> None:
+    (d / name).unlink()
+    if kind == "dir":
+        (d / name).mkdir()
+    elif kind == "link":
+        (d / name).symlink_to(REGRADE / "full_plain" / name)
+
+
+COMPARE_REFUSALS = {
+    # a grading that is not whole: item 1 of the review of 086dc46
+    "no result": (lambda d, rec, rows: _rewrite(d, rows=[]), r"holds 0 of the 83 results .* 83 missing"),
+    "one result": (lambda d, rec, rows: _rewrite(d, rows=rows[:1]), r"holds 1 of the 83 results .* 82 missing"),
+    "a pair missing": (lambda d, rec, rows: _rewrite(d, rows=rows[1:]), r"holds 82 of the 83 results"),
+    "no results file": (lambda d, rec, rows: (d / "results.jsonl").unlink(), r"holds no results\.jsonl"),
+    "unfinished": (lambda d, rec, rows: _rewrite(d, record=_without(rec, "finished_at")),
+                   r"holds an unfinished grading \(bench\.json records no finished_at\)"),
+    "fewer repeats": (lambda d, rec, rows: _rewrite(d, record={**rec, "repeats": 1}),
+                      r"was graded with 1 repeat\(s\) per pair, where the run graded 3"),
+    # rows that the record's grading did not write: item 7 and the review of the rest
+    "a task outside the pool": (lambda d, rec, rows: _rewrite(d, rows=[*rows, {**rows[0], "task_id": "CS-99"}]),
+                                r"line 84 is a result of CS-99, which bench\.json does not record"),
+    "a candidate the bench does not grade": (
+        lambda d, rec, rows: _rewrite(d, rows=[*rows, {**rows[0], "candidate_id": "CS-01-fresh-Z-u1-9"}]),
+        r"line 84: CS-01-fresh-Z-u1-9 is not a candidate that the bench grades for CS-01"),
+    "a pair twice": (lambda d, rec, rows: _rewrite(d, rows=[*rows, rows[0]]),
+                     r"line 84 is a second result of CS-01 \S+ \(line 1 holds the first\)"),
+    "another verifier": (lambda d, rec, rows: _rewrite(d, rows=[{**rows[0], "verifier_id": "full_plain"}, *rows[1:]]),
+                         r"line 1 is not a result of `tracecontract bench`"),
+    "another harness in a row": (
+        lambda d, rec, rows: _rewrite(d, rows=[{**rows[0], "harness_version": "tc-harness/0.0.1"}, *rows[1:]]),
+        r"line 1 was graded by the sandbox harness tc-harness/0\.0\.1"),
+    "a cut last line": (lambda d, rec, rows: _cut_last_line(d),
+                        r"line 83 is not a VerificationResult .*grading that stopped while it wrote its last line"),
+    "a key twice in a row": (lambda d, rec, rows: _key_twice(d, "results.jsonl", "outcome"),
+                             r"line 1 gives the key 'outcome' twice"),
+    "results not a file": (lambda d, rec, rows: _replace_by(d, "results.jsonl", "dir"), r"is not a regular file"),
+    # a record that is not the record of a baseline graded as the run was
+    "a task outside the pool in the record": (
+        lambda d, rec, rows: _rewrite(d, record={**rec, **{k: {**rec[k], "CS-99": rec[k]["CS-01"]}
+                                                          for k in ("checks", "submission_sha256", "images")}}),
+        r"not a task of the pool: CS-99"),
+    "other tests": (lambda d, rec, rows: _rewrite(d, record={**rec, "submission_sha256": {
+        **rec["submission_sha256"], "CS-01": "0" * 64}}), r"the graded copy of CS-01 is not the frozen tests of full_plain"),
+    "another harness": (lambda d, rec, rows: _rewrite(d, record={**rec, "harness_version": "tc-harness/0.0.1"}),
+                        r"was graded by the sandbox harness tc-harness/0\.0\.1, but the run's results record"),
+    "another version of the run": (
+        lambda d, rec, rows: _rewrite(d, record={**rec, "run_sha256": {**rec["run_sha256"], "results.jsonl": "0" * 64}}),
+        r"records another version of results/runs/fresh-v1"),
+    "no image of a task": (lambda d, rec, rows: _rewrite(d, record={**rec, "images": {}}),
+                           r"names other tasks in checks, submission_sha256 and images"),
+    "a field missing": (lambda d, rec, rows: _rewrite(d, record=_without(rec, "limits")),
+                        r"is not a bench record as `tracecontract bench` writes it \(limits"),
+    "a field of another type": (lambda d, rec, rows: _rewrite(d, record={**rec, "repeats": "3"}),
+                                r"is not a bench record as `tracecontract bench` writes it \(repeats"),
+    "a key twice in the record": (lambda d, rec, rows: _key_twice(d, "bench.json", "repeats"),
+                                  r"is not a bench record .*the key 'repeats' is given twice"),
+    "a link as the record": (lambda d, rec, rows: _replace_by(d, "bench.json", "link"),
+                             r"bench\.json is not a regular file, so it is not a bench record"),
+}
+
+
+@pytest.mark.parametrize("case", COMPARE_REFUSALS)
+def test_bench_compare_refuses_a_grading_that_is_not_whole_or_not_graded_as_the_run_was(tmp_path, pool, case):
+    d, record, rows = _regrade_copy(tmp_path)
+    change, message = COMPARE_REFUSALS[case]
+    change(d, record, rows)
+    with pytest.raises(SystemExit, match="bench-compare refused: .*" + message):
+        main(["bench-compare", str(d)])
+
+
+def test_a_refused_bench_score_leaves_nothing_written(tmp_path, monkeypatch, pool):
+    f = tmp_path / "c3.csv"
+    f.write_text("task_id,candidate_id,outcome\n" + "".join(f"{t},{c},{o}\n" for t, c, o in _c3_rows(pool)),
+                 encoding="utf-8")
+    args = ["bench-score", "--outcomes", str(f), "--n-boot", "50", "--out"]
+    out = tmp_path / "out"  # score.md cannot be written: refused before score.json is (item 6)
+    (out / "score.md").mkdir(parents=True)
+    with pytest.raises(SystemExit, match=r"bench-score refused: .*score\.md is not a regular file"):
+        main([*args, str(out)])
+    assert sorted(p.name for p in out.iterdir()) == ["score.md"]
+    target = tmp_path / "elsewhere.json"  # a link is never written through
+    target.write_text("mine\n", encoding="utf-8")
+    (tmp_path / "linked").mkdir()
+    (tmp_path / "linked" / "score.json").symlink_to(target)
+    with pytest.raises(SystemExit, match=r"bench-score refused: .*score\.json is not a regular file"):
+        main([*args, str(tmp_path / "linked")])
+    assert target.read_text(encoding="utf-8") == "mine\n"
+    with pytest.raises(SystemExit, match="bench-score refused: the output directory .* is not a directory"):
+        main([*args, str(target)])
+    done = tmp_path / "done"  # a failure while the second file is moved into place puts the earlier files back
+    main([*args, str(done)])
+    before = {p.name: p.read_bytes() for p in done.iterdir()}
+    real_replace = os.replace
+
+    def replace(src, dst):
+        if Path(src).name == Path(dst).name == "score.md":
+            raise OSError("No space left on device")
+        return real_replace(src, dst)
+
+    monkeypatch.setattr(bench.os, "replace", replace)
+    with pytest.raises(SystemExit, match="bench-score refused: No space left on device"):
+        main([*args, str(done), "--name", "another"])
+    assert {p.name: p.read_bytes() for p in done.iterdir()} == before
+    monkeypatch.undo()
+
+    def rename(src, dst):
+        raise OSError("No space left on device")
+
+    monkeypatch.setattr(bench.os, "rename", rename)  # a new directory, and the parents made for it, are removed
+    with pytest.raises(SystemExit, match="bench-score refused: No space left on device"):
+        main([*args, str(tmp_path / "new" / "deeper" / "out")])
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["c3.csv", "done", "elsewhere.json", "linked", "out"]
+
+
+def test_bench_score_refuses_a_bench_record_or_rows_beside_the_results_that_it_did_not_write(tmp_path, pool):
+    d, record, rows = _regrade_copy(tmp_path)
+    args = ["bench-score", str(d / "results.jsonl"), "--verifier-id", "submission", "--n-boot", "50"]
+    _rewrite(d, record={**record, "repeats": "3"})  # once read as a note that 3 repeats were not the run's 3
+    with pytest.raises(SystemExit, match=r"bench-score refused: .*bench\.json is not a bench record"):
+        main(args)
+    _rewrite(d, record=record, rows=[{**rows[0], "harness_version": "tc-harness/0.0.1"}, *rows[1:]])
+    with pytest.raises(SystemExit, match=r"bench-score refused: .*line 1 was graded by the sandbox harness"):
+        main(args)
+
+
+def _graded(monkeypatch, pool: bench.Pool, condition: str = "full_plain", fail_after: int | None = None,
+            calls: list | None = None) -> None:
+    _ready(monkeypatch)
+    monkeypatch.setattr(docker_runner, "build_env_image", lambda reqs, cache_dir: ("tc-env:fake", "sha256:fake"))
+    monkeypatch.setattr(docker_runner, "verify_candidate", _fake_grader(pool, condition, fail_after, calls))
+
+
+def _cs04_copy(tmp_path: Path) -> Path:
+    sub = tmp_path / "sub"
+    shutil.copytree(REPO / "tasks" / "CS-04" / "verifiers" / "full_plain" / "tests", sub / "CS-04")
+    return sub
+
+
+def test_bench_refuses_a_link_or_a_path_of_another_kind_in_its_output_directory_before_it_writes(tmp_path, monkeypatch,
+                                                                                                pool):
+    calls: list[str] = []
+    _graded(monkeypatch, pool, fail_after=0, calls=calls)
+    sub, out = _cs04_copy(tmp_path), tmp_path / "out"
+    with pytest.raises(bench.BenchError, match="grading stopped"):
+        bench.run(REPO, out_dir=out, submission=sub, cache_dir=tmp_path / "cache", n_boot=50)
+    victim = tmp_path / "victim"  # the task's directory as a link: the graded copy would replace victim/tests
+    (victim / "tests").mkdir(parents=True)
+    (victim / "tests" / "keep.txt").write_text("keep\n", encoding="utf-8")
+    shutil.rmtree(out / "CS-04")
+    (out / "CS-04").symlink_to(victim, target_is_directory=True)
+    record = (out / "bench.json").read_bytes()
+    with pytest.raises(bench.BenchError, match="CS-04 is a symbolic link: the bench writes and removes only its own"):
+        bench.run(REPO, out_dir=out, submission=sub, cache_dir=tmp_path / "cache", n_boot=50)
+    assert (victim / "tests" / "keep.txt").read_text(encoding="utf-8") == "keep\n"
+    assert (out / "bench.json").read_bytes() == record and sorted(p.name for p in victim.iterdir()) == ["tests"]
+    (out / "CS-04").unlink()
+    (out / "score.md").mkdir()  # refused before anything is graded, not after the grading
+    calls.clear()
+    with pytest.raises(bench.BenchError, match=r"score\.md is not a regular file"):
+        bench.run(REPO, out_dir=out, submission=sub, cache_dir=tmp_path / "cache", n_boot=50)
+    (out / "score.md").rmdir()
+    (out / "results.jsonl").mkdir()
+    with pytest.raises(bench.BenchError, match=r"results\.jsonl is not a regular file"):
+        bench.run(REPO, out_dir=out, submission=sub, cache_dir=tmp_path / "cache", n_boot=50)
+    assert calls == [] and (out / "bench.json").read_bytes() == record
+
+
+def test_bench_refuses_result_lines_that_it_did_not_write_and_names_the_line(tmp_path, monkeypatch, pool):
+    calls: list[str] = []
+    _graded(monkeypatch, pool, fail_after=3, calls=calls)
+    sub, out = _cs04_copy(tmp_path), tmp_path / "out"
+    with pytest.raises(bench.BenchError, match="grading stopped"):
+        bench.run(REPO, out_dir=out, submission=sub, cache_dir=tmp_path / "cache", n_boot=50)
+    path = out / "results.jsonl"
+    good = path.read_text(encoding="utf-8")
+    first = good.splitlines(keepends=True)[0]
+    for text, message in ((good + first, r"line 4 is a second result of CS-04 .* \(line 1 holds the first\)"),
+                          (good + first.replace('"CS-04"', '"CS-99"', 1), "line 4 is a result of CS-99"),
+                          (good + first[:50], "line 4 is not a VerificationResult .*remove that line, and the same"),
+                          (good + '{"task_id": "CS-04"}\n', "line 4 is not a VerificationResult .*one VerificationResult "
+                                                            "per line")):
+        path.write_text(text, encoding="utf-8")
+        calls.clear()
+        with pytest.raises(bench.BenchError, match=message):
+            bench.run(REPO, out_dir=out, submission=sub, cache_dir=tmp_path / "cache", n_boot=50)
+        assert path.read_text(encoding="utf-8") == text and calls == []
+
+
+def test_only_a_grading_of_every_pair_is_recorded_as_finished_and_compared(tmp_path, monkeypatch, pool):
+    _graded(monkeypatch, pool)
+    out = tmp_path / "out"
+    picked = pool.candidate_ids("CS-04")[:2]
+    res = bench.run(REPO, out_dir=out, baseline="full_plain", tasks=["CS-04"], cache_dir=tmp_path / "cache",
+                    candidates=picked)
+    assert res["graded"] == 2 and res["scored"] is False
+    assert "finished_at" not in json.loads((out / "bench.json").read_text(encoding="utf-8"))
+    with pytest.raises(SystemExit, match="bench-compare refused: .* holds an unfinished grading"):
+        main(["bench-compare", str(out)])
+    bench.run(REPO, out_dir=out, baseline="full_plain", tasks=["CS-04"], cache_dir=tmp_path / "cache", n_boot=50)
+    finished = json.loads((out / "bench.json").read_text(encoding="utf-8"))["finished_at"]
+    comp = bench.compare_with_run(REPO, out, pool=pool)
+    assert comp["pairs"] == len(pool.graded_ids("CS-04")) == comp["same_outcome"] and comp["finished_at"] == finished
+    bench.run(REPO, out_dir=out, baseline="full_plain", tasks=["CS-04"], cache_dir=tmp_path / "cache", n_boot=50)
+    assert json.loads((out / "bench.json").read_text(encoding="utf-8"))["finished_at"] == finished  # nothing new graded
+
+
+def test_a_grading_is_resumed_only_with_the_same_checks_under_the_same_baseline(tmp_path, monkeypatch, pool):
+    _graded(monkeypatch, pool)
+    out = tmp_path / "out"
+    bench.run(REPO, out_dir=out, baseline="full_plain", tasks=["CS-04"], cache_dir=tmp_path / "cache",
+              candidates=pool.candidate_ids("CS-04")[:2])
+    sub = _cs04_copy(tmp_path)  # the same files as a submission: the same content, another record
+    assert bench.check_submission(REPO, submission=sub)["tasks"]["CS-04"]["checks"] == \
+        json.loads((out / "bench.json").read_text(encoding="utf-8"))["checks"]["CS-04"]
+    with pytest.raises(bench.BenchError, match="holds the results of another submission or configuration"):
+        bench.run(REPO, out_dir=out, submission=sub, cache_dir=tmp_path / "cache", n_boot=50)
+
+
+def test_bench_pool_refuses_a_link_as_its_directory_or_its_key(tmp_path):
+    (tmp_path / "empty").mkdir()
+    (tmp_path / "out").symlink_to(tmp_path / "empty", target_is_directory=True)
+    with pytest.raises(SystemExit, match="bench-pool refused: .*out is a symbolic link"):
+        main(["bench-pool", "--out", str(tmp_path / "out")])
+    (tmp_path / "key.json").symlink_to(tmp_path / "nowhere.json")
+    with pytest.raises(SystemExit, match="bench-pool refused: .*key.json exists; a key is never overwritten"):
+        main(["bench-pool", "--out", str(tmp_path / "export"), "--blind", "--key", str(tmp_path / "key.json")])
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["empty", "key.json", "out"]
+    assert not any((tmp_path / "empty").iterdir())
+
+
+def test_bench_schemas_refuses_a_path_it_cannot_write_before_it_writes(tmp_path, capsys):
+    f = tmp_path / "file"
+    f.write_text("x\n", encoding="utf-8")
+    with pytest.raises(SystemExit, match="bench-schemas refused: the schema directory .* is not a directory"):
+        main(["bench-schemas", "--out", str(f)])
+    d, target = tmp_path / "schemas", tmp_path / "mine.json"
+    d.mkdir()
+    target.write_text("mine\n", encoding="utf-8")
+    (d / "score.schema.json").symlink_to(target)
+    with pytest.raises(SystemExit, match=r"bench-schemas refused: .*score\.schema\.json is not a regular file"):
+        main(["bench-schemas", "--out", str(d)])
+    assert target.read_text(encoding="utf-8") == "mine\n" and sorted(p.name for p in d.iterdir()) == ["score.schema.json"]
+    with pytest.raises(SystemExit) as e:  # --check writes nothing: the link is not the schema as generated
+        main(["bench-schemas", "--check", "--out", str(d)])
+    assert e.value.code == 1 and "score.schema.json" in json.loads(capsys.readouterr().out)["differ"]
+    root = tmp_path / "repo"
+    with pytest.raises(bench.BenchError, match="is inside the repository's results/"):
+        bench.write_schemas(root, out_dir=root / "results" / "schemas")
+    assert not root.exists()
+
+
+def test_a_submission_entry_that_is_neither_a_file_nor_a_directory_is_refused(tmp_path, pool):
+    sub = tmp_path / "sub"
+    _write_check(sub / "CS-04")
+    os.mkfifo(sub / "CS-04" / "pipe")
+    with pytest.raises(bench.BenchError, match="pipe is neither a regular file nor a directory"):
+        bench.stage_submission(sub, None, pool, tmp_path / "work")
+    assert not (tmp_path / "work").exists()
+
+
+def test_bench_check_refuses_the_options_of_a_grading(tmp_path):
+    sub = tmp_path / "sub"
+    _write_check(sub / "CS-04")
+    for extra in (["--out", str(tmp_path / "out")], ["--repeats", "1"]):
+        with pytest.raises(SystemExit, match="bench refused: --check grades nothing and writes nothing: leave out --out"):
+            main(["bench", str(sub), "--check", *extra])
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["sub"]
+
+
+def test_bench_leaderboard_refuses_a_guide_it_cannot_write(tmp_path, monkeypatch):
+    guide = tmp_path / "guide.md"
+    guide.write_text(f"# Guide\n\n{bench.BOARD_START}\nold\n{bench.BOARD_END}\n", encoding="utf-8")
+
+    def read_only(self, *args, **kwargs):  # a read-only file system; root may write a file whatever its mode
+        raise PermissionError(13, "Permission denied", str(self))
+
+    monkeypatch.setattr(Path, "write_text", read_only)
+    with pytest.raises(SystemExit, match="bench-leaderboard refused: .*Permission denied"):
+        main(["bench-leaderboard", "--guide", str(guide)])

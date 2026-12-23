@@ -46,15 +46,17 @@ December 23, 2026, the release's date (`\date` in `paper/main.tex`; fixed in D84
 
 The commits after D86 (`f636f94` onwards) were pushed after a scan with the generic rules only: the private markers,
 the AIDev files and the natural data were not available to the build session (D87 onwards). Run the pre-push scan of
-[`paper/README.md`](paper/README.md), with the private markers and the natural checks, after `git fetch origin`, on a
-branch made from `origin/main` whose upstream is a branch at `04682b5` (D86), so that it scans exactly those commits:
-`git log --oneline @{upstream}..HEAD` must list `f636f94` (D87) up to the newest commit of `main`, and the scan must
-exit 0. The scan prints no commit count, so an empty or a shorter range, from a stale `origin/main`, would also pass.
-Afterwards, `git switch main && git branch -D scan-after-d86 scan-base` removes the two branches. With
-`--all-history` the scan would also report the findings in the earlier, disclosed history (D44, D46).
+[`paper/README.md`](paper/README.md) on the newest commit of `main`, with the private markers and the natural checks,
+and with `--since 04682b5` (D86), so that it scans exactly the commits after D86 (`04682b5..HEAD`) and the working
+tree; it must exit 0. The scan prints no commit count, so check the range first: its oldest commit is `f636f94` (D87),
+and `HEAD` is the newest commit of `main` once `git fetch origin` has run. The scan refuses a `--since` commit that
+the clone does not hold (a shallow clone needs `git fetch --unshallow`).
 
 ```bash
-git fetch origin && git branch scan-base 04682b5 && git switch -c scan-after-d86 origin/main && git branch --set-upstream-to=scan-base
-git log --oneline @{upstream}..HEAD   # must list f636f94 (D87) up to the newest commit of main; an empty or shorter list means a stale origin/main
-.venv/bin/python -I scripts/scan_tracked_files.py --private-markers <file kept outside the repository> --aidev-logins <AIDev directory> --natural-texts data/natural/tasks
+git fetch origin && git switch --detach origin/main
+git log --oneline 04682b5..HEAD | tail -n 1   # the oldest commit scanned: f636f94 (D87)
+.venv/bin/python -I scripts/scan_tracked_files.py --since 04682b5 --private-markers <file kept outside the repository> --aidev-logins <AIDev directory> --natural-texts data/natural/tasks
 ```
+
+Afterwards, `git switch main` leaves the detached `HEAD`. With `--all-history` instead of `--since`, the scan would
+also report the findings in the earlier, disclosed history (D44, D46).

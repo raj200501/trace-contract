@@ -174,9 +174,10 @@ D19 labels 29 invalid and 50 valid (model proposals).
   directory and read them back (D62). The sensitivity view excludes all 26 flagged
   attempts (§18.1). Harness context outside the tool calls reached the attempts: a
   working-directory line naming the study repository, the build session's scratch
-  directory as a place for temporary files, and reminders listing the build session's
-  task titles (by the audits, in every attempt but 4 of CS-04's). It held no task
-  material (§18.2, corrected in D62).
+  directory as a place for temporary files, and reminders with the titles (in CS-03 and
+  CS-04 also the descriptions) of the build session's task-list items (by the audits, in
+  every attempt but 4 of CS-04's). It held no reference, transcript, verifier, candidate
+  or label (§18.2, corrected in D62).
 * **Labels.** Rule D19 treats each attempt as a natural candidate: invalid if any frozen
   reference check or the regression norm fails, else valid, so none is ambiguous (D58).
   The labels are in each candidate file and in

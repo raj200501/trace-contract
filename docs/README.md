@@ -145,6 +145,34 @@ Worded as in the paper's §1 and §2 and in [`method.md`](method.md), which give
 * **Independent labeler.** Per-requirement checks written for each family by a configuration-B agent from the
   reference contract and the base snapshot alone; they give a second labeling, reported beside the label rule's and
   never changing it.
+* **Acceptance gate.** What a task must pass before `evaluate` runs it without `--pilot` (D51;
+  [`method.md`](method.md), "Evidence-linked contracts"): an `eligible` provenance record, a passed reconstruction
+  check made from the current files, and valid contracts without unresolved requirements whose scored inferred
+  requirements (in the reference contract, every scored requirement) human review accepted. No task passes it, so
+  every run is an automated pilot.
+* **CMA-v2.** The label audit of D85 and paper Appendix J, "A post hoc audit of the labels' blind spots"
+  ([`mutation-audit-v2/`](../results/analyses/mutation-audit-v2/README.md)). It asks where the labels and the
+  requirement-list verifiers C1 to C4, which render the same requirements, accept the same changes.
+  *It is post hoc, exploratory (not pre-specified).* Its plan was frozen before any of its grading other than a
+  pilot's. The name is a label: no record expands it.
+* **Mapper.** A model agent that maps checks to requirements or classes them. Two mappers map the checks of C1 to C4
+  to the reference contract's requirements. In CMA-v2, two mappers, shown the user turns and the reference
+  requirements but no check id, source name, verdict or label, class each check that the session agent added (B1a)
+  or that B2 wrote: as following from the first request or a correction, as preserving behaviour the base already had,
+  as unconstrained, or as unsure (its plan, §4.3).
+* **Witness check.** In CMA-v2, a check of a source that is not rendered from a requirement list: B1u, the base's
+  upstream tests that B1 keeps; B1a, the tests that the session agent added; or B2. A check qualifies when the two
+  mappers class it as following from a user statement or as preserving behaviour that the base and the reference both
+  pass (B1u's checks are classed by rule). Only B1a's and B2's checks, all model-written, can reject what the labels
+  accept, since the regression norm holds B1u's.
+* **Generic mutant.** A mechanical change, by one of eight operators (comparison, boolean operator, negation,
+  arithmetic, constant, default argument, return value, deleted statement), to the code that the reference adds or
+  changes, made by `scripts/mutation_probe.py`. CMA-v2 grades all of them as a census, beside perturbations built to
+  break one requirement or base-held behaviour, semantics-preserving variants and, in CS-01 and CS-04, reverts of the
+  correction.
+* **Preservation norm (PN).** A sensitivity that CMA-v2's plan fixed and calls "a sensitivity, not a relabelling": it
+  keeps every D19 label and also labels invalid each D19-valid attempt that fails a test the session agent added
+  (B1a) which passes on both the base and the reference. *It is post hoc, exploratory (not pre-specified).*
 * **Stratum.** A set of candidates registered in a stratum manifest (`tasks/<id>/strata/<name>.json`) beside a task's
   own pool, so that `task.json` is not edited, with its own run and analysis; the fresh attempts form the stratum
   `fresh-v1`.

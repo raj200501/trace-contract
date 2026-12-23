@@ -16,9 +16,9 @@ make check-quick
 
 `make check` runs [`scripts/check_all.py`](../scripts/check_all.py), which prints one line per step: `PASS`, `FAIL` or
 `SKIP`, its duration and the command that reruns it (for a skip, the reason first), then the total; it exits 1 if a
-step fails. On 2026-12-23, in one container, `make check` took 360 s (259 s of them the test suite) in a working
-checkout; an earlier version of it, without the last six regeneration steps, took 381 s (256 s) in a fresh clone, and
-its `make check-quick` 107 s.
+step fails. At `086dc46` (2026-12-23), in one container with 4 CPUs, `make check` took 179 s in a working checkout,
+77 s of them the offline test suite on 4 processes (pytest-xdist), and 195 s (88 s) in a fresh clone;
+`make check-quick` took about 2 minutes (105 s in the fresh clone).
 `.venv/bin/python scripts/check_all.py --list` prints the steps with their commands, and `--only <step>` runs one. In
 order:
 
@@ -111,15 +111,18 @@ the package is installed from in editable mode, else of the nearest clone at or 
 .venv/bin/ruff check src tests scripts paper
 ```
 
-On 2026-12-23, in a container without a Docker daemon and with the base snapshots built, the offline suite ended with
-`1960 passed, 12 skipped, 4 deselected`, in 223 s on one process and 73 s with `-n auto` on 4 CPUs. Without a daemon,
+At `086dc46` (2026-12-23), in a container without a Docker daemon and with the base snapshots built, the offline suite
+ended with `1960 passed, 12 skipped, 4 deselected`, in 223 s on one process and 73 s with `-n auto` on 4 CPUs (with
+`-n auto`, pytest's last line leaves out the deselected tests: `1960 passed, 12 skipped`). Without a daemon,
 `tests/test_sandbox_isolation.py` is skipped whole at collection (one of the 12 skips), and the other 4 Docker tests
 are deselected. With a daemon running, that file's 19 Docker tests are collected and deselected with the other 4, so
 the same suite reports 11 skipped and 23 deselected. `-m docker` selects those 23 tests: the 22 of 2026-12-15 passed
 that day (D87), and the bench's smoke test (D101) has not run against a daemon. Of the 11
 skips, 9 tests need the git-ignored natural data (`data/natural/`), which is not published, and 2 need files kept
 outside the repository where the natural arm was built. Until the base snapshots are built, 22 more skip (8 of them
-CMA-v2's probe tests). In a shallow clone, 13 more skip: 12 that read the git history, and one that needs the
+CMA-v2's probe tests). Without `pdflatex`, 9 more skip: the 7 tests of `tests/test_make_figures.py` and 2 of
+`tests/test_natural_template.py` (at `086dc46`, the suite with `-n auto` and no TeX programs on the `PATH`:
+`1951 passed, 21 skipped`). In a shallow clone, 13 more skip: 12 that read the git history, and one that needs the
 revision before the natural arm. `.venv/bin/python -m pytest --collect-only -q` lists every test only with a
 reachable Docker daemon.
 
@@ -230,7 +233,7 @@ Without the history it does not run: it exits 2 and says how to fetch it.
 ```bash
 # the post hoc, exploratory (not pre-specified) re-analysis of pilot-v0.3.3 and its planning
 # simulation (D49), regenerated into a temporary directory and compared with the committed files;
-# 70 to 100 seconds
+# 64 to 75 seconds at 086dc46 on 4 CPUs (three runs)
 .venv/bin/python scripts/check_exploratory_reanalysis.py
 ```
 
@@ -306,7 +309,7 @@ exists, `git archive v0.1.0 paper` gives the release's files; `make check` runs 
 d=$(mktemp -d) && git archive HEAD paper | tar -x -C "$d" && cd "$d/paper"
 SOURCE_DATE_EPOCH=1797984000 FORCE_SOURCE_DATE=1 latexmk -pdf main.tex && sha256sum main.pdf
 # the sha256 of paper/TraceContract-v0.1.0.pdf:
-# 30f02a43fa8abd9d54e65f5279ffad17ff3b0cb668cc1fb3af38ec705a0c945d
+# 82dffffe5eb4ddd665060df64a08c25991e458e3e7a3b181228f9236d5ea491a
 ```
 
 ## Inspect a candidate, check the Harbor export, build attempts
@@ -388,5 +391,6 @@ every sampled comment. `make check` runs the generic rules only, with `--since 0
 commits since the release-audit commit. An unknown or misspelled option is a usage error (exit status 2), never a
 narrower scan. The commits after D86 (`f636f94` onwards) were pushed after a scan with the generic rules only: the
 private markers, the AIDev files and the natural data were not available to the build session, and their full scan
-is the author's step ([`RELEASING.md`](../RELEASING.md#the-full-scan-of-the-commits-after-d86)). Earlier commits contain material that was later removed for privacy and rights
-reasons (decision log D44 to D46, D84); the author decided to keep the history as it is (D93).
+is the author's step ([`RELEASING.md`](../RELEASING.md#the-full-scan-of-the-commits-after-d86)). Earlier commits
+contain material that was later removed for privacy and rights reasons (decision log D44 to D46, D84); the author
+decided to keep the history as it is (D93).

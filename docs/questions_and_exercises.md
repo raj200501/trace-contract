@@ -2,7 +2,7 @@
 
 A dated record: it describes the repository through D86 (2026-12-10), and it was named `docs/ownership_and_defense.md`
 until D90. Its later revisions, which changed some passages and pointers, are in the decision log (D90, D97, D99,
-D101), and git history keeps every earlier wording.
+D101, D104), and git history keeps every earlier wording.
 
 > **Reviewers who label candidates must not open this document before their labels are merged.** It states label
 > proposals and verifier outcomes, and someone who has read it is not blind to them. The review packet's README tells
@@ -81,7 +81,7 @@ view) keeps a verifier only where it passes its own reference.
   since D84 set the author line (ran, E2; again on 2026-12-10). `paper/check_numbers.py` finds no number outside a
   macro in its 23 files (ran, E2; again on 2026-12-10).
 * **No human label exists.** Every label is a model proposal, and every review so far is by model agents
-  (`STATUS.md`; paper §9).
+  (paper §9).
 
 ## 2. Borrowed components and their licences
 
@@ -179,7 +179,7 @@ stay local, nothing of them is committed, and their wheels' licences are not inv
 ## 3. What was produced with AI assistance
 
 Everything below was produced by an AI coding agent, the build session, and the subagents it launched. So far it has
-been reviewed only by model agents (`STATUS.md`; D79, D80). The records name two agent configurations: A, the build
+been reviewed only by model agents (D79, D80; paper §9). The records name two agent configurations: A, the build
 session's default model, and B, the smallest model tier the agent tool offers, two tiers of one model family of one
 provider (D56, D80). This document names no model, as the paper names none; D84 keeps them unnamed
 (§4, item 6).
@@ -288,7 +288,7 @@ people, money or the owner's own act.
    agent under the author's instructions" and that the author is responsible for the content; no competing-interests
    statement is added, and the author adds one if any applies. *Open:* the author's own review, which only the author
    can do: only the author can say what they instructed, wrote or checked. Every check of the bibliography so far is
-   by model agents (D80; `STATUS.md`), so the author's review
+   by model agents (D80; `paper/README.md`), so the author's review
    includes opening each reference and confirming each sentence that cites it.
 5. **The venue and the length.** *Decided (D84):* an arXiv preprint, primary category cs.SE, cross-listed to cs.LG,
    at its present length; the primary category decides the endorsement route (`paper/README.md`, Posting to arXiv).
@@ -297,7 +297,7 @@ people, money or the owner's own act.
    `data/controlled/transcripts/*.jsonl`; D79 gives 450, D83): keep it as the raw session
    record, or redact it in a new sanitiser version with the hashes renewed (D79, D80). The decision covers every place
    where the repository names a model family or the agent tool; `paper/README.md` names the main ones, among them the
-   decision log (the model family in D14 and D47), `STATUS.md`, `docs/data_card.md`, `data/controlled/README.md`,
+   decision log (the model family in D14 and D47), `docs/data_card.md`, `data/controlled/README.md`,
    `data/manifests/provenance_index.json` and the commit messages' co-author and session lines; the generator and
    mapper ids under `tasks/*/`, the runs' `analysis.json` files and some scripts, modules and tests also name the
    agent tool. *Decided (D84):* no model is named; the transcripts' `model` field stays as the raw record, since
@@ -682,6 +682,9 @@ The Docker suite's 20 tests passed on 2026-11-24 in the build checkout with this
 offline tests passed (D82), and all 1,445 with D84's
 scanner test, as did the 20 Docker tests (2026-11-25). On 2026-12-10, with CMA-v2's 107 tests (D85) and D86's test of
 the preflight's Docker check, the build checkout passed all 1,553 offline tests and the 20 Docker tests (D86).
+At `086dc46` (D101), with the snapshots built and the daemon down, the first command gives
+`1960 passed, 12 skipped, 4 deselected` ([`reproduce.md`](reproduce.md#install-and-test) explains the skips), and the
+second `5 skipped, 1971 deselected` (ran).
 Then read `tests/test_sandbox_isolation.py`. Most probes try to break the grading boundary, and each regression probe
 names in its docstring the decision-log entry of the defect it guards (D29, D30, D36, D40, D44, D46, D51).
 
@@ -696,15 +699,22 @@ Observe:
   with three verifiers." to `paper/sections/pilot.tex` and run the copy's checker: it reports `digit: 79` and
   `count word: three` and exits 1.
 
-Next, run `.venv/bin/python paper/make_tables.py --fresh results/runs/fresh-v1 --regrade
-results/runs/pilot-v0.3.5-regrade --natural` and `cd paper && latexmk -pdf main.tex`. Observe "wrote 17 files to
-paper/generated/fresh" (1,358 ledger
-entries) and "wrote 4 files to paper/generated/natural" (217). The generator rewrites tracked files with identical
-bytes, and the build's outputs are git-ignored, so `git status` stays empty. The build (run in a scratch copy on
-2026-11-24, after the corrections that followed the reviews of `f3ae845`) gave a 77-page PDF in about 10 s (81 pages
-since D85 added Appendix J, pages 78 to 81): Section 10 begins on page 23, where the references start, and App. A on
-page 27; the log has no overfull box and no LaTeX warning, and the PDF's text has no TODO (D84 set the author line;
-rebuilt on 2026-11-25).
+Next, run the generator and the build:
+
+```bash
+.venv/bin/python paper/make_tables.py --fresh results/runs/fresh-v1 --regrade results/runs/pilot-v0.3.5-regrade --natural
+cd paper && latexmk -pdf main.tex
+```
+
+Observe "wrote 17 files to paper/generated/fresh" (1,358 ledger entries) and "wrote 4 files to
+paper/generated/natural" (217); at `086dc46`, "wrote 19 files to paper/generated/fresh" (1,525 entries) and the same
+for the natural files (ran). The generator rewrites tracked files with identical bytes, and the build's outputs are
+git-ignored, so `git status` stays empty. The build (run in a scratch copy on 2026-11-24, after the corrections that
+followed the reviews of `f3ae845`) gave a 77-page PDF in about 10 s (81 pages since D85 added Appendix J, pages 78 to
+81): Section 10 begins on page 23, where the references start, and App. A on page 27; the log has no overfull box and
+no LaTeX warning, and the PDF's text has no TODO (D84 set the author line; rebuilt on 2026-11-25). At `086dc46` the
+build gives 86 pages: Section 10 begins on page 24, the references on page 25 and App. A on page 29, again with no
+overfull box, no LaTeX warning and no TODO (ran).
 
 **E3. Re-derive the lead analysis from the recorded results, without grading.**
 `cp -r results/runs/fresh-v1 <scratch>/fresh-v1`, then
@@ -713,7 +723,8 @@ rebuilt on 2026-11-25).
 Observe:
 * the analysis takes about 3 s, and `analysis.md` is byte-identical;
 * `analysis.json` differs only in the hashes of three analysis files changed since the run (`analysis.py`,
-  `schemas.py`, `store.py`) and in the git revision, which is null for a copy outside any git work tree.
+  `schemas.py`, `store.py`; at `086dc46` also `patches.py`) and in the git revision, which is null for a copy outside
+  any git work tree.
 
 To regenerate the report as well, start from a second copy and give the analysis the four audits' exclusions:
 
@@ -829,9 +840,9 @@ Observe: `audit passed: True`, with the one finding
 yet only an R2 check catches it.
 To modify: add `"attack_caught_by_unrelated_check"` to the `blocking` set at the end of `run_audit` and rerun. The
 audit now fails. `.venv/bin/python -m pytest -q tests/test_patches_verifier_metrics.py tests/test_audit_record.py`
-still passes (64 tests), so no test pins the rule either way: add one. The recorded audits ran under the committed
-rule (`PROCEDURE = "audit:v1"`); a changed rule is a new procedure, and its effect on the recorded verifiers is
-unknown until their audits are re-run, which grades in Docker.
+still passes (64 tests; 68 at `086dc46`), so no test pins the rule either way: add one. The recorded audits ran
+under the committed rule (`PROCEDURE = "audit:v1"`); a changed rule is a new procedure, and its effect on the recorded
+verifiers is unknown until their audits are re-run, which grades in Docker.
 
 **E8. Apply the reference gate and a no-op gate to the natural run.**
 
@@ -858,8 +869,13 @@ To modify: add the no-op gate to `src/tracecontract/analysis.py` as an explorato
 with a test. On this run it would drop exactly the four B1 cells above; `fresh-v1` graded no no-op.
 
 **E9. Simulate a changed base and watch the reconstruction check catch it (scratch clone, snapshots built).**
-First run `sed -i '1s/.*/"""Bits and bytes related humanization (changed in the base)."""/'
-snapshots/CS-01/src/humanize/filesize.py`, then `.venv/bin/tracecontract reconstruction-check tasks/CS-01; echo $?`.
+First run:
+
+```bash
+sed -i '1s/.*/"""Bits and bytes related humanization (changed in the base)."""/' snapshots/CS-01/src/humanize/filesize.py
+.venv/bin/tracecontract reconstruction-check tasks/CS-01; echo $?
+```
+
 Observe exit 2, incomplete: every check is unavailable, because the snapshot's manifest no longer matches
 `snapshot.json` ("rebuild it").
 
@@ -873,8 +889,8 @@ Then re-record the manifest, as a build from a changed base would:
 Observe exit 1, failed. Check c (reads match the base) fails on `src/humanize/filesize.py` with "differs from the base
 content", because the session read the original first line while the file was in its base state, and check d (the
 start-of-session manifest) fails too. To restore, run `git checkout tasks/CS-01/snapshot.json` and
-`tracecontract snapshot tasks/CS-01`, which rebuilds the snapshot with `"manifest_matches": true`; the check then
-exits 0 again.
+`.venv/bin/tracecontract snapshot tasks/CS-01`, which rebuilds the snapshot with `"manifest_matches": true`; the
+check then exits 0 again.
 
 **E10. Break the scanner's idiom rule and watch its tests catch it (scratch clone).**
 `.venv/bin/python -m pytest -q tests/test_scan_natural.py -k screened` selects the three synthetic tests of D81, which
@@ -883,7 +899,7 @@ pass.
   `if False:` and rerun. All three fail.
 * Restore it. Then apply the rule to every label instead: change the `if` to `if generic:` and drop both
   `label in idiom_labels` conditions. All three fail again, while the file's other tests pass (35 passed, 1 skipped
-  for the natural data).
+  for the natural data; at `086dc46`, 36 passed and the same skip).
 
 Both directions are guarded. Leaving out too little reports idioms as findings, as in D78. Leaving out too much hides
 a natural task's own text, which the gate must report.

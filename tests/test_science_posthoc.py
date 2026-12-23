@@ -28,12 +28,16 @@ CMA = ROOT / "results" / "analyses" / "mutation-audit-v2" / "analysis" / "analys
 VIEW = ROOT / "results" / "analyses" / "fresh-v1-same-code" / "analysis.json"
 RESULTS_MD = ROOT / "docs" / "results.md"
 LESSONS_MD = ROOT / "docs" / "lessons.md"
+LIMITATIONS_MD = ROOT / "docs" / "limitations.md"
+METHOD_MD = ROOT / "docs" / "method.md"
+PAPER_README = ROOT / "paper" / "README.md"
+SECTIONS = ROOT / "paper" / "sections"
 FAMS = ("CS-01", "CS-02", "CS-03", "CS-04")
 ORDER = ("initial_plain", "initial_audited", "full_plain", "full_audited", "llm_freeform", "repo_tests")
 SHORT = dict(zip(ORDER, ("C1", "C2", "C3", "C4", "B2", "B1"), strict=True))
 ROW = {"initial_plain": "C1 initial-only, plain", "initial_audited": "C2 initial-only, audited",
        "full_plain": "C3 correction-aware, plain", "full_audited": "C4 correction-aware, audited",
-       "llm_freeform": "B2 full-session LLM", "repo_tests": "B1 repository tests (reference state)"}
+       "llm_freeform": "B2 session-LLM baseline", "repo_tests": "B1 repository tests (reference state)"}
 LABEL = "post hoc, exploratory (not pre-specified)"
 WIDTH = 118
 
@@ -384,6 +388,10 @@ def test_results_md_gates_and_margins_quote_the_generated_numbers(rec):
         f"In CS-04, where every violator breaks {fv['beh.cs04.broken']}, each of C3, C4, B2 and B1 rejects all "
         f"{fv['mg.single']} violators through {fv['mg.single.checks.w']} check",
         f"C3's, C4's and B2's acceptance of none of the {fv['cv.n']} is measured on these violators",
+        f"C4 each have {fv['mg.broken.cs04']} check on R-zero-step under both model mappers".replace(" 1 ", " one "),
+        f"every check of C3 and C4, and {fv['mg.iface.cs01.c3']} of C3's and {fv['mg.iface.cs01.c4']} of C4's failing checks, "
+        f"{fv['mg.iface.cs01.b2']} of B2's and {fv['mg.iface.cs01.b1']} of B1's fail on the correction's interface",
+        "no failing check of a CS-03 or CS-04 violator does",
         *_near_miss_words(plv, nrv),
         "C1's generator saw the reference diff, not the pre-correction diff, so this gate approximates the "
         "first-request suite that paper §7 lists among the baselines not built",
@@ -507,6 +515,52 @@ def test_post_hoc_labels_are_tag_sentences_outside_parentheses():
         assert flat.count(LABEL) == sum(tag.count(LABEL) for tag in tags), flat[:100]
 
 
+def test_post_hoc_labels_in_the_other_docs_and_the_sections():
+    """The label as an italic sentence of its own, never inside parentheses, in docs/lessons.md, docs/limitations.md,
+    docs/method.md and paper/README.md (Markdown: `*...*` outside headings, tables and code blocks) and in every
+    section of the paper but the frozen abstract (`\\emph{Post hoc, exploratory (not pre-specified).}`)."""
+    docs = (LESSONS_MD, LIMITATIONS_MD, METHOD_MD, PAPER_README)
+    for path in docs:
+        text = re.sub(r"^\s*```.*?^\s*```", "", path.read_text(), flags=re.MULTILINE | re.DOTALL)
+        assert re.search(re.escape(LABEL), text, flags=re.IGNORECASE), path
+        for para in _paragraphs(text):
+            lines = [ln for ln in para.splitlines() if not ln.lstrip().startswith(("#", "|"))]
+            flat = re.sub(r"\s+", " ", " ".join(lines))
+            found = list(re.finditer(re.escape(LABEL), flat, flags=re.IGNORECASE))
+            unlinked = re.sub(r"\]\([^)]*\)", "]", flat)
+            for m in re.finditer(re.escape(LABEL), unlinked, flags=re.IGNORECASE):
+                before = unlinked[:m.start()]
+                assert before.count("(") == before.count(")"), (path.name, flat[:100])
+            tags = re.findall(r"(?<!\*)\*([A-Z][^*]*\.)\*(?!\*)", flat)
+            assert len(found) == sum(len(re.findall(re.escape(LABEL), t, flags=re.IGNORECASE)) for t in tags), (
+                path.name, flat[:100])
+    emph = r"\emph{Post hoc, exploratory (not pre-specified).}"
+    for path in sorted(SECTIONS.glob("*.tex")):
+        if path.name == "abstract.tex":
+            continue
+        body = "\n".join(ln for ln in path.read_text().splitlines() if not ln.lstrip().startswith("%"))
+        flat = re.sub(r"\s+", " ", body)
+        quoted = flat.count("``Post hoc, exploratory (not pre-specified)''")  # Appendix F names the marker
+        assert len(re.findall(re.escape(LABEL), flat, flags=re.IGNORECASE)) == flat.count(emph) + quoted, path.name
+        prose = re.sub(r"\\(?:path|texttt|input|IfFileExists)\{[^{}]*\}", "", flat)
+        assert not re.findall(r"\([^()]*\b(?:post hoc|exploratory)\b[^()]*\)", prose, flags=re.IGNORECASE), path.name
+
+
+def test_one_name_for_b2_and_the_lead_contrast_by_construction():
+    """B2 is the session-LLM baseline in docs/results.md's tables and prose and in docs/method.md; the lead contrast is
+    largely fixed by construction wherever the owned text describes it (the frozen abstract keeps its wording, and
+    paper/README.md quotes it)."""
+    for path in (RESULTS_MD, METHOD_MD, LESSONS_MD, LIMITATIONS_MD):
+        flat = re.sub(r"\s+", " ", path.read_text())
+        assert "full-session LLM" not in flat and "largely fixed by the design" not in flat, path.name
+    assert "| B2 session-LLM baseline |" in RESULTS_MD.read_text()
+    assert "largely fixed by the design" not in re.sub(r"\s+", " ", PAPER_README.read_text())
+    for path in sorted(SECTIONS.glob("*.tex")):
+        if path.name != "abstract.tex":
+            body = "\n".join(ln for ln in path.read_text().splitlines() if not ln.lstrip().startswith("%"))
+            assert "design largely fixes" not in re.sub(r"\s+", " ", body), path.name
+
+
 def test_docs_wrap_preamble_and_owner_word():
     for path in (RESULTS_MD, LESSONS_MD):
         lines = path.read_text().splitlines()
@@ -517,3 +571,14 @@ def test_docs_wrap_preamble_and_owner_word():
     lessons = re.sub(r"\s+", " ", LESSONS_MD.read_text())
     assert "the contracts leave open" not in lessons and "the contracts leave open" not in RESULTS_MD.read_text()
     assert "More machinery did not help" not in RESULTS_MD.read_text()
+
+
+def test_limitations_md_states_the_cs01_margin_with_its_split_by_the_correction_interface(rec):
+    """docs/limitations.md gives CS-01's margin with the generated split (D105): every check of C3 and C4 fails for
+    every CS-01 violator, and the split counts those that fail on the keyword the correction introduced."""
+    fv = rec["fv"]
+    flat = re.sub(r"\s+", " ", LIMITATIONS_MD.read_text())
+    assert fv["mg.iface.cs01.c3"] == fv["mg.iface.cs01.c4"] and fv["mg.iface.families"] == "CS-01"
+    assert (f"every check of C3 and C4, {fv['mg.iface.cs01.c3']} of the 14 of each on the correction's interface "
+            "(a TypeError on `strip_trailing_zero`") in flat
+    assert "## Violators, not near misses" in LIMITATIONS_MD.read_text() and "Gross negatives" not in flat

@@ -378,8 +378,9 @@ def tikz_design(ex: dict) -> tuple[str, list[tuple[str, str, float]]]:
 def caption_design(run_id: str, marker: str) -> str:
     return ("The design (a), and two worked examples from the fresh-agent stratum, run "
             f"\\texttt{{{mt.tex(run_id)}}}, under rule D19's labels and read post hoc: (b) CS-04 and (c) CS-01, each with excerpts of its "
-            "first request ($U_1$) and correction ($U_2$), quoted from the synthetic scenario files. Every number in the "
-            "panels is a value of Tables~\\ref{tab:fresh-family}, \\ref{tab:fresh-behaviours} and~\\ref{tab:fresh-cv}. " + marker)
+            "first request ($U_1$) and correction ($U_2$), quoted from the scenario files that script the user turns. "
+            "Every number in the panels is a value of Tables~\\ref{tab:fresh-family}, \\ref{tab:fresh-behaviours} and~"
+            "\\ref{tab:fresh-cv}. " + marker)
 
 
 # --------------------------------------------------------------------------- output

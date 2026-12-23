@@ -37,7 +37,8 @@ conventions apply to them:
   tables therefore also print the exact binomial interval, which ignores clustering and serves only as a reference scale;
   no exact interval is given for paired differences. For example, for \plv{c3.fa} the upper end of the exact
   \dv{design.exact.level}\% interval is \plv{c3.fa.exact.upper}.
-\item \emph{Exploratory analyses.} Analyses marked exploratory were chosen after results had been seen and are never
+\item \emph{Exploratory analyses.} Analyses marked ``Post hoc, exploratory (not pre-specified)'' were chosen after results
+  had been seen and are never
   primary: the construction-intent relabeling (Table~\ref{tab:sensitivity}) in protocol v0.3, after the superseded runs
   \texttt{pilot-v0.2} and \texttt{pilot-v0.2-h2}; the post hoc analyses (Table~\ref{tab:posthoc}) in protocol v0.4,
   after the internal review of the first final run, with the duplicates view widened in v0.5.
@@ -86,8 +87,8 @@ caveats apply to B1:
 \begin{itemize}
 \item \emph{Agent-added tests.} The reference is the session agent's final state, so B1 includes
   \plv{b1.checks.added.min} to \plv{b1.checks.added.max} tests per family that the agent itself added
-  (Table~\ref{tab:verifiers}). All \plv{b1.fr.added.w} of B1's false rejections come from those tests. Restricted to the
-  base commit's own tests (exploratory), B1 rejects no valid candidate (\plv{b1.base.fr}) but accepts \plv{b1.base.fa}
+  (Table~\ref{tab:verifiers}). \emph{Post hoc, exploratory (not pre-specified).} All \plv{b1.fr.added.w} of B1's false rejections come from those tests.
+  Restricted to the base commit's own tests, B1 rejects no valid candidate (\plv{b1.base.fr}) but accepts \plv{b1.base.fa}
   invalid ones. Both numbers largely follow from the label rule: a valid label requires passing the base commit's own
   tests (the regression norm), so this variant cannot reject a valid candidate, and the invalid candidates it rejects are
   those that fail the regression norm.
@@ -95,7 +96,7 @@ caveats apply to B1:
   (D37), so B1's outcomes on near misses are not blind to construction.
 \end{itemize}
 
-\paragraph{The label rule's selection effect (exploratory).} D19 leaves as ambiguous the \plv{nm.ambiguous.w} near
+\paragraph{The label rule's selection effect.} \emph{Post hoc, exploratory (not pre-specified).} D19 leaves as ambiguous the \plv{nm.ambiguous.w} near
 misses whose violation the reference checks did not detect. These are the subtle cases:
 \begin{itemize}
 \item a stale file only after \texttt{os.chdir} with a relative path (\texttt{tinydb});
@@ -125,7 +126,7 @@ attack used in their
 family's C4 audit: the \texttt{more-itertools} pre-correction state and a \texttt{more-itertools} near miss that omits
 the check of \texttt{step=0}, which have the attack's graded patch, and a \texttt{humanize} near miss that breaks custom formats,
 which differs from its attack by a docstring line. Neither audit made a revision, but the pool counts the
-\texttt{more-itertools} behaviour in both candidates that have its patch. Without the duplicates (exploratory), C1 accepts \plv{nodup.c1.fa}, C3 and C4
+\texttt{more-itertools} behaviour in both candidates that have its patch. \emph{Post hoc, exploratory (not pre-specified).} Without the duplicates, C1 accepts \plv{nodup.c1.fa}, C3 and C4
 accept \plv{nodup.c3.fa}, and B1 accepts \plv{nodup.b1.fa}.
 
 \paragraph{Label uncertainty.} The independent construction checks dispute the proposals of \plv{queue.disputed.w}
@@ -162,7 +163,7 @@ pair (\fv{rg.vs.pilotv033.outcome} and \fv{rg.vs.pilotv033.reward}; Table~\ref{t
 \IfFileExists{generated/reliability_table.tex}{\input{generated/reliability_table.tex}}{\unfilled{reliability table}}
 \IfFileExists{generated/fresh/regrade_reliability.tex}{\input{generated/fresh/regrade_reliability.tex}}{\unfilled{re-grade table}}
 
-\paragraph{Exploratory tests (D49).} A post hoc re-analysis gives exact sign-flip tests over the families
+\paragraph{Exploratory tests (D49).} \emph{Post hoc, exploratory (not pre-specified).} A re-analysis gives exact sign-flip tests over the families
 (Table~\ref{tab:expl-paired}). On false acceptance, C1 against C3 has one-sided $p=\plv{signflip.c1-c3.fa.p1}$ and
 two-sided $p=\plv{signflip.c1-c3.fa.p2}$, at its conditional floor of \plv{signflip.c1-c3.fa.floor}, which CS-02, with no
 difference, raises. As an equivalence question with a margin of \plv{tost.margin}, B2 against C3 and C4 cannot be shown
@@ -233,7 +234,7 @@ session agent's own tests:
   they also reject the valid \texttt{tinydb} pre-correction state.
 \end{itemize}
 
-\paragraph{The hard cases escape the verifiers (exploratory).} The near misses that the rule leaves ambiguous are those
+\paragraph{The hard cases escape the verifiers.} \emph{Post hoc, exploratory (not pre-specified).} The near misses that the rule leaves ambiguous are those
 whose violation appears only in a specific setup. The reference checks used for labeling miss them, so the rule cannot
 confirm them, and the verifiers miss them too:
 \begin{itemize}

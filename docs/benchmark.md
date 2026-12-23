@@ -16,7 +16,7 @@ clone of the repository, with the package installed from it in editable mode (th
 the run's own recorded outcomes of C1, the published verifier `initial_plain`:
 
 ```bash
-tracecontract bench-score results/runs/fresh-v1/results.jsonl --verifier-id initial_plain
+.venv/bin/tracecontract bench-score results/runs/fresh-v1/results.jsonl --verifier-id initial_plain
 ```
 
 It prints a summary: the submission's rates beside each published verifier's, and the notes on labels, grading,
@@ -144,9 +144,11 @@ independent labeler's own outcome, so its rates under it are zero by constructio
     repository, but a verifier built or tuned with the ids in view can use them, and the bench cannot tell whether
     outcomes graded elsewhere did.
   * Only an export made with `tracecontract bench-pool --blind` hides the ids from a verifier graded outside the
-    bench ([Verifiers that are not pytest checks](#verifiers-that-are-not-pytest-checks)). Blinding protects honest
-    use only: the patches are public in this repository, so the mapping from the random ids back to the
-    candidates can be rebuilt.
+    bench ([Verifiers that are not pytest checks](#verifiers-that-are-not-pytest-checks)), and it hides the ids
+    only: a diff's content can still show which instruction variant produced it. In CS-01, all 10 `u1` attempts
+    edit `README.md` in their graded diffs, and 1 of the 10 `final` attempts does. Blinding protects honest use
+    only: the patches are public in this repository, so the mapping from the random ids back to the candidates can
+    be rebuilt.
   * A verifier tuned on the pool measures nothing. Every report says that its score is post hoc.
 
 ## What the published verifiers saw
@@ -213,17 +215,34 @@ def test_insert_returns_the_new_document_id():
 ```
 
 **Rules.** The rules are the linter of process-separated tests (`tracecontract lint-tests DIR`). Every published
-process-separated verifier passes it, and a submission that fails it is refused before anything is graded.
+process-separated verifier passes it, and a submission that fails it is refused before anything is graded. The linter
+reads the source and does not run it, so it refuses what could make pytest collect, skip or stop a check otherwise
+than the source shows.
 
 * **Imports:** only `pytest`, `hypothesis`, `tc_sandbox` and the standard library, and no `pytest_plugins`.
 * **Check ids:** every check needs a stable id that pytest collects as listed: a top-level `test_*` function, or a
-  `test_*` method of a `Test*` class, in a `test_*.py` file. Not allowed: parametrised tests, `async def` checks, a
-  `Test*` class with an `__init__`, one that inherits test methods or holds another `Test*` class, a
-  `unittest.TestCase` class, and a check defined twice.
-* **No skips:** no `skip`, `skipif` or `xfail` mark (on a check, on its class or in a `pytestmark`), and no
-  `pytest.skip`, `pytest.xfail` or `pytest.importorskip` call. A skipped check makes the outcome `verifier_error`.
-* **Sandbox and assertions:** every check reaches `run_python` or `run_cmd`, directly or through a helper or fixture
-  defined in its file or in a `conftest.py`, and asserts on concrete values, not only on `r.ok`.
+  `test_*` method of a `Test*` class, in a `test_*.py` file. Not allowed: parametrised tests, `async def` checks,
+  checks that yield, and a check decorator other than a pytest mark, a hypothesis decorator, `staticmethod` or
+  `classmethod`; a test name bound other than by its own `def` or `class` statement (by an assignment, an import or
+  `del`, for example), and a test defined inside an `if`, `for`, `while`, `try`, `with` or `match` block; a `Test*`
+  class with an `__init__` or `__new__` (its own or a base class's), a decorator that is not a pytest mark, class
+  keywords or a base class that is not a class of its file, and one that inherits test methods or holds another
+  `Test*` class; a `unittest.TestCase` class; and a check defined twice.
+* **Collection:** no pytest hook (a `pytest_*` function), no `collect_ignore`, `collect_ignore_glob` or `__test__`;
+  no `exec`, `globals`, `locals`, `vars`, `setattr`, `delattr` or `__import__` call, and no `sys.modules`,
+  `__dict__`, `__globals__`, `__builtins__`, `f_globals` or `f_locals`; in the code that runs when a file is
+  imported, no `eval` call, no `raise`, and no `sys.exit`, `os._exit`, `os.abort`, `exit` or `quit` call; no
+  `pytest.ini`, `.pytest.ini`, `pyproject.toml`, `tox.ini` or `setup.cfg` at the top of a task's directory; no
+  Python file in a directory that pytest does not search (a hidden directory, `build` or `venv`, for example); and
+  no symbolic link.
+* **No skips:** no `skip`, `skipif` or `xfail` mark (on a check, on its class or in a `pytestmark`), no
+  `pytest.skip`, `pytest.xfail`, `pytest.importorskip` or `pytest.exit`, no `unittest.skip`, `skipIf`,
+  `skipUnless`, `expectedFailure` or `SkipTest`, and no `getattr` on `pytest`, `unittest` or a mark. A skipped check
+  makes the outcome `verifier_error`.
+* **Sandbox and assertions:** every check calls `run_python` or `run_cmd`, directly or through a helper or fixture
+  defined in its file or in a `conftest.py` of its directory or a directory above it; a name that a check refers to,
+  assigns or takes as an argument without calling it does not count. Every check asserts on concrete values, not
+  only on `r.ok`.
 * **Writes:** no writes to `/work`, `/results` or `/mnt/candidate`.
 
 [`tasks/CS-02/verifiers/full_audited/tests/`](../tasks/CS-02/verifiers/full_audited/tests/) is a complete example.
@@ -265,8 +284,9 @@ otherwise.
 * **Time.** The five re-gradings of D89 took between 10.7 and 14.1 minutes each, for 83 candidates with 3 repeats
   (from `started_at` to `finished_at` in their `bench.json`, which includes building any missing image). The host
   they ran on is not recorded.
-* **Disk.** The images, the wheel cache under `~/.cache/tracecontract/images`, and the grader logs: about 18 MB for
-  the five re-gradings, by the [archive's README](../results/bench_validation/fresh-v1-baselines/README.md).
+* **Disk.** Only the grader's logs were measured: the per-attempt pytest logs of the five re-gradings came to about
+  18 MB, by the [archive's README](../results/bench_validation/fresh-v1-baselines/README.md), which leaves them out
+  of the archive. The images and the wheel cache under `~/.cache/tracecontract/images` were not measured.
 
 Before it writes anything into `--out`, the bench stages and lints the submission in a temporary directory and checks
 each task's base snapshot and the Docker daemon. Each refusal names its fix, and running the same command again
@@ -275,24 +295,24 @@ gives the same refusal until the fix is made.
 ### Commands
 
 ```bash
-tracecontract snapshot tasks/CS-02
+.venv/bin/tracecontract snapshot tasks/CS-02
 ```
 
 ```bash
-tracecontract bench my-verifier/ --check
+.venv/bin/tracecontract bench my-verifier/ --check
 ```
 
 ```bash
-tracecontract bench my-verifier/ --smoke
+.venv/bin/tracecontract bench my-verifier/ --smoke
 ```
 
 ```bash
-tracecontract bench my-verifier/ --out /tmp/bench-my-verifier
+.venv/bin/tracecontract bench my-verifier/ --out /tmp/bench-my-verifier
 ```
 
 * **`--check`** grades nothing and writes nothing: it lints the submission, lists each task's checks and the number
   of candidates to grade, and says whether this host has the base snapshots and Docker. It exits with status 1 when
-  the submission cannot be graded.
+  the submission cannot be graded. It refuses `--out` and `--repeats`, which only a grading uses.
 * **`--smoke`** grades each submitted task's reference solution and its no-op once (the no-op is the unchanged base
   repository, `tasks/<id>/candidates/<id>-noop-eval.json`) and prints whether each was passed or rejected as
   expected: a verifier should pass the reference and reject the no-op. It writes nothing, scores nothing and needs
@@ -318,7 +338,7 @@ submission that the bench stages exactly as it stages the verifier itself:
 
 ```bash
 for t in CS-01 CS-02 CS-03 CS-04; do mkdir -p my-c3 && cp -r tasks/$t/verifiers/full_plain/tests my-c3/$t; done
-tracecontract bench my-c3/ --out /tmp/bench-my-c3
+.venv/bin/tracecontract bench my-c3/ --out /tmp/bench-my-c3
 ```
 
 Its checks and content hash are those of the frozen C3 tests (`tests/test_bench.py` checks this for C1 to C4 and B2).
@@ -326,17 +346,25 @@ When the bench graded those tests in D89, they scored false acceptance 2/29, fal
 4 reference solutions ([`full_plain/score.md`](../results/bench_validation/fresh-v1-baselines/full_plain/score.md)),
 the published C3. `tracecontract bench --baseline full_plain --out DIR` grades the frozen tests directly, and
 `tracecontract bench-compare DIR` then compares its results with the run's recorded ones, pair by pair, as D89 did:
-the outcome and the status of every check, per task (exit status 1 when a pair differs).
+the outcome and the status of every check, per task (exit status 1 when a pair differs). It compares only a finished
+grading (`finished_at` in its `bench.json`) graded with the run's sandbox harness, the run's repeats and the frozen
+tests, whose `results.jsonl` holds one result of every pool attempt and reference solution of its tasks and no other
+line; anything else is refused with one line.
 
 ### Output
 
 The output directory holds:
 
-* `bench.json`: what was graded, its hashes, the images and the limits, written before any grading;
+* `bench.json`: what was graded, its hashes, the images and the limits, written before any grading, with
+  `finished_at` once every pair is graded;
 * `results.jsonl`: one result per graded pair, with the check outcomes;
 * `logs/`: the grader's output;
 * `<task>/tests` and `<task>/spec.json`: the graded copy of each task's checks;
 * `score.json` and `score.md`, once every pool attempt of the submitted tasks has an outcome.
+
+The bench writes only these files and directories. A symbolic link anywhere in the output directory, a path of
+another kind where it writes one of them, and a line of `results.jsonl` that it did not write for that `bench.json`
+are refused before anything is written.
 
 `score.md` puts the submission beside each published verifier: the pooled rates with the correction violators
 accepted, the infrastructure outcomes and the reference solutions passed; the rates per task; the rates under the
@@ -351,7 +379,8 @@ published verifiers' outcomes on them. Notes on labels, exposure and grading (fo
 them), choosing a verifier with `--verifier-id`, or, with `--outcomes FILE`, one verifier's outcomes as JSON Lines or
 as CSV with a header row. Each record gives `task_id`, `candidate_id` and `outcome`; other fields are ignored. An
 outcome is `pass`, `fail` (read as `task_failure`) or another outcome value: `task_failure`, `environment_failure`,
-`verifier_error`, `timeout` or `unresolved`. For example, with the run's recorded outcomes of C3 on two attempts:
+`verifier_error`, `timeout` or `unresolved`. The header and two records of such a file, with the run's recorded
+outcomes of C3 on two attempts:
 
 ```text
 task_id,candidate_id,outcome
@@ -359,20 +388,38 @@ CS-01,CS-01-fresh-A-final-1,pass
 CS-01,CS-01-fresh-A-u1-1,fail
 ```
 
+Every pool attempt of the scored tasks (`--tasks`, default all four) needs an outcome, so these two records alone are
+refused. The flat attempts table, `data/fresh/fresh-v1/attempts_table.csv`, holds each published verifier's outcome on
+the 79 analysed attempts and the 4 reference solutions; this writes C3's column as a complete outcomes file and scores
+it:
+
 ```bash
-tracecontract bench-score --outcomes my-outcomes.csv --name my-verifier --out /tmp/score-my-verifier
+.venv/bin/python - > /tmp/my-outcomes.csv <<'EOF'
+import csv, sys
+w = csv.writer(sys.stdout, lineterminator="\n")
+w.writerow(["task_id", "candidate_id", "outcome"])
+with open("data/fresh/fresh-v1/attempts_table.csv", encoding="utf-8") as fh:
+    for r in csv.DictReader(fh):
+        w.writerow([r["task_id"], r["candidate_id"], r["outcome_c3_full_plain"]])
+EOF
+.venv/bin/tracecontract bench-score --outcomes /tmp/my-outcomes.csv --name my-verifier --out /tmp/score-my-verifier
 ```
 
-* Every pool attempt of the scored tasks (`--tasks`, default all four) needs an outcome. The pool's ids are the
-  `candidates` of any `score.json`, and each attempt's patch is in `tasks/<id>/strata/fresh-v1/candidates/`.
-* An id that names no candidate of the pool, a malformed line, an unknown outcome and a pair with two outcomes are
-  refused, with the file and the line.
+Its `submission` entry is the published C3's: false acceptance 2/29, false rejection 0/50, and 4/4 reference
+solutions passed.
+
+* The pool's ids are the `candidates` of any `score.json`, and each attempt's patch is in
+  `tasks/<id>/strata/fresh-v1/candidates/`.
+* An id that names no candidate of the pool, a malformed line, an unknown outcome, a pair with two outcomes, and a
+  key or CSV column given twice are refused, with the file and the line.
 * With `--key KEY`, the random ids of a blinded export (`bench-pool --blind`) are mapped back to the candidates; an
   id that the key does not hold is refused, and the report notes the blinding
   ([Verifiers that are not pytest checks](#verifiers-that-are-not-pytest-checks)).
 * The report says that the outcomes were graded outside `tracecontract bench`: their harness, limits, repeats and
   images were not checked, and the bench cannot tell whether the ids or the labels were in view.
-* A results file that `bench` wrote is scored with the grading notes and the name of the `bench.json` beside it.
+* A results file that `bench` wrote is scored with the grading notes and the name of the `bench.json` beside it; a
+  line that the bench did not write for that `bench.json` is refused. With `--out`, a refusal writes nothing:
+  `score.json` and `score.md` are written together or not at all.
 
 ## Verifiers that are not pytest checks
 
@@ -382,7 +429,7 @@ the pool, grade it your way, and score the outcomes with `bench-score`.
 **1. Export the pool.**
 
 ```bash
-tracecontract bench-pool --out /tmp/tc-pool --blind --key /tmp/tc-pool-key.json
+.venv/bin/tracecontract bench-pool --out /tmp/tc-pool --blind --key /tmp/tc-pool-key.json
 ```
 
 `tracecontract bench-pool` writes one entry for each of the 83 candidates that `bench-score` reads: the 79 analysed
@@ -404,13 +451,14 @@ solutions lose a file to it, each its test file. `--out` must be a new or empty 
 verifier graded blind is given the export, not the repository, which holds the labels and the published verifiers'
 outcomes.
 
-**Blinding.** Only `--blind` hides the instruction variant. Without it the ids are the candidate ids, which name the
+**Blinding.** `--blind` hides the ids, and only the ids. Without it the ids are the candidate ids, which name the
 variant (`-u1-` or `-final-`), and a rule can use the variant without reading a patch ([What it is
 not](#what-it-is-not)). With it the ids are random and in shuffled order, and the mapping goes to `--key`, a new file
 outside the export and the repository that only its owner can read. `--seed N` draws the ids and the order from a
-seed, so that the same export can be made again; without it they come from Python's `secrets` module. Blinding
-protects honest use only: the patches are public in this repository, so the mapping can be rebuilt by matching the
-diffs.
+seed, so that the same export can be made again; without it they come from Python's `secrets` module. A graded diff
+can still show the variant by its content, as the edits of `README.md` in CS-01 do ([What it is
+not](#what-it-is-not)). Blinding protects honest use only: the patches are public in this repository, so the mapping
+can be rebuilt by matching the diffs.
 
 **2. Grade it your way.** Give each candidate one outcome: `pass`, or a rejection: `fail` or another outcome value.
 Fill in the `outcome` column of `outcomes_template.csv`, or write JSON Lines with the same three fields.
@@ -418,7 +466,7 @@ Fill in the `outcome` column of `outcomes_template.csv`, or write JSON Lines wit
 **3. Score the outcomes.**
 
 ```bash
-tracecontract bench-score --outcomes /tmp/tc-pool-outcomes.csv --key /tmp/tc-pool-key.json --name my-judge
+.venv/bin/tracecontract bench-score --outcomes /tmp/tc-pool-outcomes.csv --key /tmp/tc-pool-key.json --name my-judge
 ```
 
 `--key` maps the random ids back to the candidates; for an export made without `--blind`, leave it out. The report is
@@ -430,7 +478,7 @@ the three steps give back a published score. From the repository's root, export 
 its ids are the candidate ids:
 
 ```bash
-tracecontract bench-pool --out /tmp/tc-pool-c3
+.venv/bin/tracecontract bench-pool --out /tmp/tc-pool-c3
 ```
 
 Then write C3's recorded outcome for each candidate of the export:
@@ -456,7 +504,7 @@ with (open("/tmp/tc-pool-c3/candidates.jsonl", encoding="utf-8") as fh,
 ```
 
 ```bash
-tracecontract bench-score --outcomes /tmp/c3-outcomes.csv --name C3
+.venv/bin/tracecontract bench-score --outcomes /tmp/c3-outcomes.csv --name C3
 ```
 
 Its `submission` entry is the published C3's, as in the leaderboard:

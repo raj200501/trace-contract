@@ -1,8 +1,9 @@
 """``CITATION.cff`` and the package's project URLs.
 
 The preferred citation is the manuscript: the title, author and date that ``paper/main.tex`` sets, the repository's
-URL, no DOI or arXiv identifier, and a note on what kind of work it is. The project URLs point to files of the
-repository. No CFF validator is a dependency, so the file is read here with a parser for its own simple layout;
+URL, no DOI or arXiv identifier, and a note on what kind of work it is. The software entry declares both licences, the
+code's and the data's and text's, as SPDX identifiers. The project URLs point to files of the repository. No CFF
+validator is a dependency, so the file is read here with a parser for its own simple layout;
 ``cffconvert --validate -i CITATION.cff`` validates it against CFF schema 1.2.0.
 """
 
@@ -24,7 +25,8 @@ def _unquote(v: str) -> str | int:
 
 
 def _cff() -> tuple[dict, dict]:
-    """The top-level scalar fields and the ``preferred-citation`` block (its ``authors`` a list of dicts)."""
+    """The top-level scalar fields, the top-level lists of scalars (``license``, ``keywords``) and the
+    ``preferred-citation`` block (its ``authors`` a list of dicts)."""
     top: dict = {}
     pref: dict = {}
     lines = (R / "CITATION.cff").read_text(encoding="utf-8").splitlines()
@@ -37,6 +39,9 @@ def _cff() -> tuple[dict, dict]:
                 top[key] = _unquote(value)
             continue
         if block != "preferred-citation":
+            m = re.fullmatch(r"  - ([^:]+)", line)
+            if m:
+                top.setdefault(block, []).append(_unquote(m.group(1)))
             continue
         m = re.fullmatch(r"  ([\w-]+):(.*)", line)
         if m:
@@ -80,7 +85,23 @@ def test_the_preferred_citation_is_the_manuscript():
 def test_the_software_entry_is_unchanged_in_kind():
     top, _ = _cff()
     assert top["cff-version"] == "1.2.0" and top["type"] == "software"
-    assert top["title"].startswith("TraceContract: ") and top["version"] == "0.1.0" and top["license"] == "MIT"
+    assert top["title"].startswith("TraceContract: ") and top["version"] == "0.1.0"
+    assert top["keywords"] == ["agent sessions", "coding tasks", "verifiers", "reward fidelity", "benchmarks"]
+
+
+def test_the_licences_are_the_code_and_the_data_licence():
+    """PL-05: GitHub's citation box shows the ``license`` field, so it lists both licences that the message names: MIT
+    for the code (``LICENSE``, the package's licence in ``pyproject.toml``) and CC BY 4.0 for the data, documentation
+    and text (``LICENSE-DATA``)."""
+    top, _ = _cff()
+    assert top["license"] == ["MIT", "CC-BY-4.0"]
+    assert (R / "LICENSE").read_text(encoding="utf-8").startswith("MIT License\n")
+    assert tomllib.loads((R / "pyproject.toml").read_text(encoding="utf-8"))["project"]["license"] == "MIT"
+    data = " ".join((R / "LICENSE-DATA").read_text(encoding="utf-8").split())
+    assert "Creative Commons Attribution 4.0 International licence (CC BY 4.0)" in data
+    assert "https://creativecommons.org/licenses/by/4.0/" in data
+    message = " ".join((R / "CITATION.cff").read_text(encoding="utf-8").split("message: >-")[1].split("title:")[0].split())
+    assert "MIT licence (LICENSE)" in message and "CC BY 4.0 (LICENSE-DATA)" in message
     abstract = " ".join((R / "CITATION.cff").read_text(encoding="utf-8").split("abstract: >-")[1].split("type:")[0].split())
     _, pref = _cff()
     assert f'the manuscript "{pref["title"]}"' in abstract

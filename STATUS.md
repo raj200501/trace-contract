@@ -14,21 +14,21 @@ Nothing here is peer reviewed, and no human labels exist.
 
 * **Lead result: fresh-agent attempts (`fresh-v1`, D61, D62).** Graded under every verifier condition and analysed.
   The rates are descriptive, on four task families, with labels proposed by a pre-specified rule (D19) and no human
-  label, and their main contrast is largely fixed by the design (D80). The numbers and their caveats are in the
-  [README](README.md).
+  label, and their main contrast is largely determined by the study's construction (D80). The numbers and their
+  caveats are in the [README](README.md).
 * **Construction pilot (`pilot-v0.3.3`).** A development study since protocol v0.7. Its re-grade under harness 0.3.5
   gives the same outcome on all 240 pairs (D54).
 * **Natural PR-review arm (`natural-pr-v1`).** Screening is done for both samples: 31 of 150 and 91 of 534 comments
   qualify at S9 (model-judged; D63, D66). S10 is done for the first sample (6 of 22 families accepted); the
   extension's S10 was stopped and is to be redone (below). The first sample's six families were built, graded and
-  published as exploratory case studies, per family only (D76 to D78). Read post hoc, exploratory (not
-  pre-specified) with the reference gate (D80), they say little about corrections: C1 and C3 reject every
-  candidate, their reference included, in NP-03, NP-05 and NP-18 (C4 too in NP-03, C1 alone in NP-20), and the
-  repository tests pass the unchanged base in NP-03, NP-05, NP-19 and NP-20. In NP-04 and NP-19 the correction-aware
-  verifiers accept near misses that the label rule marks invalid for breaking a correction requirement.
-* **CMA-v2.** A post hoc, exploratory (not pre-specified) audit of where the labels and the requirement-list verifiers
-  accept the same changes (D85; `results/analyses/mutation-audit-v2/`, paper App. J). Whether the CS-02 behaviours it
-  finds are requirements of the task is open (Blocked).
+  published as exploratory case studies, per family only (D76 to D78). Read with the reference gate (D80), they say
+  little about corrections: C1 and C3 reject every candidate, their reference included, in NP-03, NP-05 and NP-18 (C4
+  too in NP-03, C1 alone in NP-20), and the repository tests pass the unchanged base in NP-03, NP-05, NP-19 and NP-20.
+  *That reading is post hoc, exploratory (not pre-specified).* In NP-04 and NP-19 the correction-aware verifiers
+  accept near misses that the label rule marks invalid for breaking a correction requirement.
+* **CMA-v2.** An audit of where the labels and the requirement-list verifiers accept the same changes (D85;
+  `results/analyses/mutation-audit-v2/`, paper App. J). *It is post hoc, exploratory (not pre-specified).* Whether
+  the CS-02 behaviours it finds are requirements of the task is open (Blocked).
 * **Manuscript (`paper/`).** Every number in its text is a generated macro with a ledger entry, apart from
   identifiers, version names, protocol section numbers and the fixed date (`paper/check_numbers.py`); the PDF of
   release `v0.1.0` is [`paper/TraceContract-v0.1.0.pdf`](paper/TraceContract-v0.1.0.pdf). It is not peer reviewed, and

@@ -7,24 +7,24 @@
   * independent valid alternatives.
 
   The pre-correction state is captured during the session. It existed before the verifiers, and its edits appear,
-  abbreviated, in the session text that B2's generator and the full-session contract proposer read. The alternatives
-  and near misses are generated only after the task's verifiers are frozen (CS-04's B1 was re-selected afterwards,
-  decision log D31). The fresh-agent stratum adds attempts by agents given only the first request, or the first
-  request and its correction: no reference, transcript, verifier, candidate or label (protocol §15.4). Their context
-  also held harness material: an environment block naming the study repository and the build session's scratch
+  abbreviated, in the session text that B2's generator and the correction-aware contract's proposer read. The
+  alternatives and near misses are generated only after the task's verifiers are frozen (CS-04's B1 was re-selected
+  afterwards, decision log D31). The fresh-agent stratum adds attempts by agents given only the first request, or the
+  first request and its correction: no reference, transcript, verifier, candidate or label (protocol §15.4). Their
+  context also held harness material: an environment block naming the study repository and the build session's scratch
   directory, and task-list reminders with the titles (in CS-03 and CS-04 also the descriptions) of the build session's
   task-list items, in every attempt of CS-01 to CS-03 and in 16 of CS-04's 20 (protocol §18.2 as corrected in D62;
   paper §2.1, App. B). The conditions form a 2×2 grid:
 
   | | plain generated tests | + predefined audit (audit:v1) |
   | --- | --- | --- |
-  | initial-request-only contract | C1 `initial_plain` | C2 `initial_audited` |
-  | correction-aware contract | C3 `full_plain` | C4 `full_audited` |
+  | initial-only contract (from the first request) | C1 `initial_plain` | C2 `initial_audited` |
+  | correction-aware contract (from the whole session) | C3 `full_plain` | C4 `full_audited` |
 
-  There are two baselines: B1 (repository tests at the reference state) and B2 (an LLM given the whole session,
-  without contract machinery). Every generator gets the base repository and the reference diff, so the C1–C3 contrast
-  isolates what the contract asks the generator to test, not what information reached it. The initial-only arm
-  measures information lost during dataset construction, not agent capability.
+  There are two baselines: B1 (repository tests at the reference state) and B2, the session-LLM baseline (tests that a
+  model writes from the whole session, without a contract). Every generator gets the base repository and the reference
+  diff, so the C1–C3 contrast isolates what the contract asks the generator to test, not what information reached it.
+  The initial-only arm measures information lost during dataset construction, not agent capability.
 * **Evidence-linked contracts.**
   * Each requirement carries a status (explicit, inferred, superseded or unresolved) and the turn that introduced it;
     explicit requirements carry exact quotes from the session.
@@ -39,7 +39,7 @@
     evaluates a task that has not been accepted only with `--pilot`, which the run manifest records.
   * **No task can pass today.** `tracecontract accept-task tasks/<id> --dry-run` lists three kinds of reason for each
     of the four tasks: the provenance record is `pending_review`, and no command sets it to `eligible`; no requirement
-    of the reference contract has a human review; and the initial-only and full-session contracts hold unresolved
+    of the reference contract has a human review; and the initial-only and correction-aware contracts hold unresolved
     requirements and unreviewed inferred ones, which the blinded review packet does not show.
 * **Process-separated grading** for C1–C4 and B2: harness `tc-harness/0.3.3` for the pilot, `tc-harness/0.3.5` for new
   runs.
@@ -169,16 +169,17 @@ The pool's departures from blindness are listed in [`limitations.md`](limitation
   fine-tuning and then RL, with first-request against whole-session verifiers as the data filters and rewards, matched
   budgets, held-out repositories and human labels as the judge, and why the present families cannot support it. Its
   tested data step (`scripts/build_training_selection.py`, `configs/downstream/`) lists what each verifier would admit
-  from the recorded fresh attempts (`results/analyses/fresh-v1-training-selection/`):
-  a post hoc, exploratory (not pre-specified) illustration that measures no training value.
-* **A post hoc, exploratory (not pre-specified) audit of the labels' blind spots** (CMA-v2,
-  `results/analyses/mutation-audit-v2/`, D85): a plan frozen and a lock written before any grading other than an
-  earlier 8-mutant pilot's; constructed violations, semantics-preserving variants, correction reverts and generic
-  mutants of each reference, graded by every source and by differential execution against the reference (the generic
-  mutants a second time only where the plan's rule asks); the probe (`scripts/mutation_probe.py`), the analysis
+  from the recorded fresh attempts (`results/analyses/fresh-v1-training-selection/`). *That selection is
+  post hoc, exploratory (not pre-specified).* It is an illustration and measures no training value.
+* **An audit of the labels' blind spots** (CMA-v2, `results/analyses/mutation-audit-v2/`, D85). *It is
+  post hoc, exploratory (not pre-specified).* Its plan was frozen, and its lock written, before any grading other
+  than an earlier 8-mutant pilot's. It graded constructed violations, semantics-preserving variants, correction
+  reverts and generic mutants of each reference (mechanical mutations of the lines it added, aimed at no
+  requirement) by every source and by differential execution against the reference (the generic mutants a second
+  time only where the plan's rule asks). Its code is the probe (`scripts/mutation_probe.py`), the analysis
   (`scripts/mutation_audit_analysis.py`) and the later extensions (`scripts/cma_v2_extension.py`), whose
-  `regenerate --check` rebuilds the published analysis from the records byte for byte. It is exploratory, not a
-  protocol amendment, and changes no run.
+  `regenerate --check` rebuilds the published analysis from the records byte for byte. It is not a protocol
+  amendment, and changes no run.
 * **Tests:** an offline suite (fixtures, and read-only checks of the recorded tasks, transcripts and runs) and a
   Docker suite (`-m docker`: the grading-isolation probes, the bench's sandbox tests and the fresh-agent wrappers),
   which passed on 2026-12-15 when the bench was added (D87). [Install and test](reproduce.md#install-and-test) gives
@@ -186,7 +187,7 @@ The pool's departures from blindness are listed in [`limitations.md`](limitation
   repository where the natural arm was built (its wheelhouses and the private records), those that need the base
   snapshots, and those that read the git history.
 * **Records:** a protocol hashed and logged locally before each run it governs (`experiments/protocol.md`; not a
-  formal preregistration), a decision log (D1 to D103), run manifests with code revisions, image identifiers and
+  formal preregistration), a decision log (D1 to D105), run manifests with code revisions, image identifiers and
   hashes, and the prompts that produced the model-written artifacts (`experiments/prompts/`).
 
 ## Layout
@@ -203,12 +204,12 @@ data/                manifests (incl. natural-data screening records), sanitised
 experiments/         protocol.md (amendments up to v0.12, §20), precision_plan_v1.0-draft.md (not adopted),
                      downstream_plan_v0.1-draft.md (a draft, not run, not adopted), prompts/ (workflow scripts and
                      agent prompts), natural_workflow/ (the natural recipe's workflow)
-configs/             the downstream plan's data-step configuration (configs/downstream/), applied post hoc,
-                     exploratory (not pre-specified), to fresh-v1
+configs/             the downstream plan's data-step configuration (configs/downstream/), applied post hoc to
+                     fresh-v1
 results/runs/<id>/   manifest, raw results, analysis, comparisons, report (logs are local only); the natural run as
                      identifiers, hashes and outcomes
-results/analyses/    post hoc, exploratory (not pre-specified) re-analyses of frozen runs, and CMA-v2, the
-                     post hoc, exploratory (not pre-specified) audit of the labels (mutation-audit-v2/)
+results/analyses/    post hoc, exploratory re-analyses of frozen runs, and CMA-v2, the post hoc audit of the
+                     labels' blind spots (mutation-audit-v2/)
 results/audits/      the pilot's audit results, per task, audited condition (C2, C4) and iteration
 results/harbor_validation/  recorded Harbor validation outputs (fixture task)
 results/bench_validation/   the bench's re-grading of the published verifiers

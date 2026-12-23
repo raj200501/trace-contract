@@ -16,14 +16,14 @@
    "source": "paper/generated/figures/design_example.pdf",
    "source_sha256": "f0a44b18c9efcb1ed89704d7504a3f2decaa57c966d509181d98e839975c6c76",
    "caption_source": "paper/generated/figures/design_example.tex",
-   "caption_source_sha256": "b2a70e62e88e084f81410dad0060fed6769d47b3f585a84a46e42c94702e74fc",
+   "caption_source_sha256": "b1dcddcf84ed8f792cb278320564fede8bb6ec3ae0db387cc854f221ef2b84c8",
    "png": "docs/figures/design_example.png",
    "png_sha256": "de9f5fe629601f5e79e37f67fee46c519d05aa1cfdc2f9055258d168b65a95c7",
    "width": 1300,
    "height": 686,
    "dpi": 200,
    "command": "pdftocairo -png -r 200 -singlefile paper/generated/figures/design_example.pdf docs/figures/design_example",
-   "caption": "The design (a), and two worked examples from the fresh-agent stratum, run `fresh-v1`, under rule D19's labels and read post hoc, exploratory (not pre-specified): (b) CS-04 and (c) CS-01, each with excerpts of its first request (U<sub>1</sub>) and correction (U<sub>2</sub>), quoted from the synthetic scenario files. Every number in the panels is a value of paper Tables 3, 4 and 15. ◇ Automated pilot; model-proposed labels, no human labels; 4 controlled families; descriptive (paper §1)."
+   "caption": "The design (a), and two worked examples from the fresh-agent stratum, run `fresh-v1`, under rule D19's labels and read post hoc: (b) CS-04 and (c) CS-01, each with excerpts of its first request (U<sub>1</sub>) and correction (U<sub>2</sub>), quoted from the scenario files that script the user turns. Every number in the panels is a value of paper Tables 3, 4 and 15. ◇ Automated pilot; model-proposed labels, no human labels; 4 controlled families; descriptive (paper §1)."
   },
   {
    "figure": 2,

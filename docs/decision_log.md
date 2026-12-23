@@ -4918,3 +4918,120 @@ Times are UTC, 2026-12-23.
 * **Checks, before the push.** The workflow test and the tests that read the changed documents passed. D100's
   simulation of the two jobs, as an unprivileged user in a fresh clone of this change with the workflow's install:
   `make lint` found nothing and `make check` passed its 31 steps in 226 s.
+
+### D104. A third round: the command line, the bench, the documents' commands, the README, the paper's wording
+Times are UTC, 2026-12-23. Five scopes were implemented in separate git worktrees from `086dc46`, each by a model
+agent that wrote a patch and its notes; three more agents audited `086dc46` without editing it. The build session
+merged the patches onto `0354890` (D103). No recorded result, label, task record or frozen file changed; the paper's
+generated files changed only through their generators, and the abstract is unchanged.
+* **The command line.** No command outside the bench prints a Python traceback for a bad input or a failed external
+  step: a missing or empty task or run directory, a malformed JSON or JSONL file, an unknown id or enum value, an
+  `--out` that cannot be written, a failed `git fetch` and a closed stdout end with one line that names the command
+  and the problem (exit 1, or 2 for a usage error). Of 232 such cases, run through the installed command with no
+  Docker daemon, 103 ended in a traceback at `086dc46` and none do now. A failed image build is one line that names
+  the step and says that nothing was graded or written; the Docker check before any work (D98) is unchanged.
+  `reconstruction-check --write` no longer creates a missing task directory, and `natural-index` no longer overwrites
+  the index with one of no task. The B1 upstream-only view, one of the exploratory analyses of D37, passes no result
+  of a task without upstream checks, and a timeout stays an infrastructure outcome; no recorded number changes, since
+  every controlled task has upstream checks (726, 227, 455 and 771).
+* **The bench refuses what it cannot score correctly.** `bench-compare` compares only a finished grading of a
+  baseline graded with the run's harness, repeats and frozen tests, whose `results.jsonl` holds one result of every
+  pair of its tasks and no other line (before, a grading with no result line passed); a result of a task outside the
+  pool is refused instead of stopping with a traceback. `bench-score --out` checks every destination first and writes
+  `score.json` and `score.md` together or not at all. `bench` refuses a symbolic link in its output directory (a
+  linked task directory let a resumed run replace files outside it), checks the results already there before it
+  writes, and records `finished_at` only when every pair is graded. A key or CSV column given twice, a CSV field
+  beyond the reader's limit and JSON nested beyond the parser's limit are refused. The test linter requires a check to
+  call `run_python` or `run_cmd` (a reference or an alias that is not called does not count) and refuses what could
+  make pytest collect, skip or stop a test outside the check list: a test defined inside a block, a test name bound by
+  an assignment or an import, `unittest.SkipTest`, pytest hooks, settings files and more; `lint-tests` refuses a path
+  that is not a directory. All 28 published process-separated verifiers, the FX-01 fixture's verifier and the guide's
+  example check pass the linter, as before; on the four in-process `repo_tests` overlays, which it does not gate, it
+  reports 84, 211, 41 and 242 findings where it reported 75, 211, 40 and 237. `docs/benchmark.md` states the new
+  rules and refusals; each fix has a test that fails at `086dc46`.
+* **Every command in the documents runs as written.** Every fenced command block of the README, `CONTRIBUTING.md`,
+  `RELEASING.md`, `paper/README.md` and `docs/*.md` was run in a fresh clone of `086dc46` (4 CPUs, no Docker daemon,
+  TeX Live 2023): the offline commands as written, the Docker commands to their refusal. Fixed: the bench guide runs
+  `.venv/bin/tracecontract` (a bare `tracecontract` exits 127); its outcomes example builds a complete file from the
+  attempts table, which scores as the published C3; it says that `--blind` hides the ids only (in CS-01, 10 of 10
+  `u1` and 1 of 10 `final` graded diffs edit `README.md`) and that only the grader's logs (about 18 MB) were measured
+  on disk; the review guide's merge command reads the packet's label files; `RELEASING.md`'s scan uses
+  `--since 04682b5`; the data card's sentence on the harness context follows the paper; the exercises page cites
+  paper §9 and `paper/README.md` where it cited `STATUS.md`, and adds `086dc46` values beside its dated outputs; the
+  task cards' prose wraps at 118 characters. Measured there: `make check` 195 s (the suite 88 s) and
+  `make check-quick` 105 s; in the working checkout `make check` took 179 s (77 s); `docs/reproduce.md` gives these,
+  and the Makefile's help rounds them. `tests/test_docs_commands.py` fails when a bare `tracecontract`, `python`,
+  `pytest` or `ruff` line is added to a command block.
+* **The README and the status.** The README's first screen states the question, the lead contrast with its main
+  caveat ("a contrast that the study's construction largely determines"), B1's 34 of 50 and where to read next; a CI
+  badge links the workflow on `main`. The lead section names the transcript audit (26 attempts flagged, one excluded
+  under a rule fixed after the first family's flags had been read) and its sensitivity view (C1 accepts 18 of the 20
+  violators left, C3 none); limitation 9 adds the task-list reminders (in 76 of the 80 attempts) and limitation 6 that
+  `fresh-v1` was designed after the pilot's results. B2 is named as paper Table 3 names it, the session-LLM baseline.
+  The README's figure captions leave out the marker sentence, which the paper keeps; Figure 1's caption says that the
+  excerpts are quoted from the scenario files that script the user turns, where it said "synthetic". `CITATION.cff`
+  lists both licences (MIT, CC-BY-4.0; valid CFF 1.2.0). Six key terms join the glossary: acceptance gate, CMA-v2,
+  mapper, witness check, generic mutant and preservation norm.
+* **The paper's wording.** In every section but the frozen abstract, each post hoc analysis carries the label as an
+  italic sentence of its own, "Post hoc, exploratory (not pre-specified).", never inside parentheses (in the main
+  text, 14 such sentences where there were 3); `docs/results.md`, `docs/lessons.md`, `docs/limitations.md`,
+  `docs/method.md`, `paper/README.md`, the README and `STATUS.md` follow the same rule. The lead contrast is "largely
+  fixed by construction" wherever the text describes it, except the abstract, which keeps "the design largely fixes".
+  Terms are defined at first use: mapper and violated set (§2.2, §2.3), near miss (§1), and the blinded review packet
+  (a pointer to App. H). Smaller edits for a first reading: the excluded attempt's reason (§1), what the predefined
+  audit grades (§1), the size rule (threat 10), "an internal review by models" (§2.4), and the audit of Appendix J
+  named as the audit of the labels' blind spots. No number changed (`paper/check_numbers.py`: no finding; the abstract
+  1,897 of 1,900 characters), and two tests guard the label's form and B2's name.
+* **The audits of `086dc46`.** Three model agents read `086dc46` without editing it. A reviewer of the
+  datasets-and-benchmarks kind rebuilt the PDF and re-derived Tables 3 and 4 and the run's bookkeeping from the raw
+  records, and they hold (among them C1 and C2 accept 24 of 29 invalid attempts and reject 13 of 50 valid ones, and
+  the 672 graded pairs are 427 passes and 245 task failures); a code reviewer read the grading path, the statistics
+  and the bench; a public-hygiene auditor read the commits since `035d227`, the tracked files and the PDF, and planted
+  examples to test the scan. They reported 10 findings (3 medium, 7 low), 10 (2 high, 5 medium, 3 low) and 10 (3
+  medium, 7 low). The most serious: copy and rename header lines in a candidate's patch pass the filter of protected
+  paths, and a copy from a path outside the workspace could bring a host file into it; C-quoted file names pass the
+  filter too (no recorded patch has such lines or names); Table 24 and §8 item 6 present CS-01's margin as 14 of 14
+  failing checks, of which 8 fail on a keyword that only the correction names; and the scan's rule for session-local
+  paths misses the scratch directories of the sessions after `035d227` (no such path is in the repository or its
+  history), reads a binary file by its path only, and allows every GitHub no-reply address. D105 corrects the margin,
+  and this entry the research brief's two sentences that addressed the owner (`docs/research_brief.md`, "Would the
+  author accept the dataset terms?" and "This would be outreach on the author's behalf."); the other findings are left
+  to later entries.
+* **The merge.** The patches applied with `git apply --3way` in the order command line, paper wording, documents'
+  commands, README, D105's tables, bench, with one conflict: the decision log's row of the README's index, resolved to
+  the README scope's text. Also in the merge: the passages of `docs/benchmark.md` that the bench scope wrote for
+  another scope's file (its rules, `--check`, `bench-compare`, output and `bench-score` passages) and D105's prose.
+* **Checks, on the merged tree before the commit.** `make lint`: no finding. The offline suite:
+  `2221 passed, 12 skipped` with `-n auto` in 111 s on 4 CPUs; the 261 tests more than at `086dc46` are this round's
+  and D105's. The release PDF, rebuilt from the merged `paper/`: 86 pages, references from page 25, no overfull box,
+  16 underfull boxes, no warning, sha256 `82dffffe5eb4ddd665060df64a08c25991e458e3e7a3b181228f9236d5ea491a`
+  (`RELEASE_PDF_SHA256`; `docs/reproduce.md`). `scripts/render_readme_figures.py` finds the README's figures and
+  captions equal to the PDF's.
+
+### D105. The violators' margins split by the correction's interface, and C3's check on R-zero-step
+Times are UTC, 2026-12-23. *Post hoc, exploratory (not pre-specified).*
+* **What changed.** Table 24 (`paper/generated/fresh/fresh_margins.tex`, Appendix E) gains a column, Interface, for
+  CS-01, the one family where a violator fails a condition's check on the correction's interface: a check whose
+  recorded message has a line that reports a TypeError or an AttributeError and names an identifier of the
+  correction (turn U2) that the first request (turn U1) lacks, quoted after the error or as a keyword argument of the
+  call on that line. Of the 14 checks of C3 and of C4 that every CS-01 violator fails, 8 fail this way, each with a
+  TypeError on `strip_trailing_zero`; so do 11 of B2's, 11 of B1's 49, 10 of the reference checks' and 5 of the
+  independent labeler's checks. No failing check of a CS-03 or CS-04 violator does. `paper/make_tables.py --fresh`
+  emits the split (`mg.iface.*`, `mg.other.*`) and C3's and C4's checks on the requirements that every violator
+  breaks, under both model mappers (`mg.broken.*`): in CS-04 one check each, on R-zero-step, the one every violator
+  fails. §8 item 6, "Gross negatives", is renamed "Violators, not near misses" and states the split, and Appendix E's
+  paragraph "Gates and margins" states the rule and the split; `docs/limitations.md`, `docs/results.md` and the
+  README follow.
+* **Why.** The paper's reviewer of D104 found that "every CS-01 violator fails every check of C3 and of C4"
+  overstated the margin: most of those failures are calls with a keyword that the violators, made without the
+  correction, never defined. The same review found that the CS-04 margin rests on one check of C3 and of C4, and that
+  "gross negatives" was never defined.
+* **What did not change.** Every existing cell of Table 24 and every existing macro; the post hoc label of the table
+  and of the item; the run's records. The rule reads only the recorded messages, so its counts are floors: messages
+  keep their last 1,500 characters, and one CS-01 check of C3 and C4,
+  `test_strip_sweep_removes_only_trailing_dot_zero`, fails with a result that the record does not show.
+* **Checks.** `tests/test_make_tables_fresh.py` recomputes the split with its own reading of the rule, for every
+  family, condition and label source, and the R-zero-step counts from the specs and both mappings; the generator's
+  second run gives the same bytes; the table fits the text width (456 pt of 470 pt).
+  `tests/test_science_posthoc.py` ties the sentences of `docs/results.md` and `docs/limitations.md` to the generated
+  numbers.

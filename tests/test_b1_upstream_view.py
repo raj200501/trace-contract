@@ -55,6 +55,27 @@ def test_the_upstream_outcome_of_one_result(res, expected):
     assert _b1_upstream_outcome(res, UP) == expected
 
 
+@pytest.mark.parametrize("res, expected", [
+    (_res(Outcome.passed, ALL_PASS), "task_failure"),
+    (_res(Outcome.task_failure, diagnostics=("patch rejected: binary file",)), "task_failure"),
+    (_res(Outcome.task_failure, {ADDED: "failed"}), "task_failure"),
+    (_res(Outcome.timeout, diagnostics=("container exceeded the wall-clock limit",)), "timeout"),
+    (_res(Outcome.unresolved, ALL_PASS), "unresolved"),
+])
+def test_a_task_without_upstream_checks_never_passes_the_view(res, expected):
+    """An empty upstream set gives no vacuous pass (it gave one before: ``all`` of nothing is true); an infrastructure
+    outcome still stays as it is."""
+    assert _b1_upstream_outcome(res, set()) == expected
+
+
+def test_no_recorded_task_has_an_empty_upstream_set():
+    """The empty case does not arise in the records, so the rule for it changes no recorded number: each controlled
+    task's B1 spec records the upstream check ids of its base commit's own tests."""
+    counts = {f.parents[2].name: len(json.loads(f.read_text(encoding="utf-8"))["upstream_check_ids"])
+              for f in sorted(REPO.glob("tasks/*/verifiers/repo_tests/upstream_check_ids.json"))}
+    assert counts == {"CS-01": 726, "CS-02": 227, "CS-03": 455, "CS-04": 771}
+
+
 def test_rows_and_rates_of_the_view(tmp_path):
     """A timeout and a rejected patch on invalid candidates are rejections in the view, not acceptances."""
     tasks = tmp_path / "tasks"

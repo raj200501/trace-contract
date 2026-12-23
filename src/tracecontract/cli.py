@@ -37,9 +37,65 @@ def _out(obj) -> None:
     print(json.dumps(obj, indent=2, sort_keys=True, default=str))
 
 
-def _task(task_dir: str) -> tuple[Path, TaskManifest]:
+def _problem(exc: BaseException) -> str:
+    """An error met while reading an input, on one line: a pydantic validation error's model and first problems
+    (``field: message``; a file that is not JSON is one such problem), else the exception's message with its white
+    space joined, else the name of its type."""
+    from pydantic import ValidationError
+
+    if isinstance(exc, ValidationError):
+        errors = exc.errors(include_url=False)
+        parts = [": ".join(x for x in (".".join(map(str, e.get("loc") or ())), str(e.get("msg") or "")) if x)
+                 for e in errors[:3]]
+        more = f" (and {len(errors) - 3} more)" if len(errors) > 3 else ""
+        return f"{exc.title}: {'; '.join(parts)}{more}"
+    return " ".join(str(exc).split()) or type(exc).__name__
+
+
+def _failed_step(exc: BaseException) -> str:
+    """A failed external step on one line: the command, its exit status and the line of its error output that names
+    the cause (the first that starts with ``fatal:`` or ``error:``, as git writes it, else the last), or the time limit
+    it exceeded; any other error as :func:`_problem` gives it."""
+    import shlex
+    import subprocess
+
+    if isinstance(exc, (subprocess.CalledProcessError, subprocess.TimeoutExpired)):
+        cmd = shlex.join(map(str, exc.cmd)) if isinstance(exc.cmd, (list, tuple)) else str(exc.cmd)
+        if isinstance(exc, subprocess.TimeoutExpired):
+            return f"`{cmd}` did not finish within {exc.timeout:.0f} s"
+        out = exc.stderr or exc.output or ""
+        out = out.decode(errors="replace") if isinstance(out, bytes) else str(out)
+        lines = [ln.strip() for ln in out.splitlines() if ln.strip()]
+        cause = next((ln for ln in lines if ln.lower().startswith(("fatal:", "error:"))), lines[-1] if lines else "")
+        return f"`{cmd}` exited with status {exc.returncode}" + (f" ({cause})" if cause else "")
+    return _problem(exc)
+
+
+def _task(task_dir: str, command: str) -> tuple[Path, TaskManifest]:
+    """The task directory and its manifest; ``command`` is refused on one line when the directory or its ``task.json``
+    is missing, or the manifest cannot be read."""
     t = Path(task_dir).resolve()
-    return t, load(t / "task.json", TaskManifest)
+    if not (t / "task.json").is_file():
+        why = "does not exist" if not t.exists() else "is not a directory" if not t.is_dir() else "holds no task.json"
+        raise SystemExit(f"{command} refused: {task_dir} {why}; give a task directory, e.g. tasks/CS-04")
+    try:
+        return t, load(t / "task.json", TaskManifest)
+    except (OSError, ValueError) as exc:  # unreadable, not JSON, or not a task manifest (a pydantic ValidationError)
+        raise SystemExit(f"{command} refused: {t / 'task.json'} cannot be read as a task manifest: {_problem(exc)}") from None
+
+
+def _out_file_problem(out: Path, *, makes_parents: bool = False) -> str | None:
+    """Why a file cannot be written at ``out`` (``--out`` of a command that writes one file); ``None`` if it can. A
+    command whose writer makes the missing parent directories (``store.dump``) passes ``makes_parents``."""
+    if out.is_dir():
+        return f"--out {out} is a directory; give the path of a file"
+    parent = out.absolute().parent
+    if not makes_parents and not parent.is_dir():
+        return f"the directory of --out {out} does not exist"
+    first = next((d for d in (parent, *parent.parents) if d.exists()), None)  # the nearest existing ancestor
+    if first is not None and not first.is_dir():
+        return f"--out {out} lies under {first}, which is not a directory"
+    return None
 
 
 def _snapshot_root(tdir: Path) -> Path:
@@ -116,32 +172,67 @@ def _spec_path(tdir: Path, vid: str) -> Path:
     return tdir / "verifiers" / vid / "spec.json"
 
 
-def _candidate(tdir: Path, m: TaskManifest, cid: str) -> Candidate:
+def _spec(tdir: Path, m: TaskManifest, vid: str, command: str) -> tuple[Path, VerifierSpec]:
+    """The path and the spec of the task's verifier ``vid``; ``command`` is refused on one line without one."""
+    sp = _spec_path(tdir, vid)
+    if not sp.is_file():
+        have = sorted(p.parent.name for p in (tdir / "verifiers").glob("*/spec.json"))
+        raise SystemExit(f"{command} refused: {m.task_id} has no verifier {vid!r} (no verifiers/{vid}/spec.json); its "
+                         f"verifiers: {', '.join(have) or 'none'}")
+    try:
+        return sp, load(sp, VerifierSpec)
+    except (OSError, ValueError) as exc:  # a pydantic ValidationError is a ValueError
+        raise SystemExit(f"{command} refused: {sp} cannot be read as a verifier spec: {_problem(exc)}") from None
+
+
+def _candidate(tdir: Path, m: TaskManifest, cid: str, command: str) -> Candidate:
     for p in m.candidates:
-        c = load(tdir / p, Candidate)
+        try:
+            c = load(tdir / p, Candidate)
+        except (OSError, ValueError) as exc:  # missing, not JSON, or not a candidate (a pydantic ValidationError)
+            raise SystemExit(f"{command} refused: {tdir / p} cannot be read as a candidate: {_problem(exc)}") from None
         if c.candidate_id == cid:
             return c
-    raise SystemExit(f"unknown candidate {cid}")
+    raise SystemExit(f"{command} refused: unknown candidate {cid} (not among the {len(m.candidates)} candidates that "
+                     f"{m.task_id}'s task.json registers)")
 
 
 def cmd_snapshot(a) -> None:
     """Rebuild a task's base snapshot from its pinned source; refused for a natural PR-review task, whose base comes from
     the PR's commits (``tracecontract compile-pr-task``)."""
+    import subprocess
+
     from .tasks import rebuild_snapshot, verify_snapshot
 
-    tdir, m = _task(a.task)
+    tdir, m = _task(a.task, "snapshot")
     if m.population == Population.natural_pr_review:
         raise SystemExit(f"snapshot refused: {m.task_id} is a natural PR-review task; its base snapshot is built from the PR's "
                          f"commits into {_snapshot_root(tdir)} by `tracecontract compile-pr-task` (never from the pinned "
                          "source)")
     root = _snapshot_root(tdir)
-    dest = rebuild_snapshot(m, root, CACHE)
-    _out({"task_id": m.task_id, "snapshot_dir": str(dest), "manifest_matches": verify_snapshot(tdir, root)})
+
+    def matches() -> bool | None:  # None: the task's snapshot.json cannot be read
+        try:
+            return verify_snapshot(tdir, root)
+        except (OSError, ValueError):
+            return None
+
+    try:
+        dest = rebuild_snapshot(m, root, CACHE)
+    except (OSError, RuntimeError, subprocess.SubprocessError) as exc:  # git could not fetch or export the source
+        dest = root / m.task_id
+        state = "still matches its record" if dest.is_dir() and matches() else "is missing or does not match its record"
+        raise SystemExit(f"snapshot failed: {_failed_step(exc)}, rebuilding {m.task_id} from "
+                         f"{m.snapshot_source.repo_url} at {m.snapshot_source.commit[:12]}; the snapshot at {dest} "
+                         f"{state}") from None
+    _out({"task_id": m.task_id, "snapshot_dir": str(dest), "manifest_matches": matches()})
 
 
 def cmd_lint(a) -> None:
     from .verifier import lint_process_separated
 
+    if not Path(a.test_dir).is_dir():
+        raise SystemExit(f"lint-tests refused: {a.test_dir} is not a directory")
     issues = lint_process_separated(Path(a.test_dir))
     _out({"issues": [i.__dict__ for i in issues], "ok": not issues})
     sys.exit(0 if not issues else 1)
@@ -151,15 +242,23 @@ def cmd_build_verifier(a) -> None:
     """Build a verifier spec; record it only with a complete generation record (B1, the repository's tests, needs none).
 
     The record comes from the run flags (``--gen-run-id`` ...) or from ``--generation-record FILE``, never from both."""
+    import ast
+
     from .verifier import build_spec, generation_record, lint_process_separated, requirement_map_from_tests
 
-    tdir, m = _task(a.task)
+    tdir, m = _task(a.task, "build-verifier")
     vdir = tdir / "verifiers" / a.verifier_id
     tests = vdir / a.test_subdir
     iso = Isolation(a.isolation)
     cond = VerifierCondition(a.condition)
     sp = _spec_path(tdir, a.verifier_id)
-    if not a.dry_run and sp.exists() and load(sp, VerifierSpec).frozen:
+    if not tests.resolve().is_relative_to(tdir):
+        raise SystemExit(f"build-verifier refused, nothing recorded: the test directory {tests} is outside the task "
+                         f"directory {tdir}")
+    if not tests.is_dir():
+        raise SystemExit(f"build-verifier refused, nothing recorded: no test directory at {tests} (--test-subdir "
+                         f"{a.test_subdir} of verifiers/{a.verifier_id})")
+    if not a.dry_run and sp.exists() and _spec(tdir, m, a.verifier_id, "build-verifier")[1].frozen:
         raise SystemExit(f"build-verifier refused: {a.verifier_id} is frozen; build a new version under a new verifier id")
     run = dict(run_id=a.gen_run_id, config=a.config, prompt_sha256=a.prompt_sha256, started_at=a.started_at,
                ended_at=a.ended_at, wall_s=a.wall_s, tool_calls=a.tool_calls, run_record=a.run_record, turns=a.turns,
@@ -188,7 +287,21 @@ def cmd_build_verifier(a) -> None:
                 raise SystemExit(refusal.format(record)) from None
     check_ids = None
     if a.check_ids:
-        check_ids = json.loads(Path(a.check_ids).read_text())
+        try:
+            check_ids = json.loads(Path(a.check_ids).read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:  # unreadable, or not JSON
+            raise SystemExit(f"build-verifier refused, nothing recorded: --check-ids {a.check_ids} cannot be read as "
+                             f"JSON: {_problem(exc)}") from None
+        if not isinstance(check_ids, list) or not all(isinstance(i, str) for i in check_ids):
+            raise SystemExit(f"build-verifier refused, nothing recorded: --check-ids {a.check_ids} does not hold a JSON "
+                             "list of check ids")
+    for f in sorted(tests.rglob("test_*.py")):  # the files that build_spec parses, read here to name a broken one
+        try:
+            ast.parse(f.read_text(encoding="utf-8"), filename=str(f))
+        except SyntaxError as exc:
+            raise SystemExit(f"build-verifier refused, nothing recorded: {f}, line {exc.lineno}: {exc.msg}") from None
+        except (OSError, ValueError) as exc:  # unreadable, or not UTF-8
+            raise SystemExit(f"build-verifier refused, nothing recorded: {f} cannot be read: {_problem(exc)}") from None
     spec = build_spec(verifier_id=a.verifier_id, task_id=m.task_id, condition=cond,
                       test_dir=tests, task_dir=tdir, isolation=iso, contract_id=a.contract_id,
                       requirement_map=requirement_map_from_tests(tests) if iso == Isolation.process_separated else {},
@@ -236,7 +349,8 @@ def _grader(tdir: Path, m: TaskManifest, command: str = "grade"):
 
     root = _snapshot_root(tdir)
     if not (root / m.task_id).is_dir() or not verify_snapshot(tdir, root):
-        raise SystemExit(f"base snapshot missing or modified at {root / m.task_id}; {_rebuild_hint(tdir)}")
+        raise SystemExit(f"{command} refused: base snapshot missing or modified at {root / m.task_id}; "
+                         f"{_rebuild_hint(tdir)}")
     tag = _image(tdir, m, command)
 
     def grade(spec: VerifierSpec, cand: Candidate, repeats: int = 1):
@@ -244,6 +358,34 @@ def _grader(tdir: Path, m: TaskManifest, command: str = "grade"):
                                 run_id="adhoc", repeats=repeats, candidate_pythonpath=m.candidate_pythonpath,
                                 repo_test_args=m.repo_test_args)
     return grade
+
+
+# What a command has done when an image build fails: images are built before anything is graded, run or written.
+_AFTER_A_FAILED_BUILD = {"grade": "nothing was graded or written", "audit": "nothing was graded or recorded",
+                         "evaluate": "nothing was written to the run directory, since the images are built before it",
+                         "sandbox-python": "nothing was run", "sandbox-pytest": "nothing was run"}
+
+
+def _image_build_failure(command: str, exc) -> str:
+    """The one line of ``command``'s refusal after a failed image build (``docker_runner.ImageBuildError``): the step
+    that failed with the last line of its output, what was done, and where the downloaded wheels are kept."""
+    last = next((ln.strip() for ln in reversed(exc.output.splitlines()) if ln.strip()), "")
+    kept = f"; the downloaded wheels stay in {exc.wheelhouse} for the next build" if exc.wheelhouse else ""
+    return (f"tracecontract {command}: the image build failed: {exc.step}" + (f" ({last})" if last else "")
+            + f"; {_AFTER_A_FAILED_BUILD.get(command, 'nothing was written')}{kept}")
+
+
+def _quiet_stdout() -> None:
+    """After a broken pipe on stdout, point stdout at the null device, so that the flush at exit raises nothing."""
+    import os
+
+    try:
+        fd = sys.stdout.fileno()
+    except (AttributeError, OSError, ValueError):  # not a file, e.g. a test's capture
+        return
+    null = os.open(os.devnull, os.O_WRONLY)
+    os.dup2(null, fd)
+    os.close(null)
 
 
 def _no_docker(command: str, problem: object) -> SystemExit:
@@ -256,10 +398,11 @@ def _no_docker(command: str, problem: object) -> SystemExit:
 def cmd_grade(a) -> None:
     from .sandbox.docker_runner import DockerUnavailable
 
-    tdir, m = _task(a.task)
-    spec = load(_spec_path(tdir, a.verifier_id), VerifierSpec)
+    tdir, m = _task(a.task, "grade")
+    _, spec = _spec(tdir, m, a.verifier_id, "grade")
+    cand = _candidate(tdir, m, a.candidate_id, "grade")  # the inputs first: an unknown id needs no daemon to be refused
     try:
-        res = _grader(tdir, m)(spec, _candidate(tdir, m, a.candidate_id), a.repeats)
+        res = _grader(tdir, m)(spec, cand, a.repeats)
     except DockerUnavailable as exc:  # before any image is built
         raise _no_docker("grade", exc) from None
     _out(res)
@@ -285,11 +428,17 @@ def cmd_audit(a) -> None:
         REFERENCE_REPEATS, STARTS_FROM, AuditInputs, AuditRecordError, iteration_output, read_loop, run_audit, suite_snapshot,
     )
 
+    def refuse(why: str) -> SystemExit:
+        return SystemExit(f"audit refused, nothing graded or recorded: {why}")
+
     graded_at = datetime.now(timezone.utc).isoformat(timespec="microseconds")
-    tdir, m = _task(a.task)
-    sp = _spec_path(tdir, a.verifier_id)
-    spec = load(sp, VerifierSpec)
+    tdir, m = _task(a.task, "audit")
+    sp, spec = _spec(tdir, m, a.verifier_id, "audit")
+    if a.contract and a.contract not in m.contracts:
+        raise refuse(f"{m.task_id} has no {a.contract!r} contract (its contracts: {', '.join(m.contracts) or 'none'})")
     cpath = tdir / m.contracts[a.contract] if a.contract else None
+    if cpath is not None and not cpath.is_file():
+        raise refuse(f"the {a.contract} contract of {m.task_id} is not at {cpath} (sealed or missing)")
     contract = load(cpath, TaskContract) if cpath is not None else None
     dev = [load(tdir / p, Candidate) for p in m.candidates]
     dev = [c for c in dev if c.split == Split.dev and (not a.only or c.candidate_id in a.only)]
@@ -302,10 +451,6 @@ def cmd_audit(a) -> None:
                          contract_sha256=hashlib.sha256(cpath.read_bytes()).hexdigest() if cpath is not None else None,
                          audit_set=a.audit_set or None, only=sorted(set(a.only)) if a.only else None,
                          reference_repeats=REFERENCE_REPEATS)
-
-    def refuse(why: str) -> SystemExit:
-        return SystemExit(f"audit refused, nothing graded or recorded: {why}")
-
     tests = suite_snapshot(spec, tdir)
     loop = []
     if a.record is None and previous:
@@ -350,8 +495,15 @@ def cmd_add_candidate(a) -> None:
     from .controlled import candidate_from_state
     from .tasks import now
 
-    tdir, m = _task(a.task)
+    tdir, m = _task(a.task, "add-candidate")
     origin = CandidateOrigin(a.origin)
+    if not (a.state_dir or a.patch_file):
+        raise SystemExit("add-candidate refused, nothing written: give the candidate as --state-dir DIR (a state against "
+                         "the task's base snapshot) or as --patch-file FILE")
+    if a.state_dir and not Path(a.state_dir).is_dir():
+        raise SystemExit(f"add-candidate refused, nothing written: --state-dir {a.state_dir} is not a directory")
+    if not a.state_dir and not Path(a.patch_file).is_file():
+        raise SystemExit(f"add-candidate refused, nothing written: --patch-file {a.patch_file} is not a file")
     if a.generation_record and origin not in CONSTRUCTED_ORIGINS:
         raise SystemExit(f"add-candidate refused, nothing written: a generation record is kept only with a constructed "
                          f"candidate ({', '.join(sorted(o.value for o in CONSTRUCTED_ORIGINS))}), not with origin {origin.value}")
@@ -373,7 +525,11 @@ def cmd_add_candidate(a) -> None:
                                  state=Path(a.state_dir), origin=origin, split=Split(a.split),
                                  produced_by=a.produced_by, description=a.description or "", labels=labels)
     else:
-        patch = Path(a.patch_file).read_text()
+        try:
+            patch = Path(a.patch_file).read_text()
+        except (OSError, ValueError) as exc:  # unreadable, or not text
+            raise SystemExit(f"add-candidate refused, nothing written: --patch-file {a.patch_file} cannot be read: "
+                             f"{_problem(exc)}") from None
         c = Candidate(candidate_id=a.candidate_id, task_id=m.task_id, origin=origin, split=Split(a.split),
                       patch=patch, patch_sha256=sha256_text(patch), produced_by=a.produced_by,
                       description=a.description or "", labels=labels)
@@ -395,7 +551,7 @@ def cmd_add_stratum_candidate(a) -> None:
     def refuse(why: str) -> SystemExit:
         return SystemExit(f"add-stratum-candidate refused, nothing written: {why}")
 
-    tdir, m = _task(a.task)
+    tdir, m = _task(a.task, "add-stratum-candidate")
     origin, state = CandidateOrigin(a.origin), Path(a.state_dir)
     if not state.is_dir():
         raise refuse(f"{state} is not a directory")
@@ -432,9 +588,12 @@ def cmd_add_stratum_candidate(a) -> None:
 def cmd_freeze(a) -> None:
     from .verifier import freeze
 
-    tdir, _ = _task(a.task)
-    sp = _spec_path(tdir, a.verifier_id)
-    spec = freeze(load(sp, VerifierSpec), tdir)
+    tdir, m = _task(a.task, "freeze")
+    sp, spec = _spec(tdir, m, a.verifier_id, "freeze")
+    try:
+        spec = freeze(spec, tdir)
+    except ValueError as exc:  # already frozen, or the test files changed since the spec was built
+        raise SystemExit(f"freeze refused, nothing written: {exc}") from None
     dump(spec, sp)
     _out({"verifier_id": spec.verifier_id, "frozen": spec.frozen, "frozen_at": spec.frozen_at,
           "content_sha256": spec.content_sha256, "checks_sha256": spec.checks_sha256})
@@ -445,7 +604,7 @@ def cmd_validate_task(a) -> None:
     from .tasks import session_for_task, verify_snapshot
     from .verifier import checks_sha256, hash_test_dir, lint_process_separated
 
-    tdir, m = _task(a.task)
+    tdir, m = _task(a.task, "validate-task")
     report: dict = {"task_id": m.task_id, "status": m.status}
     session = session_for_task(tdir, REPO)
     root = _snapshot_root(tdir)
@@ -493,7 +652,7 @@ def cmd_accept_task(a) -> None:
     """Run the task acceptance gate; set the task's status to 'accepted' only if it passes (exit 1 otherwise)."""
     from .contract import task_gate
 
-    tdir, m = _task(a.task)
+    tdir, m = _task(a.task, "accept-task")
     gate = task_gate(tdir, REPO)
     previous = gate.status
     if gate.passed and gate.status != "accepted" and not a.dry_run:
@@ -508,9 +667,10 @@ INJECTED_HINT = ("{n} user-role {entries} read as harness text (system_injected)
                  "were, pass --task tasks/<id>: the task's registered scripted turns are then read as user prompts")
 
 
-def _transcript_session(a, source: str) -> tuple[Session, dict, list[str]]:
-    """The session of ``a.transcript`` for ``ingest`` and ``triage``, what the output reports about ``--task``, and the
-    output's warnings.
+def _transcript_session(a, source: str, command: str) -> tuple[Session, dict, list[str]]:
+    """The session of ``a.transcript`` for ``ingest`` and ``triage`` (``command``), what the output reports about
+    ``--task``, and the output's warnings. A transcript that is missing, not a file, or not a transcript (no session
+    id) is refused on one line.
 
     With ``--task``, the parser gets the scripted user turns that the task's ``task.json`` registers: user-role text
     that contains one is a user prompt even when the harness delivered it, as ``scripts/triage_controlled.py`` parses
@@ -525,12 +685,21 @@ def _transcript_session(a, source: str) -> tuple[Session, dict, list[str]]:
     population = a.population
     if a.task:
         if not (Path(a.task) / "task.json").is_file():
-            raise SystemExit(f"--task {a.task}: no task.json in that directory (give a task directory, e.g. tasks/CS-04)")
-        tdir, m = _task(a.task)
+            raise SystemExit(f"{command} refused: --task {a.task}: no task.json in that directory (give a task directory, "
+                             "e.g. tasks/CS-04)")
+        tdir, m = _task(a.task, command)
         turns = tuple(t for t in m.scripted_turns if t.strip())
         population = population or m.population.value
-    s = parse_claude_code_jsonl(a.transcript, population=Population(population or Population.fixture.value),
-                                source=source, scripted_turns=turns)
+    transcript = Path(a.transcript)
+    if not transcript.is_file():
+        raise SystemExit(f"{command} refused: the transcript {a.transcript} "
+                         f"{'is not a file' if transcript.exists() else 'does not exist'}")
+    try:
+        s = parse_claude_code_jsonl(transcript, population=Population(population or Population.fixture.value),
+                                    source=source, scripted_turns=turns)
+    except (OSError, ValueError) as exc:  # unreadable, or no session id in any line (not a JSONL transcript)
+        raise SystemExit(f"{command} refused: {a.transcript} cannot be read as a JSONL session transcript: "
+                         f"{_problem(exc)}") from None
     if not a.task:
         return s, {}, []
     prompts = [e.text for e in s.user_prompts()]
@@ -559,7 +728,9 @@ def _injected_hint(s: Session) -> str | None:
 
 
 def cmd_ingest(a) -> None:
-    s, task, warnings = _transcript_session(a, a.source)
+    if a.out and (problem := _out_file_problem(Path(a.out), makes_parents=True)):
+        raise SystemExit(f"ingest refused, nothing written: {problem}")
+    s, task, warnings = _transcript_session(a, a.source, "ingest")
     if a.out:
         dump(s, a.out)
     kinds: dict[str, int] = {}
@@ -576,7 +747,7 @@ def cmd_ingest(a) -> None:
 def cmd_triage(a) -> None:
     from .contract import propose_correction_events
 
-    s, task, warnings = _transcript_session(a, "cli")
+    s, task, warnings = _transcript_session(a, "cli", "triage")
     proposals = propose_correction_events(s)
     if not a.task and not proposals and (hint := _injected_hint(s)):
         warnings.append(f"no correction proposal: corrections are looked for in the user prompts after the first; {hint}")
@@ -612,6 +783,11 @@ def cmd_schema_check(a) -> None:
     bad = 0
     for f in a.files:
         p = Path(f)
+        if not p.is_file():  # a missing path or a directory is not passed over as a file of no known kind
+            bad += 1
+            print(f"FAIL {f}: " + ("is not a file; give the JSON files (e.g. tasks/CS-01/*.json)" if p.exists()
+                                   else "does not exist"))
+            continue
         if p.parent.name == "contracts" and p.name.startswith("mapping"):  # not a contract: a mapping between contracts
             problem = _mapping_problem(p)
             bad += problem is not None
@@ -627,13 +803,18 @@ def cmd_schema_check(a) -> None:
             print(f"OK   {f} ({cls.__name__})")
         except Exception as exc:  # noqa: BLE001
             bad += 1
-            print(f"FAIL {f}: {exc}")
+            print(f"FAIL {f}: {_problem(exc)}")  # one line, as for every file
     sys.exit(1 if bad else 0)
 
 
 def _proposals(path: str) -> list:
-    raw = json.loads(Path(path).read_text())
-    return raw["requirements"] if isinstance(raw, dict) else raw
+    """The requirement proposals in ``path``: a JSON list of objects, or an object with that list as ``requirements``;
+    ``ValueError`` (or ``OSError``) when the file holds none."""
+    raw = json.loads(Path(path).read_text(encoding="utf-8"))
+    props = raw.get("requirements") if isinstance(raw, dict) else raw
+    if not isinstance(props, list) or not all(isinstance(p, dict) for p in props):
+        raise ValueError("no list of proposal objects")
+    return props
 
 
 def _rendered_session(session: Session, variant: ContractVariant, refuse: Callable[[str], SystemExit]) -> Session:
@@ -673,13 +854,17 @@ def cmd_make_contract(a) -> None:
     def refuse(why: str) -> SystemExit:
         return SystemExit(f"make-contract refused, nothing written: {why}")
 
-    tdir, m = _task(a.task)
+    tdir, m = _task(a.task, "make-contract")
     natural = m.population == Population.natural_pr_review
     variant = ContractVariant(a.variant)
+    try:
+        props = _proposals(a.proposals)
+    except (OSError, ValueError) as exc:  # unreadable, not JSON, or no list of proposals
+        raise refuse(f"{a.proposals} holds no proposals (a JSON list, or an object with 'requirements'): "
+                     f"{_problem(exc)}") from None
     gen = _complete_generation_record(a.generation_record, "make-contract", required_for=(
         f"the {variant.value} contract of the natural PR-review task {m.task_id}" if natural else None))
     session = session_for_task(tdir, REPO)
-    props = _proposals(a.proposals)
     shown = _rendered_session(session, variant, refuse) if natural else session  # what the proposer was shown
     out = check_proposals(shown, props, proposer=a.proposer, variant=variant, natural=natural)
     c = TaskContract(contract_id=f"{m.task_id}-{variant.value}", task_id=m.task_id, session_id=session.session_id,
@@ -734,9 +919,9 @@ def cmd_check_proposals(a) -> None:
                      f"{' '.join(str(exc).split())[:600]}") from None
     try:
         props = _proposals(a.proposals)
-    except (OSError, ValueError, KeyError, TypeError) as exc:
+    except (OSError, ValueError) as exc:  # unreadable, not JSON, or no list of proposals
         raise refuse(f"{a.proposals} holds no proposals (a JSON list, or an object with 'requirements'): "
-                     f"{type(exc).__name__}") from None
+                     f"{_problem(exc)}") from None
     named = data["variant"] if events_record else a.variant
     if events_record and a.variant and a.variant != named:
         raise refuse(f"--variant {a.variant} is not the variant of the session-events record {a.session_events} ({named}), "
@@ -783,8 +968,8 @@ def cmd_render_session(a) -> None:
     of :func:`_natural_out_problem` applies; nothing is written when it refuses."""
     from .tasks import render_session, session_for_task
 
-    tdir, m = _task(a.task)
-    problem = _natural_out_problem(m, Path(a.out))
+    tdir, m = _task(a.task, "render-session")
+    problem = _natural_out_problem(m, Path(a.out)) or _out_file_problem(Path(a.out))
     if problem:
         raise SystemExit(f"render-session refused, nothing written: {problem}")
     text = render_session(session_for_task(tdir, REPO), first_prompt_only=a.first_prompt_only, include_tools=not a.no_tools)
@@ -807,14 +992,26 @@ def _sandbox_docker(tdir: Path, m: TaskManifest, state: Path, argv: list[str], t
         return {"returncode": None, "timed_out": True}
 
 
+def _state_dir(path: str, command: str) -> Path:
+    """The state directory of sandbox-python and sandbox-pytest, refused unless it is a directory (Docker would mount a
+    missing path as a new empty directory)."""
+    state = Path(path)
+    if not state.is_dir():
+        raise SystemExit(f"{command} refused, nothing run: the state directory {path} "
+                         f"{'is not a directory' if state.exists() else 'does not exist'}")
+    return state
+
+
 def cmd_sandbox_python(a) -> None:
-    tdir, m = _task(a.task)
-    _out(_sandbox_docker(tdir, m, Path(a.state_dir), ["python", *a.args], a.timeout, "sandbox-python"))
+    tdir, m = _task(a.task, "sandbox-python")
+    state = _state_dir(a.state_dir, "sandbox-python")
+    _out(_sandbox_docker(tdir, m, state, ["python", *a.args], a.timeout, "sandbox-python"))
 
 
 def cmd_sandbox_pytest(a) -> None:
-    tdir, m = _task(a.task)
-    _out(_sandbox_docker(tdir, m, Path(a.state_dir), ["python", "-m", "pytest", "-p", "no:cacheprovider", *a.args], a.timeout,
+    tdir, m = _task(a.task, "sandbox-pytest")
+    state = _state_dir(a.state_dir, "sandbox-pytest")
+    _out(_sandbox_docker(tdir, m, state, ["python", "-m", "pytest", "-p", "no:cacheprovider", *a.args], a.timeout,
                          "sandbox-pytest"))
 
 
@@ -828,20 +1025,21 @@ def cmd_materialize(a) -> None:
     from .sandbox.docker_runner import prepare_workspace
     from .tasks import verify_snapshot
 
-    tdir, m = _task(a.task)
+    tdir, m = _task(a.task, "materialize")
     out = Path(a.out)
     problem = _natural_out_problem(m, out)
     if problem:
         raise SystemExit(f"materialize refused, nothing written: {problem}")
     if out.exists():  # before the workspace is staged, so that a refusal leaves nothing behind
-        raise SystemExit(f"{out} exists; choose a new directory")
+        raise SystemExit(f"materialize refused, nothing written: {out} exists; choose a new directory")
     root = _snapshot_root(tdir)
     if not (root / m.task_id).is_dir() or not verify_snapshot(tdir, root):
-        raise SystemExit(f"base snapshot missing or modified; {_rebuild_hint(tdir, a.task)}")
-    cand = _candidate(tdir, m, a.candidate_id)
+        raise SystemExit(f"materialize refused, nothing written: base snapshot missing or modified; "
+                         f"{_rebuild_hint(tdir, a.task)}")
+    cand = _candidate(tdir, m, a.candidate_id, "materialize")
     ws, diags, err = prepare_workspace(root / m.task_id, cand.patch)
     if ws is None:
-        raise SystemExit(f"patch could not be applied: {err} {diags}")
+        raise SystemExit(f"materialize refused, nothing written: the patch could not be applied: {err} {diags}")
     shutil.copytree(ws, out, symlinks=False)
     shutil.rmtree(ws, ignore_errors=True)
     out.chmod(0o755)  # the workspace copy is private; the sandbox user must be able to read it
@@ -871,7 +1069,7 @@ def cmd_export_gen_workspace(a) -> None:
     def refuse(why: str) -> SystemExit:
         return SystemExit(f"export-gen-workspace refused, nothing written: {why}")
 
-    tdir, m = _task(a.task)
+    tdir, m = _task(a.task, "export-gen-workspace")
     if m.population == Population.natural_pr_review:
         raise refuse(f"{m.task_id} is a natural PR-review task; build its agents' workspaces with scripts/make_agent_workspace.py")
     out = Path(a.out)
@@ -915,7 +1113,7 @@ def cmd_export_gen_workspace(a) -> None:
         shutil.copytree(base, out / "base", symlinks=False)
         for name, text in files.items():
             (out / name).write_text(text)
-    except BaseException:  # remove what this call wrote, and nothing else (the directory was new or empty)
+    except BaseException as exc:  # remove what this call wrote, and nothing else (the directory was new or empty)
         if new_dirs:
             shutil.rmtree(out, ignore_errors=True)
             for d in new_dirs[1:]:  # the parent directories it created, while they are empty
@@ -929,6 +1127,10 @@ def cmd_export_gen_workspace(a) -> None:
                     shutil.rmtree(p, ignore_errors=True)
                 else:
                     p.unlink(missing_ok=True)
+        if isinstance(exc, OSError):  # e.g. a full disk: one line, after the clean-up
+            kept = "removed with the directories it created" if new_dirs else "removed; the directory is empty again"
+            raise SystemExit(f"export-gen-workspace failed: {_problem(exc)}; what it had written to {out} was "
+                             f"{kept}") from None
         raise
     _out({"workspace": str(out), "files": sorted(p.name for p in out.iterdir())})
 
@@ -948,25 +1150,64 @@ def cmd_review_packet(a) -> None:
     def refuse(why: str) -> SystemExit:
         return SystemExit(f"review-packet refused, nothing written: {why}")
 
-    tdirs = [Path(t).resolve() for t in a.tasks]
-    problem = private_location_problem(Path(a.out), REPO)
+    tdirs = [_task(t, "review-packet")[0] for t in a.tasks]
+    out, key = Path(a.out), Path(a.key)
+    problem = private_location_problem(out, REPO)
     if problem:
         raise refuse(problem)
     found = sorted({_snapshot_root(t) for t in tdirs})
     if len(found) != 1:
         raise refuse(f"the tasks keep their base snapshots under {len(found)} roots ({', '.join(map(str, found))}); "
                      "write one packet per root")
+    new_out, new_key = not (out.exists() or out.is_symlink()), not (key.exists() or key.is_symlink())
     try:
-        res = export_packet(tdirs, Path(a.out), Path(a.key), snapshot_root=found[0], repo_root=REPO, seed=a.seed,
+        res = export_packet(tdirs, out, key, snapshot_root=found[0], repo_root=REPO, seed=a.seed,
                             strata=a.strata or ())
     except StratumError as exc:  # raised while every task is checked, before anything is written
         raise refuse(str(exc)) from None
+    except (ValueError, OSError) as exc:  # a refusal before anything is written, or a failure while writing
+        if not (new_out and out.exists()):
+            raise refuse(_problem(exc)) from None
+        if new_key and key.exists():
+            left = f"{out} and the key {key} were written in part: remove both"
+        else:
+            left = f"{out} was written in part or whole, and no key was written: remove {out}"
+        raise SystemExit(f"review-packet failed: {_problem(exc)}; {left} before writing the packet again") from None
     _out(res)
 
 
 def _tasks_root(a) -> Path:
     """``--tasks-root`` (default: the repository's ``tasks/``; ``data/natural/tasks`` for the natural arm)."""
     return Path(a.tasks_root).resolve() if a.tasks_root else REPO / "tasks"
+
+
+def _run_inputs_problem(run: Path, tasks_root: Path, needs: tuple[str, ...]) -> str | None:
+    """Why ``run`` cannot be read as a run directory holding the files ``needs`` (``analyze``, ``report``) with its
+    tasks under ``tasks_root``; ``None`` if it can. Every task that the run's manifest lists must be a task directory
+    there."""
+    if not run.is_dir():
+        return f"the run directory {run} {'is not a directory' if run.exists() else 'does not exist'}"
+    missing = [n for n in needs if not (run / n).is_file()]
+    if missing:
+        return (f"{run} holds no {' and no '.join(missing)}; give a run directory that `tracecontract evaluate` wrote, "
+                "e.g. results/runs/fresh-v1")
+    if not tasks_root.is_dir():
+        return f"the tasks root {tasks_root} is not a directory (--tasks-root)"
+    try:
+        tasks = json.loads((run / "manifest.json").read_text(encoding="utf-8"))["tasks"]
+        ids = [t["task_id"] for t in tasks]
+    except (OSError, ValueError, KeyError, TypeError) as exc:  # unreadable, not JSON, or no list of tasks
+        return f"{run / 'manifest.json'} cannot be read as a run manifest ({_problem(exc)})"
+    absent = [i for i in ids if not (tasks_root / str(i) / "task.json").is_file()]
+    if absent:
+        return (f"{len(absent)} of the run's {len(ids)} tasks are not task directories under {tasks_root} "
+                f"({', '.join(map(str, absent[:5]))}{', ...' if len(absent) > 5 else ''}); give --tasks-root")
+    return None
+
+
+def _file_stamps(paths: list[Path]) -> dict[Path, tuple[int, int] | None]:
+    """Each file's modification time and size, or ``None`` when it does not exist: what a failed command wrote."""
+    return {p: ((st := p.stat()).st_mtime_ns, st.st_size) if p.exists() else None for p in paths}
 
 
 def cmd_merge_reviews(a) -> None:
@@ -993,10 +1234,10 @@ def cmd_evaluate(a) -> None:
     from .schemas import Split
     from .strata import StratumError
 
-    tdirs = [Path(t).resolve() for t in a.tasks]
+    tdirs = [_task(t, "evaluate")[0] for t in a.tasks]
     snapshot_roots = {}
     for td in tdirs:
-        snapshot_roots[_task(str(td))[1].task_id] = _snapshot_root(td)
+        snapshot_roots[_task(str(td), "evaluate")[1].task_id] = _snapshot_root(td)
     out_root = Path(a.out_root).resolve() if a.out_root else REPO / "results" / "runs"
     try:
         out = run_matrix(tdirs, run_id=a.run_id, out_root=out_root,
@@ -1023,6 +1264,11 @@ def cmd_analyze(a) -> None:
 
     run = Path(a.run_dir)
     exclusions = [Path(f) for f in a.sensitivity_exclusions or []]
+    problem = _run_inputs_problem(run, _tasks_root(a), ("manifest.json", "results.jsonl"))
+    if problem:
+        raise SystemExit(f"analyze refused, nothing written: {problem}")
+    outputs = [run / n for n in ("analysis.json", "analysis.md", SENSITIVITY_JSON, SENSITIVITY_MD)]
+    before = _file_stamps(outputs)
     try:
         res = analyze(run, _tasks_root(a), allow_proposed=a.allow_proposed_labels, n_boot=a.n_boot,
                       pool_populations=a.pool_populations, rules=None if a.reporting_rules == "auto" else a.reporting_rules,
@@ -1030,6 +1276,11 @@ def cmd_analyze(a) -> None:
     except (MixedPopulations, StratumError, ConditionConflict, SensitivityExclusionsError,
             NaturalRunError) as exc:  # nothing was written
         raise SystemExit(f"analyze refused: {exc}") from None
+    except (OSError, ValueError) as exc:  # a record that cannot be read (a pydantic ValidationError is a ValueError)
+        written = [p.name for p, st in _file_stamps(outputs).items() if st != before[p]]
+        if not written:
+            raise SystemExit(f"analyze refused, nothing written: {_problem(exc)}") from None
+        raise SystemExit(f"analyze failed: {_problem(exc)}; written before it failed: {', '.join(written)}") from None
     pooled = {"population_pooling": res["meta"]["population_pooling"]} if "population_pooling" in res["meta"] else {}
     rules = res["meta"].get("reporting_rules", {"rules": "pilot"})
     sens = {}
@@ -1062,6 +1313,8 @@ def cmd_bench(a) -> None:
                               cache_dir=CACHE / "images",
                               progress=lambda line: print(line, file=sys.stderr, flush=True))
         elif a.check:
+            if a.out or a.repeats is not None:
+                raise bench.BenchError("--check grades nothing and writes nothing: leave out --out and --repeats")
             res = bench.check_submission(REPO, submission=submission, baseline=a.baseline, tasks=a.tasks)
         else:
             if not a.out:
@@ -1087,14 +1340,17 @@ def cmd_bench_score(a) -> None:
     (``--verifier-id``; a ``bench.json`` beside it, as ``bench`` writes it, gives the grading notes and the name), or
     a file of one verifier's outcomes (``--outcomes``: JSON Lines or CSV with task_id, candidate_id and outcome), whose
     ids, if they are those of a blinded export, ``--key`` maps back (``bench-pool --blind``). Every refusal, nothing
-    written, is a ``bench-score refused:`` message."""
+    written, is a ``bench-score refused:`` message: ``--out`` is checked first, and the score files are written so
+    that a failure leaves neither (``bench.write_score_files``)."""
     from . import bench
-    from .store import write_json
 
     try:
         out = Path(a.out) if a.out else None
         if out is not None:
             bench.check_out_dir(out, REPO)
+            problem = bench.score_files_problem(out)
+            if problem:
+                raise bench.BenchError(problem)
         if (a.results is None) == (a.outcomes is None):
             raise bench.BenchError("give a results file (with --verifier-id) or an outcomes file (--outcomes), not both "
                                    "and not neither")
@@ -1122,8 +1378,7 @@ def cmd_bench_score(a) -> None:
         bench.check_known(pool, outcomes, source)
         report = bench.score_report(pool, outcomes, tasks=a.tasks, n_boot=a.n_boot, name=name, grading=grading)
         if out is not None:
-            write_json(report, out / "score.json")
-            (out / "score.md").write_text(bench.render_markdown(report), encoding="utf-8")
+            bench.write_score_files(report, out)
     except (ValueError, OSError) as exc:  # a BenchError is a ValueError
         raise SystemExit(f"bench-score refused: {exc}") from None
     _out(bench.summary(report))
@@ -1148,7 +1403,10 @@ def cmd_bench_schemas(a) -> None:
     (:func:`tracecontract.bench.write_schemas`)."""
     from . import bench
 
-    res = bench.write_schemas(REPO, out_dir=Path(a.out) if a.out else None, check=a.check)
+    try:
+        res = bench.write_schemas(REPO, out_dir=Path(a.out) if a.out else None, check=a.check)
+    except (ValueError, OSError) as exc:  # a BenchError is a ValueError
+        raise SystemExit(f"bench-schemas refused: {exc}") from None
     _out({**res, "checked": a.check})
     if a.check and not res["unchanged"]:
         raise SystemExit(1)
@@ -1156,12 +1414,14 @@ def cmd_bench_schemas(a) -> None:
 
 def cmd_bench_compare(a) -> None:
     """Compare the output of ``bench --baseline`` with the run's recorded results of the same frozen tests, pair by pair
-    (:func:`tracecontract.bench.compare_with_run`, the comparison of D89); exit 1 when a pair differs."""
+    (:func:`tracecontract.bench.compare_with_run`, the comparison of D89); exit 1 when a pair differs. Refused unless
+    the grading is finished, was graded as the run was (its harness, its repeats, the frozen tests) and holds one
+    result of every pair of its tasks and nothing else."""
     from . import bench
 
     try:
         res = bench.compare_with_run(REPO, Path(a.out_dir))
-    except bench.BenchError as exc:
+    except (ValueError, OSError) as exc:  # a BenchError is a ValueError
         raise SystemExit(f"bench-compare refused: {exc}") from None
     _out(res)
     if res["differ"]:
@@ -1176,7 +1436,7 @@ def cmd_bench_leaderboard(a) -> None:
     guide = Path(a.guide) if a.guide else REPO / bench.GUIDE
     try:
         same = bench.write_leaderboard(REPO, guide=guide, check=a.check)
-    except bench.BenchError as exc:
+    except (ValueError, OSError) as exc:  # a BenchError is a ValueError
         raise SystemExit(f"bench-leaderboard refused: {exc}") from None
     _out({"guide": str(guide), "unchanged": same, "checked": a.check})
     if a.check and not same:
@@ -1188,8 +1448,11 @@ def cmd_task_card(a) -> None:
     from .taskcard import OUT, CardError, write_cards
 
     out = Path(a.out) if a.out else REPO / OUT
+    tdirs = [_task(t, "task-card")[0] for t in a.tasks]
+    if out.exists() and not out.is_dir():
+        raise SystemExit(f"task-card refused, nothing written: --out {out} is not a directory")
     try:
-        same = write_cards([Path(t) for t in a.tasks], REPO, out, check=a.check)
+        same = write_cards(tdirs, REPO, out, check=a.check)
     except CardError as exc:
         raise SystemExit(f"task-card refused: {exc}") from None
     _out({"out": str(out), "files": same, "checked": a.check})
@@ -1200,7 +1463,20 @@ def cmd_task_card(a) -> None:
 def cmd_report(a) -> None:
     from .report import build_report
 
-    out = build_report(Path(a.run_dir), _tasks_root(a), REPO, Path(a.out))
+    run, out = Path(a.run_dir), Path(a.out)
+    problem = (_run_inputs_problem(run, _tasks_root(a), ("analysis.json", "manifest.json", "results.jsonl"))
+               or _out_file_problem(out, makes_parents=True))
+    if problem:
+        raise SystemExit(f"report refused, nothing written: {problem}")
+    before = _file_stamps([out])
+    try:
+        out = build_report(run, _tasks_root(a), REPO, out)
+    except (OSError, ValueError, KeyError) as exc:  # a record that cannot be read, or an analysis.json of another form
+        what = f"{type(exc).__name__}: {_problem(exc)}" if isinstance(exc, KeyError) else _problem(exc)
+        if _file_stamps([out]) == before:
+            raise SystemExit(f"report refused, nothing written: {what} (run `tracecontract analyze {a.run_dir}` "
+                             "first if its analysis.json is older than the code)") from None
+        raise SystemExit(f"report failed: {what}; {out} may be incomplete") from None
     _out({"report": str(out)})
 
 
@@ -1251,6 +1527,11 @@ def cmd_reconstruction_check(a) -> None:
     from .store import write_json
 
     tdir = Path(a.task).resolve()
+    if not (tdir / "task.json").is_file():  # exit 2, as for an incomplete report; --write never makes a directory
+        what = "does not exist" if not tdir.exists() else "is not a directory" if not tdir.is_dir() else "holds no task.json"
+        print(f"reconstruction-check refused, nothing checked or written: {a.task} {what}; give a task directory, e.g. "
+              "tasks/CS-04", file=sys.stderr)
+        raise SystemExit(2)
     if roots.is_natural_pr(tdir):
         _pr_reconstruction_check(a, tdir)
         return
@@ -1281,10 +1562,26 @@ def cmd_natural_index(a) -> None:
     """Write the committed index of the natural PR-review tasks: ids, SHAs, licences, file hashes and S10 outcomes; no text."""
     from . import natural_pr as npr
 
+    def refuse(why: str) -> SystemExit:
+        return SystemExit(f"natural-index refused, nothing written: {why}")
+
     q = Path(a.qualifying) if a.qualifying else npr.QUALIFYING
-    idx = npr.write_natural_index(Path(a.tasks), Path(a.out) if a.out else npr.INDEX,
-                                  families=npr.load_families(q) if q.is_file() else None)
-    _out({"index": str(Path(a.out) if a.out else npr.INDEX), "tasks": len(idx["tasks"]), "counts": idx["counts"]})
+    out = Path(a.out) if a.out else npr.INDEX
+    if a.qualifying and not q.is_file():  # the default S9 record lies outside the repository, and may be absent
+        raise refuse(f"--qualifying {a.qualifying} is not a file")
+    try:
+        families = npr.load_families(q) if q.is_file() else None
+    except (OSError, ValueError, KeyError, TypeError) as exc:  # unreadable, not JSON, or not an S9 record
+        raise refuse(f"{q} cannot be read as an S9 qualifying record: {type(exc).__name__}: {_problem(exc)}") from None
+    problem = _out_file_problem(out, makes_parents=True)
+    if problem:
+        raise refuse(problem)
+    tasks = Path(a.tasks)
+    if not families and not (tasks.is_dir() and any(d.is_dir() for d in tasks.glob("NP-*"))):
+        raise refuse(f"there is no natural task under {tasks} and no qualifying family (--qualifying), so the index "
+                     f"would hold no task; {out} is kept")
+    idx = npr.write_natural_index(tasks, out, families=families)
+    _out({"index": str(out), "tasks": len(idx["tasks"]), "counts": idx["counts"]})
 
 
 def _n_boot(text: str) -> int:
@@ -1384,8 +1681,10 @@ def main(argv: list[str] | None = None) -> None:
     p = sub.add_parser("lint-tests", help="lint process-separated verifier tests")
     p.add_argument("test_dir"); p.set_defaults(fn=cmd_lint)
     p = sub.add_parser("build-verifier", help="build/refresh a verifier spec from its test directory")
-    p.add_argument("task"); p.add_argument("verifier_id"); p.add_argument("--condition", required=True)
-    p.add_argument("--isolation", default="process_separated"); p.add_argument("--test-subdir", default="tests")
+    p.add_argument("task"); p.add_argument("verifier_id")
+    p.add_argument("--condition", required=True, choices=[c.value for c in VerifierCondition])
+    p.add_argument("--isolation", default="process_separated", choices=[i.value for i in Isolation])
+    p.add_argument("--test-subdir", default="tests")
     p.add_argument("--contract-id"); p.add_argument("--check-ids")
     p.add_argument("--dry-run", action="store_true", help="build and lint only; record nothing (no generation record needed)")
     p.add_argument("--sidecar", action="store_true",
@@ -1414,11 +1713,13 @@ def main(argv: list[str] | None = None) -> None:
                    "iteration's failing checks and what each revision changed")
     p.set_defaults(fn=cmd_audit)
     p = sub.add_parser("add-candidate", help="register a candidate from a state directory or a patch file")
-    p.add_argument("task"); p.add_argument("candidate_id"); p.add_argument("--origin", required=True)
-    p.add_argument("--split", required=True); p.add_argument("--produced-by", required=True)
+    p.add_argument("task"); p.add_argument("candidate_id")
+    p.add_argument("--origin", required=True, choices=[o.value for o in CandidateOrigin])
+    p.add_argument("--split", required=True, choices=[x.value for x in Split]); p.add_argument("--produced-by", required=True)
     p.add_argument("--state-dir"); p.add_argument("--patch-file"); p.add_argument("--description")
     p.add_argument("--label", choices=["valid", "invalid", "ambiguous"]); p.add_argument("--violates", nargs="*")
-    p.add_argument("--labeler"); p.add_argument("--labeler-kind", default="construction"); p.add_argument("--note")
+    p.add_argument("--labeler"); p.add_argument("--labeler-kind", default="construction", choices=[k.value for k in LabelerKind])
+    p.add_argument("--note")
     p.add_argument("--generation-record", metavar="FILE", help="the generation record of the agent run that constructed "
                    "the candidate (JSON, as for build-verifier); kept with a dev attack, valid alternative or near miss, "
                    "and required for one of a natural PR-review task")
@@ -1463,7 +1764,8 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("files", nargs="+"); p.set_defaults(fn=cmd_schema_check)
 
     p = sub.add_parser("make-contract", help="validate recorded requirement proposals into a contract")
-    p.add_argument("task"); p.add_argument("--variant", required=True); p.add_argument("--proposals", required=True)
+    p.add_argument("task"); p.add_argument("--variant", required=True, choices=[v.value for v in ContractVariant])
+    p.add_argument("--proposals", required=True)
     p.add_argument("--proposer", required=True)
     p.add_argument("--generation-record", metavar="FILE", help="the generation record of the agent run that wrote the "
                    "proposals (JSON, as for build-verifier); stored in the contract, and required for a natural PR-review task")
@@ -1515,7 +1817,8 @@ def main(argv: list[str] | None = None) -> None:
     p.set_defaults(fn=cmd_merge_reviews)
 
     p = sub.add_parser("evaluate", help="score every frozen verifier on every evaluation candidate (sandboxed)")
-    p.add_argument("tasks", nargs="+"); p.add_argument("--run-id", required=True); p.add_argument("--split", default="eval")
+    p.add_argument("tasks", nargs="+"); p.add_argument("--run-id", required=True)
+    p.add_argument("--split", default="eval", choices=[x.value for x in Split])
     p.add_argument("--conditions", nargs="*", metavar="CONDITION", choices=[c.value for c in VerifierCondition],
                    help="only verifiers of these conditions, e.g. initial_plain ... repo_tests, diff_derived (B3)")
     p.add_argument("--repeats", type=_at_least_1, default=1)
@@ -1601,7 +1904,9 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--out", help="the directory to write (default: docs/bench)")
     p.set_defaults(fn=cmd_bench_schemas)
     p = sub.add_parser("bench-compare", help="compare the output of bench --baseline with the run's recorded results, "
-                       "pair by pair (exit 1 when a pair differs)")
+                       "pair by pair (exit 1 when a pair differs); refused unless that grading is finished, used the "
+                       "run's harness, repeats and frozen tests, and holds one result of every pair of its tasks and "
+                       "no other")
     p.add_argument("out_dir", help="the output directory of `tracecontract bench --baseline CONDITION --out DIR`")
     p.set_defaults(fn=cmd_bench_compare)
     p = sub.add_parser("bench-leaderboard", help="write the generated leaderboard of docs/benchmark.md from the run's "
@@ -1644,14 +1949,26 @@ def main(argv: list[str] | None = None) -> None:
     warning = _checkout_warning()
     if warning:
         print(warning, file=sys.stderr)
-    from .sandbox.docker_runner import DockerUnavailable, WheelDownloadError
+    from pydantic import ValidationError
+
+    from .sandbox.docker_runner import DockerUnavailable, ImageBuildError, WheelDownloadError
 
     try:
-        a.fn(a)
+        try:
+            a.fn(a)
+        finally:
+            sys.stdout.flush()  # a closed pipe is met here, not in the interpreter's flush at exit
     except DockerUnavailable as exc:  # any command that reaches a sandbox (audit, sandbox-python, ...): one line, exit 2
         raise _no_docker(a.cmd, exc) from None
     except WheelDownloadError as exc:  # an image's wheels could not be downloaded (no pip, or pip failed): exit 1
         raise SystemExit(f"tracecontract {a.cmd}: {exc}") from None
+    except ImageBuildError as exc:  # a daemon answers, but an image could not be built: one line, exit 1
+        raise SystemExit(_image_build_failure(a.cmd, exc)) from None
+    except BrokenPipeError:  # the reader of the output went away (`| head`): stop without a message, as other tools do
+        _quiet_stdout()
+        raise SystemExit(1) from None
+    except (OSError, ValidationError, json.JSONDecodeError) as exc:  # a file the command could not read or write
+        raise SystemExit(f"tracecontract {a.cmd}: {_problem(exc)}") from None
 
 
 if __name__ == "__main__":

@@ -269,6 +269,9 @@ def test_blinded_ids_without_their_key_or_with_another_key_are_refused(tmp_path,
         (tmp_path / f"{name}.json").write_text(json.dumps(doc), encoding="utf-8")
         refused(["--outcomes", str(f), "--key", str(tmp_path / f"{name}.json")], message)
     refused(["--outcomes", str(f), "--key", str(tmp_path / "none.json")], "the key .* does not exist")
+    text = k.read_text(encoding="utf-8")  # an id given twice: a JSON reader would keep one of its two entries
+    (tmp_path / "id_twice.json").write_text(text.replace(f'"{second}":', f'"{first}":', 1), encoding="utf-8")
+    refused(["--outcomes", str(f), "--key", str(tmp_path / "id_twice.json")], f"the key '{first}' is given twice")
 
 
 # ---------------------------------------------------------------------------
@@ -507,8 +510,8 @@ def test_a_smoke_run_is_refused_with_options_that_write_or_repeat_and_stops_clea
 def test_the_guides_c3_example_gives_c3s_published_rates(tmp_path, capsys):
     guide = _guide()
     export, outcomes = tmp_path / "tc-pool-c3", tmp_path / "c3-outcomes.csv"
-    for command in ("tracecontract bench-pool --out /tmp/tc-pool-c3",
-                    "tracecontract bench-score --outcomes /tmp/c3-outcomes.csv --name C3"):
+    for command in (".venv/bin/tracecontract bench-pool --out /tmp/tc-pool-c3",
+                    ".venv/bin/tracecontract bench-score --outcomes /tmp/c3-outcomes.csv --name C3"):
         assert f"```bash\n{command}\n```" in guide
     main(["bench-pool", "--out", str(export)])
     capsys.readouterr()
@@ -518,8 +521,34 @@ def test_the_guides_c3_example_gives_c3s_published_rates(tmp_path, capsys):
     subprocess.run([sys.executable, "-c", code], cwd=REPO, check=True)  # from the repository's root, as the guide says
     main(["bench-score", "--outcomes", str(outcomes), "--name", "C3", "--n-boot", "200"])
     printed = json.loads(capsys.readouterr().out)
-    shown = json.loads(block_after("tracecontract bench-score --outcomes /tmp/c3-outcomes.csv --name C3", "json"))
+    shown = json.loads(block_after(".venv/bin/tracecontract bench-score --outcomes /tmp/c3-outcomes.csv --name C3",
+                                   "json"))
     assert printed["name"] == "C3" and printed["submission"] == shown == printed["published"]["C3 full_plain"]
+
+
+def test_the_guides_complete_outcomes_file_scores_as_the_published_c3(tmp_path, capsys):
+    """The guide's two records alone are refused (every pool attempt needs an outcome); the block after them writes
+    C3's column of the attempts table as a complete outcomes file, and its score is the one the guide states."""
+    sample = tmp_path / "two.csv"
+    sample.write_text(block_after("The header and two records of such a file", "text"), encoding="utf-8")
+    with pytest.raises(SystemExit, match=r"no outcome for 77 of the 79 pool candidates"):
+        main(["bench-score", "--outcomes", str(sample), "--name", "my-verifier"])
+    block = block_after("this writes C3's column as a complete outcomes file", "bash")
+    script = re.search(r"<<'EOF'\n(.*?)\nEOF\n", block, re.DOTALL).group(1)
+    first, *_, last = block.splitlines()
+    outcomes, out = tmp_path / "my-outcomes.csv", tmp_path / "score-my-verifier"
+    assert first == ".venv/bin/python - > /tmp/my-outcomes.csv <<'EOF'"
+    assert last == (".venv/bin/tracecontract bench-score --outcomes /tmp/my-outcomes.csv --name my-verifier "
+                    "--out /tmp/score-my-verifier")
+    written = subprocess.run([sys.executable, "-"], input=script, cwd=REPO, capture_output=True, text=True, check=True)
+    outcomes.write_text(written.stdout, encoding="utf-8")
+    main(["bench-score", "--outcomes", str(outcomes), "--name", "my-verifier", "--out", str(out), "--n-boot", "200"])
+    printed = json.loads(capsys.readouterr().out)
+    mine = printed["submission"]
+    assert mine == printed["published"]["C3 full_plain"] and (out / "score.json").is_file()
+    fa, fr, refs = (mine[k].split(" ")[0] for k in ("false_acceptance", "false_rejection", "reference_solutions_passed"))
+    assert (f"Its `submission` entry is the published C3's: false acceptance {fa}, false rejection {fr}, and "
+            f"{refs} reference solutions passed.") in " ".join(_guide().split())
 
 
 def test_the_guides_numbers_on_the_export_are_the_records(pool):
@@ -527,8 +556,33 @@ def test_the_guides_numbers_on_the_export_are_the_records(pool):
     n = len(pool.rows) + len(pool.references)
     assert (f"one entry for each of the {n} candidates that `bench-score` reads: the {len(pool.rows)} analysed "
             f"attempts and the {len(pool.references)} reference solutions") in text
-    assert "Only `--blind` hides the instruction variant" in text and "(`-u1-` or `-final-`)" in text
+    assert "`--blind` hides the ids, and only the ids" in text and "(`-u1-` or `-final-`)" in text
     assert "Blinding protects honest use only: the patches are public in this repository" in text
+
+
+def test_the_guides_example_of_a_diff_that_shows_its_variant_is_the_pools(pool):
+    """A blinded export hides the ids only: in CS-01 the graded diffs of the u1 attempts edit README.md, and those of
+    the final attempts mostly do not, as the guide says."""
+    edits: dict[str, list[bool]] = {"u1": [], "final": []}
+    for r in pool.rows:
+        if r.task_id == "CS-01":
+            variant = re.search(r"-fresh-[AB]-(u1|final)-\d+$", r.candidate_id).group(1)
+            report = filter_patch(pool.candidates[(r.task_id, r.candidate_id)].patch)[1]
+            edits[variant].append("README.md" in report.accepted_paths)
+    u1, final = (sum(edits[v]) for v in ("u1", "final"))
+    assert (len(edits["u1"]), len(edits["final"]), u1, final) == (10, 10, 10, 1)
+    words = {1: "1", 10: "all 10"}
+    assert (f"In CS-01, {words[u1]} `u1` attempts edit `README.md` in their graded diffs, and {words[final]} of the "
+            f"{len(edits['final'])} `final` attempts does.") in " ".join(_guide().split())
+
+
+def test_every_command_of_the_guides_bash_blocks_runs_the_installed_command():
+    """A reader copies the guide's commands into a shell where the virtual environment is not active: each runs
+    ``.venv/bin/tracecontract`` (the README's install), never a bare ``tracecontract``."""
+    lines = [line for block in re.findall(r"```bash\n(.*?)```", _guide(), re.DOTALL) for line in block.splitlines()]
+    runs = [line for line in lines if re.search(r"(^|[;&|] *)(\S*/)?tracecontract ", line)]
+    assert runs and all(".venv/bin/tracecontract " in line for line in runs), runs
+    assert not [line for line in lines if re.search(r"(^|[;&|(] *)tracecontract ", line)]
 
 
 def _run_rows(run: str) -> list[dict]:

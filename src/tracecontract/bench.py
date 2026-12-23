@@ -60,6 +60,7 @@ and this module is not imported by the analysis, so the records that hash the an
 
 from __future__ import annotations
 
+import contextlib
 import csv
 import hashlib
 import io
@@ -218,8 +219,24 @@ class Pool:
     def reference_ids(self, task_id: str) -> list[str]:
         return sorted(r.candidate_id for r in self.references if r.task_id == task_id)
 
+    def graded_ids(self, task_id: str) -> list[str]:
+        """The candidates that ``bench`` grades for a task: its pool attempts, then its reference solutions."""
+        return self.candidate_ids(task_id) + self.reference_ids(task_id)
+
     def task_entry(self, task_id: str) -> dict:
-        return next(t for t in self.manifest["tasks"] if t["task_id"] == task_id)
+        """The run manifest's entry of a task; :class:`BenchError` for a task that is not the pool's."""
+        entry = next((t for t in self.manifest["tasks"] if t["task_id"] == task_id), None)
+        if entry is None:
+            raise BenchError(f"not a task of the pool: {task_id} (the pool's tasks are {', '.join(self.tasks)})")
+        return entry
+
+    def verifier_of(self, task_id: str, condition: str) -> str:
+        """The id of the verifier of ``condition`` that the run graded for a task; :class:`BenchError` if there is
+        none."""
+        vid = next((v for v, x in self.task_entry(task_id)["verifiers"].items() if x["condition"] == condition), None)
+        if vid is None:
+            raise BenchError(f"{task_id}: the run graded no verifier of the condition {condition}")
+        return vid
 
     def known(self) -> set[tuple[str, str]]:
         """Every ``(task, candidate)`` the run graded for the pool: the pool's attempts, the reference solutions and
@@ -459,24 +476,112 @@ def _first_problem(exc: ValueError) -> str:
     return str(exc).splitlines()[0] if str(exc) else type(exc).__name__
 
 
+class _KeyTwice(ValueError):
+    """A JSON object that gives a key twice: JSON readers differ on which value counts."""
+
+    def __init__(self, key: str):
+        super().__init__(f"the key {key!r} is given twice")
+        self.key = key
+
+
+def _json_line(line: str) -> object:
+    """One line of a JSON Lines file, parsed; :class:`_KeyTwice` for an object that gives a key twice (the reader would
+    otherwise keep one of the two values without a word), ``ValueError`` for a line that is not JSON or is nested
+    beyond the parser's recursion limit."""
+    def pairs(items: list[tuple[str, object]]) -> dict:
+        twice = [k for k, n in Counter(k for k, _ in items).items() if n > 1]
+        if twice:
+            raise _KeyTwice(twice[0])
+        return dict(items)
+
+    try:
+        return json.loads(line, object_pairs_hook=pairs)
+    except RecursionError:
+        raise ValueError("its values are nested too deeply to be read") from None
+
+
+# What a malformed last line of the bench's results file means: grading stopped while it was written.
+INTERRUPTED = ("a grading that stopped while it wrote its last line leaves such a line: remove that line, and the same "
+               "`tracecontract bench` command grades the pair again")
+
+
+def _result_lines(path: Path, text: str, hint: str) -> list[tuple[int, VerificationResult]]:
+    """The results of the text of a results file (one ``VerificationResult`` per line), with their line numbers; a line
+    that is not one is a :class:`BenchError` that names the file and the line, with ``hint`` (or, for an unfinished
+    last line, :data:`INTERRUPTED`)."""
+    lines = jsonl_lines(text)
+    out = []
+    for n, line in enumerate(lines, 1):
+        if not line.strip():
+            continue
+        try:
+            out.append((n, VerificationResult.model_validate(_json_line(line))))
+        except _KeyTwice as exc:
+            raise BenchError(f"{path} line {n} gives the key {exc.key!r} twice, so which value counts is ambiguous") \
+                from None
+        except ValueError as exc:
+            unfinished = n == len(lines) and not text.endswith("\n")
+            raise BenchError(f"{path} line {n} is not a VerificationResult ({_first_problem(exc)}); "
+                             f"{INTERRUPTED if unfinished else hint}") from None
+    return out
+
+
 def read_results(path: Path, verifier_id: str) -> dict[tuple[str, str], str]:
     """``{(task, candidate): outcome}`` of ``verifier_id`` in a results file (one ``VerificationResult`` per line, as
     ``tracecontract evaluate`` and ``bench`` write them); every problem is a :class:`BenchError` that names the file
     and the line."""
     path = Path(path)
     text = _text(path, "results file")
-    results = []
-    for n, line in enumerate(jsonl_lines(text), 1):
-        if not line.strip():
-            continue
-        try:
-            results.append(VerificationResult.model_validate_json(line))
-        except ValueError as exc:
-            raise BenchError(f"{path} line {n} is not a VerificationResult ({_first_problem(exc)}); a file of task_id, "
-                             "candidate_id and outcome is read with --outcomes") from None
+    results = [r for _, r in _result_lines(path, text, "a file of task_id, candidate_id and outcome is read with "
+                                                       "--outcomes")]
     if not results:
         raise BenchError(f"the results file {path} holds no result")
     return outcomes_from_results(results, verifier_id)
+
+
+def bench_results(path: Path, record: dict, pool: Pool, *, complete: bool) -> list[VerificationResult]:
+    """The results that ``tracecontract bench`` wrote to ``path`` (its ``results.jsonl``) for the grading that
+    ``record`` (its ``bench.json``) records, each checked: a :class:`VerificationResult` of the bench's run (run id
+    ``bench-fresh-v1``, verifier ``submission``) and of the sandbox harness that the record names, of a task that the
+    record names and a candidate that the bench grades for that task (its pool attempts and reference solutions), and
+    no pair twice. With ``complete``, every such pair needs its result. A missing file holds no result. Every problem is
+    a :class:`BenchError` that names the file (and the line)."""
+    path = Path(path)
+    if not path.exists() and not path.is_symlink():
+        rows = []
+    elif path.is_symlink() or not path.is_file():
+        raise BenchError(f"{path} is not a regular file")
+    else:
+        rows = _result_lines(path, _text(path, "results file"), "the bench writes one VerificationResult per line")
+    tasks = sorted(record["checks"])
+    first: dict[tuple[str, str], int] = {}
+    for n, r in rows:
+        where = f"{path} line {n}"
+        if r.run_id != f"bench-{POOL}" or r.verifier_id != SUBMISSION:
+            raise BenchError(f"{where} is not a result of `tracecontract bench`: its run is {r.run_id} and its verifier "
+                             f"{r.verifier_id}, where the bench writes bench-{POOL} and {SUBMISSION}")
+        if r.harness_version != record["harness_version"]:
+            raise BenchError(f"{where} was graded by the sandbox harness {r.harness_version}, but bench.json records "
+                             f"{record['harness_version']}")
+        if r.task_id not in record["checks"]:
+            raise BenchError(f"{where} is a result of {r.task_id}, which bench.json does not record (it records "
+                             f"{', '.join(tasks)})")
+        if r.candidate_id not in pool.graded_ids(r.task_id):
+            raise BenchError(f"{where}: {r.candidate_id} is not a candidate that the bench grades for {r.task_id} (its "
+                             "pool attempts and its reference solution)")
+        k = (r.task_id, r.candidate_id)
+        if k in first:
+            raise BenchError(f"{where} is a second result of {k[0]} {k[1]} (line {first[k]} holds the first)")
+        first[k] = n
+    if complete:
+        want = [(t, c) for t in tasks for c in pool.graded_ids(t)]
+        missing = [k for k in want if k not in first]
+        if missing:
+            raise BenchError(f"{path} holds {len(first)} of the {len(want)} results that the bench grades for "
+                             f"{', '.join(tasks)} (each pool attempt and reference solution): {len(missing)} missing, "
+                             f"for example {missing[0][0]} {missing[0][1]}; the same `tracecontract bench` command "
+                             "grades them")
+    return [r for _, r in rows]
 
 
 def _outcome_problem(exc: ValidationError, rec: Mapping) -> str:
@@ -499,9 +604,10 @@ def read_outcomes(path: Path) -> dict[tuple[str, str], str]:
     outcome is ``pass``, another :class:`~tracecontract.schemas.Outcome` value (``task_failure``,
     ``environment_failure``, ``verifier_error``, ``timeout``, ``unresolved``), or ``fail``, read as ``task_failure``;
     case and surrounding spaces do not matter. Refused, as a :class:`BenchError` that names the file and the line: a
-    missing or unreadable file, a malformed line, a missing field, an unknown outcome, a pair with two different
-    outcomes, and records of more than one verifier (a ``verifier_id`` field with several values: score a results
-    file with ``--verifier-id`` instead). The ids of a blinded export are mapped back afterwards (:func:`unblind`).
+    missing or unreadable file, a malformed line, an object that gives a key twice, a CSV header that names a column
+    twice, a missing field, an unknown outcome, a pair with two different outcomes, and records of more than one
+    verifier (a ``verifier_id`` field with several values: score a results file with ``--verifier-id`` instead). The
+    ids of a blinded export are mapped back afterwards (:func:`unblind`).
     """
     path = Path(path)
     text = _text(path, "outcomes file")
@@ -516,7 +622,10 @@ def read_outcomes(path: Path) -> dict[tuple[str, str], str]:
             if not line.strip():
                 continue
             try:
-                obj = json.loads(line)
+                obj = _json_line(line)
+            except _KeyTwice as exc:
+                raise BenchError(f"{path} line {n} gives the key {exc.key!r} twice, so which value counts is "
+                                 "ambiguous") from None
             except ValueError as exc:
                 raise BenchError(f"{path} line {n} is not a JSON object on one line ({exc}); give JSON Lines, one "
                                  "object per line, or CSV with a header row") from None
@@ -525,13 +634,20 @@ def read_outcomes(path: Path) -> dict[tuple[str, str], str]:
             records.append((n, obj))
     else:
         reader = csv.DictReader(io.StringIO(text))
-        header = [str(h).strip() for h in reader.fieldnames or []]
-        lacking = [f for f in OUTCOME_FIELDS if f not in header]
-        if lacking:
-            raise BenchError(f"{path}: the CSV header names no {', '.join(lacking)} column (it must name task_id, "
-                             f"candidate_id and outcome; it names {', '.join(header) or 'nothing'})")
-        for row in reader:
-            records.append((reader.line_num, {str(k).strip(): v for k, v in row.items() if k is not None}))
+        try:
+            header = [str(h).strip() for h in reader.fieldnames or []]
+            lacking = [f for f in OUTCOME_FIELDS if f not in header]
+            if lacking:
+                raise BenchError(f"{path}: the CSV header names no {', '.join(lacking)} column (it must name task_id, "
+                                 f"candidate_id and outcome; it names {', '.join(header) or 'nothing'})")
+            twice = [h for h, k in Counter(header).items() if k > 1]
+            if twice:
+                raise BenchError(f"{path}: the CSV header names the column {twice[0]!r} twice, so which value counts "
+                                 "is ambiguous")
+            for row in reader:
+                records.append((reader.line_num, {str(k).strip(): v for k, v in row.items() if k is not None}))
+        except csv.Error as exc:
+            raise BenchError(f"{path} cannot be read as CSV after line {reader.line_num} ({exc})") from None
     out: dict[tuple[str, str], str] = {}
     verifiers: set[str] = set()
     for n, rec in records:
@@ -572,17 +688,16 @@ def recorded_grading(results_path: Path, verifier_id: str, pool: Pool) -> tuple[
     if verifier_id != SUBMISSION or not record_path.is_file():
         return None, None
     try:
-        record = json.loads(record_path.read_text(encoding="utf-8"))
+        raw = _json_line(record_path.read_text(encoding="utf-8").removeprefix("\ufeff"))
     except (OSError, ValueError) as exc:
-        raise BenchError(f"{record_path} beside the results is not a readable JSON file ({type(exc).__name__})") from None
-    if not isinstance(record, dict) or not str(record.get("bench", "")).startswith("tracecontract bench"):
+        raise BenchError(f"{record_path} beside the results is not a readable JSON file ({exc})") from None
+    if not isinstance(raw, dict) or not str(raw.get("bench", "")).startswith("tracecontract bench"):
         return None, None
-    if record.get("run_sha256") != pool.sha256:
+    record = _read_record(record_path)
+    if record is None or record["run_sha256"] != pool.sha256:
         raise BenchError(f"{record_path} records another version of {POOL_RUN} than this checkout holds (run_sha256)")
-    try:
-        return grading_from_record(record, int(pool.manifest["repeats"])), record.get("name")
-    except (KeyError, TypeError, AttributeError):
-        raise BenchError(f"{record_path} beside the results is not a complete bench record") from None
+    bench_results(Path(results_path), record, pool, complete=False)  # the results are those of the record's grading
+    return grading_from_record(record, int(pool.manifest["repeats"])), record["name"]
 
 
 def outside_grading(*, blinded: bool = False) -> dict:
@@ -592,11 +707,12 @@ def outside_grading(*, blinded: bool = False) -> dict:
 
 
 def read_pool_key(path: Path, pool: Pool) -> PoolKey:
-    """The key of a blinded export (``bench-pool --blind --key``); refused unless it is complete and was written from
-    the run's records that this checkout holds."""
+    """The key of a blinded export (``bench-pool --blind --key``); refused unless it is complete, gives no key twice
+    and was written from the run's records that this checkout holds."""
     path = Path(path)
     text = _text(path, "key")
     try:
+        _json_line(text)  # an id given twice would be read as one of its two entries
         key = PoolKey.model_validate_json(text)
     except ValueError as exc:
         raise BenchError(f"{path} is not the key of a blinded export, as `tracecontract bench-pool --blind --key` "
@@ -693,10 +809,12 @@ def export_pool(repo_root: Path, out_dir: Path, *, blind: bool = False, key_path
         problem = pool_location_problem(p, repo_root) if p is not None else None
         if problem:
             raise BenchError(f"the {what} {problem}")
+    if out_dir.is_symlink():
+        raise BenchError(f"{out_dir} is a symbolic link: give a new directory, or an empty directory itself")
     if out_dir.exists() and (not out_dir.is_dir() or any(out_dir.iterdir())):
         raise BenchError(f"{out_dir} exists and is not an empty directory: choose a new or empty directory")
     if key_path is not None:
-        if key_path.exists():
+        if key_path.exists() or key_path.is_symlink():
             raise BenchError(f"{key_path} exists; a key is never overwritten, since it may be the only record of an "
                              "earlier export's mapping")
         if _inside(key_path, out_dir):
@@ -924,6 +1042,78 @@ def summary(report: dict) -> dict:
             "exposure": report["exposure"], "inference": report["inference"]}
 
 
+SCORE_FILES = ("score.json", "score.md")
+
+
+def score_files_problem(out_dir: Path) -> str | None:
+    """Why the score files cannot be written to ``out_dir`` (:func:`write_score_files`), or ``None``: ``out_dir`` must
+    be a directory or not exist, and each of :data:`SCORE_FILES` in it a regular file or absent. A symbolic link is
+    never written through."""
+    out_dir = Path(out_dir)
+    if (out_dir.exists() or out_dir.is_symlink()) and not out_dir.is_dir():
+        return f"the output directory {out_dir} is not a directory"
+    for name in SCORE_FILES:
+        p = out_dir / name
+        if p.is_symlink() or (p.exists() and not p.is_file()):
+            return (f"{p} is not a regular file: a score is written as a new file or over an earlier score file, never "
+                    "through a link or over a directory")
+    return None
+
+
+def write_score_files(report: dict, out_dir: Path) -> None:
+    """Write ``score.json`` (as :func:`tracecontract.store.write_json` writes it) and ``score.md`` of ``report`` to
+    ``out_dir`` so that a failure leaves neither: every destination is checked first (:func:`score_files_problem`); a
+    new directory is written in full beside its place and renamed into it, as ``bench-pool`` writes an export; in an
+    existing directory both files are written under a temporary name first, and earlier score files are put back if
+    the second cannot be moved into place."""
+    out_dir = Path(out_dir)
+    texts = {"score.json": json.dumps(report, indent=2, sort_keys=True, default=str) + "\n",
+             "score.md": render_markdown(report)}
+    problem = score_files_problem(out_dir)
+    if problem:
+        raise BenchError(problem)
+    if not out_dir.exists():
+        made = [q for q in reversed(out_dir.parents) if not q.exists()]  # parents made here, removed on a failure
+        out_dir.parent.mkdir(parents=True, exist_ok=True)
+        tmp = out_dir.parent / f".{out_dir.name}.{secrets.token_hex(6)}.tmp"
+        try:
+            tmp.mkdir()
+            for name, text in texts.items():
+                (tmp / name).write_text(text, encoding="utf-8")
+            os.rename(tmp, out_dir)
+        except BaseException:
+            shutil.rmtree(tmp, ignore_errors=True)
+            for q in reversed(made):
+                with contextlib.suppress(OSError):
+                    q.rmdir()
+            raise
+        return
+    tmp = out_dir / f".score.{secrets.token_hex(6)}.tmp"
+    tmp.mkdir()
+    earlier: dict[str, Path] = {}
+    placed: list[str] = []
+    try:
+        for name, text in texts.items():
+            (tmp / name).write_text(text, encoding="utf-8")
+        for name in texts:
+            if (out_dir / name).exists():
+                earlier[name] = tmp / f"earlier.{name}"
+                os.replace(out_dir / name, earlier[name])
+        for name in texts:
+            os.replace(tmp / name, out_dir / name)
+            placed.append(name)
+    except BaseException:
+        for name in placed:
+            with contextlib.suppress(OSError):
+                (out_dir / name).unlink()
+        for name, q in earlier.items():
+            with contextlib.suppress(OSError):
+                os.replace(q, out_dir / name)
+        raise
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 # ---------------------------------------------------------------------------
 # The leaderboard of the guide
 # ---------------------------------------------------------------------------
@@ -997,22 +1187,51 @@ def write_leaderboard(repo_root: Path, *, guide: Path | None = None, check: bool
 def compare_with_run(repo_root: Path, out_dir: Path, *, pool: Pool | None = None) -> dict:
     """How the output of ``tracecontract bench --baseline`` compares with the run's recorded results of the same frozen
     tests, pair by pair: per task, the pairs that got the run's recorded outcome and those that got the same status for
-    every check, and each pair that differs (the comparison of decision log D89, ``comparison.json``)."""
-    out_dir = Path(out_dir)
-    pool = pool if pool is not None else load_pool(Path(repo_root))
+    every check, and each pair that differs (the comparison of decision log D89, ``comparison.json``).
+
+    Only a finished grading that was graded as the run was is compared. Refused (:class:`BenchError`) unless
+    ``bench.json`` is a bench record (:class:`BenchRecord`) of a baseline, written from the version of the run's records
+    that this checkout holds (``run_sha256``), graded with the run's sandbox harness and the run's repeats, whose graded
+    copy of each task it names is that task's frozen tests of the baseline (their ``content_sha256`` and check list), and
+    that records the grading as finished (``finished_at``); and unless ``results.jsonl`` holds exactly one result of
+    every pair that the bench grades for those tasks (each pool attempt and reference solution) and no other line
+    (:func:`bench_results`)."""
+    out_dir, repo_root = Path(out_dir), Path(repo_root)
+    pool = pool if pool is not None else load_pool(repo_root)
     record = _read_record(out_dir / "bench.json")
     if record is None:
         raise BenchError(f"{out_dir} holds no bench.json: give the output directory of `tracecontract bench --baseline`")
-    condition = record.get("baseline")
+    condition = record["baseline"]
     if condition not in BASELINES:
         raise BenchError(f"{out_dir} holds the results of a submission, not of a baseline: only a published "
                          "condition's frozen tests have recorded results to compare with")
-    if record.get("run_sha256") != pool.sha256:
+    if record["run_sha256"] != pool.sha256:
         raise BenchError(f"{out_dir / 'bench.json'} records another version of {POOL_RUN} than this checkout holds")
+    if (record["harness_version"],) != pool.harness:
+        raise BenchError(f"{out_dir} was graded by the sandbox harness {record['harness_version']}, but the run's results "
+                         f"record {', '.join(pool.harness)}: its outcomes are not comparable with the run's")
+    run_repeats = int(pool.manifest["repeats"])
+    if record["repeats"] != run_repeats:
+        raise BenchError(f"{out_dir} was graded with {record['repeats']} repeat(s) per pair, where the run graded "
+                         f"{run_repeats}: repeats that disagree are unresolved, so its outcomes are not comparable with "
+                         "the run's (grade without --repeats)")
+    if not sorted(record["submission_sha256"]) == sorted(record["images"]) == sorted(record["checks"]):
+        raise BenchError(f"{out_dir / 'bench.json'} names other tasks in checks, submission_sha256 and images: it is not "
+                         "the record of a finished grading")
+    for t in sorted(record["checks"]):
+        vid = pool.verifier_of(t, condition)  # refuses a task that is not the pool's
+        frozen = load(repo_root / "tasks" / t / "verifiers" / vid / "spec.json", VerifierSpec)
+        if (record["submission_sha256"][t] != pool.task_entry(t)["verifiers"][vid]["content_sha256"]
+                or record["checks"][t] != [c.check_id for c in frozen.checks]):
+            raise BenchError(f"{out_dir / 'bench.json'}: the graded copy of {t} is not the frozen tests of {condition} "
+                             f"({vid}) that the run graded")
+    if not record.get("finished_at"):
+        raise BenchError(f"{out_dir} holds an unfinished grading (bench.json records no finished_at): the same "
+                         "`tracecontract bench --baseline` command finishes it")
     path = out_dir / "results.jsonl"
-    if not path.is_file():
+    if not path.exists() and not path.is_symlink():
         raise BenchError(f"{out_dir} holds no results.jsonl: nothing was graded yet")
-    rows = read_jsonl(path, VerificationResult)
+    rows = bench_results(path, record, pool, complete=True)
     recorded = {(r.verifier_id, r.task_id, r.candidate_id): r
                 for r in read_jsonl(Path(repo_root) / POOL_RUN / "results.jsonl", VerificationResult)}
     refs = {(r.task_id, r.candidate_id) for r in pool.references}
@@ -1020,7 +1239,7 @@ def compare_with_run(repo_root: Path, out_dir: Path, *, pool: Pool | None = None
     per_task: dict[str, dict[str, int]] = {}
     differ = []
     for r in rows:
-        vid = next(v for v, x in pool.task_entry(r.task_id)["verifiers"].items() if x["condition"] == condition)
+        vid = pool.verifier_of(r.task_id, condition)
         rec = recorded.get((vid, r.task_id, r.candidate_id))
         if rec is None:
             raise BenchError(f"the run recorded no result of {vid} for {r.task_id} {r.candidate_id}")
@@ -1081,7 +1300,8 @@ def stage_submission(submission: Path, tasks: Sequence[str] | None, pool: Pool, 
 
     The tasks are ``tasks``, or every subdirectory of ``submission`` (each must name a task of the pool). A task's
     directory must hold at least one ``test_*.py`` file; ``__pycache__`` and ``*.pyc`` files are not copied, and a
-    symbolic link is refused (the graded copy holds the submission's own files).
+    symbolic link is refused (the graded copy holds the submission's own files), and so is anything that is neither a
+    regular file nor a directory.
     """
     if not submission.is_dir():
         raise BenchError(f"the submission {submission} is not a directory")
@@ -1104,6 +1324,10 @@ def stage_submission(submission: Path, tasks: Sequence[str] | None, pool: Pool, 
         links = [q for q in (src, *src.rglob("*")) if q.is_symlink()]
         if links:
             raise BenchError(f"{links[0]} is a symbolic link: a submission is copied as it is, and links are refused")
+        special = [q for q in src.rglob("*") if not (q.is_file() or q.is_dir())]
+        if special:
+            raise BenchError(f"{special[0]} is neither a regular file nor a directory: a submission holds files and "
+                             "directories only")
         dst = work / t / "tests"
         shutil.copytree(src, dst, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
         staged[t] = dst
@@ -1122,9 +1346,7 @@ def stage_baseline(repo_root: Path, condition: str, tasks: Sequence[str] | None,
     for t in _task_list(pool, tasks):
         tdir = repo_root / "tasks" / t
         recorded = pool.task_entry(t)["verifiers"]
-        vid = next((vid for vid, v in recorded.items() if v["condition"] == condition), None)
-        if vid is None:
-            raise BenchError(f"{t}: the run graded no verifier of the condition {condition}")
+        vid = pool.verifier_of(t, condition)
         spec = load(tdir / "verifiers" / vid / "spec.json", VerifierSpec)
         if spec.content_sha256 != recorded[vid]["content_sha256"]:
             raise BenchError(f"{t}: the spec of {vid} no longer records the tests that the run graded")
@@ -1293,17 +1515,45 @@ def _now() -> str:
     return datetime.now(UTC).replace(microsecond=0).isoformat()
 
 
-def _read_record(record_path: Path) -> dict | None:
-    if not record_path.is_file():
+def out_dir_problem(out_dir: Path, tasks: Sequence[str]) -> str | None:
+    """Why :func:`run` may not write its files to ``out_dir`` for ``tasks``, or ``None``. It writes only its own files:
+    no symbolic link may lie anywhere inside ``out_dir`` (a write or a removal would reach outside it), and each path it
+    writes must be absent or of the kind it writes (``bench.json``, ``results.jsonl``, the score files and each task's
+    ``spec.json`` regular files; ``logs/``, each task's directory and its ``tests/`` directories)."""
+    out_dir = Path(out_dir)
+    if not out_dir.is_dir():
         return None
+    for top, dirs, files in os.walk(out_dir):  # links are not followed
+        for name in (*dirs, *files):
+            if (Path(top) / name).is_symlink():
+                return (f"{Path(top) / name} is a symbolic link: the bench writes and removes only its own files in the "
+                        "output directory, so a link there is refused; choose a new directory")
+    kinds = {"bench.json": "file", "results.jsonl": "file", "logs": "dir"}
+    for t in tasks:
+        kinds |= {t: "dir", f"{t}/tests": "dir", f"{t}/spec.json": "file"}
+    for rel, kind in kinds.items():
+        p = out_dir / rel
+        if p.exists() and not (p.is_file() if kind == "file" else p.is_dir()):
+            return f"{p} is not a {'regular file' if kind == 'file' else 'directory'}, which the bench writes there"
+    return score_files_problem(out_dir)
+
+
+def _read_record(record_path: Path) -> dict | None:
+    """The bench record at ``record_path`` (a ``bench.json``) as written, or ``None`` when there is none; a file that is
+    not a :class:`BenchRecord` (a link, a directory, malformed JSON, a key given twice, a field missing or of another
+    type) is a :class:`BenchError`."""
+    if not record_path.exists() and not record_path.is_symlink():
+        return None
+    if record_path.is_symlink() or not record_path.is_file():
+        raise BenchError(f"{record_path} is not a regular file, so it is not a bench record")
     try:
-        record = json.loads(record_path.read_text(encoding="utf-8"))
+        text = record_path.read_text(encoding="utf-8").removeprefix("\ufeff")
+        record = _json_line(text)
+        BenchRecord.model_validate_json(text, strict=True)
     except (OSError, ValueError) as exc:
-        raise BenchError(f"{record_path} is not a readable bench record ({type(exc).__name__}): choose a new "
-                         "directory") from None
-    if not isinstance(record, dict):
-        raise BenchError(f"{record_path} is not a bench record: choose a new directory")
-    return record
+        raise BenchError(f"{record_path} is not a bench record as `tracecontract bench` writes it "
+                         f"({_first_problem(exc)})") from None
+    return record  # type: ignore[return-value]
 
 
 def run(repo_root: Path, *, out_dir: Path, submission: Path | None = None, baseline: str | None = None,
@@ -1313,14 +1563,18 @@ def run(repo_root: Path, *, out_dir: Path, submission: Path | None = None, basel
     """Grade a submission (or a published condition's frozen tests, ``baseline``) on the pool and score it.
 
     Grades every pool candidate and the reference solution of each submitted task. Before anything is written to
-    ``out_dir``, the submission is staged and linted in a temporary directory and the host is checked
-    (:func:`check_environment`: each task's base snapshot, and Docker); each refusal is a :class:`BenchError` that
-    names the fix, and running the same command again after one gives the same refusal. Then it writes
-    ``<out_dir>/bench.json`` (what was graded, in which images, with which limits) first, so that a run that fails
-    from then on can be resumed, then ``<task id>/tests`` and ``<task id>/spec.json`` (the graded copy and its spec),
-    ``results.jsonl`` (one result per graded pair), ``logs/`` and, once every pool candidate of the submitted tasks
-    has an outcome, ``score.json`` and ``score.md``. Running again with the same submission resumes: graded pairs are
-    kept. ``candidates`` (candidate ids) grades only those, which leaves the score unwritten (a test helper).
+    ``out_dir``, the submission is staged and linted in a temporary directory, ``out_dir`` is checked
+    (:func:`out_dir_problem`: no symbolic link in it, and each path the bench writes absent or of the kind it writes),
+    the results already there are checked (:func:`bench_results`) and the host is checked (:func:`check_environment`:
+    each task's base snapshot, and Docker); each refusal is a :class:`BenchError` that names the fix, and running the
+    same command again after one gives the same refusal. Then it writes ``<out_dir>/bench.json`` (what was graded, in
+    which images, with which limits) first, so that a run that fails from then on can be resumed, then
+    ``<task id>/tests`` and ``<task id>/spec.json`` (the graded copy and its spec), ``results.jsonl`` (one result per
+    graded pair), ``logs/`` and, once every pool candidate of the submitted tasks has an outcome, ``finished_at`` in
+    ``bench.json``, ``score.json`` and ``score.md`` (:func:`write_score_files`). Running again with the same submission
+    and configuration (the same checks and content, baseline, repeats, limits, harness and run records) resumes: graded
+    pairs are kept. ``candidates`` (candidate ids) grades only those, which leaves the score and ``finished_at``
+    unwritten unless every pair is then graded (a test helper).
     ``repeats`` other than the run's is allowed (a quicker check) and said in the report: repeats that disagree are
     ``unresolved``, so the rates are then not graded as the published ones. A sandbox harness other than the one the
     run's results record is refused. Docker is needed.
@@ -1337,9 +1591,9 @@ def run(repo_root: Path, *, out_dir: Path, submission: Path | None = None, basel
                          f"{', '.join(pool.harness) or 'none'}: outcomes graded here would not be graded as the "
                          "published ones")
     record_path = out_dir / "bench.json"
-    if out_dir.exists() and not out_dir.is_dir():
+    if (out_dir.exists() or out_dir.is_symlink()) and not out_dir.is_dir():
         raise BenchError(f"the output directory {out_dir} is not a directory")
-    if out_dir.exists() and any(out_dir.iterdir()) and not record_path.is_file():
+    if out_dir.exists() and any(out_dir.iterdir()) and not (record_path.exists() or record_path.is_symlink()):
         raise BenchError(f"{out_dir} is not empty and holds no bench.json: choose an empty or new directory")
     previous = _read_record(record_path)
     limits = Limits(**pool.manifest["limits"])
@@ -1355,18 +1609,26 @@ def run(repo_root: Path, *, out_dir: Path, submission: Path | None = None, basel
         if problem:
             raise BenchError(problem)
         content = {t: s.content_sha256 for t, s in specs.items()}
-        if previous is not None and (previous.get("submission_sha256") != content or previous.get("repeats") != repeats
-                                     or previous.get("limits") != asdict(limits)
-                                     or previous.get("harness_version") != HARNESS_VERSION):
+        checks = {t: [c.check_id for c in s.checks] for t, s in specs.items()}
+        if previous is not None and (previous["submission_sha256"] != content or previous["checks"] != checks
+                                     or previous["baseline"] != baseline or previous["repeats"] != repeats
+                                     or previous["limits"] != asdict(limits)
+                                     or previous["harness_version"] != HARNESS_VERSION
+                                     or previous["run_sha256"] != pool.sha256):
             raise BenchError(f"{out_dir} holds the results of another submission or configuration (bench.json): "
                              "choose a new directory, or grade the same submission with the same repeats")
+        problem = out_dir_problem(out_dir, sorted(specs))
+        if problem:
+            raise BenchError(problem)
+        results_path = out_dir / "results.jsonl"
+        kept = bench_results(results_path, previous, pool, complete=False) if previous is not None else []
         check_environment(repo_root, sorted(specs))
         record = previous or {
             "bench": "tracecontract bench (decision log D87)", "name": name, "pool": POOL_RUN, "run_sha256": pool.sha256,
             "submission": str(Path(submission).resolve()) if submission is not None else None, "baseline": baseline,
-            "submission_sha256": content, "checks": {t: [c.check_id for c in s.checks] for t, s in specs.items()},
-            "repeats": repeats, "limits": asdict(limits), "harness_version": HARNESS_VERSION,
-            "code_revision": _git_revision(repo_root), "started_at": _now(), "images": {}, "lint": lint}
+            "submission_sha256": content, "checks": checks, "repeats": repeats, "limits": asdict(limits),
+            "harness_version": HARNESS_VERSION, "code_revision": _git_revision(repo_root), "started_at": _now(),
+            "images": {}, "lint": lint}
         write_json(record, record_path)  # the first write: from here on, the same command resumes
         for t, d in staged.items():  # the graded copy, next to its spec
             dst = out_dir / t / "tests"
@@ -1379,8 +1641,8 @@ def run(repo_root: Path, *, out_dir: Path, submission: Path | None = None, basel
     specs = {t: submission_spec(t, out_dir / t, out_dir / t / "tests", check_ids.get(t)) for t in staged}
     if {t: s.content_sha256 for t, s in specs.items()} != content:
         raise BenchError("the graded copy of the submission changed while it was staged")
-    results_path = out_dir / "results.jsonl"
-    done = {(r.task_id, r.candidate_id) for r in read_jsonl(results_path, VerificationResult)} if results_path.is_file() else set()
+    done = {(r.task_id, r.candidate_id) for r in kept}
+    graded_now = 0
     from .sandbox import docker_runner  # looked up at call time, so the image build and grading can be replaced in tests
 
     base_root = repo_root / "snapshots"
@@ -1391,7 +1653,7 @@ def run(repo_root: Path, *, out_dir: Path, submission: Path | None = None, basel
         record["images"][t] = {"tag": tag, "id": image_id, "recorded_tag": entry.get("image"),
                                "recorded_id": entry.get("image_id"), "same_as_recorded": image_id == entry.get("image_id")}
         write_json(record, record_path)
-        ids = [c for c in pool.candidate_ids(t) + pool.reference_ids(t) if candidates is None or c in candidates]
+        ids = [c for c in pool.graded_ids(t) if candidates is None or c in candidates]
         for i, cid in enumerate(ids, 1):
             if (t, cid) in done:
                 continue
@@ -1406,17 +1668,21 @@ def run(repo_root: Path, *, out_dir: Path, submission: Path | None = None, basel
                                  "graded so far are kept in results.jsonl, and the same command resumes") from None
             append_jsonl(res, results_path)
             done.add((t, cid))
+            graded_now += 1
             progress(f"{t} {i}/{len(ids)} {cid}: {res.outcome.value}")
-    record["finished_at"] = _now()
+    if any((t, c) not in done for t in specs for c in pool.graded_ids(t)):  # only some candidates were graded
+        record.pop("finished_at", None)
+    elif graded_now or not record.get("finished_at"):
+        record["finished_at"] = _now()
     write_json(record, record_path)
-    outcomes = outcomes_from_results(read_jsonl(results_path, VerificationResult), SUBMISSION) if results_path.is_file() else {}
+    rows = bench_results(results_path, record, pool, complete=False)
+    outcomes = outcomes_from_results(rows, SUBMISSION) if rows else {}
     if candidates is not None:
         return {"bench": str(record_path), "graded": len(outcomes), "scored": False, "outcomes":
                 {f"{t} {c}": o for (t, c), o in sorted(outcomes.items())}}
     grading = grading_from_record(record, run_repeats)
     report = score_report(pool, outcomes, tasks=sorted(specs), n_boot=n_boot, name=record["name"], grading=grading)
-    write_json(report, out_dir / "score.json")
-    (out_dir / "score.md").write_text(render_markdown(report), encoding="utf-8")
+    write_score_files(report, out_dir)
     return report
 
 
@@ -1894,12 +2160,33 @@ def json_schemas() -> dict[str, str]:
 def write_schemas(repo_root: Path, *, out_dir: Path | None = None, check: bool = False) -> dict:
     """Write the JSON Schemas of the bench's files (:func:`json_schemas`) to ``out_dir`` (default ``docs/bench``), or
     with ``check`` write nothing and compare. A ``*.schema.json`` file there that is not generated is stale and, unless
-    ``check``, removed. ``unchanged`` says whether the directory already held them as generated."""
+    ``check``, removed. ``unchanged`` says whether the directory already held them as generated, each as a regular
+    file. Refused (:class:`BenchError`) before anything is written: an ``out_dir`` that is not a directory or lies
+    inside the repository's ``tasks/``, ``results/`` or ``snapshots/``, and, unless ``check``, a schema's path that is
+    a symbolic link or not a regular file (a link is never written through)."""
     d = Path(out_dir) if out_dir is not None else Path(repo_root) / SCHEMA_DIR
+    if (d.exists() or d.is_symlink()) and not d.is_dir():
+        raise BenchError(f"the schema directory {d} is not a directory")
+    for name in PROTECTED_ROOTS:
+        if _inside(d, Path(repo_root) / name):
+            raise BenchError(f"the schema directory {d} is inside the repository's {name}/, which holds the recorded "
+                             "tasks, runs and snapshots: choose another directory")
     want = json_schemas()
-    differ = sorted(n for n, text in want.items()
-                    if not (d / n).is_file() or (d / n).read_text(encoding="utf-8") != text)
+
+    def generated(p: Path, text: str) -> bool:
+        if not p.is_file() or p.is_symlink():
+            return False
+        try:
+            return p.read_text(encoding="utf-8") == text
+        except (OSError, UnicodeDecodeError):  # unreadable: not the schema as generated
+            return False
+
+    differ = sorted(n for n, text in want.items() if not generated(d / n, text))
     stale = sorted(p.name for p in d.glob("*.schema.json") if p.name not in want) if d.is_dir() else []
+    odd = [d / n for n in (*want, *stale) if (d / n).is_symlink() or ((d / n).exists() and not (d / n).is_file())]
+    if odd and not check:
+        raise BenchError(f"{odd[0]} is not a regular file: a schema is written as a new file or over an earlier one, "
+                         "never through a link or over a directory")
     if not check:
         d.mkdir(parents=True, exist_ok=True)
         for n in differ:

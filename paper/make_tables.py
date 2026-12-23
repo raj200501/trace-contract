@@ -1320,12 +1320,66 @@ def _short_check(check_id: str) -> str:
     return check_id.rsplit("::", 1)[-1].rsplit(".", 1)[-1]
 
 
+# The margins table's split (post hoc, exploratory; added after a critical reading of the paper): a
+# violator's failing check fails on the correction's interface when a line of its recorded message reports a TypeError
+# or an AttributeError and names an identifier that the correction (turn U2 of the scenario) holds and the first request
+# (turn U1) does not, quoted after the error or as a keyword argument of a call on that line. The records show the error
+# in three forms: its text ("got an unexpected keyword argument 'x'"), its type beside the call ("f(1, x=True) returned
+# 'raised TypeError'") and a repr with escaped quotes. The table shows the conditions; the label sources' split is a
+# number of the text only.
+INTERFACE_ERROR = re.compile(r"\b(?:TypeError|AttributeError)\b")
+_IDENTIFIER = re.compile(r"(?<![A-Za-z0-9_])[A-Za-z_][A-Za-z0-9_]*")
+_QUOTED_IDENTIFIER = re.compile(r"\\?'([A-Za-z_][A-Za-z0-9_]*)\\?'")
+_KEYWORD_IDENTIFIER = re.compile(r"(?<![A-Za-z0-9_.])([A-Za-z_][A-Za-z0-9_]*)=(?!=)|\\?'([A-Za-z_][A-Za-z0-9_]*)\\?':")
+MARGIN_SUITES = (*ORDER, *LABEL_SUPPORT)
+SUITE_KEY = {**{c: SHORT[c].lower() for c in ORDER}, "reference_check": "ref", "independent_label": "il"}
+MARGIN_MAPPED = ("full_plain", "full_audited")  # the correction-aware verifiers, whose checks the mappers map
+
+
+def correction_identifiers(task: str) -> tuple[set[str], str]:
+    """The identifiers that a controlled scenario's correction (turn U2) holds and its first request (turn U1) does not,
+    and the scenario file."""
+    p = ROOT / "data" / "controlled" / "scenarios" / f"{task}.json"
+    turns = json.loads(p.read_text())["turns"]
+    return set(_IDENTIFIER.findall(turns["U2"])) - set(_IDENTIFIER.findall(turns["U1"])), rel(p)
+
+
+def interface_names(message: str, names: set[str]) -> set[str]:
+    """The identifiers of ``names`` through which a check's recorded message fails on the correction's interface: on a
+    line that reports a TypeError or an AttributeError, an identifier quoted after the error, or a keyword argument of a
+    call on that line (``name=`` or ``'name':``). Empty: the check does not fail on the correction's interface."""
+    out: set[str] = set()
+    for line in message.split("\n"):
+        err = INTERFACE_ERROR.search(line)
+        if err:
+            named = set(_QUOTED_IDENTIFIER.findall(line[err.start():])) | {a or b for a, b in _KEYWORD_IDENTIFIER.findall(line)}
+            out |= named & names
+    return out
+
+
+def interface_errors(message: str, names: set[str]) -> set[str]:
+    """The errors (TypeError, AttributeError) that the lines through which a check's recorded message fails on the
+    correction's interface report (``interface_names``)."""
+    return {e for line in message.split("\n") if interface_names(line, names) for e in INTERFACE_ERROR.findall(line)}
+
+
+def _min_med_max(k: list[int]) -> str:
+    return f"{min(k)} / {statistics.median(k):g} / {max(k)}"
+
+
 def fresh_margins(F: dict, led: SectionLedger, nums: Numbers, out: Path, *, units: dict, viol: dict, marker) -> None:
     """Post hoc, exploratory (not pre-specified): how many checks each correction violator fails, by family and condition
     (``fresh_margins.tex``; ``mg.*``), from the run's results.jsonl: the condition's scored checks in the family (each
     of its rows holds them all, as many as its spec lists) and the fewest, median and most that a violator fails (0
     where the condition accepts it, which the rows' outcomes are checked to match). Where every violator of a family
-    fails exactly one check of each of C3, C4, B2 and B1, the same one per verifier, the caption names those checks."""
+    fails exactly one check of each of C3, C4, B2 and B1, the same one per verifier, the caption names those checks.
+
+    The split (``mg.iface.*``, ``mg.other.*``): of each violator's failing checks, those on
+    the correction's interface (``interface_names``, read with the family's ``correction_identifiers``), a column
+    (Interface) for each family where a condition's check is, and numbers for the families where a check of a condition
+    or of a label source (D19's reference checks, the second labeler's) is; the ledger holds every family's and suite's
+    split. And C3's and C4's checks on the requirements every violator of the family breaks (``beh.<family>.broken``),
+    under each of the two model mappers (``mg.broken.*``)."""
     fams, rsrc = F["fams"], F["rsrc"]
     name = "fresh_margins"
     by_row = {(r["task_id"], r["verifier_id"], r["candidate_id"]): r for r in F["rows"]}
@@ -1333,8 +1387,28 @@ def fresh_margins(F: dict, led: SectionLedger, nums: Numbers, out: Path, *, unit
     cells: dict[str, list[str]] = {c: [] for c in ORDER}
     single: dict[str, dict[str, str]] = {}  # family -> {condition: the one check every violator fails}
     fails: dict[tuple[str, str], list[list[str]]] = {}  # (family, condition) -> each violator's failing checks
+    split: dict[tuple[str, str], list[tuple[int, int]]] = {}  # (family, suite) -> each violator's (failing, on the interface)
+    iface_named: dict[str, list[set[str]]] = {}  # family -> the identifiers that each check on the interface names
+    iface_errors: dict[str, list[set[str]]] = {}  # family -> the errors that each check on the interface reports
+    how_iface: dict[str, str] = {}
+    iface_cols: list[str] = []  # the families with the column: a violator fails a condition's check on the interface
     for t in with_cv:
         fk, one = _fk(t), {}
+        new, ssrc = correction_identifiers(t)
+        how_iface[t] = (f"{rsrc} rows ({t}, <suite>, <correction violator>): checks[].status != passed, .message (a line that "
+                        "reports a TypeError or an AttributeError and names, quoted after the error or as a keyword argument "
+                        f"of a call on that line, an identifier that {ssrc} turns.U2 holds and turns.U1 does not)")
+        iface_named[t], iface_errors[t] = [], []
+        for c in MARGIN_SUITES:
+            split[(t, c)] = []
+            for cid in viol[t]:
+                bad = [ch.get("message") or "" for ch in by_row[(t, c, cid)]["checks"] if ch["status"] != "passed"]
+                hits = [interface_names(m, new) for m in bad]
+                split[(t, c)].append((len(hits), sum(bool(h) for h in hits)))
+                iface_named[t] += [h for h in hits if h]
+                iface_errors[t] += [interface_errors(m, new) for m, h in zip(bad, hits) if h]
+        if any(i for c in ORDER for _, i in split[(t, c)]):
+            iface_cols.append(t)
         for c in ORDER:
             n_checks = {len(by_row[(t, c, cid)]["checks"]) for cid in viol[t]}
             spec_n = int(nums.values[f"checks.{fk}.{SHORT[c].lower()}"])
@@ -1353,10 +1427,61 @@ def fresh_margins(F: dict, led: SectionLedger, nums: Numbers, out: Path, *, unit
             cells[c] += cell
             led.add(name, f"{SHORT[c]} on the {t} violators: checks; failing min / median / max", f"{cell[0]}; {cell[1]}",
                     f"{rsrc} rows ({t}, {c}, <correction violator>): checks[] (count), checks[].status != passed (count)")
+            if [b for b, _ in split[(t, c)]] != k:
+                raise ValueError(f"{rsrc}: the {t} violators' failing checks under {c} differ between two readings")
+            if t in iface_cols:
+                cells[c].append(_min_med_max([i for _, i in split[(t, c)]]))
             if c in MARGIN_SINGLE and all(len(b) == 1 for b in failing) and len({b[0] for b in failing}) == 1:
                 one[c] = failing[0][0]
         if set(one) == set(MARGIN_SINGLE):
             single[t] = one
+        for c in MARGIN_SUITES:
+            led.add(name, f"{SHORT.get(c, c)} on the {t} violators: failing checks on the correction's interface, min / median / "
+                    "max", _min_med_max([i for _, i in split[(t, c)]]), how_iface[t].replace("<suite>", c))
+    # the split's numbers, for the families where a check of a condition or of a label source is on the interface
+    with_iface = [t for t in with_cv if iface_named[t]]
+    for t in with_iface:
+        fk = _fk(t)
+        for c in MARGIN_SUITES:
+            for kind, vals, what in (("iface", [i for _, i in split[(t, c)]], "on the correction's interface"),
+                                     ("other", [b - i for b, i in split[(t, c)]], "not on the correction's interface")):
+                key, about = f"mg.{kind}.{fk}.{SUITE_KEY[c]}", f"{SHORT.get(c, c)}'s failing checks of each {t} violator {what}"
+                if len(set(vals)) == 1:
+                    nums.put_count(key, vals[0], how_iface[t].replace("<suite>", c), about)
+                else:
+                    nums.put_count(f"{key}.min", min(vals), how_iface[t].replace("<suite>", c), about + " (fewest)")
+                    nums.put_count(f"{key}.max", max(vals), how_iface[t].replace("<suite>", c), about + " (most)")
+        common = set.intersection(*iface_named[t])
+        nums.put(f"mg.iface.{fk}.names", ", ".join(f"\\texttt{{{tex(w)}}}" for w in sorted(common)) or "none", how_iface[t],
+                 "the identifiers that every check on the correction's interface names")
+        for what, every in (("identifiers named by", iface_named[t]), ("errors reported on the lines of", iface_errors[t])):
+            led.add(name, f"{t}: {what} its checks on the correction's interface (checks with each)",
+                    "; ".join(f"{w} ({sum(w in h for h in every)} of {len(every)})" for w in sorted(set().union(*every))),
+                    how_iface[t])
+    nums.put("mg.iface.families", _listed([tex(t) for t in with_iface]), f"{rsrc} rows (<family>, <suite>, <correction "
+             "violator>): checks[].status != passed, .message; the families' scenario files (turns.U1, turns.U2)",
+             "the families where a violator's failing check is on the correction's interface")
+    # C3's and C4's checks on the requirements every violator of the family breaks, under each model mapper
+    for t in with_cv:
+        broken = [r for r in nums.values[f"beh.{_fk(t)}.broken"].split(", ") if r != "none"]
+        counts, srcs = set(), []
+        for c in MARGIN_MAPPED if broken else ():
+            spec, csrc = _spec(t, c)
+            if not spec["contract_id"].startswith(f"{t}-"):
+                raise ValueError(f"{csrc}: contract {spec['contract_id']!r} is not one of {t}'s")
+            contract = spec["contract_id"].removeprefix(f"{t}-")
+            for mapper, mk in ((f"mapping_{contract}", ""), (f"mapping2_{contract}", ".mapper2")):
+                mp = json.loads((ROOT / "tasks" / t / "contracts" / f"{mapper}.json").read_text())["map"]
+                on = [ch["check_id"] for ch in spec["checks"]
+                      if {x for rid in ch["requirement_ids"] for x in mp.get(rid, [])} & set(broken)]
+                src = f"{csrc} checks[].requirement_ids through tasks/{t}/contracts/{mapper}.json map, onto {', '.join(broken)}"
+                nums.put_count(f"mg.broken.{_fk(t)}.{SUITE_KEY[c]}{mk}", len(on), src,
+                               f"{SHORT[c]}'s checks on the requirement(s) every violator breaks")
+                counts.add(len(on))
+                srcs.append(src)
+        if len(counts) == 1:  # the same for C3 and C4 under both mappers: one key for a sentence about all four
+            nums.put_count(f"mg.broken.{_fk(t)}", counts.pop(), "; ".join(srcs),
+                           "C3's and C4's checks on the requirement(s) every violator breaks, the same under both mappers")
     n_single = sum(len(viol[t]) for t in single)
     how = (f"{rsrc} rows (<family>, <condition>, <correction violator>) of " + ", ".join(SHORT[c] for c in MARGIN_SINGLE)
            + ": checks[].check_id, .status != passed (exactly one, the same for every violator of the family)")
@@ -1374,17 +1499,32 @@ def fresh_margins(F: dict, led: SectionLedger, nums: Numbers, out: Path, *, unit
     named = ", and ".join(f"one {'check ' if i == 0 else ''}of {_listed(cs)}, \\texttt{{{tex(chk)}}}"
                           for i, (chk, cs) in enumerate(groups.items()))
     note = (f" In {_listed([tex(t) for t in single])} every violator fails exactly {named}." if single else "")
+    # the split's sentence: the rule, the identifiers every check on the interface names, the families with none
+    rule = ("those failing checks whose recorded message has a line that reports a TypeError or an AttributeError and names "
+            "an identifier that occurs in the correction (turn U2) and not in the first request (turn U1), quoted after the "
+            "error or as a keyword argument of the call on that line")
+    without = [tex(t) for t in with_cv if t not in iface_cols]
+    without_txt = (without[0] if len(without) == 1 else f"{', '.join(without[:-1])} or {without[-1]}") if without else ""
+    if iface_cols:
+        names = [f"in {tex(t)} every such check names {nums.values[f'mg.iface.{_fk(t)}.names']}" for t in iface_cols]
+        split_note = (f" Interface: {rule} (min / median / max); " + ", and ".join(names)
+                      + (f", and no failing check of a {without_txt} violator qualifies." if without else "."))
+    else:
+        split_note = f" No condition's failing check of a violator is on the correction's interface, that is, among {rule}."
     rows = [f"{tex(COND_TEX[c])} & " + " & ".join(cells[c]) + " \\\\" for c in ORDER]
-    head = (" & " + " & ".join(f"\\multicolumn{{2}}{{c}}{{{tex(t)} ({len(viol[t])} violators)}}" for t in with_cv) + " \\\\"
-            + "".join(f"\\cmidrule(lr){{{2 + 2 * i}-{3 + 2 * i}}}" for i in range(len(with_cv)))
-            + " Condition & " + " & ".join(["Checks & Failing"] * len(with_cv)))
+    width = {t: 3 if t in iface_cols else 2 for t in with_cv}  # the columns of each family
+    first = [2 + sum(width[x] for x in with_cv[:i]) for i in range(len(with_cv))]
+    head = (" & " + " & ".join(f"\\multicolumn{{{width[t]}}}{{c}}{{{tex(t)} ({len(viol[t])} violators)}}" for t in with_cv)
+            + " \\\\" + "".join(f"\\cmidrule(lr){{{s}-{s + width[t] - 1}}}" for s, t in zip(first, with_cv))
+            + " Condition & " + " & ".join("Checks & Failing" + (" & Interface" if t in iface_cols else "") for t in with_cv))
     no_cv = [tex(t) for t in fams if not viol[t]]
     (out / f"{name}.tex").write_text(table(
         f"{POST_HOC_TAG} Failing checks per correction violator, run \\texttt{{{tex(F['run_id'])}}}, by family and condition, "
         "under rule D19's labels: the condition's scored checks in the family (Checks) and the fewest, median and most of "
         "them that a violator fails (Failing, min / median / max; 0: the condition accepts the violator); "
-        f"{_listed(no_cv)} has no violator.{note} " + marker(name), "tab:fresh-margins",
-        "l" + "rr" * len(with_cv), head, rows, size="\\footnotesize"))
+        f"{_listed(no_cv)} has no violator.{split_note}{note} " + marker(name), "tab:fresh-margins",
+        "l" + "".join("r" * width[t] for t in with_cv), head, rows,
+        size="\\footnotesize" + ("\\setlength{\\tabcolsep}{4.5pt}" if iface_cols else "")))
 
 
 def fresh_tables(F: dict, led: SectionLedger, nums: Numbers, out: Path) -> None:

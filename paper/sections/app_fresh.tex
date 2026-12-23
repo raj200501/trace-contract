@@ -29,10 +29,17 @@ clustering by family), Table~\ref{tab:fresh-boot} the cluster-bootstrap interval
 gates tied to practice of Section~\ref{sec:results-controlled} family by family. The pre-correction states it reads were
 graded in the construction pilot, whose manifests record for C1 the same checks and content hashes as
 \texttt{\FRESHRUN}'s, and the generator stops if they differ. Table~\ref{tab:fresh-margins} counts the checks that each
-correction violator fails, from the run's results: in CS-04, where every violator breaks \fv{beh.cs04.broken}, each of
-C3, C4, B2 and B1 rejects every violator through \fv{mg.single.checks.w} check, the same for each violator.
-Section~\ref{sec:threats} sets these margins against the near misses of the construction pilot and of the natural case
-studies.
+correction violator fails, from the run's results, and, in its column Interface, those of them that fail on the
+correction's interface: a line of the check's recorded message reports a TypeError or an AttributeError and names an
+identifier that occurs in the correction and not in the first request, quoted after the error or as a keyword argument
+of the call on that line. Every CS-01 violator fails every check of C3 and of C4; \fv{mg.iface.cs01.c3.w} of C3's and
+\fv{mg.iface.cs01.c4.w} of C4's, \fv{mg.iface.cs01.b2.w} of B2's and \fv{mg.iface.cs01.b1.w} of B1's fail on
+\fv{mg.iface.cs01.names}, each with a TypeError, and so do \fv{mg.iface.cs01.ref.w} of the reference checks and
+\fv{mg.iface.cs01.il.w} of the independent labeler's checks. No failing check of a CS-03 or CS-04 violator fails on the
+correction's interface. In CS-04, where every violator breaks \fv{beh.cs04.broken}, each of C3, C4, B2 and B1 rejects
+every violator through \fv{mg.single.checks.w} check, the same for each violator; for C3 and C4 it is their
+\fv{mg.broken.cs04.w} check on R-zero-step under both model mappers. Section~\ref{sec:threats} sets these margins
+against the near misses of the construction pilot and of the natural case studies.
 
 \IfFileExists{generated/fresh/fresh_correction_violating.tex}{\input{generated/fresh/fresh_correction_violating.tex}}{\unfilled{correction-violator table}}
 \IfFileExists{generated/fresh/fresh_b1_split.tex}{\input{generated/fresh/fresh_b1_split.tex}}{\unfilled{B1 split table}}

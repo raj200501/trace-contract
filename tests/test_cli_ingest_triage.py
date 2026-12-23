@@ -152,7 +152,8 @@ def test_population_is_the_tasks_unless_given(capsys, tmp_path):
 def test_task_directory_without_task_json_is_refused(capsys, tmp_path):
     for command in ("ingest", "triage"):
         code, out = _run(capsys, [command, _transcript("CS-04"), "--task", str(tmp_path)])
-        assert isinstance(code, str) and code.startswith(f"--task {tmp_path}: no task.json in that directory")
+        assert isinstance(code, str) and code.startswith(f"{command} refused: --task {tmp_path}: no task.json in that "
+                                                         "directory")
         assert out is None
     out_file = tmp_path / "never.json"
     code, _ = _run(capsys, ["ingest", _transcript("CS-04"), "--task", str(R / "tasks"), "--out", str(out_file)])

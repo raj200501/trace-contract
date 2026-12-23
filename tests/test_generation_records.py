@@ -173,6 +173,6 @@ def test_freeze_writes_frozen_at_and_the_check_list_hash_and_build_verifier_keep
     frozen = sp.read_bytes()
     with pytest.raises(SystemExit, match="is frozen"):
         main(["build-verifier", str(td), "full_plain", "--condition", "full_plain", *_run_flags(run_id="another-run")])
-    with pytest.raises(ValueError, match="already frozen"):
+    with pytest.raises(SystemExit, match="^freeze refused, nothing written: full_plain: already frozen"):
         main(["freeze", str(td), "full_plain"])
     assert sp.read_bytes() == frozen

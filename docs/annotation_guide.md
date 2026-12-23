@@ -94,7 +94,7 @@ and what the label rule proposed; seeing them first would anchor your judgement.
 keeps its key:
 
 ```
-tracecontract review-packet tasks/CS-01 tasks/CS-02 tasks/CS-03 tasks/CS-04 --out <packet> --key <key file> --seed <number>
+.venv/bin/tracecontract review-packet tasks/CS-01 tasks/CS-02 tasks/CS-03 tasks/CS-04 --out <packet> --key <key file> --seed <number>
 ```
 
 The packet has, per task, the session's user turns (`session.txt`), the reference
@@ -113,7 +113,7 @@ refuses to write it inside the packet or over an existing file.
 tasks, adds the held-out candidates of the stratum `<name>` of every task to the packet:
 
 ```
-tracecontract review-packet tasks/CS-01 tasks/CS-02 tasks/CS-03 tasks/CS-04 --strata fresh-v1 --out <packet> --key <key file> --seed <number>
+.venv/bin/tracecontract review-packet tasks/CS-01 tasks/CS-02 tasks/CS-03 tasks/CS-04 --strata fresh-v1 --out <packet> --key <key file> --seed <number>
 ```
 
 * **Which.** The stratum's held-out candidates (evaluation split, no no-op), and of its
@@ -147,14 +147,15 @@ guess (below) measures how blind the review was.
 
 **Each reviewer** works only from the packet. Until your labels have been merged, do not
 open the repository's `tasks/`, `results/`, `paper/`, `data/`, `experiments/` or `docs/`
-folders (except this guide; `data/controlled/transcripts/` holds the full sessions), its `README.md` or `STATUS.md`, any HTML report or the git history;
-do not run `tracecontract validate-task --show-candidates` or `render-session`; and do
-not discuss candidates or requirements with the other reviewer. To run code in a
+folders (except this guide; `data/controlled/transcripts/` holds the full sessions), its
+`README.md` or `STATUS.md`, any HTML report or the git history; do not run
+`tracecontract validate-task --show-candidates` or `render-session`; and do not discuss
+candidates or requirements with the other reviewer. To run code in a
 candidate's state (needs Docker and this repository; the packet's state directories are
 readable by the sandbox's unprivileged user):
 
 ```
-tracecontract sandbox-python tasks/<id> <packet>/<id>/candidates/<cid>/state -c '...'  # offline, unprivileged sandbox
+.venv/bin/tracecontract sandbox-python tasks/<id> <packet>/<id>/candidates/<cid>/state -c '...'  # offline, unprivileged sandbox
 ```
 
 If the task's image does not exist yet, the first run builds it; that may need network
@@ -208,7 +209,7 @@ files to the coordinator.
 two complete reviews:
 
 ```
-tracecontract merge-reviews <packet>/*/labels_*.json --key <key file>
+.venv/bin/tracecontract merge-reviews <packet>/*/labels_*.json --key <key file>
 ```
 
 The pattern does not match the templates. The merge refuses to run while any task has
@@ -313,9 +314,9 @@ items, and a frozen-input check that accepts a recorded merge) is listed in
 ## 2a. After your labels are merged: the queue and the evidence
 
 Only after the merge may you open the queue (`tasks/<id>/labels/review_queue.json`,
-which contains no verifier outcome; regenerate it with `python
-scripts/write_review_queue.py tasks/<id>`) and the recorded evidence, to note where
-it disagrees with your label. Do not use the run analysis
+which contains no verifier outcome; regenerate it with
+`.venv/bin/python scripts/write_review_queue.py tasks/<id>`) and the recorded evidence,
+to note where it disagrees with your label. Do not use the run analysis
 (`results/runs/*/analysis.md`) for this: it shows verifier outcomes.
 
 * **The D19 proposal** is the label with labeler
@@ -329,9 +330,10 @@ it disagrees with your label. Do not use the run analysis
   second agent probed the candidate in the sandbox against the reference solution.
   It records concrete inputs with the candidate's and the reference's outputs, the
   requirements it judged violated, and whether that matches the construction claim.
-  Re-run any input you rely on: `tracecontract materialize tasks/<id> <candidate id>
-  --out <dir>` writes the candidate's state (it needs the base snapshot), and
-  `tracecontract sandbox-python` runs code in it. Do not take the agent's word for it.
+  Re-run any input you rely on:
+  `.venv/bin/tracecontract materialize tasks/<id> <candidate id> --out <dir>` writes the
+  candidate's state (it needs the base snapshot), and `tracecontract sandbox-python` runs
+  code in it. Do not take the agent's word for it.
 * **The generator's description** of what it built is in the candidate's
   `description`.
 * **A fresh attempt** (a stratum candidate) has its file in the stratum

@@ -571,6 +571,11 @@ def test_analyze_report_and_merge_reviews_take_a_tasks_root(tmp_path, monkeypatc
     monkeypatch.setattr(review, "merge_labels", fake_merge)
     monkeypatch.setattr(cli, "REPO", tmp_path)
     nat = tmp_path / "data" / "natural" / "tasks"
+    nat.mkdir(parents=True)
+    (tmp_path / "tasks").mkdir()
+    (tmp_path / "run").mkdir()  # a run directory with the files that analyze and report check for, of a run of no task
+    for name, text in (("manifest.json", '{"tasks": []}'), ("results.jsonl", ""), ("analysis.json", "{}")):
+        (tmp_path / "run" / name).write_text(text, encoding="utf-8")
     assert _run(capsys, ["analyze", str(tmp_path / "run"), "--tasks-root", str(nat)])[0] == 0
     assert _run(capsys, ["report", str(tmp_path / "run"), "--out", str(tmp_path / "r.html"), "--tasks-root", str(nat)])[0] == 0
     assert _run(capsys, ["merge-reviews", str(tmp_path / "l.json"), "--key", str(tmp_path / "k.json"), "--tasks-root", str(nat)])[0] == 0
@@ -601,7 +606,7 @@ def test_export_gen_workspace_refuses_natural_tasks_and_unsafe_outs(layout, caps
         code, res = _run(capsys, ["export-gen-workspace", str(td), "--out", str(out), "--with-reference-patch"])
         assert code == 0 and res["files"] == ["base", "reference.diff"] and (out / "base" / "mod.py").read_text() == "X = 1\n"
     # A failure while writing removes only what this call wrote: a new --out with the parent directories it created, or
-    # what it wrote into an empty --out, which stays (empty).
+    # what it wrote into an empty --out, which stays (empty); the command then says so on one line, with no traceback.
     real_copytree = shutil.copytree
 
     def copy_then_fail(src, dst, **kw):
@@ -611,12 +616,13 @@ def test_export_gen_workspace_refuses_natural_tasks_and_unsafe_outs(layout, caps
     monkeypatch.setattr(shutil, "copytree", copy_then_fail)
     (tmp_path / "kept-parent").mkdir()
     deep = tmp_path / "kept-parent" / "new" / "a" / "ws"
-    with pytest.raises(OSError):
+    with pytest.raises(SystemExit, match=r"^export-gen-workspace failed: disk full; what it had written to .* was "
+                                         r"removed with the directories it created$"):
         cli.main(["export-gen-workspace", str(td), "--out", str(deep)])
     assert (tmp_path / "kept-parent").is_dir() and not (tmp_path / "kept-parent" / "new").exists()
     empty = tmp_path / "empty-again"
     empty.mkdir()
-    with pytest.raises(OSError):
+    with pytest.raises(SystemExit, match=r"^export-gen-workspace failed: disk full; .* the directory is empty again$"):
         cli.main(["export-gen-workspace", str(td), "--out", str(empty), "--with-reference-patch"])
     assert empty.is_dir() and not any(empty.iterdir())
 

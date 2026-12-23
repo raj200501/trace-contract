@@ -117,10 +117,11 @@ Tables and figures of the later runs (decision log D66):
 * `.venv/bin/python paper/make_tables.py --common-mode results/analyses/mutation-audit-v2` writes
   `generated/common_mode/numbers.tex` (`\cmv{key}`), Appendix J's four tables (`common_mode_phase0.tex`,
   `common_mode_pn.tex`, `common_mode_dx_fresh.tex`, `common_mode_mutants.tex`) and `evidence_ledger_common_mode.md`
-  from the published records of CMA-v2, the post hoc, exploratory (not pre-specified) audit of D85. It refuses a
-  directory whose standing is not post hoc and exploratory, or whose analysis, extensions, lock, plan or gradings
-  differ from the sha256 its manifest records, before anything is written; `tests/test_make_tables_common_mode.py`
-  recomputes the tables' counts from the records.
+  from the published records of CMA-v2, D85's audit of the labels' blind spots.
+  *Post hoc, exploratory (not pre-specified): the audit CMA-v2.* The mode refuses a directory whose manifest records
+  another standing, or whose analysis, extensions, lock, plan or gradings differ from the sha256 its manifest
+  records, before anything is written; `tests/test_make_tables_common_mode.py` recomputes the tables' counts from the
+  records.
 * `main.tex` defines `\fv`, `\nat`, `\nrv`, `\plv`, `\dv` and `\cmv` alike and inputs each namespace's `numbers.tex`
   where it exists. `check_numbers.py` reports every digit and every count written as a word (zero to twenty, thirty to
   ninety, hundred, half, dozen; zeros and zeroes; single, once, twice, thrice and "a pair of") outside a number macro
@@ -153,12 +154,12 @@ Tables and figures of the later runs (decision log D66):
     (`sanity_per_family`; the marker and these outcomes must agree); the second labeling (the labeler's status, the
     labels, the agreement with D19, apart for the pre-review states and the pool); the construction facts (contract
     counts, checks per verifier, the audits of C2 and C4, B3, B1, the reference checks' status record, cost); and the
-    coverage of the reference contract's scored requirements by each recovered contract under each of the two mappers,
-    with the reference contract's correction requirements and those each recovered contract leaves uncovered, and, as
-    the controlled study's coverage table gives them, the recovered requirements that each mapper judges to contradict
-    the reference contract and those each recovered contract marks superseded. The sanity and coverage tables are
-    tables of their own in App. G: the table of the pre-review states is a main-text top float, whose height the
-    layout bounds, and the construction facts fill their page.
+    coverage of the reference contract's scored requirements by each recovered contract under each of the two mappers
+    (paper §2.2), with the reference contract's correction requirements and those each recovered contract leaves
+    uncovered, and, as the controlled study's coverage table gives them, the recovered requirements that each mapper
+    judges to contradict the reference contract and those each recovered contract marks superseded. The sanity and
+    coverage tables are tables of their own in App. G: the table of the pre-review states is a main-text top float,
+    whose height the layout bounds, and the construction facts fill their page.
   * Besides the tables' values, the macros give the run's facts (`run.date`, `run.started`, `run.finished` in UTC,
     `run.revision`, `run.harness`, `run.repeats`, `run.pilot`, `run.invocations`, and `run.families`, the run's own
     families from the analysis's `natural.tasks`) and, per family, D19's labels of its held-out candidates
@@ -237,12 +238,12 @@ the private markers.
   .venv/bin/python paper/make_figures.py results/runs/fresh-v1
   ```
 
-  `scripts/exploratory_reanalysis.py` (about 70 s) writes the post hoc, exploratory (not pre-specified) tables of
-  `generated/exploratory/`, two of which Appendix F inputs, and `evidence_ledger_exploratory.md`. It also rewrites the
-  git revision recorded in `results/analyses/pilot-v0.3.3-exploratory/analysis.json` and the Python version recorded
-  in `planning_simulation.json` there, frozen files whose sha256 `--pilot-numbers` records, so the `git checkout` line
-  restores them before `--pilot-numbers` reads them. `scripts/check_exploratory_reanalysis.py` checks the same
-  regeneration without writing a tracked file.
+  `scripts/exploratory_reanalysis.py` (about 70 s) writes the tables of `generated/exploratory/`, two of which
+  Appendix F inputs, and `evidence_ledger_exploratory.md`. *Post hoc, exploratory (not pre-specified): those tables.*
+  The script also rewrites the git revision recorded in `results/analyses/pilot-v0.3.3-exploratory/analysis.json` and
+  the Python version recorded in `planning_simulation.json` there, frozen files whose sha256 `--pilot-numbers`
+  records, so the `git checkout` line restores them before `--pilot-numbers` reads them.
+  `scripts/check_exploratory_reanalysis.py` checks the same regeneration without writing a tracked file.
 - [ ] `.venv/bin/python scripts/verify_frozen_inputs.py`: the frozen pilot's inputs and outputs, and the records
       frozen after it (it needs the snapshots and the full git history).
 - [ ] `.venv/bin/python scripts/check_abstract.py`: at most 1,900 characters with the macros expanded (arXiv's limit
@@ -300,10 +301,11 @@ the private markers.
 
 - [ ] The author line (name, affiliation and address) on page 1, in `CITATION.cff` and in `pyproject.toml`, as the
       author wants it to appear (D84 records where the name comes from).
-- [ ] The whole paper, read against the records: the scope of the lead contrast (largely fixed by the design), the
-      post hoc, exploratory (not pre-specified) reading and its families, the natural case studies read with the
-      reference gate, and the statements that hold only by the study's procedure. Spot-check numbers against the
-      evidence ledgers (`paper/evidence_ledger*.md`) and the run analyses.
+- [ ] The whole paper, read against the records: the scope of the lead contrast (largely fixed by construction), the
+      reading by behaviour and its families, the natural case studies read with the reference gate, and the
+      statements that hold only by the study's procedure. Spot-check numbers against the evidence ledgers
+      (`paper/evidence_ledger*.md`) and the run analyses.
+      *Post hoc, exploratory (not pre-specified): the reading by behaviour.*
 - [ ] The AI-assistance statement (Section 9): what the agent produced, what the author did, and that the
       responsibility is the author's (the text says so since D84). Its sentence that no human has written, reviewed
       or adjudicated the scenarios, the reference contracts, the labels and the internal reviews must still be true at
@@ -315,10 +317,12 @@ the private markers.
       in full the works that §6 could read only at abstract level or not at all (Agentic Auto-Rubrics, VibeSWEBench
       and the later revision of SessionFarmer; `docs/research_brief.md`, "Moving prior work"); revise §6 and the
       contributions if any of them narrows the claim.
-- [ ] The abstract's sentence on the tests the session agent added carries no label "post hoc, exploratory (not
-      pre-specified)", although the split of B1 by the checks' origin is post hoc, exploratory (not pre-specified)
-      (protocol §12; the other sections label it). If the abstract may change, the removed
-      `docs/submission_readiness.md` (git history) suggests a wording that fits the character limit.
+- [ ] The abstract's sentence on the tests the session agent added carries no post hoc label, although the split of
+      B1 by the checks' origin is not pre-specified (protocol §12; the other sections label it).
+      *Post hoc, exploratory (not pre-specified): the split of B1 by origin.* The abstract also calls the lead
+      contrast one "the design largely fixes", where Sections 1 and 3 say "largely fixed by construction". If the
+      abstract may change, the removed `docs/submission_readiness.md` (git history) suggests a wording for the label
+      that fits the character limit.
 - [ ] The changes of D91 and D92, made after the reviews of D84 to D86: in Section 10, the sentences on re-grading (a
       task's own candidates can be re-graded in an image rebuilt from the same pins; the evaluation matrix, and B1 on
       the fresh attempts with it, only in the recorded images, since the evaluation command refuses a rebuilt image,

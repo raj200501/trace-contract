@@ -181,8 +181,10 @@ def test_a_copy_outside_any_clone_refuses_the_commands_that_read_the_repository(
     assert "set TRACECONTRACT_REPO to one" in p.stderr
     version = _tc(site, tmp_path, "--version")
     assert version.returncode == 0 and version.stdout.startswith("tracecontract ")
-    (tmp_path / "test_x.py").write_text("def test_x():\n    assert 1 + 1 == 2\n")
-    lint = _tc(site, tmp_path, "lint-tests", "test_x.py")  # a command that reads only the files it is given
+    (tmp_path / "checks").mkdir()  # lint-tests reads only the directory it is given (a file is refused)
+    (tmp_path / "checks" / "test_x.py").write_text("from tc_sandbox import run_python\n\n\ndef test_x():\n"
+                                                   "    assert run_python('result = 1').value == 1\n")
+    lint = _tc(site, tmp_path, "lint-tests", "checks")
     assert lint.returncode == 0 and json.loads(lint.stdout) == {"issues": [], "ok": True}, lint.stderr
     with_variable = subprocess.run([sys.executable, "-m", "tracecontract", "bench-score",
                                     str(ROOT / "results/runs/fresh-v1/results.jsonl"), "--verifier-id", "initial_plain",

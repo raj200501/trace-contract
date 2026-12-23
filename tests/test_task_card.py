@@ -45,6 +45,28 @@ def test_the_cards_on_disk_regenerate_byte_for_byte():
     assert all(same.values()), f"regenerate with `tracecontract task-card tasks/CS-0*`: {[f for f, ok in same.items() if not ok]}"
 
 
+def test_the_cards_prose_wraps_at_the_documentations_width_and_keeps_code_spans_whole():
+    """Every line of the cards and their index but the tables and the quoted user turns (which keep the task's lines)
+    is at most 118 characters, and no line splits a code span."""
+    for md in sorted((REPO / taskcard.OUT).glob("*.md")):
+        for n, line in enumerate(md.read_text(encoding="utf-8").splitlines(), 1):
+            if line.startswith(("|", ">")):
+                continue
+            assert len(line) <= taskcard.WIDTH and line.count("`") % 2 == 0, f"{md.name}:{n}: {line}"
+
+
+@pytest.mark.parametrize("text, indent, lines", [
+    ("short", "", ["short"]),
+    ("a " * 58 + "`b c` d", "", [("a " * 58).rstrip(), "`b c` d"]),  # the span would end past the width: it moves whole
+    ("a " * 59 + "- y", "", [("a " * 58).rstrip(), "a - y"]),  # no line may start a list item: '-' takes a word along
+    ("* " + "w " * 57 + "z", "  ", ["* " + "w " * 57 + "z"]),
+    ("* " + "w " * 58 + "z", "  ", ["* " + ("w " * 58).rstrip(), "  z"]),
+])
+def test_the_wrapper(text, indent, lines):
+    assert taskcard._wrap(text, indent) == lines
+    assert all(len(line) <= taskcard.WIDTH for line in lines)
+
+
 def test_the_check_option_writes_nothing_and_fails_on_a_difference(tmp_path, capsys):
     main(["task-card", *map(str, TASKS), "--out", str(tmp_path)])
     capsys.readouterr()
@@ -114,14 +136,17 @@ def _parses(argv: list[str], monkeypatch) -> None:
         monkeypatch.setattr(argparse.ArgumentParser, "parse_args", orig)
 
 
-PLACEHOLDERS = {"FILE", "DIR", "PACKET", "KEY", "SEED", "LABELS_A.json", "LABELS_B.json"}
+PLACEHOLDERS = {"FILE", "DIR", "PACKET", "KEY", "SEED"}
 
 
 def _check_command(cmd: str, monkeypatch) -> None:
     words: list[str] = []
     for w in shlex.split(cmd.replace("<id>", "CS-01")):
+        if w.split("/", 1)[0] in PLACEHOLDERS:
+            words.append(w)  # a path in a placeholder directory, such as PACKET/*/labels_*.json, is a placeholder too
+            continue
         words += sorted(p.relative_to(REPO).as_posix() for p in REPO.glob(w)) if "*" in w else [w]
-    paths = [w for w in words[1:] if "/" in w and w not in PLACEHOLDERS]
+    paths = [w for w in words[1:] if "/" in w and w.split("/", 1)[0] not in PLACEHOLDERS]
     assert all((REPO / w).exists() for w in paths), f"{cmd}: {[w for w in paths if not (REPO / w).exists()]}"
     if words[0] == "tracecontract":
         _parses(["1" if w == "SEED" else w for w in words[1:]], monkeypatch)
@@ -140,9 +165,13 @@ def test_every_command_a_card_gives_parses(cards, monkeypatch, capsys):
 
 
 def _guide_commands(text: str) -> list[str]:
-    fenced = [line.strip() for block in re.findall(r"```bash\n(.*?)```", text, re.DOTALL) for line in block.splitlines()]
+    """The guide's commands: each line of its bash blocks, which run the command of the README's install
+    (``.venv/bin/tracecontract``), and each inline ``tracecontract`` command, read without that prefix."""
+    blocks = re.findall(r"```bash\n(.*?)```", text, re.DOTALL)
+    fenced = [line.strip() for block in blocks for line in block.splitlines() if line.strip()]
+    assert fenced and all(c.startswith(".venv/bin/tracecontract ") for c in fenced), fenced
     inline = re.findall(r"`(tracecontract [^`]+)`", text)
-    return [c for c in fenced + inline if c.startswith("tracecontract ")]
+    return [c.removeprefix(".venv/bin/") for c in fenced] + inline
 
 
 def test_every_command_the_review_guide_gives_parses(monkeypatch):

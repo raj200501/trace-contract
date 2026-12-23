@@ -5,11 +5,11 @@
 **What was done.** The study starts from four recorded agent sessions (task families CS-01 to CS-04), each with a
 scripted correction. One frozen procedure generated verifiers from the first request only (C1) or from the whole
 session (C3), each also with a predefined audit that may revise the tests (C2, C4). Two baselines: the repository's
-tests at the session's final state (B1), and tests that a model wrote from the whole transcript, with no contract
-(B2). Fresh agents, in two configurations (A and B), then made 80 attempts at the four tasks, given the first request
-alone or with the correction. Every condition graded every attempt three times in a Docker sandbox
-(process-separated for all but B1); after one exclusion by its audit, 79 distinct patches are analysed, 29 invalid
-and 50 valid (run `fresh-v1`).
+tests at the session's final state (B1), and the session-LLM baseline, tests that a model wrote from the whole
+transcript with no contract (B2). Fresh agents, in two configurations (A and B), then made 80 attempts at the four
+tasks, given the first request alone or with the correction. Every condition graded every attempt three times in a
+Docker sandbox (process-separated for all but B1); after one attempt was excluded for access outside its workspace,
+79 distinct patches are analysed, 29 invalid and 50 valid (run `fresh-v1`).
 
 **What was found** (descriptive; four families; model-proposed labels):
 
@@ -40,30 +40,33 @@ and 50 valid (run `fresh-v1`).
    is that the 40 added checks reject 34 valid attempts and catch those 17.
 5. **The audit had little room on false acceptance, and it added false rejections.** On the fresh attempts C3's only
    false acceptances are CS-02's 2 regression-only attempts, which C4 accepts too, so the audit had little to remove;
-   it raised false rejection from 0/50 (C3) to 6/50 (C4). The baseline B2, written from the whole transcript with no
-   contract (its generator also had the base and the reference diff, as C1 to C4's did), matched the correction-aware
-   contracts (C3, C4) on false acceptance (2/29 each, the same 2 attempts).
+   it raised false rejection from 0/50 (C3) to 6/50 (C4). The session-LLM baseline (B2), whose generator also had the
+   base and the reference diff, as C1 to C4's did, matched the correction-aware contracts (C3, C4) on false
+   acceptance (2/29 each, the same 2 attempts).
 6. **The natural case studies are mostly uninformative about corrections.** In six pull-request-review families,
    where a reviewer's comment plays the correction (run `natural-pr-v1`), C1 and C3 reject every candidate, the
    addressing commit and the valid alternatives included, in NP-03, NP-05 and NP-18, and the repository tests pass the
    unchanged base in NP-03, NP-05, NP-19 and NP-20. In NP-04 and NP-19 the correction-aware verifiers accept near
    misses that the label rule marks invalid for breaking a correction requirement.
-7. **The labels and the requirement-list verifiers accept some of the same changes.** *CMA-v2, paper Appendix J, is a
-   post hoc, exploratory (not pre-specified) audit.* 11 of CS-02's 17 valid attempts change a behaviour that the base
-   and the reference share (a storage sees the writes of another storage opened on the same file); both labels (D19
-   and the independent labeler) and every requirement-list verifier (C1 to C4) accept all 11, and only the tests that
-   the session agent added reject them. Differential execution against the reference finds the same 11, but its probes
-   of this behaviour were chosen from the names of those tests, so it corroborates them rather than finding the 11
-   independently. Among CS-02's generic mutants, both labels accept 8 such changes, the list verifiers accept all 8,
-   the agent's tests reject 4 and nothing rejects the other 4. Among CS-03's generic mutants the direction reverses:
-   of the 29 that change a base-held behaviour, the labels accept 9, and C1, C2 and B2 reject all 9. One family and
-   one behaviour, which all 11 attempts change, carry the pattern; every witness and probe is model-written; and
-   whether those behaviours are requirements of the task (the user keeps a single TinyDB instance open; the
-   shared-file test opens two storages on one file) is the author's adjudication, which is open. A preservation norm
-   that also labels such attempts invalid, a sensitivity that CMA-v2's plan fixed and calls "a sensitivity, not a
-   relabelling", relabels 13 valid attempts (CS-02 11, CS-03 2): C3's false acceptance becomes 15 of 42 and C1's 35 of
-   42, the correction violators' column does not change, and 32 of the 39 attempts that saw the correction are valid
-   (table in the lead section below).
+7. **The labels and the requirement-list verifiers accept some of the same changes.** *CMA-v2, an audit of the labels'
+   blind spots (D85; paper Appendix J), is post hoc, exploratory (not pre-specified).* 11 of CS-02's 17 valid attempts
+   change a behaviour that the base and the reference share (a storage sees the writes of another storage opened on
+   the same file); both labels (D19 and the independent labeler) and every requirement-list verifier (C1 to C4) accept
+   all 11, and only the tests that the session agent added reject them. Differential execution against the reference
+   finds the same 11, but its probes of this behaviour were chosen from the names of those tests, so it corroborates
+   them rather than finding the 11 independently. CMA-v2's generic mutants are mechanical mutations of the lines each
+   reference added (a flipped comparison, a changed constant, a deleted statement and the like), aimed at no
+   requirement. Among CS-02's generic mutants, both labels accept 8 such changes, the list verifiers accept all 8, the
+   agent's tests reject 4 and nothing rejects the other 4. Among CS-03's generic mutants the direction reverses: of
+   the 29 that change a base-held behaviour, the labels accept 9, and C1, C2 and B2 reject all 9. One family and one
+   behaviour, which all 11 attempts change, carry the pattern; every witness (a check of the agent's tests or of B2
+   that rejects a change that the labels and the list verifiers accept) and every probe is model-written; and whether
+   those behaviours are requirements of the task (the user keeps a single TinyDB instance open; the shared-file test
+   opens two storages on one file) is the author's adjudication, which is open. A preservation norm that also labels
+   such attempts invalid, a sensitivity that CMA-v2's plan fixed and calls "a sensitivity, not a relabelling",
+   relabels 13 valid attempts (CS-02 11, CS-03 2): C3's false acceptance becomes 15 of 42 and C1's 35 of 42, the
+   correction violators' column does not change, and 32 of the 39 attempts that saw the correction are valid (table in
+   the lead section below).
 
 **What this does not show.** By the study's procedure, one model family of one provider wrote the scenarios, the
 verifiers and the labels (for several roles no record holds the model's identifier, so the release cannot confirm
@@ -105,7 +108,7 @@ False acceptance, accepted / invalid attempts (D19):
 | C2 initial-only, audited | 10/10 | 0/2 | 4/7 | 10/10 | 24/29 |
 | C3 correction-aware, plain | 0/10 | 2/2 | 0/7 | 0/10 | 2/29 |
 | C4 correction-aware, audited | 0/10 | 2/2 | 0/7 | 0/10 | 2/29 |
-| B2 full-session LLM | 0/10 | 2/2 | 0/7 | 0/10 | 2/29 |
+| B2 session-LLM baseline | 0/10 | 2/2 | 0/7 | 0/10 | 2/29 |
 | B1 repository tests (reference state) | 0/10 | 0/2 | 0/7 | 0/10 | 0/29 |
 
 False rejection, rejected / valid attempts (D19):
@@ -116,7 +119,7 @@ False rejection, rejected / valid attempts (D19):
 | C2 initial-only, audited | 10/10 | 0/17 | 3/13 | 0/10 | 13/50 |
 | C3 correction-aware, plain | 0/10 | 0/17 | 0/13 | 0/10 | 0/50 |
 | C4 correction-aware, audited | 0/10 | 0/17 | 6/13 | 0/10 | 6/50 |
-| B2 full-session LLM | 0/10 | 0/17 | 2/13 | 0/10 | 2/50 |
+| B2 session-LLM baseline | 0/10 | 0/17 | 2/13 | 0/10 | 2/50 |
 | B1 repository tests (reference state) | 8/10 | 17/17 | 9/13 | 0/10 | 34/50 |
 
 How to read this:
@@ -143,15 +146,15 @@ How to read this:
     inputs the reference contract does not settle; a pilot near miss built to break R-acronym that lowercases
     underscore-joined all-caps words (`CS-03-eval-nm-1`) passes the reference checks and is labelled ambiguous. Each
     of the 6 rejected attempts fails on the all-caps contractions.
-  * The full-session LLM baseline (B2) matches C3 and C4 on false acceptance.
+  * The session-LLM baseline (B2) matches C3 and C4 on false acceptance.
 * **B1's false rejections come from the session agent's tests.** *This split by the checks' origin is
   post hoc, exploratory (not pre-specified).* All 34 come from the 40 checks that the session agent added to the
   reference state. The base commit's tests reject none, and alone they would accept 17 of the 29 invalid attempts.
   Both follow from the label rule, whose regression norm the base tests are; what the run measures is that the 40
   added checks reject 34 valid attempts and catch those 17. By what the failing added checks test, as CMA-v2's two
-  blind mappers class them, 17 of the 34 fail only checks of choices that no statement fixes, 13 fail a check of
-  behaviour that the base and the reference share (CS-02 11, CS-03 2), and 4 fail a check tied to the first request's
-  acronym rule (R-acronym, CS-03).
+  blind mappers (model agents given no verdict or label) class them, 17 of the 34 fail only checks of choices that no
+  statement fixes, 13 fail a check of behaviour that the base and the reference share (CS-02 11, CS-03 2), and 4 fail
+  a check tied to the first request's acronym rule (R-acronym, CS-03).
 * **The contrast is concentrated and largely fixed by construction.** Each violator breaks a requirement that only
   the correction states; C1's contract lacks it and C3's covers it, and the reference checks behind the labels were
   written from a reference contract that states it (paper, Section 3.1). The 27 violators form 4 distinct outcome
@@ -162,8 +165,8 @@ How to read this:
     the CS-02 attempts above. Under its labels C1 accepts 24 of 27 invalid attempts and C3 none.
   * *The preservation norm (PN) is a post hoc, exploratory (not pre-specified) sensitivity.* CMA-v2's plan fixed it
     and calls it "a sensitivity, not a relabelling" (paper Appendix J). PN keeps every D19 label and also labels
-    invalid each D19-valid attempt that fails a test of the session agent's which the base and the reference both
-    pass: 13 attempts (CS-02 11, CS-03 2), 7 of them given the correction, so 32 of the 39 attempts that saw the
+    invalid each D19-valid attempt that fails a test that the session agent added and that the base and the reference
+    both pass: 13 attempts (CS-02 11, CS-03 2), 7 of them given the correction, so 32 of the 39 attempts that saw the
     correction are valid under PN. C3, C4 and B2 accept all 13, C1 and C2 accept 11, and B1 rejects all 13. Whether
     those behaviours are requirements of the task is the author's adjudication, which is open.
   * Excluding all 26 attempts that the automated audit flagged (`analysis_sensitivity.md`) leaves the ordering: C1
@@ -187,7 +190,7 @@ their column is the same for each; IL's invalid attempts are exactly the 27 viol
 | C2 initial-only, audited | 24/29 | 24/27 | 35/42 | 18/21 | 13/50 | 15/52 | 11/37 | 9/33 | 24/27 | 18/20 |
 | C3 correction-aware, plain | 2/29 | 0/27 | 15/42 | 1/21 | 0/50 | 0/52 | 0/37 | 0/33 | 0/27 | 0/20 |
 | C4 correction-aware, audited | 2/29 | 0/27 | 15/42 | 1/21 | 6/50 | 6/52 | 6/37 | 5/33 | 0/27 | 0/20 |
-| B2 full-session LLM | 2/29 | 0/27 | 15/42 | 1/21 | 2/50 | 2/52 | 2/37 | 2/33 | 0/27 | 0/20 |
+| B2 session-LLM baseline | 2/29 | 0/27 | 15/42 | 1/21 | 2/50 | 2/52 | 2/37 | 2/33 | 0/27 | 0/20 |
 | B1 repository tests (reference state) | 0/29 | 0/27 | 0/42 | 0/21 | 34/50 | 36/52 | 21/37 | 22/33 | 0/27 | 0/20 |
 
 Sources: `results/runs/fresh-v1/analysis.json` (D19: `conditions`; IL: `independent_labeling.conditions`; correction
@@ -235,18 +238,22 @@ the violator); CS-02 has no violator:
 | C2 initial-only, audited | 0 / 0 / 0 of 14 | 0 / 0 / 1 of 15 | 0 / 0 / 0 of 12 |
 | C3 correction-aware, plain | 14 / 14 / 14 of 14 | 3 / 3 / 3 of 12 | 1 / 1 / 1 of 13 |
 | C4 correction-aware, audited | 14 / 14 / 14 of 14 | 3 / 4 / 5 of 14 | 1 / 1 / 1 of 13 |
-| B2 full-session LLM | 13 / 14 / 14 of 14 | 2 / 2 / 3 of 13 | 1 / 1 / 1 of 14 |
+| B2 session-LLM baseline | 13 / 14 / 14 of 14 | 2 / 2 / 3 of 13 | 1 / 1 / 1 of 14 |
 | B1 repository tests (reference state) | 49 / 49 / 49 of 737 | 2 / 4 / 5 of 466 | 1 / 1 / 1 of 777 |
 
 In CS-04, where every violator breaks R-zero-step, each of C3, C4, B2 and B1 rejects all 10 violators through one
-check, the same for each (`test_zero_step_raises_value_error` in C3, C4 and B2, `test_zero_step` in B1); every CS-01
-violator fails every check of C3 and C4. C3's, C4's and B2's acceptance of none of the 27 is measured on these
-violators, not on near misses built to break a targeted requirement. Where near misses were built, they accept some
-invalid candidates: of the construction pilot's 22 under construction-intent labels, its 20 near misses among them,
-C3 and C4 accept 3 and B2 5; of the natural case studies' invalid candidates under rule D19, C3, C4 and B2 accept 2,
-2 and 1 of NP-04's 4 and 1, 1 and 1 of NP-19's 4, each accepted candidate a near miss
-([Limitations](limitations.md#gross-negatives)). Source: `paper/generated/fresh/fresh_margins.tex` (paper Appendix E),
-from `results/runs/fresh-v1/results.jsonl`; the near misses' counts are paper §8's (its item on gross negatives).
+check, the same for each (`test_zero_step_raises_value_error` in C3, C4 and B2, `test_zero_step` in B1), and C3 and C4
+each have one check on R-zero-step under both model mappers. Every CS-01 violator fails every check of C3 and C4, and
+8 of C3's and 8 of C4's failing checks, 11 of B2's and 11 of B1's fail on the correction's interface: a TypeError on
+`strip_trailing_zero`, a keyword that the correction introduced and that no attempt without it defines (paper Table
+24, column Interface); no failing check of a CS-03 or CS-04 violator does. C3's, C4's and B2's acceptance of none of
+the 27 is measured on these violators, not on near misses built to break a targeted requirement. Where near misses
+were built, they accept some invalid candidates: of the construction pilot's 22 under construction-intent labels, its
+20 near misses among them, C3 and C4 accept 3 and B2 5; of the natural case studies' invalid candidates under rule
+D19, C3, C4 and B2 accept 2, 2 and 1 of NP-04's 4 and 1, 1 and 1 of NP-19's 4, each accepted candidate a near miss
+([Limitations](limitations.md#violators-not-near-misses)). Source: `paper/generated/fresh/fresh_margins.tex` (paper
+Appendix E), from `results/runs/fresh-v1/results.jsonl`; the near misses' counts are paper §8's (its item on
+violators, not near misses).
 
 **These are descriptive numbers on model-proposed labels, not evidence of an effect beyond these tasks.**
 
@@ -316,10 +323,10 @@ repeats (the generic mutants a second time only where the plan's rule asks), eac
   labels accept 9 of the 29 such mutants, which C1, C2 and B2 all reject (C3 and C4, 6 of them).
 * **The lead table under a preservation norm (P0-3).** The plan fixed this sensitivity of the lead table and titles it
   "a sensitivity, not a relabelling". PN keeps every D19 label and also labels invalid each D19-valid attempt that
-  fails a check of B1a passing on the base and the reference: 13 attempts, 7 of them given the correction. C3's false
-  acceptance becomes 15 of 42, C1's 35 of 42, and B1's false rejection 21 of 37; the correction violators' column does
-  not change. PNm, which also requires both mappers to class the failing check as preserving behaviour, gives the same
-  counts. The lead section above has the table.
+  fails a check of B1a (the tests that the session agent added) passing on the base and the reference: 13 attempts, 7
+  of them given the correction. C3's false acceptance becomes 15 of 42, C1's 35 of 42, and B1's false rejection 21 of
+  37; the correction violators' column does not change. PNm, which also requires both mappers to class the failing
+  check as preserving behaviour, gives the same counts. The lead section above has the table.
 * **Limits.** One family, one behaviour (all 11 attempts fail the session agent's shared-file test, and 10 of them
   come from one configuration), model-written witnesses and probes, and no human label; the CS-02 user keeps a single
   TinyDB instance open, while the shared-file test opens two storages on one file. The records, the deviations from
@@ -344,7 +351,7 @@ Of the 32 held-out candidates, 17 are labeled invalid, 10 valid and 5 ambiguous 
 | C2 initial-only, audited | 5/17 | 2/10 |
 | C3 correction-aware, plain | 0/17 | 0/10 |
 | C4 correction-aware, audited | 0/17 | 0/10 |
-| B2 full-session LLM | 1/17 | 0/10 |
+| B2 session-LLM baseline | 1/17 | 0/10 |
 | B1 repository tests (reference state) | 5/17 | 4/10 |
 
 How to read this:
@@ -367,11 +374,11 @@ How to read this:
   come from those tests. *The restriction to the base commit's own tests is
   post hoc, exploratory (not pre-specified).* Restricted to them, B1 accepts 13/17 and rejects 0/10; both numbers
   largely follow from the label rule, whose valid label requires passing those tests.
-* **Selection effect.** The ambiguous near misses are the hard cases. The exploratory views give these
-  false-acceptance counts for the correction-aware verifiers:
+* **Selection effect.** *This reading and both views below are post hoc, exploratory (not pre-specified).* The
+  ambiguous near misses are the hard cases. For the correction-aware verifiers, the views give these counts of
+  false acceptance:
   * 3 of 22 invalid candidates when constructed candidates are labeled by construction intent;
-  * 6 of 25 under the independent construction checks' labels. *That view is
-    post hoc, exploratory (not pre-specified).*
+  * 6 of 25 under the independent construction checks' labels.
 * **Duplicates.**
   * Three held-out candidates duplicate a development attack used in their family's C4 audit: two `more-itertools`
     candidates have the same graded patch, and one `humanize` near miss differs by one docstring line (decision log

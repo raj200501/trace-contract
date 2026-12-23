@@ -19,7 +19,9 @@ authors:
     email: rsk239@cornell.edu
 version: 0.1.0
 date-released: 2026-12-23
-license: MIT
+license:
+  - MIT
+  - CC-BY-4.0
 repository-code: "https://github.com/raj200501/trace-contract"
 keywords:
   - agent sessions

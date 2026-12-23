@@ -792,7 +792,7 @@ End-to-end steps:
 
 *These were the questions open on 2026-11-18. Decision log D84 later settled several of them, among them the scope of the claim, SWE-chat, spending and the licences, on the owner's instruction and not after a review of the work; `STATUS.md` lists what is open now.*
 
-1. **SWE-chat access.** Will you accept the dataset terms? Accepting shares your Hugging Face username and e-mail with the dataset authors. If yes, supply a valid read token; the saved token currently fails authentication [DL D4]. Otherwise, should the pilot stay controlled-only, with the claim limited accordingly?
+1. **SWE-chat access.** Would the author accept the dataset terms? Accepting shares the accepting account's Hugging Face username and e-mail with the dataset authors, and a valid read token would then be needed; the saved token failed authentication [DL D4]. Otherwise, should the pilot stay controlled-only, with the claim limited accordingly?
 2. **Annotators.** Decide:
    - who labels, with what qualifications and time budget;
    - who is the second annotator for the overlap subset, and what fraction overlaps (for the pilot, protocol v0.6 §14 has two reviewers label every task [DL D44]);
@@ -808,7 +808,7 @@ End-to-end steps:
    - Add an AIDev-pop arm (PR review comments as corrections)?
    - Use pi-share-hf or Trace Commons sessions?
    - Use SWE-Together's Apache-2.0 tasks for cross-checks, even though they ship session content outside the SWE-chat gate?
-7. **Outreach.** Contact authors? This involves outreach on your behalf. Possible contacts:
+7. **Outreach.** Contact authors? This would be outreach on the author's behalf. Possible contacts:
    - SessionFarmer, for code, data, and how the requirement ledger was built;
    - SWE-chat, for the unreleased replay code, the licence registry and the gate conditions;
    - TRACE (Kang et al.), about the mining split and baselines;

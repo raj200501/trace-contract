@@ -2,7 +2,8 @@
 #
 #   make setup        the virtual environment .venv (with uv, or with python3 -m venv and pip where uv is missing) and
 #                     the four base snapshots; needs PyPI and github.com
-#   make check        every offline check, the offline test suite included (scripts/check_all.py, 5 to 7 minutes)
+#   make check        every offline check, the offline test suite included (scripts/check_all.py, about 3 minutes
+#                     on 4 CPUs)
 #   make check-quick  the same without the test suite (about 2 minutes)
 #   make lint         ruff with the configuration in pyproject.toml (the dev extra installs it; under a second)
 #

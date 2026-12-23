@@ -70,16 +70,18 @@ two judgement calls are open:
    command refuses such places), picks the seed, and keeps the key from the reviewers:
 
    ```bash
-   tracecontract review-packet tasks/CS-01 tasks/CS-02 tasks/CS-03 tasks/CS-04 --strata fresh-v1 --out PACKET --key KEY --seed SEED
+   .venv/bin/tracecontract review-packet tasks/CS-01 tasks/CS-02 tasks/CS-03 tasks/CS-04 --strata fresh-v1 --out PACKET --key KEY --seed SEED
    ```
 
-   Two reviewers label every item blind (annotation guide, section 2); then
+   Two reviewers per task label each of its items blind (annotation guide, section 2), and the coordinator puts each
+   reviewer's file in its task's folder of the packet (`PACKET/<task>/labels_<reviewer id>.json`); then
 
    ```bash
-   tracecontract merge-reviews LABELS_A.json LABELS_B.json --key KEY --dry-run
+   .venv/bin/tracecontract merge-reviews PACKET/*/labels_*.json --key KEY --dry-run
    ```
 
-   and, when the dry run is clean, the same command without `--dry-run`.
+   and, when the dry run is clean, the same command without `--dry-run`. The merge, the dry run included, refuses
+   while any task of the packet has fewer than two complete reviews (`--min-reviewers`, default 2).
 4. **After the merge**: record the merge and the new hashes in the decision log (D84); regenerate the task cards
    (`tracecontract task-card tasks/CS-0*`); `tracecontract accept-task tasks/<id> --dry-run` lists what still blocks;
    and the published analysis can be run again under the human labels, beside the D19 labels, and reported as a new

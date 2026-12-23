@@ -170,13 +170,15 @@ def require_pip(python: str = sys.executable) -> None:
 
 def _pip_download(cmd: list[str], timeout: float) -> None:
     """Run the ``pip download`` command ``cmd`` on the host (the caller runs :func:`require_pip` first); its failure is
-    a :class:`WheelDownloadError` with the command, the exit status and the end of pip's output."""
+    a :class:`WheelDownloadError` with the command, the exit status and the end of pip's output, or the time limit."""
     try:
         subprocess.run(cmd, check=True, capture_output=True, text=True, timeout=timeout)
     except subprocess.CalledProcessError as exc:
         tail = (exc.stderr or exc.stdout or "").strip()[-2000:] or "(no output)"
         raise WheelDownloadError(f"`{shlex.join(cmd)}` exited with status {exc.returncode}; the end of its "
                                  f"output:\n{tail}") from None
+    except subprocess.TimeoutExpired:
+        raise WheelDownloadError(f"`{shlex.join(cmd)}` did not finish within {timeout:.0f} s") from None
 
 
 def ensure_wheelhouse(reqs: list[str], cache_dir: Path) -> Path:
@@ -204,6 +206,17 @@ class DockerUnavailable(RuntimeError):
     """No Docker daemon answers on this host, so no image can be built and nothing can be graded."""
 
 
+class ImageBuildError(RuntimeError):
+    """A daemon answers, but a sandbox image could not be built (:func:`build_env_image`): ``docker build`` failed or
+    did not finish in time, or the image it built cannot be found. ``step`` names the step and the image tag,
+    ``output`` holds the end of the step's output, and ``wheelhouse`` the cache directory of the image's downloaded
+    wheels, which stays for the next build; the message is the step, then that output."""
+
+    def __init__(self, step: str, output: str = "", *, wheelhouse: Path | None = None) -> None:
+        self.step, self.output, self.wheelhouse = step, (output or "").strip()[-2000:], wheelhouse
+        super().__init__(f"image build failed: {step}" + (f"; the end of its output:\n{self.output}" if self.output else ""))
+
+
 def docker_daemon_problem(timeout: float = 60.0) -> str | None:
     """Why no Docker daemon can be used from this host (``docker info``); ``None`` when one answers."""
     try:
@@ -224,7 +237,10 @@ def build_env_image(reqs: list[str], cache_dir: Path, *, tag_prefix: str = "tc-e
     Requirements must be a fully pinned, transitively closed list (``--no-deps``
     is used both for download and install, so nothing unpinned can slip in).
     Without a Docker daemon it raises :class:`DockerUnavailable` before it looks
-    for the image or downloads anything.
+    for the image or downloads anything. A failed download of the wheels is a
+    :class:`WheelDownloadError`; a failed build, or a built image that cannot be
+    found, an :class:`ImageBuildError`. Before a build, the wheels are kept in
+    ``cache_dir`` (``wheelhouse-<key>``) for the next one.
     """
     problem = docker_daemon_problem()
     if problem:
@@ -250,13 +266,24 @@ def build_env_image(reqs: list[str], cache_dir: Path, *, tag_prefix: str = "tc-e
             "RUN useradd --uid 1001 --user-group --no-create-home --shell /usr/sbin/nologin sandbox\n"
             "LABEL org.tracecontract.requirements-hash=" + key + "\n"
         )
-        proc = subprocess.run(["docker", "build", "--network", "none", "-q", "-t", tag, str(ctxp)],
-                              capture_output=True, text=True, timeout=1800, check=False)  # its stderr is reported
+        try:
+            proc = subprocess.run(["docker", "build", "--network", "none", "-q", "-t", tag, str(ctxp)],
+                                  capture_output=True, text=True, timeout=1800, check=False)  # its stderr is reported
+        except subprocess.TimeoutExpired:
+            raise ImageBuildError(f"`docker build` of {tag} did not finish within 1800 s", wheelhouse=wh) from None
         if proc.returncode != 0:
-            raise RuntimeError(f"image build failed: {proc.stderr[-2000:]}")
-    image_id = subprocess.run(["docker", "image", "inspect", "--format", "{{.Id}}", tag],
-                              capture_output=True, text=True, check=True).stdout.strip()
-    return tag, image_id
+            raise ImageBuildError(f"`docker build` of {tag} exited with status {proc.returncode}",
+                                  proc.stderr or proc.stdout or "", wheelhouse=wh)
+    try:
+        found = subprocess.run(["docker", "image", "inspect", "--format", "{{.Id}}", tag], capture_output=True, text=True,
+                               timeout=120, check=False)  # a failure is reported below
+    except subprocess.TimeoutExpired:
+        raise ImageBuildError(f"`docker image inspect {tag}` did not finish within 120 s after the build",
+                              wheelhouse=wh) from None
+    if found.returncode != 0 or not found.stdout.strip():
+        raise ImageBuildError(f"`docker image inspect {tag}` exited with status {found.returncode} after the build",
+                              found.stderr or found.stdout or "", wheelhouse=wh)
+    return tag, found.stdout.strip()
 
 
 # ---------------------------------------------------------------------------

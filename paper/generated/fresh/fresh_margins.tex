@@ -1,10 +1,10 @@
-\begin{table}[t]\centering\footnotesize
-\caption{\emph{Post hoc, exploratory (not pre-specified).} Failing checks per correction violator, run \texttt{fresh-v1}, by family and condition, under rule D19's labels: the condition's scored checks in the family (Checks) and the fewest, median and most of them that a violator fails (Failing, min / median / max; 0: the condition accepts the violator); CS-02 has no violator. In CS-04 every violator fails exactly one check of C3, C4 and B2, \texttt{test\_zero\_step\_raises\_value\_error}, and one of B1, \texttt{test\_zero\_step}. $^{\diamond}$Automated pilot; model-proposed labels, no human labels; 4 controlled families; descriptive (\S\ref{sec:intro}).}\label{tab:fresh-margins}
-\begin{tabular}{lrrrrrr}\toprule  & \multicolumn{2}{c}{CS-01 (10 violators)} & \multicolumn{2}{c}{CS-03 (7 violators)} & \multicolumn{2}{c}{CS-04 (10 violators)} \\\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7} Condition & Checks & Failing & Checks & Failing & Checks & Failing \\\midrule
-C1 initial-only, plain & 14 & 0 / 0 / 0 & 14 & 0 / 0 / 1 & 12 & 0 / 0 / 0 \\
-C2 initial-only, audited & 14 & 0 / 0 / 0 & 15 & 0 / 0 / 1 & 12 & 0 / 0 / 0 \\
-C3 correction-aware, plain & 14 & 14 / 14 / 14 & 12 & 3 / 3 / 3 & 13 & 1 / 1 / 1 \\
-C4 correction-aware, audited & 14 & 14 / 14 / 14 & 14 & 3 / 4 / 5 & 13 & 1 / 1 / 1 \\
-B2 session-LLM baseline & 14 & 13 / 14 / 14 & 13 & 2 / 2 / 3 & 14 & 1 / 1 / 1 \\
-B1 repository tests & 737 & 49 / 49 / 49 & 466 & 2 / 4 / 5 & 777 & 1 / 1 / 1 \\
+\begin{table}[t]\centering\footnotesize\setlength{\tabcolsep}{4.5pt}
+\caption{\emph{Post hoc, exploratory (not pre-specified).} Failing checks per correction violator, run \texttt{fresh-v1}, by family and condition, under rule D19's labels: the condition's scored checks in the family (Checks) and the fewest, median and most of them that a violator fails (Failing, min / median / max; 0: the condition accepts the violator); CS-02 has no violator. Interface: those failing checks whose recorded message has a line that reports a TypeError or an AttributeError and names an identifier that occurs in the correction (turn U2) and not in the first request (turn U1), quoted after the error or as a keyword argument of the call on that line (min / median / max); in CS-01 every such check names \texttt{strip\_trailing\_zero}, and no failing check of a CS-03 or CS-04 violator qualifies. In CS-04 every violator fails exactly one check of C3, C4 and B2, \texttt{test\_zero\_step\_raises\_value\_error}, and one of B1, \texttt{test\_zero\_step}. $^{\diamond}$Automated pilot; model-proposed labels, no human labels; 4 controlled families; descriptive (\S\ref{sec:intro}).}\label{tab:fresh-margins}
+\begin{tabular}{lrrrrrrr}\toprule  & \multicolumn{3}{c}{CS-01 (10 violators)} & \multicolumn{2}{c}{CS-03 (7 violators)} & \multicolumn{2}{c}{CS-04 (10 violators)} \\\cmidrule(lr){2-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8} Condition & Checks & Failing & Interface & Checks & Failing & Checks & Failing \\\midrule
+C1 initial-only, plain & 14 & 0 / 0 / 0 & 0 / 0 / 0 & 14 & 0 / 0 / 1 & 12 & 0 / 0 / 0 \\
+C2 initial-only, audited & 14 & 0 / 0 / 0 & 0 / 0 / 0 & 15 & 0 / 0 / 1 & 12 & 0 / 0 / 0 \\
+C3 correction-aware, plain & 14 & 14 / 14 / 14 & 8 / 8 / 8 & 12 & 3 / 3 / 3 & 13 & 1 / 1 / 1 \\
+C4 correction-aware, audited & 14 & 14 / 14 / 14 & 8 / 8 / 8 & 14 & 3 / 4 / 5 & 13 & 1 / 1 / 1 \\
+B2 session-LLM baseline & 14 & 13 / 14 / 14 & 11 / 11 / 11 & 13 & 2 / 2 / 3 & 14 & 1 / 1 / 1 \\
+B1 repository tests & 737 & 49 / 49 / 49 & 11 / 11 / 11 & 466 & 2 / 4 / 5 & 777 & 1 / 1 / 1 \\
 \bottomrule\end{tabular}\end{table}
