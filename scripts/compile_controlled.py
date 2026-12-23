@@ -59,11 +59,11 @@ def main() -> None:
         return
     root = Path(f"/home/user/cs_workspaces/{tid}")
     sc_path = SP / "scenarios" / f"{tid}.json"
-    sc = json.loads(sc_path.read_text())
+    sc = json.loads(sc_path.read_text(encoding="utf-8"))
     sc["_sha256"] = hashlib.sha256(sc_path.read_bytes()).hexdigest()
-    props = json.loads((SP / "reference" / f"{tid}.json").read_text())
-    ws = json.loads((root / "workspace_record.json").read_text())
-    overlays = {rel: (root / a.repo_dir / rel).read_text() for rel in a.overlay}
+    props = json.loads((SP / "reference" / f"{tid}.json").read_text(encoding="utf-8"))
+    ws = json.loads((root / "workspace_record.json").read_text(encoding="utf-8"))
+    overlays = {rel: (root / a.repo_dir / rel).read_text(encoding="utf-8") for rel in a.overlay}
     # Sanitise the raw transcript here (sanitize:v2), keeping the scripted user turns that
     # the harness delivers as meta messages (decision log D10, D38).
     san = sanitize_transcript(root / "transcript.jsonl", root / "transcript.sanitized.jsonl", session_id=f"{tid}-session",

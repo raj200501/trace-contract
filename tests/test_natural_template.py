@@ -513,11 +513,12 @@ def reading_problems(numbers: dict[str, str], analysis: dict | None = None) -> l
 @pytest.mark.skipif(not REAL_NUMBERS.is_file() or not (RUN / "analysis.json").is_file(),
                     reason="natural-pr-v1 is not published yet")
 def test_the_reading_with_the_gate_states_the_run_s_own_cells():
-    """The paragraph that reads the families with the reference gate (written after the analysis; D80)
-    opens as written, and every family statement it makes holds on the run's numbers and its published analysis."""
+    """The paragraph that reads the families with the reference gate (written after the analysis; D80) opens with the
+    post hoc label, as a sentence of its own, and then as written, and every family statement it makes holds on the
+    run's numbers and its published analysis."""
     reading = paragraphs(*template_parts())[READING_TITLE]
-    assert reading.startswith("A rejection of the pre-review state tells that state from the reference only where the "
-                              "verifier passes the reference"), reading[:200]
+    assert reading.startswith("\\emph{Post hoc, exploratory (not pre-specified).} A rejection of the pre-review state "
+                              "tells that state from the reference only where the verifier passes the reference"), reading[:200]
     for text in ("In NP-03, C1, C3 and C4 reject every candidate", "and so do C1 and C3 in NP-05 and NP-18, and C1 in NP-20",
                  "In NP-03, NP-05, NP-19 and NP-20, B1 passes every candidate, the no-op included",
                  "C3 and C4 accept eval-nm-2 and eval-nm-3", "In NP-19, C3, C4 and B2 accept eval-nm-1",

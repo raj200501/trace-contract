@@ -4,7 +4,7 @@
 scored. A verifier here is a set of pytest checks that grades a coding attempt (a patch) and so acts as its reward
 function. The bench asks how often your verifier accepts attempts that ignore a correction the user made mid-session,
 and how often it rejects attempts that are correct. It was added after the `fresh-v1` run was graded and analysed
-(decision log D87), so any score it gives is post hoc, exploratory (not pre-specified).
+(decision log D87). *Any score it gives is therefore post hoc, exploratory (not pre-specified).*
 
 A verifier of another kind, such as an LLM judge or a classifier, is scored from its outcomes on an export of the
 pool: [Verifiers that are not pytest checks](#verifiers-that-are-not-pytest-checks).

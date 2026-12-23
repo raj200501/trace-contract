@@ -183,8 +183,8 @@ def build(root: Path) -> tuple[dict[str, Any], dict[str, Any]]:
     """The provenance index and the rejection ledger of the repository at ``root``."""
     index, ledger = [], []
     for p in sorted((root / "tasks").glob("*/provenance.json")):
-        d = json.loads(p.read_text())
-        task = json.loads((p.parent / "task.json").read_text())
+        d = json.loads(p.read_text(encoding="utf-8"))
+        task = json.loads((p.parent / "task.json").read_text(encoding="utf-8"))
         row = {k: (_triage(p.parent, d) if k == "triage" else d.get(k)) for k in _FIELDS}
         row["task_status"] = task["status"]
         index.append(row)
@@ -193,7 +193,7 @@ def build(root: Path) -> tuple[dict[str, Any], dict[str, Any]]:
     # Sessions screened outside tasks/ (natural-data screening), one row each.
     manifests = root / "data" / "manifests"
     extra = manifests / "screening_natural.json"
-    screened = json.loads(extra.read_text()) if extra.exists() else []
+    screened = json.loads(extra.read_text(encoding="utf-8")) if extra.exists() else []
     funnels, stages = screening_files(manifests) if manifests.is_dir() else ([], [])
     for row in screened:
         index.append(row)
@@ -224,8 +224,8 @@ def main() -> None:
     index, ledger = build(R)
     out = R / "data" / "manifests"
     out.mkdir(parents=True, exist_ok=True)
-    (out / "provenance_index.json").write_text(json.dumps(index, indent=2) + "\n")
-    (out / "rejection_ledger.json").write_text(json.dumps(ledger, indent=2) + "\n")
+    (out / "provenance_index.json").write_text(json.dumps(index, indent=2) + "\n", encoding="utf-8")
+    (out / "rejection_ledger.json").write_text(json.dumps(ledger, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(index["yield_by_population"]))
 
 

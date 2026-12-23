@@ -5099,3 +5099,144 @@ merged it onto `28f3c7b`.
   reports 20 findings, the 16 of the earlier rules and four in older versions of the same fixture file, all
   session-local paths committed before `035d227`; the history is kept (D84, D93).
 * **Checks.** 69 new tests, 47 of which fail on the scanner before the change (the others are controls).
+
+### D108. The paper's and the documents' claims after the third round's readings, and the release PDF rebuilt
+Times are UTC, 2026-12-23. Three scopes were implemented from `28f3c7b` in separate git worktrees, each by a model
+agent that wrote a patch and its notes: the paper's claims and the documents' claims (this entry) and text encodings
+(D109). A model agent reviewed each patch against its scope and the records without editing it. The build session
+merged the patches onto `74810ed` (D106, D107), with no conflict, and applied the reviewers' fixes. No recorded
+result, label, task record or frozen file changed; the paper's generated files changed only through their generators,
+and the abstract is unchanged.
+* **What changed in the paper.** The body answers a skeptical reading of the paper's body made in the third round,
+  which D104 does not list (two of its points were D105's). §1's findings open with "Under the label rule" and give
+  the preservation-norm sensitivity fixed in CMA-v2's plan (P0-3) beside the counts it changes: 32 of the 39 attempts
+  given the correction are valid under it (39 of 39 under rule D19), C3, C4 and B2 accept 15 of 42 invalid attempts (2
+  of 29) and B1 rejects 21 of 37 valid ones (34 of 50), while the violators and their acceptance do not change. §1
+  says that the violators follow from what the first request says or leaves open, and §1 and §3 that the `u1`-`final`
+  contrast measures the information in the instruction, not the agents' capability. §3.2 gives the smallest one-sided
+  p of the planned comparisons, 0.125, beside the design's floor of 0.0625, and says why estimand 3 has no test of its
+  own: the protocol fixes the estimands as descriptive (§15.4) and attaches the sign-flip test to the paired
+  comparisons (§15.7), and a test on the violators alone, over the three families that have any, could not go below
+  0.125. Every passage that splits B1 by its checks' origin follows the post hoc label, and the tests that the session
+  agent added are called B1's only checks that catch the 17 invalid attempts that break no base test, which C3, C4 and
+  B2 reject too. Table 1 gives the reference-check writers' configuration as "not recorded; stated later as A", since
+  protocol §15.5 and D55, which say configuration A, were written after the checks and no generation record names one;
+  §2.3, Appendix D and §3.4 say so. Table 41 and Appendix G state that the S9 Wilson intervals treat comments as
+  independent, though the qualifying comments come from 25 PRs in 14 repositories (first sample) and from 42 PRs in 19
+  (extension), and that the extension is all the other S8a comments in comment-id order, not a sample. The gates of
+  §3.1 and §7 are practice-style gates applied to C1, and Table 23's caption names the families whose pre-correction
+  state the label rule labels valid (CS-02, CS-03) and invalid (CS-01, CS-04). The captions of Tables 4, 16 and 51 to
+  54 carry the post hoc label as a sentence of its own, and §5's reading of the natural families with the reference
+  gate, written after the analysis (D80), now begins with it, as do the passages of §1 and §7 that give the same
+  reading.
+* **New numbers and their sources.** `paper/make_tables.py --fresh` emits `cmp.min.p.one` (0.125, the smallest
+  one-sided p of the comparisons in `results/runs/fresh-v1/analysis.json`), `cv.families` (3, the families with a
+  correction violator) with `cv.floor.one` (0.125), and `gate.pre.valid` and `gate.pre.invalid` (the last rule-D19
+  label of each family's `tasks/CS-0*/candidates/*-pre-correction.json`, refused unless both pilot analyses propose
+  the same). Its natural mode writes the funnel's caption only if the extension's recorded rule screens every
+  remaining S8a comment in comment-id order and the two samples together are the S8a comments. The ledgers grow from
+  1,618 to 1,628 entries (fresh) and from 217 to 218 (natural); no existing macro or table cell changed.
+* **What changed in the documents.** The README's In brief and lead give the same sensitivity, after the label, where
+  B1's 34 of 50 and the 39 of 39 first appear (13 valid attempts relabelled, B1 rejecting 21 of the 37 left, 32 of the
+  39 valid), and item 4 of `docs/results.md` gives 21 of 37 after its label. The README no longer calls the violators
+  the agents' own mistakes: they are attempts made from the first request alone, and in CS-01 they do what the first
+  request asked, which the correction retracted. Where a document splits B1 by the checks' origin, the label comes
+  first, and the document says that C3, C4 and B2 reject the 17. The section "Gates tied to practice" of
+  `docs/results.md` is now "Practice-style gates applied to C1", its anchor and the links to it with it, and says
+  which pre-correction states the label rule labels valid and which invalid. The reading of the natural families with
+  the reference gate carries the label first in the README, `STATUS.md`, `docs/results.md` and the exercises file, and
+  so do lesson 3's reading of the near misses and the README's item "Violators, not near misses". The README's note on
+  AI assistance says that the repository names the agent tool in many places, among them the protocol, this log, the
+  data card, the manifests, the exported prompts, the provenance fields, the ingestion code and the command-line help,
+  that this log names the model family (D14, D47), that the controlled transcripts record the session agent's model,
+  and that each commit message through the release audit (`035d227`) ends with a co-author line that names a model and
+  a session line; it writes no name. `docs/README.md`'s note on the essay names the two frozen files that relate the
+  study's outputs to the essay's problems (CMA-v2's plan, its §10 and §13, and the research sweep's prompt). Every
+  post hoc label in the living documents is an italic sentence of its own, and no command block carries one. The
+  exercises file's header adds this entry.
+* **The reviews and the merge.** The paper's reviewer found five defects, all fixed here: Table 41's "every other S8a
+  comment in comment-id order" read as every second comment (medium; now "all other S8a comments"), Table 53's
+  apposition made the reference the extension of CMA-v2, Table 54's last clause read as a fifth item of its list, §3.4
+  still stated configuration A as a fact just before the sentence that says it cannot be checked (now "by later
+  statements"), and §1's findings opened without "Under the label rule". The documents' reviewer found seven low ones,
+  all fixed: lesson 3 and the README's item on the violators lacked the label, item 4 gave 21 of 37 before its label,
+  the heading kept the gate name that the skeptical reading questioned, the note's list of places read as complete and
+  its sentence on the commits went beyond the commits that the test binds, the test of D14 and D47 matched a word that
+  the tool's name shares (it now removes the tool's name first), and the exercises file's header lacked this entry.
+  The paper scope's suggested README wording for the sensitivity, the violators' origin and the gates was not taken,
+  since the documents' patch words each point and agrees with the paper. Also in the merge: §5's label (pinned by
+  `tests/test_natural_template.py`), the tests that read the renamed heading, the new gate name in the generator's and
+  a test's comments, and `docs/your_own_sessions.md`, which says how `--patch-file` is read (D109). The review of the
+  merged tree found three low defects of this entry's scope, fixed before the commit: §1 and two paragraphs of §7 gave
+  the reading of the natural families without the label, this entry and two test files cited the skeptical reading's
+  private finding numbers, and the generator's docstring kept the old gate name.
+* **What did not change.** The abstract (1,897 of 1,900 characters). The paper scope measured four additions that it
+  proposes to the abstract's owner: A, +38 characters (the sensitivity: 39 of 39 and 32 of 39); B, +49 (what the first
+  request produces); C, +83 (the split of B1 by origin, with the label); D, +18 (the smallest p). Together they give
+  2,085 characters, 185 over the limit, so the author must choose a subset or cuts that remove no caveat; the scope
+  found that the body does not contradict the current abstract. Figure 2 is unchanged, though the reading asked for
+  its denominators per dot: its panel titles give them, labels per dot would collide, and the figure's committed bytes
+  would change. Every record, every existing macro and table cell, Figure 1 and the hash-locked and frozen tables are
+  unchanged; no caveat was removed; every label is a model proposal and no human label exists; CS-02's adjudication
+  stays open. *Post hoc, exploratory (not pre-specified).* This label stays on the gates, the reading by behaviour,
+  the split of B1 by origin and the audit CMA-v2.
+* **Checks, on the merged tree before the commit.** `tests/test_paper_claims.py` (10 tests) ties each new sentence of
+  the paper to its macros and records, among them the git dates of the writers' statements (`requires_history`);
+  `tests/test_docs_claims.py` (41 tests) ties each claim and number of the documents to its record;
+  `tests/test_make_tables_fresh.py` and `tests/test_make_tables_natural.py` recompute the new macros, the
+  pre-correction labels and the extension rule, and test the refusals. Every generator's second run gives the same
+  bytes; `paper/check_numbers.py`: no finding; `make lint`: no finding. The offline suite: `2474 passed, 12 skipped`
+  with `-n auto` in 81 s on 4 CPUs; the 119 tests more than at `74810ed` are this round's. The release PDF, rebuilt
+  from the merged `paper/`: 88 pages (86 before), Section 10 from page 25, the references from page 26 and Appendix A
+  from page 30, no overfull box, 16 underfull boxes, no warning and no undefined reference, sha256
+  `a3a67067df52c8bfc8d0a54b0df16d90ab790e6dfb1ab17e22642a34c73a5eea` (`RELEASE_PDF_SHA256`; `docs/reproduce.md`); the
+  README and the release notes give the new page count. `scripts/render_readme_figures.py` finds the README's figures
+  and captions equal to the PDF's.
+
+### D109. The command line and the scripts read and write text as UTF-8; `compare_runs.py` refuses bad input
+Times are UTC, 2026-12-23. A model agent implemented this from `28f3c7b` in a separate git worktree and a model agent
+reviewed it without editing it; the build session merged it onto `74810ed` with D108 and applied the review's fixes.
+* **What changed.** `add-candidate --patch-file` stores the file's bytes decoded as UTF-8, whatever the locale: a diff
+  of a file with CRLF line ends keeps its carriage returns, its sha256 is the file's, and it applies; a file converted
+  to CRLF as a whole (its `diff --git` and `@@` lines end in a carriage return, which git never writes) is read with
+  each CRLF as an LF, which gives back git's patch of LF files, and of CRLF files only when every LF became CRLF (a
+  conversion that leaves a CRLF as it is, as editors do, still loses a CRLF file's carriage returns); a file with CR
+  line ends only is read with each CR as an LF; a UTF-8 patch is stored as it is under a Latin-1 locale; a file that
+  is not UTF-8 is refused on one line, with nothing written. `render-session` and `export-gen-workspace` write UTF-8,
+  and `sandbox-python` and `sandbox-pytest` decode the sandbox's output as UTF-8, with each byte that is not UTF-8
+  replaced. Every read and write of a text file in `cli.py` and the scripts, but the hash-locked ones and the scan,
+  names UTF-8 (39 calls at `28f3c7b`: 30 in 12 scripts, 5 in `compare_runs.py` and 4 in `cli.py`), with the newline
+  handling unchanged but for `add-candidate`'s patch file, which is read as bytes; `tests/test_text_io.py` keeps it
+  so. `scripts/compare_runs.py` refuses a run directory that does not exist or cannot be read, a run without
+  `manifest.json` or a results file, a file that is not UTF-8 or not JSON, a manifest task whose `task_dir` is not a
+  path, a results line that is not a result and an output path that is a directory, each on one line that names it,
+  with nothing written (exit 1; a wrong command line exits 2); an output path that cannot be written, such as a name
+  too long for the file system, fails on one line too. The grading note of a score report on blinded outcomes adds
+  that blinding hides the ids only and that a diff's content can still show the variant (in CS-01, all 10 `u1`
+  attempts edit `README.md` in their graded diffs, and 1 of the 10 `final` attempts does), as the bench guide says.
+* **Why.** The code review of D104 found that `add-candidate` read a patch file in the locale's encoding with
+  universal newlines, and that the command line's other reads and writes used the locale's encoding too. Reproduced at
+  `28f3c7b`: a diff of a CRLF file lost its 4 carriage returns, so the stored patch had another sha256 and no longer
+  applied; under a Latin-1 locale a UTF-8 patch was stored as other text with another sha256, `render-session` ended
+  in a `UnicodeEncodeError` on CS-02's session and left an empty file, and it wrote CS-04's in Latin-1; under the C
+  locale a valid UTF-8 patch was refused; and a byte of the sandbox's output that the locale could not decode ended
+  the command. The run of every documented command (D104) found that `compare_runs.py` ended in a traceback when a run
+  directory did not exist, and that the bench's note on blinded outcomes did not say what the guide says. The review
+  of this change found that reading the patch file as bytes broke a case that worked before, a patch file converted to
+  CRLF as a whole, now read back to LF; that a manifest task whose `task_dir` is not a path, and an output name too
+  long for the file system, still ended in a traceback; that a comment said the opposite of the code; and that the
+  test file cited finding numbers that only the round's private notes hold. Each is fixed. The review of the merged
+  tree found that a patch file with CR line ends only, which applied before, was stored unreadable, that the texts on
+  the CRLF read-back claimed more than it does, and that a run directory whose name is too long for the file system
+  still ended in a traceback; each is fixed before the commit.
+* **What did not change.** A patch made from LF files in a UTF-8 locale is stored exactly as before, and in a UTF-8
+  locale every script reads and writes the bytes it did: the 15 recorded comparisons of `compare_runs.py` regenerate
+  byte for byte, and every generated file and record is unchanged. The two new test files of the scope,
+  `tests/test_compare_runs.py` and `tests/test_blind_note.py`, stay separate files: the first imports helpers from
+  `tests/test_text_io.py`, as `tests/test_bench_pool.py` imports from `tests/test_bench.py`, which pytest's default
+  import mode allows and which the suite and `make check` use. Left for a later entry: the paper's generators (113
+  reads and writes in `paper/make_tables.py`, 2 of them added by D108, and 13 in `paper/make_figures.py`) and other
+  modules of the package (37 calls, among them `analysis.py`, `harbor_export.py` and the Docker runner) still use the
+  locale's encoding, so `make check` does not yet pass under a Latin-1 locale.
+* **Checks.** `tests/test_text_io.py` (19 tests), `tests/test_compare_runs.py` (41) and `tests/test_blind_note.py`
+  (3): each behaviour that changed has a test that fails on the code before the change, the review's fixes included.

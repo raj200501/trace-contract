@@ -323,7 +323,7 @@ def test_every_new_key_is_a_ledger_entry_with_its_source(made):
     assert set(new) <= keys
 
 
-# --- post hoc, exploratory (not pre-specified): gates tied to practice, and the violators' margins --------------------
+# --- post hoc, exploratory (not pre-specified): practice-style gates applied to C1, and the violators' margins --------
 
 PILOT_GATE_RUNS = ("pilot-v0.3.3", "pilot-v0.3.5-regrade")
 C1_HASHES = ("checks_sha256", "content_sha256", "n_checks")
@@ -366,6 +366,49 @@ def test_the_pre_correction_gate_refuses_a_pilot_run_whose_c1_differs(tmp_path, 
     monkeypatch.setattr(mt, "GATE_PILOT_RUNS", (str(tmp_path),))
     with pytest.raises(ValueError, match=r"tasks\[CS-03\]\.verifiers\.initial_plain\.content_sha256"):
         mt._pre_correction_states(mt.fresh_inputs(RUN), mt.SectionLedger("t", "i"), "fresh_practice_gates")
+
+
+def test_the_pre_correction_labels_come_from_the_candidate_records_and_the_pilot_analyses(made):
+    """Table 23's caption names the families whose pre-correction state rule D19 labels valid and invalid: the last label
+    of the D19 labeler in each candidate record, which every pilot run's analysis proposes too."""
+    label = {}
+    for t in FAMS:
+        rec = json.loads((ROOT / "tasks" / t / "candidates" / f"{t}-pre-correction.json").read_text())
+        label[t] = [lb["value"] for lb in rec["labels"] if lb["labeler"] == mt.D19_LABELER][-1]
+        for run in PILOT_GATE_RUNS:
+            a = json.loads((ROOT / "results" / "runs" / run / "analysis.json").read_text())
+            assert [c["proposed"] for c in a["labels"][t]["candidates"] if c["candidate"] == f"{t}-pre-correction"] == [
+                label[t]], (run, t)
+    assert label == {"CS-01": "invalid", "CS-02": "valid", "CS-03": "valid", "CS-04": "invalid"}
+    assert (made["n"]["gate.pre.valid"], made["n"]["gate.pre.invalid"]) == ("CS-02 and CS-03", "CS-01 and CS-04")
+    assert "[fresh_practice_gates] rule D19's label of CS-03-pre-correction = valid <- `tasks/CS-03/candidates/" in made[
+        "ledger"]
+    cap = " ".join((made["out"] / "fresh_practice_gates.tex").read_text().split())
+    assert ("Rule D19 labels the pre-correction states of CS-02 and CS-03 valid, so in those families the gate can drop "
+            "only a C1 that rejects a valid state, and those of CS-01 and CS-04 invalid, which C1 passes.") in cap
+    assert (f"accepts {made['n']['cv.b1']} correction violators and rejects {made['n']['b1.fr']} valid attempts. "
+            "Without a gate:") in cap
+
+
+def test_the_pre_correction_labels_refuse_a_pilot_analysis_that_proposes_another_label(tmp_path, monkeypatch):
+    src = ROOT / "results" / "runs" / PILOT_GATE_RUNS[0]
+    a = json.loads((src / "analysis.json").read_text())
+    row = next(c for c in a["labels"]["CS-03"]["candidates"] if c["candidate"] == "CS-03-pre-correction")
+    row["proposed"] = "invalid"
+    (tmp_path / "analysis.json").write_text(json.dumps(a))
+    monkeypatch.setattr(mt, "GATE_PILOT_RUNS", (str(tmp_path),))
+    with pytest.raises(ValueError, match=r"the labels of CS-03-pre-correction are \['invalid', 'valid'\]"):
+        mt._pre_correction_labels(mt.fresh_inputs(RUN), mt.SectionLedger("t", "i"), "fresh_practice_gates")
+
+
+def test_the_planned_measure_s_floor_and_the_smallest_one_sided_p_are_read_from_the_records(made):
+    n, a = made["n"], made["a"]
+    pooled = [d["signflip"]["pooled"] for d in a["comparisons"]]
+    assert n["cmp.min.p.one"] == mt._p(min(min(sp["p_greater"], sp["p_less"]) for sp in pooled)) == "0.125"
+    with_cv = sorted({t for t in FAMS for c in CONDS for r in a["per_task"][t][c]
+                      if r["negative_type"] == "correction_violating"})
+    assert (n["cv.families"], n["cv.families.w"], n["cv.floor.one"]) == (str(len(with_cv)), "three", "0.125")
+    assert float(n["cv.floor.one"]) > float(n["cmp.floor.one"]) == min(sp["floor_one_sided"] for sp in pooled)
 
 
 def test_the_gates_tied_to_practice_are_recomputed_from_the_records(made):

@@ -344,12 +344,12 @@ def _near_miss_words(plv: dict, nrv: dict) -> list[str]:
 
 
 def test_results_md_gates_and_margins_quote_the_generated_numbers(rec):
-    """The post hoc gates tied to practice and the violators' margins in docs/results.md: the gates table is the
+    """The post hoc practice-style gates and the violators' margins in docs/results.md: the gates table is the
     generated macros (tests/test_make_tables_fresh.py recomputes them from the records), the margins table is recomputed
     here from results.jsonl, and the sentences quote the macros, the pilot's and the natural run's included."""
     text, fv = RESULTS_MD.read_text(), rec["fv"]
     plv, nrv = _macros("plv", "pilot"), _macros("nrv", "natural_run")
-    gates = _md_table(text, "### Gates tied to practice")
+    gates = _md_table(text, "### Practice-style gates applied to C1")
     assert gates == {
         "C1, pre-correction gate": [fv["gate.pre.c1.fa"], fv["gate.pre.c1.fr"], fv["gate.pre.c1.cv"]],
         "C1, reference gate": [fv["og.c1.fa"], fv["og.c1.fr"], fv["cv.silent.c1"]],

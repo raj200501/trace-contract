@@ -34,7 +34,7 @@ def origin_of(cid: str, tasks_root: Path = TASKS_ROOT) -> tuple[str, str]:
     if not path.is_file():
         raise SystemExit(f"record_construction_checks refused, nothing written: candidate {cid} has no file under {tasks_root} "
                          "(--tasks-root data/natural/tasks for a natural PR-review task)")
-    c = json.loads(path.read_text())
+    c = json.loads(path.read_text(encoding="utf-8"))
     return task, c["origin"]
 
 
@@ -64,7 +64,8 @@ def main(*dirs: str, tasks_root: Path | str = TASKS_ROOT) -> None:
     per_task: dict[str, dict] = {}
     for d in dirs:
         journal = Path(d) / "journal.jsonl"
-        entries = [json.loads(line) for line in journal.read_text().split("\n") if line.strip()]  # JSON Lines: line feeds only
+        lines = journal.read_text(encoding="utf-8").split("\n")  # JSON Lines: line feeds only
+        entries = [json.loads(line) for line in lines if line.strip()]
         labels = {e["agentId"]: e.get("label", "") for e in entries if e.get("type") == "started"}
         for e in entries:
             e["label"] = labels.get(e.get("agentId"), "")
@@ -89,11 +90,11 @@ def main(*dirs: str, tasks_root: Path | str = TASKS_ROOT) -> None:
                              "not written through it")
     for task, checks in sorted(per_task.items()):  # every candidate was found under the root before anything is written
         out = root / task / "labels" / "construction_checks.json"
-        prev = json.loads(out.read_text()).get("checks", {}) if out.exists() else {}
+        prev = json.loads(out.read_text(encoding="utf-8")).get("checks", {}) if out.exists() else {}
         prev.update(checks)
         out.parent.mkdir(exist_ok=True)
         out.write_text(json.dumps({"note": "Independent construction checks (advisory evidence for human review; never change labels).",
-                                   "checks": dict(sorted(prev.items()))}, indent=2) + "\n")
+                                   "checks": dict(sorted(prev.items()))}, indent=2) + "\n", encoding="utf-8")
         print(task, len(checks), "checks recorded:", {k: v["assessed_label"] for k, v in sorted(checks.items())})
 
 

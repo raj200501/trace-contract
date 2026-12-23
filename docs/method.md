@@ -187,7 +187,7 @@ The pool's departures from blindness are listed in [`limitations.md`](limitation
   repository where the natural arm was built (its wheelhouses and the private records), those that need the base
   snapshots, and those that read the git history.
 * **Records:** a protocol hashed and logged locally before each run it governs (`experiments/protocol.md`; not a
-  formal preregistration), a decision log (D1 to D107), run manifests with code revisions, image identifiers and
+  formal preregistration), a decision log (D1 to D109), run manifests with code revisions, image identifiers and
   hashes, and the prompts that produced the model-written artifacts (`experiments/prompts/`).
 
 ## Layout

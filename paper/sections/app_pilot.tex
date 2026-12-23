@@ -228,10 +228,11 @@ session agent's own tests:
 \item \emph{under-specify} the correction's invariants: they accept near misses that break custom formats or rounding in
   \texttt{humanize}, negative steps in \texttt{more-itertools}, and all-uppercase input and unchanged helper behaviour in
   \texttt{inflection};
-\item and, through the tests the session agent added, \emph{over-specify} the reference's implementation: all
-  \plv{b1.fr.added.w} false rejections come from those tests. They reject valid alternatives that lack a private reopen
-  hook or the reference's clean-up of stale temporary files, and an alternative that splits CamelCase acronyms differently, and
-  they also reject the valid \texttt{tinydb} pre-correction state.
+\item and \emph{over-specify} the reference's implementation: they reject valid alternatives that lack a private reopen
+  hook or the reference's clean-up of stale temporary files, and an alternative that splits CamelCase acronyms
+  differently, and they also reject the valid \texttt{tinydb} pre-correction state.
+  \emph{Post hoc, exploratory (not pre-specified).} Split by the checks' origin, all \plv{b1.fr.added.w} false
+  rejections come from the tests the session agent added.
 \end{itemize}
 
 \paragraph{The hard cases escape the verifiers.} \emph{Post hoc, exploratory (not pre-specified).} The near misses that the rule leaves ambiguous are those

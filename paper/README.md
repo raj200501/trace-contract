@@ -91,9 +91,13 @@ Tables and figures of the later runs (decision log D66):
   table split into false acceptance and false rejection with rule D19's rows only (`tab:fresh-family`) and the second
   labeler's view apart (`fresh_per_family_labeler.tex`, `tab:fresh-family-labeler`), and the comparisons in a compact
   table (`tab:fresh-comparisons`) and in full (`fresh_comparisons_full.tex`, `tab:fresh-comparisons-full`), and two
-  post hoc tables (D101): the gates tied to practice (`fresh_practice_gates.tex`, `tab:fresh-gates`, which reads
-  `pilot-v0.3.3` and `pilot-v0.3.5-regrade` and stops unless C1's hashes there equal the run's) and the failing
-  checks per correction violator (`fresh_margins.tex`, `tab:fresh-margins`). Every
+  post hoc tables (D101): the practice-style gates applied to C1 (`fresh_practice_gates.tex`, `tab:fresh-gates`,
+  which reads `pilot-v0.3.3` and `pilot-v0.3.5-regrade` and stops unless C1's hashes there equal the run's; its
+  caption names the families whose pre-correction state rule D19 labels valid and invalid, `gate.pre.valid` and
+  `gate.pre.invalid`, read from the candidate records and refused unless both pilot analyses propose the same) and
+  the failing checks per correction violator (`fresh_margins.tex`, `tab:fresh-margins`). It also writes the smallest
+  one-sided p of the planned comparisons (`cmp.min.p.one`) and the one-sided floor of a sign-flip test on the
+  correction violators alone (`cv.floor.one`, over the `cv.families` families that have any). Every
   caption of fresh-v1's tables and figures ends with one marker, "◇ Automated pilot; model-proposed labels, no human
   labels; `<n>` controlled families; descriptive" (a diamond, since the natural false-acceptance table marks with a
   dagger the cells the oracle-gated view drops), with `<n>` read from the run's analysis, and names the conditions as
@@ -317,12 +321,13 @@ the private markers.
       in full the works that §6 could read only at abstract level or not at all (Agentic Auto-Rubrics, VibeSWEBench
       and the later revision of SessionFarmer; `docs/research_brief.md`, "Moving prior work"); revise §6 and the
       contributions if any of them narrows the claim.
-- [ ] The abstract's sentence on the tests the session agent added carries no post hoc label, although the split of
-      B1 by the checks' origin is not pre-specified (protocol §12; the other sections label it).
-      *Post hoc, exploratory (not pre-specified): the split of B1 by origin.* The abstract also calls the lead
-      contrast one "the design largely fixes", where Sections 1 and 3 say "largely fixed by construction". If the
-      abstract may change, the removed `docs/submission_readiness.md` (git history) suggests a wording for the label
-      that fits the character limit.
+- [ ] The abstract's sentence on the tests the session agent added carries no post hoc label, although the split of B1
+      by the checks' origin is not pre-specified (protocol §12; the other sections label it), and its "alone" can read
+      as if only those tests catch the invalid attempts that break no base test, which C3, C4 and B2 reject too
+      (Sections 1 and 3.3 say so). *Post hoc, exploratory (not pre-specified): the split of B1 by origin.* The
+      abstract also calls the lead contrast one "the design largely fixes", where Sections 1 and 3 say "largely fixed
+      by construction". If the abstract may change, the removed `docs/submission_readiness.md` (git history) suggests
+      a wording for the label that fits the character limit.
 - [ ] The changes of D91 and D92, made after the reviews of D84 to D86: in Section 10, the sentences on re-grading (a
       task's own candidates can be re-graded in an image rebuilt from the same pins; the evaluation matrix, and B1 on
       the fresh attempts with it, only in the recorded images, since the evaluation command refuses a rebuilt image,
@@ -333,6 +338,24 @@ the private markers.
       violators by configuration (Section 3.1); the same-code view (Appendix B); the wording corrected in Sections 1,
       3.2 and 7; and Appendix G's caveats, called adopted without a review (D84), as Section 2.1 calls them.
       *Post hoc, exploratory (not pre-specified): the new analyses among them.*
+- [ ] The paper changes after the third round's reading of the body (2026-12-23): the preservation-norm sensitivity
+      beside the numbers it changes in Section 1's findings; the violators read as following from what the first
+      request says or leaves open, and the `u1`-`final` contrast as the information in the instruction (Sections 1 and
+      3); the smallest one-sided p of the planned comparisons and why estimand 3 has no test of its own (Section 3.2);
+      the split of B1 by origin labelled wherever it is given, with C3, C4 and B2 named as rejecting the invalid
+      attempts that only B1's added tests catch among its checks (Sections 1, 3.3 and 7, Appendices E and F, Table
+      16); the reference-check writers' configuration as stated later and not recorded (Table 1, Sections 2.3 and 3.4,
+      Appendix D); the S9 intervals' independence assumption and the extension as no sample (Table 41, Appendix G);
+      the gates as practice-style gates applied to C1, with each pre-correction state's label and B1 as the
+      practice-like contrast (Sections 3.1 and 7, Table 23); and the post hoc label as a sentence of its own in the
+      captions of Tables 4, 16 and 51 to 54. *Post hoc, exploratory (not pre-specified): the gates, the reading by
+      behaviour, the split of B1 by origin and the audit CMA-v2.*
+- [ ] The abstract, if it may change (it is unchanged here, at 1,897 of 1,900 characters, so any addition needs a
+      cut): its `\fv{solve.final}` could carry the plan-fixed preservation-norm sensitivity (`\cmv{pn.final}`); its
+      "agents made the violators" could add that the first request produces them (CS-01's asks for the retracted
+      behaviour); its sentence on the agent-added tests could carry the post hoc label and say "among B1's checks" for
+      "alone"; and its floor sentence could give the smallest one-sided p (`\fv{cmp.min.p.one}`) beside the floor
+      (`\fv{cmp.floor.one}`).
 - [ ] The abstract (unchanged since D83; 1,897 of 1,900 characters) opens with the risk that C1 stands for, without
       saying that no cited pipeline builds C1 as such; Sections 1 and 6 and the top-level `README.md` (its lead
       result) say so.

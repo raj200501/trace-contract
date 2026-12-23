@@ -52,7 +52,7 @@ def main(task_dir: str, final_state: str, *test_paths: str) -> None:
     write_json({"passing_on_reference": passing, "excluded_not_passing_on_reference": failing,
                 "collect_errors": r.get("collect_errors", [])}, vdir / "selection.json")
     ids_file = vdir / "check_ids.json"
-    ids_file.write_text(json.dumps(passing))
+    ids_file.write_text(json.dumps(passing), encoding="utf-8")
     spec = build_spec(verifier_id="repo_tests", task_id=m.task_id, condition=VerifierCondition.repo_tests, test_dir=overlay,
                       task_dir=tdir, isolation=Isolation.in_process, check_ids=passing)
     dump(spec, vdir / "spec.json")

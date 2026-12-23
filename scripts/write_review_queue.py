@@ -50,7 +50,7 @@ def main(*task_dirs: str) -> None:
                              "written through it")
     summary = label_summary(dirs)
     for d in dirs:
-        tid = json.loads((d / "task.json").read_text())["task_id"]
+        tid = json.loads((d / "task.json").read_text(encoding="utf-8"))["task_id"]
         out = {"task_id": tid, "note": "Generated from candidate labels and construction checks only; contains no verifier outcome.",
                **summary[tid]}
         evidence = source_evidence(d)
@@ -58,7 +58,7 @@ def main(*task_dirs: str) -> None:
             if row["candidate"] in evidence:
                 row["source_evidence"] = evidence[row["candidate"]]
         (d / "labels").mkdir(exist_ok=True)
-        (d / "labels" / "review_queue.json").write_text(json.dumps(out, indent=2) + "\n")
+        (d / "labels" / "review_queue.json").write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
         print(tid, "queued:", [x["candidate"] for x in out["review_queue"]])
 
 

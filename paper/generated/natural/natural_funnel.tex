@@ -1,5 +1,5 @@
 \begin{table}[t]\centering\footnotesize
-\caption{Screening funnel of the natural PR-review arm (AIDev v5). Top: the deterministic stages S1--S8a; S1 and S2 count PRs. Without the linked-issue requirement of S8, 3{,}126 comments would pass S8 and 2{,}263 would pass S8a. Bottom: S9 for the first sample (a random sample of the S8a comments) and for the extension (every other S8a comment, decided after the first sample's S10 yield was known, protocol \S19), then families, S10 (replayability) and S11; the extension's S10 step was stopped at a usage limit, so its S10 and S11 were not run (decision log D66, D75). \textbf{The S9 verdicts are model proposals of two judges, not human coding.} In the first sample the comments without reachable commits were judged without a diff and failed as not fetchable; in the extension they failed before judging. Extension, share of the judged comments: 22.5\% (18.7\%--26.8\%). First sample, judge $\kappa$ over the 131 comments with reachable commits: 0.93; 0.91; 0.93. The S9 shares are model-judged screening yields, not prevalence.}\label{tab:natural-funnel}
+\caption{Screening funnel of the natural PR-review arm (AIDev v5). Top: the deterministic stages S1--S8a; S1 and S2 count PRs. Without S8's linked-issue requirement, 3{,}126 comments would pass S8 and 2{,}263 S8a. Bottom: S9 for the first sample (a random sample of the S8a comments) and for the extension (all other S8a comments in comment-id order, not sampled; decided after the first sample's S10 yield was known, protocol \S19), then families, S10 (replayability) and S11; the extension's S10 step was stopped at a usage limit, so its S10 and S11 were not run (decision log D66, D75). \textbf{The S9 verdicts are model proposals of two judges, not human coding.} In the first sample the comments without reachable commits were judged without a diff and failed as not fetchable; in the extension they failed before judging. Extension, share of the judged comments: 22.5\% (18.7\%--26.8\%); Wilson intervals treat comments as independent, though qualifying ones cluster by PR and repository. First sample, judge $\kappa$ over the 131 comments with reachable commits: 0.93; 0.91; 0.93. The S9 shares are model-judged screening yields, not prevalence.}\label{tab:natural-funnel}
 \begin{tabular}{llrrr}\toprule Stage & Rule & Comments & PRs & Repositories \\\midrule
 S1 & Agent-authored pull requests (AIDev v5) & -- & 361{,}296 & 25{,}402 \\
 S2 & Python repository; MIT, Apache-2.0 or BSD licence; not a fork & -- & 44{,}914 & 3{,}333 \\
@@ -13,7 +13,7 @@ S8a & First later commit attributed to an agent & 684 & 190 & 63 \\
 \bottomrule\end{tabular}
 
 \medskip
-\begin{tabular}{p{0.42\linewidth}p{0.22\linewidth}p{0.22\linewidth}}\toprule S9 to S11 & First sample & Extension \\\midrule
+\begin{tabular}{p{0.48\linewidth}p{0.22\linewidth}p{0.22\linewidth}}\toprule S9 to S11 & First sample & Extension \\\midrule
 Comments screened & 150 & 534 \\
 \quad commits reachable (diff computable) & 131 & 419 \\
 \quad clone refused by the session's proxy & 17 & 56 \\

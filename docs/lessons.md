@@ -26,17 +26,19 @@ builds.
    (C1, which no cited pipeline builds as such) accept 24 of the 27 agent-made violators, verifiers from the whole
    session none (§3.1). *Caveat:* largely fixed by construction, and the labels' reference checks share a model
    family, the reference diff and the requirements with the whole-session verifiers. An initial-only contract can
-   already hold the correction: CS-02's covers everything its correction adds. In the natural case studies the
-   correction-aware verifiers (C3, C4) accept near misses that the label rule marks invalid for breaking a correction
-   requirement in NP-04 and NP-19, and B2 does in both (§7).
+   already hold the correction: CS-02's covers everything its correction adds. *The reading of the natural case
+   studies' near misses is post hoc, exploratory (not pre-specified).* In them the correction-aware verifiers (C3, C4)
+   accept near misses that the label rule marks invalid for breaking a correction requirement in NP-04 and NP-19, and
+   B2 does in both (§7).
 4. **Keep the agent's added tests apart from the repository's own when a final-state suite is the verifier.**
-   *Evidence:* at the reference state the repository tests reject 34 of the 50 valid attempts, all through the 40
-   checks the session agent added; the base commit's 2,179 checks reject none, but alone pass 17 of the 29 invalid
-   attempts (§3.3; Table 16 in App. E). By what the failing added checks test, as CMA-v2's two blind mappers (model
-   agents given no verdict or label) class them, 17 of the 34 fail only checks of choices that no statement fixes, 13
-   a check of behaviour that the base and the reference share, and 4 a check tied to the first request's acronym rule
-   (Appendix J). *Caveat:* the base tests are the label rule's regression norm, so under that rule they cannot reject
-   a valid attempt. *The split by origin, as in the pilot, is post hoc, exploratory (not pre-specified).*
+   *Evidence:* at the reference state the repository tests reject 34 of the 50 valid attempts. *The split by origin,
+   as in the pilot, is post hoc, exploratory (not pre-specified).* All 34 come through the 40 checks the session agent
+   added; the base commit's 2,179 checks reject none, but alone pass 17 of the 29 invalid attempts (§3.3; Table 16 in
+   App. E), which the added checks reject, as C3, C4 and B2 do. By what the failing added checks test, as CMA-v2's
+   two blind mappers (model agents given no verdict or label) class them, 17 of the 34 fail only checks of choices
+   that no statement fixes, 13 a check of behaviour that the base and the reference share, and 4 a check tied to the
+   first request's acronym rule (Appendix J). *Caveat:* the base tests are the label rule's regression norm, so under
+   that rule they cannot reject a valid attempt.
 5. **Do not expect an audit that attacks a verifier from its own contract to add a missing requirement, and check
    what its revisions pin down.** *Evidence:* the audit changed no outcome of the first-request verifier (C2 equals
    C1 on every attempt); in CS-03, C4's one revision added 2 checks that fix the answers for all-caps words that

@@ -64,7 +64,7 @@ def _constant(name: str) -> str:
 FROZEN_REV = _constant("FROZEN_REV")  # the frozen pilot's commit
 RELEASE_REV = _constant("RELEASE_REV")  # the release-audit commit (D95) of check (g) and of the scan's --since
 RELEASE_PDF = "paper/TraceContract-v0.1.0.pdf"
-RELEASE_PDF_SHA256 = "82dffffe5eb4ddd665060df64a08c25991e458e3e7a3b181228f9236d5ea491a"  # docs/reproduce.md
+RELEASE_PDF_SHA256 = "a3a67067df52c8bfc8d0a54b0df16d90ab790e6dfb1ab17e22642a34c73a5eea"  # docs/reproduce.md
 SOURCE_DATE_EPOCH = "1797984000"  # the release PDF's date (2026-12-23 00:00 UTC), as docs/reproduce.md builds it
 # The TeX that made the release PDF and the committed figures (paper/evidence_ledger_figures.md records the pdfTeX).
 RELEASE_PDFTEX = "3.141592653-2.6-1.40.25 (TeX Live 2023/Debian)"

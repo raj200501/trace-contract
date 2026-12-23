@@ -26,28 +26,33 @@ Docker sandbox (process-separated for all but B1); after one attempt was exclude
    (CS-01), C1 fails it, so which families show silent loss follows largely from what their corrections do. In CS-03
    and CS-04, the two adding families with correction violators, a gate that keeps only verifiers passing their
    reference keeps C1, yet C1 accepts 14 of the 17 violators there: none of its checks maps to the requirement those
-   violators break. Its generator's template asks it to test its contract and not to over-fit the reference diff it
-   is given. In CS-01, C1 fails 12 of its 14 checks on the reference, and a gate catches it. A gate checks agreement
-   with a valid solution, not coverage of the correction. *The gates closer to practice are a
+   violators break. Its generator's template asks it to test its contract and not to over-fit the reference diff it is
+   given. In CS-01, C1 fails 12 of its 14 checks on the reference, and a gate catches it. A gate checks agreement with
+   a valid solution, not coverage of the correction. *The practice-style gates applied to C1 are a
    post hoc, exploratory (not pre-specified) reading too.* They keep the loss
-   ([gates tied to practice](#gates-tied-to-practice)): C1 passes each session agent's own pre-correction state, so a
-   gate on that state keeps it in every family, and the base commit's own tests, the label rule's regression norm,
-   can only remove false acceptances that the norm defines, the 10 CS-01 violators among them by construction.
-4. **Repository tests at the final state cut both ways.** They reject 34 of the 50 valid attempts. *The split by the
-   checks' origin, as in the pilot, is post hoc, exploratory (not pre-specified).* All 34 rejections come through 40
-   checks that the session agent added; the base commit's own tests reject none, but alone they pass 17 of the 29
-   invalid attempts. Both follow from the label rule, whose regression norm the base tests are; what the run measures
-   is that the 40 added checks reject 34 valid attempts and catch those 17.
+   ([practice-style gates applied to C1](#practice-style-gates-applied-to-c1)): C1 passes each session agent's own
+   pre-correction state, so a gate on that state keeps it in every family, and the base commit's own tests, the label
+   rule's regression norm, can only remove false acceptances that the norm defines, the 10 CS-01 violators among them
+   by construction.
+4. **Repository tests at the final state cut both ways.** They reject 34 of the 50 valid attempts. *The
+   preservation-norm sensitivity of item 7 and the split by the checks' origin, as in the pilot, are
+   post hoc, exploratory (not pre-specified).* Under that sensitivity they reject 21 of the 37 valid attempts left.
+   All 34 rejections come through 40 checks that the session agent added; the base commit's own tests reject none, but
+   alone they pass 17 of the 29 invalid attempts. Both follow from the label rule, whose regression norm the base
+   tests are; what the run measures is that the 40 added checks reject 34 valid attempts and catch those 17. C3, C4
+   and B2 reject those 17 too.
 5. **The audit had little room on false acceptance, and it added false rejections.** On the fresh attempts C3's only
    false acceptances are CS-02's 2 regression-only attempts, which C4 accepts too, so the audit had little to remove;
    it raised false rejection from 0/50 (C3) to 6/50 (C4). The session-LLM baseline (B2), whose generator also had the
    base and the reference diff, as C1 to C4's did, matched the correction-aware contracts (C3, C4) on false
    acceptance (2/29 each, the same 2 attempts).
-6. **The natural case studies are mostly uninformative about corrections.** In six pull-request-review families,
-   where a reviewer's comment plays the correction (run `natural-pr-v1`), C1 and C3 reject every candidate, the
-   addressing commit and the valid alternatives included, in NP-03, NP-05 and NP-18, and the repository tests pass the
-   unchanged base in NP-03, NP-05, NP-19 and NP-20. In NP-04 and NP-19 the correction-aware verifiers accept near
-   misses that the label rule marks invalid for breaking a correction requirement.
+6. **The natural case studies are mostly uninformative about corrections.** *This reading with the reference gate is
+   post hoc, exploratory (not pre-specified).* The gate is a secondary view that protocol §15.7 fixed before the run;
+   the reading was written after the analysis (D80). In six pull-request-review families, where a reviewer's comment
+   plays the correction (run `natural-pr-v1`), C1 and C3 reject every candidate, the addressing commit and the valid
+   alternatives included, in NP-03, NP-05 and NP-18, and the repository tests pass the unchanged base in NP-03, NP-05,
+   NP-19 and NP-20. In NP-04 and NP-19 the correction-aware verifiers accept near misses that the label rule marks
+   invalid for breaking a correction requirement.
 7. **The labels and the requirement-list verifiers accept some of the same changes.** *CMA-v2, an audit of the labels'
    blind spots (D85; paper Appendix J), is post hoc, exploratory (not pre-specified).* 11 of CS-02's 17 valid attempts
    change a behaviour that the base and the reference share (a storage sees the writes of another storage opened on
@@ -151,10 +156,10 @@ How to read this:
   post hoc, exploratory (not pre-specified).* All 34 come from the 40 checks that the session agent added to the
   reference state. The base commit's tests reject none, and alone they would accept 17 of the 29 invalid attempts.
   Both follow from the label rule, whose regression norm the base tests are; what the run measures is that the 40
-  added checks reject 34 valid attempts and catch those 17. By what the failing added checks test, as CMA-v2's two
-  blind mappers (model agents given no verdict or label) class them, 17 of the 34 fail only checks of choices that no
-  statement fixes, 13 fail a check of behaviour that the base and the reference share (CS-02 11, CS-03 2), and 4 fail
-  a check tied to the first request's acronym rule (R-acronym, CS-03).
+  added checks reject 34 valid attempts and catch those 17. C3, C4 and B2 reject those 17 too. By what the failing
+  added checks test, as CMA-v2's two blind mappers (model agents given no verdict or label) class them, 17 of the 34
+  fail only checks of choices that no statement fixes, 13 fail a check of behaviour that the base and the reference
+  share (CS-02 11, CS-03 2), and 4 fail a check tied to the first request's acronym rule (R-acronym, CS-03).
 * **The contrast is concentrated and largely fixed by construction.** Each violator breaks a requirement that only
   the correction states; C1's contract lacks it and C3's covers it, and the reference checks behind the labels were
   written from a reference contract that states it (paper, Section 3.1). The 27 violators form 4 distinct outcome
@@ -198,19 +203,22 @@ violators: `by_negative_type`), `results/runs/fresh-v1/analysis_sensitivity.json
 `by_negative_type`) and `results/analyses/mutation-audit-v2/analysis/analysis.json`
 (`phase0.lead_table_sensitivity`, cells `<condition>|PN`, `pooled_all`).
 
-### Gates tied to practice
+### Practice-style gates applied to C1
 
-*These gates are a post hoc, exploratory (not pre-specified) reading of the recorded verdicts; no new grading.* The
-construction pilot graded the same C1 on each session agent's own pre-correction state: `pilot-v0.3.3` and its
-re-grade `pilot-v0.3.5-regrade` record for C1 the same checks and content hashes as `fresh-v1`, and the generator
-stops if they differ. C1 passes that state in every family with no failing check, so a gate on it, whether it keeps
-verifiers or selects their tests, keeps all of C1, the CS-01 inversions included. C1's generator saw the reference
-diff, not the pre-correction diff, so this gate approximates the first-request suite that paper §7 lists among the
-baselines not built, and is not it. The base commit's own tests that pass on the reference are the label rule's
-regression norm: added to a verifier, they reject no valid attempt and can only remove false acceptances that the
-norm defines. They reject every CS-01 violator by construction, since each one's violated set holds REGRESSION, and
-leave C1 the 14 CS-03 and CS-04 violators that it accepts under the reference gate too. Pooled over the families
-(per family: paper Appendix E):
+*These gates are a post hoc, exploratory (not pre-specified) reading of the recorded verdicts; no new grading.* Beside
+the reference gate, they are practice-style gates applied to C1, with the base-commit tests also added to C3, C4 and
+B2; none of them is one of the baselines tied to practice that paper §7 lists, which were not built. The construction
+pilot graded the same C1 on each session agent's own pre-correction state: `pilot-v0.3.3` and its re-grade
+`pilot-v0.3.5-regrade` record for C1 the same checks and content hashes as `fresh-v1`, and the generator stops if they
+differ. C1 passes that state in every family with no failing check, so a gate on it, whether it keeps verifiers or
+selects their tests, keeps all of C1, the CS-01 inversions included. The pre-correction states of CS-02 and CS-03 are
+labelled valid and those of CS-01 and CS-04 invalid (`tasks/CS-0*/candidates/*-pre-correction.json`), so in CS-01 and
+CS-04 the gate keeps a C1 that passes an invalid state. C1's generator saw the reference diff, not the pre-correction
+diff, so this gate approximates the first-request suite that paper §7 lists among the baselines not built, and is not
+it. The base commit's own tests that pass on the reference are the label rule's regression norm: added to a verifier,
+they reject no valid attempt and can only remove false acceptances that the norm defines. They reject every CS-01
+violator by construction, since each one's violated set holds REGRESSION, and leave C1 the 14 CS-03 and CS-04
+violators that it accepts under the reference gate too. Pooled over the families (per family: paper Appendix E):
 
 | Gated verifier | FA | FR | Correction violators accepted |
 | --- | --- | --- | --- |
@@ -290,12 +298,12 @@ Both are from `fresh-v1`; the quotes are exact excerpts of the scenario files (`
   analysis and its id-and-outcome release are in `results/runs/natural-pr-v1`. The paper reports the six families as
   exploratory case studies, in per-family tables, with no pooled rate, interval, p-value or total; all labels are
   model proposals.
-  * Read with the reference gate, the case studies are mostly uninformative about corrections (D80): C1 and C3 reject
-    every candidate, their reference and the valid alternatives included, in NP-03, NP-05 and NP-18 (C4 too in NP-03,
-    C1 alone in NP-20), and the repository tests pass the unchanged base in NP-03, NP-05, NP-19 and NP-20.
-  * In NP-04 and NP-19 the correction-aware verifiers accept near misses that the label rule marks invalid for
-    breaking a correction requirement; of these, only NP-04's eval-nm-2 breaks no correction requirement that their
-    contract covers.
+  * *The reading with the reference gate is post hoc, exploratory (not pre-specified).* Read with the gate, the case
+    studies are mostly uninformative about corrections (D80): C1 and C3 reject every candidate, their reference and
+    the valid alternatives included, in NP-03, NP-05 and NP-18 (C4 too in NP-03, C1 alone in NP-20), and the
+    repository tests pass the unchanged base in NP-03, NP-05, NP-19 and NP-20. In NP-04 and NP-19 the correction-aware
+    verifiers accept near misses that the label rule marks invalid for breaking a correction requirement; of these,
+    only NP-04's eval-nm-2 breaks no correction requirement that their contract covers.
 * **Still to come:** the extension's replay, its families, and their own run, `natural-pr-v2` (protocol §20).
 
 ## A post hoc, exploratory (not pre-specified) audit of the labels' blind spots (CMA-v2)
@@ -370,10 +378,10 @@ How to read this:
   plain counterparts. On the 32 held-out outcomes of the other four, the audit changed one. It cannot repair a
   verifier whose contract is wrong.
 * **Repository tests fail in both directions.** They miss the correction's invariants and over-specify the reference
-  implementation. B1 includes 6–12 tests per task that the session agent added, and all four of its false rejections
-  come from those tests. *The restriction to the base commit's own tests is
-  post hoc, exploratory (not pre-specified).* Restricted to them, B1 accepts 13/17 and rejects 0/10; both numbers
-  largely follow from the label rule, whose valid label requires passing those tests.
+  implementation. B1 includes 6–12 tests per task that the session agent added. *The split by the checks' origin and
+  the restriction to the base commit's own tests are post hoc, exploratory (not pre-specified).* All four of B1's
+  false rejections come from the added tests. Restricted to the base commit's own tests, B1 accepts 13/17 and rejects
+  0/10; both numbers largely follow from the label rule, whose valid label requires passing those tests.
 * **Selection effect.** *This reading and both views below are post hoc, exploratory (not pre-specified).* The
   ambiguous near misses are the hard cases. For the correction-aware verifiers, the views give these counts of
   false acceptance:

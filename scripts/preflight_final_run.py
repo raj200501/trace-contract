@@ -1550,13 +1550,13 @@ def main(*argv: str) -> int:
 
             rec = same_code_duplicates(td, snapshots)
             dp = td / "labels" / "duplicates.json"
-            if not dp.exists() or json.loads(dp.read_text()) != rec:
+            if not dp.exists() or json.loads(dp.read_text(encoding="utf-8")) != rec:
                 pool_problem(f"{m.task_id}: same-code duplicates differ from labels/duplicates.json "
                              f"(run scripts/find_duplicates.py and disclose): {rec['duplicates']}")
             for cid, hits in rec["duplicates"].items():
                 pool_warning(f"{m.task_id}: held-out {cid} has the same code (comments and docstrings ignored) as {hits}")
         audit_p = td / "labels" / "generator_audit.json"
-        audit = json.loads(audit_p.read_text()) if audit_p.exists() else {}
+        audit = json.loads(audit_p.read_text(encoding="utf-8")) if audit_p.exists() else {}
         for ws, rec in audit.items():
             if ws == "_rules":
                 continue

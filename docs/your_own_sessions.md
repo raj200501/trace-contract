@@ -63,7 +63,8 @@ step. In the other steps, a model agent or a person writes the content, and a co
 10. **Freeze** (automated). `tracecontract freeze TASK_DIR VERIFIER_ID`, before any final evaluation.
 11. **Register candidates** (automated; the candidates themselves come from agents).
     `tracecontract add-candidate TASK_DIR CANDIDATE_ID --origin ORIGIN --split SPLIT --produced-by WHO` with
-    `--state-dir DIR` or `--patch-file FILE`, and `tracecontract add-stratum-candidate` for a stratum such as the
+    `--state-dir DIR` or `--patch-file FILE` (read as UTF-8 with its carriage returns kept; a file whose every line
+    ends in CRLF or CR is read back to LF), and `tracecontract add-stratum-candidate` for a stratum such as the
     fresh-agent attempts.
 12. **Grade** (automated; Docker). `tracecontract grade TASK_DIR VERIFIER_ID CANDIDATE_ID` grades one candidate,
     `tracecontract evaluate` a whole run, and `tracecontract bench` an outside verifier on the published pool

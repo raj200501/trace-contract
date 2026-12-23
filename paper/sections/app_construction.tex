@@ -118,8 +118,9 @@ natural verifiers were frozen phase by phase, each before its family's held-out 
 The \emph{reference checks} and the \emph{independent labeler} support the labels (Section~\ref{sec:design-labels}) and
 are not conditions.
 \begin{itemize}
-\item The reference checks were written by configuration-A agents from the reference contract, with no recorded read of
-  the held-out pool, and validated only on the reference and the no-op.
+\item The reference checks were written from the reference contract, with no recorded read of the held-out pool,
+  and validated only on the reference and the no-op. Protocol~\S15.5 and D55 state that configuration-A agents wrote
+  them, in text written after the checks, and no generation record names a configuration (Table~\ref{tab:roles}).
 \item The independent labeler (protocol~\S15.5; D55, D58) is written per family by a configuration-B agent that may read
   only the reference contract, the base snapshot, the harness API, the lint rules and a synthetic test example: no
   reference diff, reference check, verifier, candidate or label. Its checks are per requirement (specified properties,

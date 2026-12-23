@@ -200,7 +200,7 @@ def _frozen_duplicates(run_dir: Path, a: dict, graded: set[tuple[str, str]], att
     """What the run's frozen analysis lists as duplicates, whether the run graded them, and whether its table without
     duplicates equals the primary table."""
     listed = a.get("duplicates", {})
-    md = (run_dir / "analysis.md").read_text().splitlines()
+    md = (run_dir / "analysis.md").read_text(encoding="utf-8").splitlines()
     starts = [i for i, ln in enumerate(md) if ln.startswith(DUPLICATES_HEADING)]
     md_ids: list[str] = []
     if len(starts) == 1:
@@ -275,8 +275,8 @@ def _against_analysis(a: dict, primary: list, conds: list[str], families: list[s
 def build_view(run_dir: Path, tasks_root: Path, snapshots: Path, out_dir: Path) -> dict:
     """The same-code view of the run, as the dict written to ``analysis.json``."""
     run_dir, tasks_root, snapshots = Path(run_dir), Path(tasks_root), Path(snapshots)
-    manifest = json.loads((run_dir / "manifest.json").read_text())
-    a = json.loads((run_dir / "analysis.json").read_text())
+    manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
+    a = json.loads((run_dir / "analysis.json").read_text(encoding="utf-8"))
     src = _shown(run_dir / "analysis.json")
     cands: dict[tuple[str, str], Candidate] = {}
     excluded: dict[tuple[str, str], str] = {}
@@ -291,7 +291,7 @@ def build_view(run_dir: Path, tasks_root: Path, snapshots: Path, out_dir: Path) 
     for tid in tasks:
         m = load(tasks_root / tid / "task.json", TaskManifest)
         sp = tasks_root / tid / (m.snapshot or "snapshot.json")
-        snap_rec[tid] = json.loads(sp.read_text()).get("file_manifest_sha256")
+        snap_rec[tid] = json.loads(sp.read_text(encoding="utf-8")).get("file_manifest_sha256")
         if not (snapshots / tid).is_dir():
             bad.append(f"no base snapshot {_shown(snapshots / tid)} (build the snapshots first)")
         elif not verify_snapshot(tasks_root / tid, snapshots):
@@ -620,7 +620,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--check", action="store_true", help="write nothing; compare a rebuilt output with the files in --out")
     a = ap.parse_args(argv)
     try:
-        run_id = json.loads((a.run / "manifest.json").read_text())["run_id"]
+        run_id = json.loads((a.run / "manifest.json").read_text(encoding="utf-8"))["run_id"]
         out_dir = a.out if a.out is not None else ROOT / "results" / "analyses" / f"{run_id}-same-code"
         if any(_inside(out_dir, p) for p in (ROOT / "results" / "runs", a.run, a.tasks_root)):
             raise Refused([f"the output directory {_shown(out_dir)} lies in results/runs/, the run directory or the tasks root, "

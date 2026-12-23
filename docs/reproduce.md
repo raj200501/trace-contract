@@ -231,8 +231,8 @@ sha256 that `fresh-v1` and `pilot-v0.3.5-regrade` record must still hold, with t
 Without the history it does not run: it exits 2 and says how to fetch it.
 
 ```bash
-# the post hoc, exploratory (not pre-specified) re-analysis of pilot-v0.3.3 and its planning
-# simulation (D49), regenerated into a temporary directory and compared with the committed files;
+# the exploratory re-analysis of pilot-v0.3.3 and its planning simulation (D49), regenerated
+# into a temporary directory and compared with the committed files;
 # 64 to 75 seconds at 086dc46 on 4 CPUs (three runs)
 .venv/bin/python scripts/check_exploratory_reanalysis.py
 ```
@@ -240,13 +240,14 @@ Without the history it does not run: it exits 2 and says how to fetch it.
 The check runs the functions of `scripts/exploratory_reanalysis.py`, which it leaves unchanged: the committed analysis
 records the sha256 of that script, so an edit would make the analysis differ from any regeneration. It writes no
 tracked file; `--no-simulation` reads the committed simulation instead of running it, and `--out <new directory>`
-keeps the regeneration. The script itself rewrites its outputs in place: `results/analyses/pilot-v0.3.3-exploratory/`,
-`paper/generated/exploratory/` and `paper/evidence_ledger_exploratory.md`, every table marked post hoc, exploratory
-(not pre-specified). Its `analysis.json` then records the current git revision, and `planning_simulation.json` the
-Python version that ran it, so `git checkout -- results/analyses/pilot-v0.3.3-exploratory/` restores them; do this
-before `paper/make_tables.py --pilot-numbers`, whose ledger records the sha256 of both files. The script's own `--out`
-moves only the three analysis files: the tables and the ledger are still written in place, the ledger then names the
-other directory, and with `--no-simulation` as well the five planning tables are deleted, since no simulation is found
+keeps the regeneration. *The re-analysis is post hoc, exploratory (not pre-specified), and each of its tables says
+so.* The script itself rewrites its outputs in place: `results/analyses/pilot-v0.3.3-exploratory/`,
+`paper/generated/exploratory/` and `paper/evidence_ledger_exploratory.md`. Its `analysis.json` then records the
+current git revision, and `planning_simulation.json` the Python version that ran it, so
+`git checkout -- results/analyses/pilot-v0.3.3-exploratory/` restores them; do this before
+`paper/make_tables.py --pilot-numbers`, whose ledger records the sha256 of both files. The script's own `--out` moves
+only the three analysis files: the tables and the ledger are still written in place, the ledger then names the other
+directory, and with `--no-simulation` as well the five planning tables are deleted, since no simulation is found
 there; `git checkout -- paper/evidence_ledger_exploratory.md paper/generated/exploratory/` restores them.
 
 ```bash
@@ -278,7 +279,7 @@ there; `git checkout -- paper/evidence_ledger_exploratory.md paper/generated/exp
 .venv/bin/python paper/make_tables.py --design
 # the natural case studies
 .venv/bin/python paper/make_tables.py --natural-run results/runs/natural-pr-v1
-# Appendix J, the post hoc, exploratory (not pre-specified) label audit (D85)
+# Appendix J, the label audit CMA-v2 (D85)
 .venv/bin/python paper/make_tables.py --common-mode results/analyses/mutation-audit-v2
 # Figures 1 and 2 (needs pdflatex with TikZ)
 .venv/bin/python paper/make_figures.py results/runs/fresh-v1
@@ -295,7 +296,8 @@ cd paper && latexmk -pdf main.tex
 The first command writes the construction pilot's tables, frozen at `c5ede4c`, to `paper/generated/*.tex` and
 `paper/evidence_ledger.md`. Every other mode writes its own directory under `paper/generated/` and its own ledger
 (`paper/evidence_ledger_*.md`) and leaves the rest untouched; each regenerates the committed files byte for byte, so
-`git status` stays empty. [`paper/README.md`](../paper/README.md) documents every mode and the rules for numbers.
+`git status` stays empty. [`paper/README.md`](../paper/README.md) documents every mode and the rules for numbers. *The
+label audit that `--common-mode` reads, CMA-v2, is post hoc, exploratory (not pre-specified).*
 
 The PDF of release `v0.1.0`, [`paper/TraceContract-v0.1.0.pdf`](../paper/TraceContract-v0.1.0.pdf), was built
 from the tracked files under `paper/` at that release, with TeX Live 2023 from Ubuntu 24.04's packages
@@ -309,7 +311,7 @@ exists, `git archive v0.1.0 paper` gives the release's files; `make check` runs 
 d=$(mktemp -d) && git archive HEAD paper | tar -x -C "$d" && cd "$d/paper"
 SOURCE_DATE_EPOCH=1797984000 FORCE_SOURCE_DATE=1 latexmk -pdf main.tex && sha256sum main.pdf
 # the sha256 of paper/TraceContract-v0.1.0.pdf:
-# 82dffffe5eb4ddd665060df64a08c25991e458e3e7a3b181228f9236d5ea491a
+# a3a67067df52c8bfc8d0a54b0df16d90ab790e6dfb1ab17e22642a34c73a5eea
 ```
 
 ## Inspect a candidate, check the Harbor export, build attempts

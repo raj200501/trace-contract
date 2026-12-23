@@ -1,8 +1,8 @@
 % Appendix E, fresh-v1 detail tables (restructure plan, part 3). Every number is a macro of generated/fresh/numbers.tex
 % (\fv; evidence_ledger_fresh.md) or a cell of a generated table. Moved here: the appendix's fresh-v1 tables, the
 % correction-violator and B1 tables, the second labeler's per-family view, the full comparisons, and results_fresh.tex's
-% solve rates and cost. Added in a later round: the post hoc gates tied to practice (fresh_practice_gates.tex,
-% gate.*) and the violators' margins (fresh_margins.tex, mg.*).
+% solve rates and cost. Added in a later round: the post hoc practice-style gates applied to C1
+% (fresh_practice_gates.tex, gate.*) and the violators' margins (fresh_margins.tex, mg.*).
 \section{Fresh-agent stratum: detail tables}
 \label{app:fresh}\suppressfloats[t]% no table above the heading
 These tables complete Section~\ref{sec:results-controlled}; every number in them is in
@@ -16,18 +16,20 @@ calls and tokens of every attempt are recorded (Table~\ref{tab:fresh-costs}); th
 (D42).
 
 \paragraph{The other views.} Table~\ref{tab:fresh-cv} counts the correction violators each condition accepts, family by
-family, and Table~\ref{tab:fresh-b1} splits B1 by the origin of its checks. Under the second labeler, whose disagreements
-with D19 are \texttt{\fv{disagree.1}} and \texttt{\fv{disagree.2}}, C4 and B2 accept \fv{il.c4.fa} and \fv{il.b2.fa}
-invalid attempts (Table~\ref{tab:fresh-family-labeler}). In the sensitivity view, with \fv{sens.units} graded patches
-left, C1 accepts \fv{sens.c1.fa} invalid attempts and C3 \fv{sens.c3.fa} (Table~\ref{tab:fresh-sensitivity}).
+family. Under the second labeler, whose disagreements with D19 are \texttt{\fv{disagree.1}} and
+\texttt{\fv{disagree.2}}, C4 and B2 accept \fv{il.c4.fa} and \fv{il.b2.fa} invalid attempts
+(Table~\ref{tab:fresh-family-labeler}). In the sensitivity view, with \fv{sens.units} graded patches left, C1 accepts
+\fv{sens.c1.fa} invalid attempts and C3 \fv{sens.c3.fa} (Table~\ref{tab:fresh-sensitivity}).
 Table~\ref{tab:fresh-comparisons-full} gives the planned comparisons in full, with their per-family differences,
 Table~\ref{tab:fresh-pooled} the pooled rates with exact binomial intervals (a reference scale only, since they ignore
 clustering by family), Table~\ref{tab:fresh-boot} the cluster-bootstrap intervals, which are not inferential with
 \fv{families.w} families, and Table~\ref{tab:fresh-matrix} every graded patch's outcome under every condition.
+\emph{Post hoc, exploratory (not pre-specified).} Table~\ref{tab:fresh-b1} splits B1 by the origin of its checks, as in
+the pilot.
 
 \paragraph{Gates and margins.} \emph{Post hoc, exploratory (not pre-specified).} Table~\ref{tab:fresh-gates} gives the
-gates tied to practice of Section~\ref{sec:results-controlled} family by family. The pre-correction states it reads were
-graded in the construction pilot, whose manifests record for C1 the same checks and content hashes as
+practice-style gates applied to C1 in Section~\ref{sec:results-controlled}, family by family. The pre-correction states
+it reads were graded in the construction pilot, whose manifests record for C1 the same checks and content hashes as
 \texttt{\FRESHRUN}'s, and the generator stops if they differ. Table~\ref{tab:fresh-margins} counts the checks that each
 correction violator fails, from the run's results, and, in its column Interface, those of them that fail on the
 correction's interface: a line of the check's recorded message reports a TypeError or an AttributeError and names an

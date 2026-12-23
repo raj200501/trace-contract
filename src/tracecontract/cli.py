@@ -489,6 +489,12 @@ def cmd_audit(a) -> None:
 def cmd_add_candidate(a) -> None:
     """Register a candidate from a state directory (against the task's base snapshot) or a patch file.
 
+    A patch file is stored as its bytes decoded as UTF-8, whatever the locale, so a carriage return stays (a diff of a
+    file with CRLF line ends applies only with it). A file converted to CRLF as a whole (its ``diff --git`` and ``@@``
+    lines end in a carriage return, which git never writes) is read with each CRLF as an LF, which gives back git's
+    patch of LF files, and of CRLF files only when every LF became CRLF; a file with CR line ends only is read with each
+    CR as an LF. A file that is not UTF-8 is refused.
+
     ``--generation-record FILE`` is kept with a constructed candidate (``CONSTRUCTED_ORIGINS``: dev attack, valid
     alternative, near miss); a natural PR-review task's constructed candidate is refused without a complete one.
     """
@@ -525,11 +531,24 @@ def cmd_add_candidate(a) -> None:
                                  state=Path(a.state_dir), origin=origin, split=Split(a.split),
                                  produced_by=a.produced_by, description=a.description or "", labels=labels)
     else:
-        try:
-            patch = Path(a.patch_file).read_text()
-        except (OSError, ValueError) as exc:  # unreadable, or not text
+        try:  # the file's bytes, whatever the locale: a carriage return stays (a diff of a CRLF file needs it)
+            raw = Path(a.patch_file).read_bytes()
+        except OSError as exc:
             raise SystemExit(f"add-candidate refused, nothing written: --patch-file {a.patch_file} cannot be read: "
                              f"{_problem(exc)}") from None
+        try:
+            patch = raw.decode("utf-8")
+        except UnicodeDecodeError as exc:
+            raise SystemExit(f"add-candidate refused, nothing written: --patch-file {a.patch_file} is not UTF-8 text "
+                             f"(byte {raw[exc.start]:#04x} at offset {exc.start}: {exc.reason}); a candidate's patch is "
+                             "stored as UTF-8") from None
+        if "\n" not in patch and "\r" in patch:
+            # The whole file was converted to CR line ends (classic Mac): git ends every line with a line feed.
+            patch = patch.replace("\r", "\n")
+        elif any(line.startswith(("diff --git ", "@@ ")) and line.endswith("\r") for line in patch.split("\n")):
+            # The whole file was converted to CRLF: git ends no header or hunk line with a carriage return, so each
+            # CRLF becomes an LF. That gives back git's patch of LF files, and of CRLF files only if every LF became CRLF.
+            patch = patch.replace("\r\n", "\n")
         c = Candidate(candidate_id=a.candidate_id, task_id=m.task_id, origin=origin, split=Split(a.split),
                       patch=patch, patch_sha256=sha256_text(patch), produced_by=a.produced_by,
                       description=a.description or "", labels=labels)
@@ -973,7 +992,7 @@ def cmd_render_session(a) -> None:
     if problem:
         raise SystemExit(f"render-session refused, nothing written: {problem}")
     text = render_session(session_for_task(tdir, REPO), first_prompt_only=a.first_prompt_only, include_tools=not a.no_tools)
-    Path(a.out).write_text(text)
+    Path(a.out).write_text(text, encoding="utf-8")
     _out({"out": a.out, "chars": len(text)})
 
 
@@ -985,8 +1004,9 @@ def _sandbox_docker(tdir: Path, m: TaskManifest, state: Path, argv: list[str], t
            "--memory", "2g", "--pids-limit", "256", "--read-only", "--tmpfs", "/tmp:rw,size=256m",
            "-e", "PYTHONDONTWRITEBYTECODE=1", "-e", f"PYTHONPATH={m.candidate_pythonpath}",
            "-v", f"{state.resolve()}:/work:ro", "-w", "/work", "--user", "1001:1001", tag, *argv]
-    try:
-        p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, check=False)  # the status is reported
+    try:  # the status is reported; the output is read as UTF-8, and a byte that is not UTF-8 becomes U+FFFD
+        p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout,
+                           check=False)
         return {"returncode": p.returncode, "stdout": p.stdout[-20000:], "stderr": p.stderr[-8000:]}
     except subprocess.TimeoutExpired:
         return {"returncode": None, "timed_out": True}
@@ -1112,7 +1132,7 @@ def cmd_export_gen_workspace(a) -> None:
     try:
         shutil.copytree(base, out / "base", symlinks=False)
         for name, text in files.items():
-            (out / name).write_text(text)
+            (out / name).write_text(text, encoding="utf-8")
     except BaseException as exc:  # remove what this call wrote, and nothing else (the directory was new or empty)
         if new_dirs:
             shutil.rmtree(out, ignore_errors=True)
@@ -1716,7 +1736,9 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("task"); p.add_argument("candidate_id")
     p.add_argument("--origin", required=True, choices=[o.value for o in CandidateOrigin])
     p.add_argument("--split", required=True, choices=[x.value for x in Split]); p.add_argument("--produced-by", required=True)
-    p.add_argument("--state-dir"); p.add_argument("--patch-file"); p.add_argument("--description")
+    p.add_argument("--state-dir"); p.add_argument("--description")
+    p.add_argument("--patch-file", help="a patch, e.g. the output of `git diff`, stored as its bytes (UTF-8 text; a "
+                   "carriage return stays, but a file whose every line ends in CRLF or CR is read back to LF)")
     p.add_argument("--label", choices=["valid", "invalid", "ambiguous"]); p.add_argument("--violates", nargs="*")
     p.add_argument("--labeler"); p.add_argument("--labeler-kind", default="construction", choices=[k.value for k in LabelerKind])
     p.add_argument("--note")

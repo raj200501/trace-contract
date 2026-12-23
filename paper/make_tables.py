@@ -17,8 +17,8 @@ with its own ledger, and never touches the pilot's top-level tables or ledger:
 * ``--fresh RUN``: the fresh-agent stratum (analysis.json, analysis_sensitivity.json,
   manifest.json and results.jsonl of the run; the attempt records under data/fresh/; the
   B1 check-origin files of the tasks) -> paper/generated/fresh/*.tex, the number macros
-  paper/generated/fresh/numbers.tex and paper/evidence_ledger_fresh.md. Its post hoc gates
-  tied to practice (fresh_practice_gates.tex) also read the manifest.json and results.jsonl
+  paper/generated/fresh/numbers.tex and paper/evidence_ledger_fresh.md. Its post hoc
+  practice-style gates applied to C1 (fresh_practice_gates.tex) also read the manifest.json and results.jsonl
   of the pilot runs in GATE_PILOT_RUNS, which graded the same C1 on each session agent's
   pre-correction state, and stop unless C1's hashes there equal the run's;
 * ``--regrade RUN`` (with ``--fresh``): the reliability re-grade of the pilot (its
@@ -1147,8 +1147,8 @@ def fresh_behaviours(F: dict, led: SectionLedger, nums: Numbers, out: Path, *, u
         note = (f"In CS-01, {req}, introduced in the first request, is broken through the correction's interface: its "
                 f"reference statement and its checks call the correction's keyword \\texttt{{{tex(kw)}}}. ")
     (out / "fresh_behaviours.tex").write_text(table(
-        f"What the invalid first-request (\\texttt{{u1}}) attempts of run \\texttt{{{tex(F['run_id'])}}} did, by family, a post hoc "
-        "reading under rule D19's labels: what the correction changed (the scenario files), which requirements the invalid "
+        f"{POST_HOC_TAG} What the invalid first-request (\\texttt{{u1}}) attempts of run \\texttt{{{tex(F['run_id'])}}} did, by "
+        "family, under rule D19's labels: what the correction changed (the scenario files), which requirements the invalid "
         "attempts break (with counts), whether C1 passes the family's reference, how many of C1's checks map to the retracted "
         "requirement or to those every violator breaks (both model mappers), how many correction violators C1 and C3 accept "
         "(--: the family has none), how many invalid attempts the base-commit tests alone accept, and the invalid attempts "
@@ -1158,10 +1158,11 @@ def fresh_behaviours(F: dict, led: SectionLedger, nums: Numbers, out: Path, *, u
         size="\\scriptsize\\setlength{\\tabcolsep}{2pt}"))
 
 
-# -- post hoc readings of the fresh run: gates tied to practice, and the violators' margins ---------------------------
+# -- post hoc readings of the fresh run: practice-style gates applied to C1, and the violators' margins ---------------
 # The construction pilot's runs that graded each session's own pre-correction state with the frozen verifiers; the
 # pre-correction gate reads C1's outcomes there, and every run's C1 must be the fresh run's (its manifest's hashes).
 GATE_PILOT_RUNS = ("results/runs/pilot-v0.3.3", "results/runs/pilot-v0.3.5-regrade")
+D19_LABELER = "builder:refcheck+regression+construction:v1"  # rule D19's labeler (tracecontract.analysis.PILOT_LABELER)
 POST_HOC_TAG = "\\emph{Post hoc, exploratory (not pre-specified).}"  # the label of a post hoc table, a sentence of its own
 GATE_WITH_BASE = ("initial_plain", "full_plain", "full_audited", "llm_freeform")  # the verifiers given the base tests
 MARGIN_SINGLE = ("full_plain", "full_audited", "llm_freeform", "repo_tests")  # the verifiers that reject every violator
@@ -1202,15 +1203,44 @@ def _pre_correction_states(F: dict, led: SectionLedger, name: str) -> dict[str, 
     return out
 
 
+def _pre_correction_labels(F: dict, led: SectionLedger, name: str) -> dict[str, str]:
+    """Rule D19's label of each family's pre-correction state, ``{family: valid or invalid}``: the last label of the D19
+    labeler (``D19_LABELER``) in the candidate record ``tasks/<task>/candidates/<task>-pre-correction.json``, which must
+    equal the proposal of each pilot analysis that the pre-correction gate reads (``GATE_PILOT_RUNS``,
+    ``labels.<task>.candidates[].proposed``)."""
+    out: dict[str, str] = {}
+    for t in F["fams"]:
+        cid = f"{t}-pre-correction"
+        p = ROOT / "tasks" / t / "candidates" / f"{cid}.json"
+        rec = json.loads(p.read_text())
+        d19 = [lb["value"] for lb in rec["labels"] if lb["labeler"] == D19_LABELER]
+        if rec["candidate_id"] != cid or rec["origin"] != "observed_pre_correction" or not d19:
+            raise ValueError(f"{rel(p)}: not the pre-correction state of {t} with a label of {D19_LABELER}")
+        got, srcs = {d19[-1]}, [f"{rel(p)} labels[] (labeler {D19_LABELER}, the last)"]
+        for run in GATE_PILOT_RUNS:
+            ap = ROOT / run / "analysis.json"
+            props = [c["proposed"] for c in json.loads(ap.read_text())["labels"][t]["candidates"] if c["candidate"] == cid]
+            if len(props) != 1:
+                raise ValueError(f"{rel(ap)}: {len(props)} label rows of {cid}; the caption reads one")
+            got.add(props[0])
+            srcs.append(f"{rel(ap)} labels.{t}.candidates[{cid}].proposed")
+        if len(got) != 1 or not got <= {"valid", "invalid"}:
+            raise ValueError(f"{'; '.join(srcs)}: the labels of {cid} are {sorted(got)}; the caption states one, valid or invalid")
+        out[t] = got.pop()
+        led.add(name, f"rule D19's label of {cid}", out[t], "; ".join(srcs))
+    return out
+
+
 def fresh_practice_gates(F: dict, led: SectionLedger, nums: Numbers, out: Path, *, units: dict, viol: dict,
                          violated: dict, marker) -> None:
-    """Post hoc, exploratory (not pre-specified): gates tied to practice, read off recorded verdicts with no new grading
-    (``fresh_practice_gates.tex``; ``gate.*``). C1 gated on each family's pre-correction state, as the construction pilot
-    graded it with the same C1 (``GATE_PILOT_RUNS``); C1 gated on the reference (the oracle-gated view, recomputed and
-    checked against it); and C1, C3, C4 and B2 each combined with the base commit's own tests, B1's base-commit checks
-    (accepted when the verifier accepts and no base-commit check fails). Under D19 those checks are the regression norm:
-    checked here, a base-commit check fails exactly where an attempt's violated set holds REGRESSION, so the combination
-    rejects no valid attempt and removes only false acceptances that the norm defines."""
+    """Post hoc, exploratory (not pre-specified): practice-style gates applied to C1 (and, with the base-commit tests, to
+    C3, C4 and B2), read off recorded verdicts with no new grading (``fresh_practice_gates.tex``; ``gate.*``). C1 gated
+    on each family's pre-correction state, as the construction pilot graded it with the same C1 (``GATE_PILOT_RUNS``),
+    whose rule-D19 label the caption states (``_pre_correction_labels``); C1 gated on the reference (the oracle-gated
+    view, recomputed and checked against it); and C1, C3, C4 and B2 each combined with the base commit's own tests, B1's
+    base-commit checks (accepted when the verifier accepts and no base-commit check fails). Under D19 those checks are
+    the regression norm: checked here, a base-commit check fails exactly where an attempt's violated set holds
+    REGRESSION, so the combination rejects no valid attempt and removes only false acceptances that the norm defines."""
     a, fams, src, rsrc = F["a"], F["fams"], F["src"], F["rsrc"]
     name = "fresh_practice_gates"
     inv = {t: sorted(cid for (tt, cid), u in units.items() if tt == t and u["label"] == "invalid") for t in fams}
@@ -1244,6 +1274,16 @@ def fresh_practice_gates(F: dict, led: SectionLedger, nums: Numbers, out: Path, 
     how_pre = "; ".join(f"{run}/results.jsonl, manifest.json" for run in GATE_PILOT_RUNS)
     nums.put("gate.pre.kept", f"{len(fams)}/{len(fams)}", f"{how_pre} (C1 on each family's pre-correction state: pass in "
              "every run)", "families whose pre-correction state C1 passes")
+    pre_label = _pre_correction_labels(F, led, name)
+    pre_valid = [t for t in fams if pre_label[t] == "valid"]
+    pre_invalid = [t for t in fams if pre_label[t] == "invalid"]
+    how_label = ("tasks/<task>/candidates/<task>-pre-correction.json labels[] (the last of the D19 labeler) = "
+                 + "; ".join(f"{run}/analysis.json labels.<task>.candidates[].proposed" for run in GATE_PILOT_RUNS))
+    nums.put("gate.pre.valid", _listed(pre_valid), how_label, "families whose pre-correction state rule D19 labels valid")
+    nums.put("gate.pre.invalid", _listed(pre_invalid), how_label,
+             "families whose pre-correction state rule D19 labels invalid")
+    if not pre_valid or not pre_invalid:
+        raise ValueError(f"{how_label}: the caption names the families of each label, and one label has none")
     og = a["oracle_gated"]["conditions"]["initial_plain"]
     ref_keep = [t for t in fams if t not in og["dropped"]]
 
@@ -1300,16 +1340,23 @@ def fresh_practice_gates(F: dict, led: SectionLedger, nums: Numbers, out: Path, 
     run_tt = f"\\texttt{{{tex(F['run_id'])}}}"
     pilot_tt = _listed([f"\\texttt{{{tex(r)}}}" for r in runs])
     (out / f"{name}.tex").write_text(table(
-        f"{POST_HOC_TAG} Gates tied to practice on run {run_tt}, under rule D19's labels, read off the recorded verdicts. "
+        f"{POST_HOC_TAG} Practice-style gates applied to {SHORT['initial_plain']} and, with the base-commit tests, to "
+        f"{_listed([SHORT[c] for c in GATE_WITH_BASE if c != 'initial_plain'])}, on run {run_tt}, under rule D19's labels, "
+        "read off the recorded verdicts. "
         "Pre-correction gate: C1's cell of a family is kept when C1 passes the session agent's own pre-correction state, as "
         f"{pilot_tt} graded it with the same C1 (the same checks and content hashes in the manifests); C1 passes every "
-        "family's with no failing check, so this gate keeps every cell. C1's generator saw the reference diff, not the "
+        "family's with no failing check, so this gate keeps every cell. Rule D19 labels the pre-correction states of "
+        f"{_listed([tex(t) for t in pre_valid])} valid, so in those families the gate can drop only a C1 that rejects a valid "
+        f"state, and those of {_listed([tex(t) for t in pre_invalid])} invalid, which C1 passes. C1's generator saw the "
+        "reference diff, not the "
         "pre-correction diff, so the gate approximates a first-request suite selected on the pre-correction state. Reference "
         "gate: the oracle-gated view (Table~\\ref{tab:fresh-oracle}; --: the cell it drops). With the base-commit tests: "
         "accepted when the verifier accepts and none of B1's base-commit checks fails (Table~\\ref{tab:fresh-b1}); under D19 "
         "these checks are the regression norm, so they reject no valid attempt and remove only false acceptances that the "
         f"norm defines. In {_listed([tex(t) for t in with_cv])} every invalid attempt is a correction violator, so a false-"
-        f"acceptance cell there counts the violators accepted; {_listed([tex(t) for t in no_cv])} has none. Without a gate: "
+        f"acceptance cell there counts the violators accepted; {_listed([tex(t) for t in no_cv])} has none. For contrast, the "
+        "practice-like suite B1, the reference state's tests that pass on it (Table~\\ref{tab:fresh-b1}), accepts "
+        f"{nums.values['cv.b1']} correction violators and rejects {nums.values['b1.fr']} valid attempts. Without a gate: "
         "Table~\\ref{tab:fresh-family}. " + marker(name), "tab:fresh-gates",
         ">{\\raggedright\\arraybackslash}p{0.17\\linewidth}" + "r" * (2 * n + 1), head, rows,
         size="\\footnotesize\\setlength{\\tabcolsep}{3.5pt}"))
@@ -1640,6 +1687,9 @@ def fresh_tables(F: dict, led: SectionLedger, nums: Numbers, out: Path) -> None:
     nums.put("cmp.floor.one", _p(f1), f"{src} comparisons[*].signflip.pooled.floor_one_sided (one value)")
     nums.put("cmp.floor.two", _p(f2), f"{src} comparisons[*].signflip.pooled.floor_two_sided (one value)")
     nums.put("cmp.min.p.two", _p(min(ptwo)), f"{src} comparisons[*].signflip.pooled.p_two_sided (minimum)")
+    pone = [d["signflip"]["pooled"][k] for d in a["comparisons"] for k in ("p_greater", "p_less")]
+    nums.put("cmp.min.p.one", _p(min(pone)), f"{src} comparisons[*].signflip.pooled.p_greater, .p_less (minimum)",
+             "the smallest one-sided p of the planned comparisons, in either direction")
     led.add("fresh_comparisons", "unconditional floors one-sided / two-sided (caption); smallest two-sided p (caption)",
             f"{f1} / {f2}; {min(ptwo)}", f"{src} comparisons[*].signflip.pooled.floor_one_sided, .floor_two_sided, .p_two_sided")
     (out / "fresh_comparisons.tex").write_text(table(
@@ -1711,6 +1761,14 @@ def fresh_tables(F: dict, led: SectionLedger, nums: Numbers, out: Path) -> None:
     nums.put("cv.share", f"{cv_rec['share']:.3f}", f"{src} fresh_attempts.u1_correction_violating.share")
     nums.put("unspec.n", len(unspec), f"{src} per_task.*.*[] (invalid, negative_type not correction_violating; count)",
              "invalid units with REGRESSION as their only violated requirement")
+    # The planned measure (estimand 3) has no test of its own (protocol §15.4, §15.7): a sign-flip test on the violators
+    # alone would rest on the families that have any, so its one-sided p could not fall below 2^-k for k such families.
+    with_cv = [t for t in fams if viol[t]]
+    nums.put_count("cv.families", len(with_cv), f"{src} per_task.<task>.*[].negative_type = correction_violating "
+                   f"(families with any: {', '.join(with_cv)})", "families with a correction violator")
+    nums.put("cv.floor.one", _p(2.0 ** -len(with_cv)), f"2^-k for the k = {len(with_cv)} families with a correction "
+             f"violator ({', '.join(with_cv)}; {src} per_task): the smallest one-sided p of an exact sign-flip test over "
+             "them (protocol §15.7)", "the one-sided floor of a sign-flip test on the correction violators alone")
     rows = [" & ".join(first) + " \\\\\\midrule"]
     for c in ORDER:
         sh, cells = SHORT[c].lower(), [tex(COND_TEX[c])]
@@ -1995,7 +2053,9 @@ def fresh_tables(F: dict, led: SectionLedger, nums: Numbers, out: Path) -> None:
     (out / "fresh_b1_split.tex").write_text(table(
         f"Repository tests (B1) split by the origin of their checks, run {run_tt}, rule D19's labels. The B1 suite is the "
         "reference state's tests; ``base-commit checks'' exist in the base commit's own tests, the others were added by the session "
-        "agent. ``Base-commit checks only'' scores an attempt on those checks alone (post hoc, as in the pilot). Under D19 the "
+        "agent. The rows ``FA, all checks'' and ``FR, all checks'' are B1's planned rates (Table~\\ref{tab:fresh-family}). "
+        f"{POST_HOC_TAG} The other rows split B1 by the origin of its checks, as in the pilot: ``Base-commit checks only'' "
+        "scores an attempt on those checks alone. Under D19 the "
         "base commit's tests are the regression norm, so that view cannot reject a valid attempt (by construction). Origin rows: "
         "valid attempts that B1 rejects and that fail "
         f"at least one check of that origin. Sensitivity view (every flagged attempt excluded): FA {srec['fa_num']}/{srec['fa_den']}, "
@@ -2144,7 +2204,7 @@ def fresh_tables(F: dict, led: SectionLedger, nums: Numbers, out: Path) -> None:
     # (l) the behaviours behind the violators, by family (restructure plan, part 6, Tab. 4), from the keys put above
     fresh_behaviours(F, led, nums, out, units=units, viol=viol, unspec=unspec, violated=violated, marker=marker)
 
-    # (m) post hoc, exploratory: gates tied to practice, and the violators' margins (from the keys put above)
+    # (m) post hoc, exploratory: practice-style gates applied to C1, and the violators' margins (from the keys put above)
     fresh_practice_gates(F, led, nums, out, units=units, viol=viol, violated=violated, marker=marker)
     fresh_margins(F, led, nums, out, units=units, viol=viol, marker=marker)
 
@@ -2998,21 +3058,33 @@ def natural_tables(N: dict, led: SectionLedger, nums: Numbers, out: Path) -> Non
     if sorted(r["task_id"] for r in s10rows) != sorted(t["task_id"] for t in rejected):
         raise ValueError(f"{src['RL']}: the S10 rows do not list the rejected tasks of {src['NI']}")
     led.add("natural_funnel", "rejection ledger cross-check: S10 rows", len(s10rows), f"{src['RL']} rejections[] (stage S10)")
+    # The Wilson intervals treat the comments as independent draws, although the qualifying ones cluster by PR and
+    # repository (the row "Qualifying PRs / repositories"), and the extension is no sample: the caption says both, the
+    # second from the extension's recorded rule (all the other S8a comments, in comment-id order).
+    rule = N["M9x"]["sample"]["rule"]
+    if "screened in ascending order of comment id, every one of them" not in rule or (
+            S["first"]["comments"] + S["ext"]["comments"] != stages["S8a"]["count"]):
+        raise ValueError(f"{src['M9x']}: sample.rule {rule!r}, or the two samples are not the S8a comments; the caption "
+                         "calls the extension all the other S8a comments, screened in comment-id order")
+    led.add("natural_funnel", "extension rule (caption: all other S8a comments in comment-id order, not sampled)", rule,
+            f"{src['M9x']} sample.rule; {src['M9']} and {src['M9x']} summary.comments, {src['M0']} stages[id=S8a].count")
     (out / "natural_funnel.tex").write_text(
         "\\begin{table}[t]\\centering\\footnotesize\n"
         "\\caption{Screening funnel of the natural PR-review arm (AIDev v5). Top: the deterministic stages S1--S8a; S1 and S2 count "
-        "PRs. Without the linked-issue requirement of S8, " + _int(stages["S8'"]["count"]) + " comments would pass S8 and " +
-        _int(stages["S8a'"]["count"]) + " would pass S8a. Bottom: S9 for the first sample (a random sample of the S8a comments) and for the "
-        "extension (every other S8a comment, decided after the first sample's S10 yield was known, protocol \\S19), then families, "
+        "PRs. Without S8's linked-issue requirement, " + _int(stages["S8'"]["count"]) + " comments would pass S8 and " +
+        _int(stages["S8a'"]["count"]) + " S8a. Bottom: S9 for the first sample (a random sample of the S8a comments) and for the "
+        "extension (all other S8a comments in comment-id order, not sampled; decided after the first sample's S10 yield was "
+        "known, protocol \\S19), then families, "
         "S10 (replayability) and S11; the extension's S10 step was stopped at a usage limit, so its S10 and S11 were not run "
         "(decision log D66, D75). \\textbf{The S9 verdicts are model proposals of two judges, not human coding.} In the first "
         "sample the comments without reachable commits were judged without a diff and failed as not fetchable; in the extension they "
         "failed before judging. Extension, share of the judged comments: " + f"{_pct(jr['rate'])} ({_pct(jr['wilson_95'][0])}--"
-        f"{_pct(jr['wilson_95'][1])}). First sample, judge $\\kappa$ over the {sec['n']} comments with reachable commits: "
+        f"{_pct(jr['wilson_95'][1])}); Wilson intervals treat comments as independent, though qualifying ones cluster by PR and "
+        f"repository. First sample, judge $\\kappa$ over the {sec['n']} comments with reachable commits: "
         + "; ".join(_r2(x) for x in sk) + ". The S9 shares are model-judged screening yields, not prevalence.}\\label{tab:natural-funnel}\n"
         "\\begin{tabular}{llrrr}\\toprule Stage & Rule & Comments & PRs & Repositories \\\\\\midrule\n" + "\n".join(rows1) +
         "\n\\bottomrule\\end{tabular}\n\n\\medskip\n"
-        "\\begin{tabular}{p{0.42\\linewidth}p{0.22\\linewidth}p{0.22\\linewidth}}\\toprule S9 to S11 & First sample & Extension "
+        "\\begin{tabular}{p{0.48\\linewidth}p{0.22\\linewidth}p{0.22\\linewidth}}\\toprule S9 to S11 & First sample & Extension "
         "\\\\\\midrule\n" + "\n".join(rows2) + "\n\\bottomrule\\end{tabular}\\end{table}\n")
 
     # (e2) S10 per family of the first sample
@@ -4212,7 +4284,7 @@ def common_mode_tables(C: dict, led: SectionLedger, nums: Numbers, out: Path) ->
     nums.put_count("p0.fams", pp["effective_n_families"], f"{sa} phase0.primary_pooled.effective_n_families",
                    "families with an LBQ member")
     (out / f"{tab}.tex").write_text(table(
-        "Label-blind attempts of \\texttt{fresh-v1} (CMA-v2's primary count; post hoc, exploratory): attempts that rule D19 "
+        f"{POST_HOC_TAG} Label-blind attempts of \\texttt{{fresh-v1}}, CMA-v2's primary count: attempts that rule D19 "
         "labels valid and every gated list source (C1--C4 and IL) accepts. LB: failed by some check of B1 or B2; LBQ: failed "
         "by a qualifying check (two blind mappers class it as stated, or as preserving behaviour that the base and the "
         "reference both pass); interval: exact 95\\% for LBQ over valid; signatures: distinct sets of failing qualifying "
@@ -4273,8 +4345,8 @@ def common_mode_tables(C: dict, led: SectionLedger, nums: Numbers, out: Path) ->
             nums.put_count(f"dx.{fk}.g.{g.replace('_', '-')}", n,
                            f"{s1} families.{t}.attempts.<valid_base_held_diff>.base_held_diff (count of {g})")
     (out / f"{tab}.tex").write_text(table(
-        "Differential execution of the \\texttt{fresh-v1} attempts against the reference (an extension of CMA-v2, decided "
-        "before any of its graded metrics was computed; post hoc, exploratory). A probe group is base-held when the "
+        f"{POST_HOC_TAG} Differential execution of the \\texttt{{fresh-v1}} attempts against the reference. It extends "
+        "CMA-v2 and was decided before any of its graded metrics was computed. A probe group is base-held when the "
         "unchanged base gives the reference's outputs on it in both repeats; a stable difference on such a group changes "
         "behaviour that the base and the reference share, and does not by itself violate a requirement. Accepted: by every "
         "gated list source and by RC. " + marker(tab), "tab:cm-dx", "lrrrrrrrr",
@@ -4337,9 +4409,9 @@ def common_mode_tables(C: dict, led: SectionLedger, nums: Numbers, out: Path) ->
             nums.put_count(f"gm.{fk}.both.g.{g.replace('_', '-')}", n,
                            f"{s2} families.{t}.members.<both labels accept>.base_held_diff (count of {g})")
     (out / f"{tab}.tex").write_text(table(
-        "The generic mutants and correction reverts of CMA-v2 (the pilot's excluded) that change a base-held behaviour, and "
-        "the ones both labels (D19 and IL) accept, by what rejects them: a gated list verifier (C1--C4), B2, B1a, or "
-        "nothing (a description added after the graded metrics were seen; post hoc, exploratory). A source rejects an "
+        f"{POST_HOC_TAG} The generic mutants and correction reverts of CMA-v2 (the pilot's excluded) that change a "
+        "base-held behaviour, and the ones both labels (D19 and IL) accept, by what rejects them: a gated list verifier "
+        "(C1--C4), B2, B1a, or nothing. This breakdown was added after the graded metrics were seen. A source rejects an "
         "item it fails in every graded repeat. " + marker(tab), "tab:cm-mutants", "lrrrrrrr",
         "Family & \\shortstack{Mutants and\\\\reverts} & \\shortstack{Base-held\\\\change} & \\shortstack{Both labels\\\\accept} & "
         "\\shortstack{Rejected by a\\\\list verifier} & \\shortstack{Rejected\\\\by B2} & \\shortstack{Rejected\\\\by B1a} & "
@@ -4478,7 +4550,7 @@ def common_mode_pn(C: dict, led: SectionLedger, nums: Numbers, out: Path, marker
     per = ", ".join(f"{t} {sum(k[0] == t for k in relab)}" for t in fams if any(k[0] == t for k in relab))
     n = 2  # the columns of each group: D19 and PN
     (out / f"{tab}.tex").write_text(table(
-        "The preservation-norm sensitivity of the lead table, post hoc and exploratory (not pre-specified): CMA-v2's "
+        f"{POST_HOC_TAG} The preservation-norm sensitivity of the lead table: CMA-v2's "
         "P0-3, fixed in its plan, which titles it a sensitivity, not a relabelling. PN keeps every label of rule D19 and "
         "also labels invalid "
         "each attempt that D19 labels valid and that fails a check of the session agent's tests passing on both the base "

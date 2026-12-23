@@ -167,7 +167,9 @@ BLIND_ID = re.compile(r"^P[0-9a-f]{6}$")  # the random id of a blinded export: P
 EXPORT_FILES = ("README.md", "candidates.jsonl", "outcomes_template.csv", "pool.json")  # and diffs/<id>.diff
 BLIND_NOTE = ("the outcomes were given under the random ids of a blinded export (`tracecontract bench-pool --blind`) "
               "and mapped back with its key; blinding hides the candidate ids, which name the instruction variant, "
-              "from honest use only, since the pool's patches are public")
+              "from honest use only, since the pool's patches are public, and it hides the ids only: a diff's content "
+              "can still show the variant (in CS-01, all 10 `u1` attempts edit `README.md` in their graded diffs, and "
+              "1 of the 10 `final` attempts does)")
 # The smoke run (tracecontract bench --smoke): what a verifier should do with each task's reference and no-op.
 SMOKE_EXPECTED = {"reference": "pass", "noop": "reject"}
 SMOKE_NOTE = ("a smoke run: each task's reference solution and its no-op (the unchanged base repository) graded once; "

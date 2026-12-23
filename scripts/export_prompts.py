@@ -166,7 +166,7 @@ def main(session_dir: str, *opts: str) -> None:
     names: set[str] = set()
     pending: dict[Path, str] = {}  # nothing is written until every text has passed redaction
     for rec in sorted((sd / "workflows").glob("wf_*.json")):
-        d = json.loads(rec.read_text())
+        d = json.loads(rec.read_text(encoding="utf-8"))
         script = d.get("script")
         if not script:
             continue

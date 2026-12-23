@@ -11,6 +11,7 @@ The committed screening records under data/manifests/ are read, never written: t
 from __future__ import annotations
 
 import importlib.util
+import json
 import re
 from pathlib import Path
 
@@ -51,3 +52,37 @@ def test_the_extension_s_s10_is_stated_as_not_run(made):
 
 def test_the_numbers_are_those_the_paper_uses(made):
     assert (made / "numbers.tex").read_text() == (ROOT / "paper" / "generated" / "natural" / "numbers.tex").read_text()
+
+
+def test_the_funnel_says_the_intervals_treat_comments_as_independent_and_the_extension_is_no_sample(made):
+    """The S9 shares' Wilson intervals treat the comments as independent draws, although the qualifying comments
+    cluster by PR and repository (the table's row of qualifying PRs and repositories, from the manifests' summaries),
+    and the extension is all the other S8a comments in comment-id order, not a sample (its manifest's recorded rule;
+    protocol §19.2)."""
+    first, ext = (json.loads((ROOT / mt.NATURAL_INPUTS[k]).read_text()) for k in ("M9", "M9x"))
+    a, b = first["summary"], ext["summary"]
+    tex = (made / "natural_funnel.tex").read_text()
+    cap = " ".join(tex.split())
+    assert ("for the extension (all other S8a comments in comment-id order, not sampled; decided after the first "
+            "sample's S10 yield was known, protocol \\S19)") in cap
+    assert ("; Wilson intervals treat comments as independent, though qualifying ones cluster by PR and repository. "
+            "First sample, judge") in cap
+    row = (f"Qualifying PRs / repositories & {a['qualifying_distinct_prs']} / {a['qualifying_distinct_repositories']} & "
+           f"{b['qualifying_distinct_prs']} / {b['qualifying_distinct_repositories']} \\\\")
+    assert row in tex.splitlines() and row == "Qualifying PRs / repositories & 25 / 14 & 42 / 19 \\\\"
+    assert "screened in ascending order of comment id, every one of them" in ext["sample"]["rule"]
+    m0 = json.loads((ROOT / mt.NATURAL_INPUTS["M0"]).read_text())
+    assert a["comments"] + b["comments"] == next(st["count"] for st in m0["stages"] if st["id"] == "S8a")
+    assert "The S9 shares are model-judged screening yields, not prevalence." in cap
+
+
+def test_the_funnel_refuses_an_extension_whose_recorded_rule_is_not_the_comment_id_order(tmp_path, monkeypatch):
+    ext = json.loads((ROOT / mt.NATURAL_INPUTS["M9x"]).read_text())
+    ext["sample"]["rule"] = "a random sample of the other S8a comments"
+    (tmp_path / "s9x.json").write_text(json.dumps(ext))
+    monkeypatch.setattr(mt, "NATURAL_INPUTS", {**mt.NATURAL_INPUTS, "M9x": str(tmp_path / "s9x.json")})
+    out = tmp_path / "out"
+    out.mkdir()
+    led = mt.SectionLedger("t", "i")
+    with pytest.raises(ValueError, match="screened in comment-id order"):
+        mt.natural_tables(mt.natural_inputs(), led, mt.Numbers("nat", led), out)

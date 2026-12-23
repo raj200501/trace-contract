@@ -57,7 +57,7 @@ def main(*args: str) -> int:
         text = json.dumps(rec, indent=2, sort_keys=True) + "\n"
         link = next((p for p in (out.parent, out) if p.is_symlink()), None)  # labels/ or the record itself
         if check:
-            if not out.exists() or out.read_text() != text:
+            if not out.exists() or out.read_text(encoding="utf-8") != text:
                 print(f"{td.name}: {out} is missing or out of date: {rec['duplicates']}")
                 bad += 1
         elif link is not None:
@@ -65,7 +65,7 @@ def main(*args: str) -> int:
             bad += 1
         else:
             out.parent.mkdir(exist_ok=True)
-            out.write_text(text)
+            out.write_text(text, encoding="utf-8")
             print(f"{td.name}: {len(rec['duplicates'])} same-code duplicate(s) {rec['duplicates']}")
     return 1 if bad else 0
 

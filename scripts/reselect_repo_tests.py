@@ -59,7 +59,7 @@ def main(task_dir: str, *flags: str) -> None:
                 "collect_errors": r.get("collect_errors", []), "harness_version": HARNESS_VERSION,
                 "previous_version": {"version": old.version, "content_sha256": old.content_sha256, "n_checks": len(old_ids)}},
                vdir / "selection.json")
-    (vdir / "check_ids.json").write_text(json.dumps(passing))
+    (vdir / "check_ids.json").write_text(json.dumps(passing), encoding="utf-8")
     spec = build_spec(verifier_id="repo_tests", task_id=m.task_id, condition=VerifierCondition.repo_tests, test_dir=overlay,
                       task_dir=tdir, isolation=Isolation.in_process, check_ids=passing)
     dump(spec.model_copy(update={"version": old.version + 1}), vdir / "spec.json")

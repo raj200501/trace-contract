@@ -90,7 +90,7 @@ def main(*task_dirs: str) -> None:
         except Refused as exc:
             raise SystemExit(f"b1_upstream_checks refused, nothing written: {exc}") from None
     for td, out in records:
-        (td / UPSTREAM_FILE).write_text(json.dumps(out, indent=1) + "\n")
+        (td / UPSTREAM_FILE).write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
         print(td.name, {k: v for k, v in out.items() if k.startswith("n_")})
 
 

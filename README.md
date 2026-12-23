@@ -5,7 +5,7 @@
 Correction-aware task contracts and reward-fidelity auditing for coding tasks rebuilt from agent sessions.
 
 Paper: [*When the First Request Is Not the Task: Verifiers of Session-Derived Coding Tasks and the Corrections They
-Miss*](paper/TraceContract-v0.1.0.pdf) (PDF, 86 pages with a main text of about 24; not peer reviewed).
+Miss*](paper/TraceContract-v0.1.0.pdf) (PDF, 88 pages with a main text of about 25; not peer reviewed).
 
 [Results](docs/results.md) · [Method](docs/method.md) · [Lessons](docs/lessons.md) ·
 [Limitations](docs/limitations.md) · [Benchmark](docs/benchmark.md) · [Quick start](#quick-start) ·
@@ -24,8 +24,11 @@ the correction. Verifiers built from the first request (C1) accept 24 of those 2
 session (C3) none, a contrast that the study's construction largely determines: each violator breaks a requirement
 that only the correction states. Every label is a model proposal and no human label exists; with four families every
 rate is descriptive, and no candidate was optimised against a verifier. Also, the repository's own tests at the
-session's final state (B1), which include the session agent's added tests, reject 34 of the 50 valid attempts. Read
-next: the [lead result](#lead-result-fresh-agent-attempts-fresh-v1), the
+session's final state (B1), which include the session agent's added tests, reject 34 of the 50 valid attempts.
+*Post hoc, exploratory (not pre-specified).* Under a preservation norm, a sensitivity that the plan of a later label
+audit (CMA-v2) fixed, the 13 valid attempts that fail a test which the session agent added and which the base and the
+reference both pass are invalid too, and B1 rejects 21 of the 37 valid attempts left. Read next: the
+[lead result](#lead-result-fresh-agent-attempts-fresh-v1), the
 [lessons for building verifiers from traces](#lessons-for-building-verifiers-from-traces) and the
 [limitations](#limitations).
 
@@ -51,8 +54,13 @@ value: [`paper/evidence_ledger_figures.md`](paper/evidence_ledger_figures.md).
 > * **AI assistance.** The software, the protocol, the decision log, the scenarios, the sessions, the contracts, the
 >   verifiers, the candidates, the label proposals, the internal reviews and the manuscript text were produced with an
 >   AI coding agent under the author's instructions; the author is responsible for the content (paper §9). By policy
->   (D84) the paper names no model or agent tool; the repository's records do, as [`paper/README.md`](paper/README.md)
->   lists.
+>   (D84) the paper names no model or agent tool, but the repository does. The agent tool is named in many places,
+>   among them the protocol, the decision log, the data card, the data manifests, the exported prompts, the provenance
+>   fields of the tasks and the runs, the ingestion code, the command-line help and some scripts, tests and guides;
+>   the decision log names the model family (D14, D47), and the committed transcripts of the controlled sessions
+>   record the session agent's model. Each commit message through the release audit (`035d227`) ends with a co-author
+>   line that names a model and a session line that links to an agent session's page.
+>   [`paper/README.md`](paper/README.md) lists the main places.
 >
 > Terms of the records ([glossary](docs/README.md#glossary)): the owner, meaning the author; the build session, the
 > agent session that ran the study; and D*n*, entry *n* of the [decision log](docs/decision_log.md).
@@ -70,8 +78,10 @@ regression norm), fails on it, and valid if both pass.
 Fresh agents made 80 attempts, given the first request alone or with the correction. A separate audit of their
 transcripts flagged 26 for access outside their workspace; under a review rule fixed after the first family's flags
 had been read and before any grading, one was excluded, so 79 distinct patches are analysed, 29 invalid and 50 valid.
-Of the 40 attempts that saw only the first request, 27 violate the correction; they are the agents' own mistakes, not
-negatives that a model was asked to write. Every analysed attempt that saw the correction is valid (39 of 39).
+Of the 40 attempts that saw only the first request, 27 violate the correction. They are attempts made from the first
+request alone, not negatives that a model was asked to write; in CS-01 they do what the first request asked, which the
+correction retracted. Every analysed attempt that saw the correction is valid (39 of 39).
+*Post hoc, exploratory (not pre-specified).* Under the preservation norm above, 32 of the 39 are valid.
 
 | Condition | Correction violators accepted | False acceptance | False rejection | Passes the 4 reference solutions |
 | --- | --- | --- | --- | --- |
@@ -107,11 +117,12 @@ contract source. Counts: paper Tables 3 and 15. Every value:
   reference checks share inputs with the correction-aware verifiers, so C3's acceptance of none of the 27 violators is
   partly agreement between renderings of the same requirements. The 27 violators form only 4 distinct outcome patterns
   within their families.
-* **Violators, not near misses.** The violators are what attempts without the correction happened to make, not near
-  misses built to break a targeted requirement; in CS-04 each of C3, C4, B2 and B1 rejects all 10 through one check.
-  Where near misses were built, these verifiers accept some invalid candidates: C3, C4 and B2 accept 3, 3 and 5 of the
-  construction pilot's 22 under construction-intent labels, and, under rule D19, 2, 2 and 1 of NP-04's 4 and 1, 1 and
-  1 of NP-19's 4 ([Limitations](docs/limitations.md#violators-not-near-misses)).
+* **Violators, not near misses.** *Setting them against built near misses is
+  post hoc, exploratory (not pre-specified).* The violators are what attempts without the correction happened to make,
+  not near misses built to break a targeted requirement; in CS-04 each of C3, C4, B2 and B1 rejects all 10 through one
+  check. Where near misses were built, these verifiers accept some invalid candidates: C3, C4 and B2 accept 3, 3 and 5
+  of the construction pilot's 22 under construction-intent labels, and, under rule D19, 2, 2 and 1 of NP-04's 4 and 1,
+  1 and 1 of NP-19's 4 ([Limitations](docs/limitations.md#violators-not-near-misses)).
 * **The transcript audit.** Its review rule was fixed after the first family's flags had been read, and the records do
   not name who read them. Leaving out all 26 flagged attempts, as the protocol's sensitivity view does, C1 accepts 18
   of the 20 violators left and C3 none ([results](docs/results.md#fresh-agent-attempts-fresh-v1-the-lead-result)).
@@ -148,20 +159,22 @@ checks.** *Post hoc, exploratory (not pre-specified).* There C1 passes its refer
 accepts 14 of the 17 violators: none of its checks maps to the requirement they break. C1 is not asked to test the
 correction, and its generator, told not to over-fit the reference diff it was given, did not test it although that
 diff implements the correction (paper §3.1). In CS-01 the correction retracts a requirement that C1 encodes, so C1
-fails its reference and a gate catches it. Gates closer to practice keep the loss too. C1 passes each session agent's
-own pre-correction state, so a gate on that state keeps it in every family, with its 24 of 27 violators; C1's
-generator saw the reference diff, not the pre-correction diff, so this gate only approximates the practice that paper
-§7 lists. Adding the base commit's own tests makes C1 reject all 10 CS-01 violators, by construction, and leaves it
-accepting 14 of the 27: those tests are the label rule's regression norm, so they can only remove false acceptances
-that the norm defines ([gates tied to practice](docs/results.md#gates-tied-to-practice)).
+fails its reference and a gate catches it. Practice-style gates applied to C1 keep the loss too. C1 passes each
+session agent's own pre-correction state, so a gate on that state keeps it in every family, with its 24 of 27
+violators; C1's generator saw the reference diff, not the pre-correction diff, so this gate only approximates the
+practice that paper §7 lists. Adding the base commit's own tests makes C1 reject all 10 CS-01 violators, by
+construction, and leaves it accepting 14 of the 27: those tests are the label rule's regression norm, so they can only
+remove false acceptances that the norm defines
+([practice-style gates applied to C1](docs/results.md#practice-style-gates-applied-to-c1)).
 
 **Repository tests at the final state cut both ways.** *Post hoc, exploratory (not pre-specified).* Split by the
 checks' origin, as in the pilot, all 34 of B1's rejections of valid attempts come through the 40 checks that the
 session agent added; the base commit's own tests reject none, but alone they pass 17 of the 29 invalid attempts. Both
-follow from the label rule, whose regression norm the base tests are. As CMA-v2's two mappers, model agents shown
-neither verdicts nor labels, class the failing added checks, 17 of the 34 attempts fail only checks of choices that no
-statement fixes, 13 a check of behaviour that the base and the reference share, and 4 a check tied to the first
-request's acronym rule ([details](docs/results.md#fresh-agent-attempts-fresh-v1-the-lead-result)).
+follow from the label rule, whose regression norm the base tests are. The added checks reject those 17, the CS-03 and
+CS-04 violators, and so do C3, C4 and B2. As CMA-v2's two mappers, model agents shown neither verdicts nor labels,
+class the failing added checks, 17 of the 34 attempts fail only checks of choices that no statement fixes, 13 a check
+of behaviour that the base and the reference share, and 4 a check tied to the first request's acronym rule
+([details](docs/results.md#fresh-agent-attempts-fresh-v1-the-lead-result)).
 
 **The labels and the requirement-list verifiers accept some of the same changes.**
 *Post hoc, exploratory (not pre-specified).* In CMA-v2, both labelings (D19 and the independent labeler) and C1 to C4
@@ -185,9 +198,11 @@ of the 24 invalid attempts left and C3, C4 and B2 2 of 24; no false rejection ch
 
 Six pull-request-review families from AIDev v5, where a reviewer's comment plays the correction (run `natural-pr-v1`),
 are reported as exploratory case studies, family by family, with no pooled rate, interval, p-value or total, and
-published as identifiers, hashes and outcomes only; all labels are model proposals. They are mostly uninformative
-about corrections: C1 and C3 reject every candidate, the addressing commit and the valid alternatives included, in
-NP-03, NP-05 and NP-18, and the repository tests pass the unchanged base in NP-03, NP-05, NP-19 and NP-20.
+published as identifiers, hashes and outcomes only; all labels are model proposals.
+*Post hoc, exploratory (not pre-specified).* Read with the reference gate, a secondary view that protocol §15.7 fixed
+before the run, they are mostly uninformative about corrections; that reading was written after the analysis (D80).
+C1 and C3 reject every candidate, the addressing commit and the valid alternatives included, in NP-03, NP-05 and
+NP-18, and the repository tests pass the unchanged base in NP-03, NP-05, NP-19 and NP-20.
 
 Sources: `results/runs/fresh-v1/analysis.md`, `results/runs/natural-pr-v1/analysis.md` and the paper's generated
 numbers (each listed with its file and field in `paper/evidence_ledger_*.md`). [docs/results.md](docs/results.md)

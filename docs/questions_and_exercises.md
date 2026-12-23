@@ -2,7 +2,7 @@
 
 A dated record: it describes the repository through D86 (2026-12-10), and it was named `docs/ownership_and_defense.md`
 until D90. Its later revisions, which changed some passages and pointers, are in the decision log (D90, D97, D99,
-D101, D104), and git history keeps every earlier wording.
+D101, D104, D108), and git history keeps every earlier wording.
 
 > **Reviewers who label candidates must not open this document before their labels are merged.** It states label
 > proposals and verifier outcomes, and someone who has read it is not blind to them. The review packet's README tells
@@ -57,25 +57,26 @@ view) keeps a verifier only where it passes its own reference.
   C3 (`paper/generated/fresh/numbers.tex`, keys `cv.silent.*`), while in CS-01, whose correction retracts a
   requirement C1 encodes, C1 fails its reference. Not fixed by it:
   * agents made the violators; no generator wrote them;
-  * B1 rejects 34 of the 50 valid attempts, all through the 40 of its 2,219 checks that the session agent added (keys
-    `b1.*` there; D62).
+  * B1 rejects 34 of the 50 valid attempts. *Its split by the checks' origin is
+    post hoc, exploratory (not pre-specified).* All 34 come through the 40 of its 2,219 checks that the session agent
+    added (keys `b1.*` there; D62).
 * **Nulls.** The audit removed no false acceptance and raised false rejection from 0/50 (C3) to 6/50 (C4). B2 matches
   C3 and C4 on false acceptance (2/29 each). With four families no exact sign-flip p-value can go below 0.0625
   one-sided, and none of the 14 planned comparisons reaches that floor (`analysis.md`).
 * **Construction pilot `pilot-v0.3.3`**, a development study since protocol v0.7. Its re-grade under harness 0.3.5
   gives the same outcome on all 240 pairs (D54).
 * **Natural case studies `natural-pr-v1`** (D76 to D78, D80): six pull-request review families, reported per family
-  only. Read with the reference gate they say little about corrections (D80): C1 fails its own reference in five
-  families and C3 in four (ran, E8).
-* **A post hoc audit of the labels** (CMA-v2, D85; App. J; `results/analyses/mutation-audit-v2/`). Exploratory: its
-  plan was written after a review of its first version had already counted the 11 CS-02 attempts below, and it was
-  frozen, and its lock written, before any grading other than an earlier 8-mutant pilot's. The 11 valid CS-02 attempts
-  that every requirement-list source accepts but a qualifying check of the session agent's own tests rejects are
-  exactly those that differential execution finds changing a behaviour the base and the reference share; the probed
-  behaviours were chosen from those tests' names, so the probe corroborates the difference rather than finding it
-  independently. Whether those behaviours are requirements is the owner's open adjudication (the user keeps a single
-  TinyDB instance open, while the shared-file test opens two storages on one file); every witness and probe is
-  model-written.
+  only. *The reading with the reference gate is post hoc, exploratory (not pre-specified).* Read with the gate they
+  say little about corrections (D80): C1 fails its own reference in five families and C3 in four (ran, E8).
+* **A post hoc audit of the labels** (CMA-v2, D85; App. J; `results/analyses/mutation-audit-v2/`). *It is
+  post hoc, exploratory (not pre-specified).* Its plan was written after a review of its first version had already
+  counted the 11 CS-02 attempts below, and it was frozen, and its lock written, before any grading other than an
+  earlier 8-mutant pilot's. The 11 valid CS-02 attempts that every requirement-list source accepts but a qualifying
+  check of the session agent's own tests rejects are exactly those that differential execution finds changing a
+  behaviour the base and the reference share; the probed behaviours were chosen from those tests' names, so the probe
+  corroborates the difference rather than finding it independently. Whether those behaviours are requirements is the
+  owner's open adjudication (the user keeps a single TinyDB instance open, while the shared-file test opens two
+  storages on one file); every witness and probe is model-written.
 * **Manuscript** (`paper/main.tex`): 81 pages since D85 added Appendix J (pages 78 to 81), the main text still ending
   on page 23 (since D86 the references start on page 24); no overfull box and no LaTeX warning in the log; no TODO
   since D84 set the author line (ran, E2; again on 2026-12-10). `paper/check_numbers.py` finds no number outside a
@@ -447,9 +448,10 @@ Less than the design hoped, and the paper reports each result as it came out (ab
 * **B2** has 2/29 false acceptance, as C3 and C4 do, and 2/50 false rejection; in the pilot it accepts 1/17 against
   C3's 0/17 (`results/runs/pilot-v0.3.3/analysis.md`). Four families can show neither a difference nor equivalence.
 * **B1** is the suite a task builder gets without writing tests, and its result is a warning about such suites rather
-  than a strawman. All 34 false rejections come from the 40 checks, of 2,219, that the session agent added
-  (`b1.checks.*`; D62). The base commit's own tests reject no valid attempt, and alone they accept 17 of the 29
-  invalid ones (`analysis.md`, "B1 restricted"); under D19 they cannot reject a valid attempt, since they are the
+  than a strawman. *The split of B1 by the checks' origin is post hoc, exploratory (not pre-specified).* All 34 false
+  rejections come from the 40 checks, of 2,219, that the session agent added (`b1.checks.*`; D62). The base commit's
+  own tests reject no valid attempt, and alone they accept 17 of the 29 invalid ones (`analysis.md`, "B1 restricted"),
+  which the added checks reject, as C3, C4 and B2 do; under D19 they cannot reject a valid attempt, since they are the
   regression norm. B1 imports candidate code into its reporting process, so a hostile candidate can forge its report
   (D42). In the natural arm it equals the regression norm in three families and in part a fourth (D64, decision 3),
   and it passes the unchanged base in four (ran, E8).
@@ -498,7 +500,8 @@ thread, and the developer's change does not always do what the contract says the
   `full.*.superseded`). D70 gives no reason for C1's drop there, so a retraction is a reading, not a recorded fact
   (paper §7).
 
-The case studies therefore say little about corrections (D80):
+*The reading that follows is post hoc, exploratory (not pre-specified).* The case studies therefore say little
+about corrections (D80):
 * C1 and C3 reject every candidate in NP-03, NP-05 and NP-18 (C4 too in NP-03, C1 alone in NP-20);
 * B1 passes the unchanged base in four families;
 * in NP-04 and NP-19 the correction-aware verifiers accept near misses that break a correction requirement

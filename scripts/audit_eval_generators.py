@@ -127,7 +127,7 @@ def main(task: str, *items: str) -> None:
         raise SystemExit(f"{task} is a natural PR-review task: audit its agents with --task-dir <task dir> --profile natural")
     forbidden = _controlled_forbidden(task)
     out_path = R / "tasks" / task / "labels" / "generator_audit.json"
-    out = json.loads(out_path.read_text()) if out_path.exists() else {}
+    out = json.loads(out_path.read_text(encoding="utf-8")) if out_path.exists() else {}
     for item in items:
         transcript, own = item.split(":", 1)
         hits = audit_generator_transcript(Path(transcript), forbidden=forbidden, allowed=(own, "/root/.local/bin/"))
@@ -138,7 +138,7 @@ def main(task: str, *items: str) -> None:
             print("   ", h["tool"], h["match"], "|", h["text"][:160])
     out["_rules"] = _controlled_rules(forbidden)
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(json.dumps(out, indent=2) + "\n")
+    out_path.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
 
 
 def _task_id(task_dir: Path) -> str:
