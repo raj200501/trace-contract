@@ -112,7 +112,7 @@ def _make(root: Path, construction: bool, prepare=None) -> Made:
         mp.setattr(mt, "LEDGER", paper / "evidence_ledger.md")
         mt.main(["--natural-run", str(run)])
     return Made(root, run, json.loads((run / "analysis.json").read_text()), json.loads((run / "manifest.json").read_text()),
-                paper / "generated" / "natural_run", (paper / "evidence_ledger_natural_run.md").read_text(),
+                paper / "generated" / "natural_run", (paper / "evidence_ledger_natural_run.md").read_text(encoding="utf-8"),
                 [t.task_id for t in tasks])
 
 
@@ -941,7 +941,7 @@ def test_an_index_the_analysis_could_not_read_is_said_in_the_captions(outputs, b
         caption = parse_table((out / f"{name}.tex").read_text())[0]
         assert "the committed index cannot be read, so nothing shows that the run grades 10 accepted tasks" in caption, name
     assert ("- [natural_run_fa_fr] caption | the run's accepted tasks = not readable <- "
-            "`natural-pr-v1/analysis.json meta.case_study.accepted_in_run=null`") in (outputs / "evidence_ledger_natural_run.md").read_text()
+            "`natural-pr-v1/analysis.json meta.case_study.accepted_in_run=null`") in (outputs / "evidence_ledger_natural_run.md").read_text(encoding="utf-8")
     assert "\\csname nrv:accepted\\endcsname{n/a}" in (out / "numbers.tex").read_text()
 
 
@@ -958,7 +958,7 @@ def test_each_run_is_reported_on_its_own(outputs, tmp_path):
         caption = parse_table((out / f"{name}.tex").read_text())[0]
         assert "the run grades 3 accepted tasks of its own" in caption and "11" not in caption, name
     assert "\\csname nrv:accepted\\endcsname{3}" in (out / "numbers.tex").read_text()
-    ledger = (outputs / "evidence_ledger_natural_run.md").read_text()
+    ledger = (outputs / "evidence_ledger_natural_run.md").read_text(encoding="utf-8")
     assert "meta.case_study.accepted_in_run=3" in ledger and "accepted_in_index" not in ledger
 
 
@@ -1060,7 +1060,7 @@ def test_the_run_s_facts_say_what_its_manifest_holds(outputs, built, tmp_path):
     macros = macros_of(outputs / "generated" / "natural_run")
     for key in ("run.date", "run.started", "run.finished", "run.revision", "run.repeats", "run.pilot", "run.invocations"):
         assert macros[key] == "not recorded", key
-    assert "started_at=absent" in numbers_entries((outputs / "evidence_ledger_natural_run.md").read_text())["run.date"]["src"]
+    assert "started_at=absent" in numbers_entries((outputs / "evidence_ledger_natural_run.md").read_text(encoding="utf-8"))["run.date"]["src"]
 
 
 def test_the_digit_run_rule_skips_the_run_s_own_revisions_alone(outputs, built, tmp_path):
@@ -1286,7 +1286,7 @@ def test_only_its_own_outputs_change(outputs, built):
     assert {k: v for k, v in before.items() if not mine(k)} == {k: v for k, v in after.items() if not mine(k)}
     assert sorted(k for k in after if mine(k)) == sorted(["evidence_ledger_natural_run.md", "generated/natural_run/numbers.tex",
                                                           *(f"generated/natural_run/{n}.tex" for n in TABLES)])  # stale.tex is gone
-    assert (outputs / "evidence_ledger_natural_run.md").read_text() == built.ledger
+    assert (outputs / "evidence_ledger_natural_run.md").read_text(encoding="utf-8") == built.ledger
     assert not list(outputs.glob(".make_tables-*"))
 
 
@@ -1332,4 +1332,4 @@ def test_the_pilot_tables_are_unchanged_beside_the_natural_run(outputs, built, m
     for name in names:
         assert (mt.GEN / name).read_bytes() == (tracked / name).read_bytes(), name
     assert mt.LEDGER.read_bytes() == (ROOT / "paper" / "evidence_ledger.md").read_bytes()
-    assert (outputs / "evidence_ledger_natural_run.md").read_text() == built.ledger
+    assert (outputs / "evidence_ledger_natural_run.md").read_text(encoding="utf-8") == built.ledger

@@ -252,4 +252,4 @@ def test_classifiers_keywords_and_urls():
     assert project["requires-python"] == ">=3.12"
     assert project["keywords"] and all(k == k.lower() for k in project["keywords"])
     assert project["urls"]["Issues"] == project["urls"]["Repository"] + "/issues"
-    assert ".ruff_cache/" in (ROOT / ".gitignore").read_text().splitlines()
+    assert ".ruff_cache/" in (ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()

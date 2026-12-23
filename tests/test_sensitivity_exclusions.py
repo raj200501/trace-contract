@@ -90,13 +90,13 @@ def test_the_sensitivity_view_recomputes_every_table_with_the_listed_attempts_ex
     assert [x["candidate"] for x in s["labels"]["T2"]["strata"]["fresh-v1"]["candidates"]] == ["T2-fa-1", "T2-fa-4"]
     assert s["by_stratum"]["fresh-v1"]["conditions"]["initial_plain"]["false_acceptance"]["den"] == 2
     assert s["meta"]["inputs"] == main["meta"]["inputs"]  # the same inputs; the files listed are hashed under sources
-    md = (run / SENSITIVITY_MD).read_text()
+    md = (run / SENSITIVITY_MD).read_text(encoding="utf-8")
     assert md.startswith("# Sensitivity analysis (proposed labels allowed (automated pilot))\n\n> **Sensitivity analysis, not the "
                          "primary analysis** (protocol §18.1). Every table below is recomputed with 2 more fresh attempt(s) excluded")
     assert "> Excluded here as well (2): T1-fa-3 (T1), T2-fa-2 (T2)." in md
     assert "> **Listed but not an attempt of this run** (1): fresh-v1-T9-fa-1." in md
     assert "Excluded from this sensitivity analysis (3):" in md
-    assert "Sensitivity analysis" not in (run / "analysis.md").read_text()
+    assert "Sensitivity analysis" not in (run / "analysis.md").read_text(encoding="utf-8")
 
 
 def test_the_cli_writes_both_and_refuses_unusable_files_before_writing(run, capsys):
@@ -128,9 +128,9 @@ def test_the_report_links_the_sensitivity_view(run):
     root = run.parents[2]
     out = root / "site" / "report.html"
     analyze(run, root / "tasks", allow_proposed=True, n_boot=50)
-    assert "Sensitivity analysis" not in build_report(run, root / "tasks", root, out).read_text()
+    assert "Sensitivity analysis" not in build_report(run, root / "tasks", root, out).read_text(encoding="utf-8")
     analyze(run, root / "tasks", allow_proposed=True, n_boot=50, sensitivity_exclusions=_files(root))
-    html = build_report(run, root / "tasks", root, out).read_text()
+    html = build_report(run, root / "tasks", root, out).read_text(encoding="utf-8")
     banner = html[html.index("<b>Sensitivity analysis</b>"):]
     banner = banner[:banner.index("</div>")]
     assert "It recomputes every table with 2 more fresh attempt(s) excluded: those listed in audit_T2.json, more/extra.json" in banner
@@ -139,7 +139,7 @@ def test_the_report_links_the_sensitivity_view(run):
     assert "not computed with the current analysis.json" not in banner
     # A later main analysis (here under other reporting rules) leaves the sensitivity view behind, and the report says so.
     analyze(run, root / "tasks", allow_proposed=True, n_boot=50, rules=PILOT_RULES)
-    html = build_report(run, root / "tasks", root, run / "report.html").read_text()
+    html = build_report(run, root / "tasks", root, run / "report.html").read_text(encoding="utf-8")
     assert "<a href='analysis_sensitivity.md'>" in html  # the report beside the run: links relative to it
     assert "<b>It was not computed with the current analysis.json</b>" in html
 
@@ -149,7 +149,7 @@ def test_the_recorded_fresh_v1_audit_reports_are_read_as_audit_reports():
     """Read only: the recorded reports' 'excluded' lists name attempt ids of the registered fresh-v1 candidates."""
     for task in ("CS-01", "CS-04"):
         path = FRESH_V1 / f"audit_{task}.json"
-        report = json.loads(path.read_text())
+        report = json.loads(path.read_text(encoding="utf-8"))
         sources, reasons = read_sensitivity_exclusions([path], REPO)
         assert [(x["file"], x["kind"], x["ids"]) for x in sources] == [
             (f"data/fresh/fresh-v1/audit_{task}.json", "an audit report ('excluded' list)", report["excluded"])]

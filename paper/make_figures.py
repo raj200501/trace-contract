@@ -412,11 +412,13 @@ STANDALONE = r"""\documentclass[11pt,border=0pt]{standalone}
 def compile_pdf(tmp: Path, name: str, epoch: int, checks: list[tuple[str, str, float]]) -> dict:
     """Compile NAME.tikz into NAME.pdf in ``tmp``, check the layout against the extents the log reports (a label that
     would overflow its space or the page fails here), and return the renderer versions read from the log."""
-    (tmp / f"{name}_standalone.tex").write_text(STANDALONE.replace("NAME", name))
+    (tmp / f"{name}_standalone.tex").write_text(STANDALONE.replace("NAME", name), encoding="utf-8")
     env = dict(os.environ, SOURCE_DATE_EPOCH=str(epoch), FORCE_SOURCE_DATE="1")
+    # pdfTeX breaks its output and log lines after a number of bytes, which can split a UTF-8 sequence: it is replaced.
     r = subprocess.run(["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "-no-shell-escape", f"{name}_standalone.tex"],
-                       cwd=tmp, env=env, capture_output=True, text=True, timeout=300, check=False)
-    log = (tmp / f"{name}_standalone.log").read_text(errors="replace") if (tmp / f"{name}_standalone.log").exists() else ""
+                       cwd=tmp, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300,
+                       check=False)
+    log = (tmp / f"{name}_standalone.log").read_text(encoding="utf-8", errors="replace") if (tmp / f"{name}_standalone.log").exists() else ""
     if r.returncode != 0 or not (tmp / f"{name}_standalone.pdf").exists():
         tail = "\n".join((log or r.stdout).splitlines()[-25:])
         raise RuntimeError(f"pdflatex failed on {name}.tikz:\n{tail}")
@@ -462,8 +464,8 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
 def main(argv: list[str]) -> None:
     a = parse_args(argv)  # --help and argument errors exit here, before anything is written
     run = Path(a.run)
-    an = json.loads((run / "analysis.json").read_text())
-    man = json.loads((run / "manifest.json").read_text())
+    an = json.loads((run / "analysis.json").read_text(encoding="utf-8"))
+    man = json.loads((run / "manifest.json").read_text(encoding="utf-8"))
     src = mt.rel((run / "analysis.json").resolve())
     msrc = mt.rel((run / "manifest.json").resolve())
     sha = hashlib.sha256((run / "analysis.json").read_bytes()).hexdigest()
@@ -501,12 +503,12 @@ def main(argv: list[str]) -> None:
                         f"{src} oracle_gated.conditions.{c}.dropped")
         mark = mt.controlled_marker(an["n_families"], led, name, src)
         draw, checks = tikz_fa_fr(fams, pts, dens, failing)
-        (out / f"{name}.tikz").write_text(draw)
+        (out / f"{name}.tikz").write_text(draw, encoding="utf-8")
         renderer = compile_pdf(out, name, epoch, checks)
         cap = caption_fa_fr(man["run_id"], mark)
         if len(re.sub(r"\\[A-Za-z]+(\{[^{}]*\})?|~", " ", cap[:cap.index(mark)]).split()) > 60:
             raise ValueError(f"{name}: the caption has more than 60 words before its marker")
-        (out / f"{name}.tex").write_text(figure_env(name, FAFR["labels"], cap))
+        (out / f"{name}.tex").write_text(figure_env(name, FAFR["labels"], cap), encoding="utf-8")
         (out / f"{name}.json").write_text(json.dumps(
             {"figure": name, "labels": list(FAFR["labels"]), "generated_by": cmd, "run_id": man["run_id"], "source": src,
              "source_sha256": sha, "labeling": "D19 (model proposals); no human labels", "families": fams,
@@ -516,33 +518,33 @@ def main(argv: list[str]) -> None:
              "fails_reference": {mt.SHORT[c]: ts for c, ts in failing.items() if ts},
              "points": [{k: p[k] for k in ("block", "kind", "condition", "short", "task", "num", "den", "field")} |
                         {"value": None if p["value"] is None else round(p["value"], 6), "plotted": p["value"] is not None}
-                        for p in pts]}, indent=1) + "\n")
+                        for p in pts]}, indent=1) + "\n", encoding="utf-8")
         # Fig. 1: the design and the two worked examples.
         name = DESIGN["name"]
         scen = {}
         for t, _ in EXAMPLES:
             p = ROOT / "data" / "controlled" / "scenarios" / f"{t}.json"
-            scen[t] = (json.loads(p.read_text())["turns"], mt.rel(p))
+            scen[t] = (json.loads(p.read_text(encoding="utf-8"))["turns"], mt.rel(p))
         ex, facts = example_facts(vals, srcs, scen)
         for what, value, how in facts:
             led.add(name, what, value, how)
         mark = mt.controlled_marker(an["n_families"], led, name, src)
         draw, checks = tikz_design(ex)
-        (out / f"{name}.tikz").write_text(draw)
+        (out / f"{name}.tikz").write_text(draw, encoding="utf-8")
         renderer = compile_pdf(out, name, epoch, checks)
-        (out / f"{name}.tex").write_text(figure_env(name, DESIGN["labels"], caption_design(man["run_id"], mark)))
+        (out / f"{name}.tex").write_text(figure_env(name, DESIGN["labels"], caption_design(man["run_id"], mark)), encoding="utf-8")
         (out / f"{name}.json").write_text(json.dumps(
             {"figure": name, "labels": list(DESIGN["labels"]), "generated_by": cmd, "run_id": man["run_id"], "source": src,
              "source_sha256": sha, "examples": {t: {"title": e["title"]} for t, e in ex.items()},
-             "stated": [{"what": w, "value": v, "source": h} for w, v, h in facts]}, indent=1) + "\n")
+             "stated": [{"what": w, "value": v, "source": h} for w, v, h in facts]}, indent=1) + "\n", encoding="utf-8")
         led.add("inputs", "renderer: pdfTeX (first line of the log); pgf (\\pgfversion)", f"{renderer['engine']}; {renderer['pgf']}",
                 "pdflatex log of the standalone compile")
         for f in sorted(out.iterdir()):
             if f.suffix != ".pdf":
-                mt._check_private(f.read_text(), f"figures/{f.name}", digit_runs=False)
+                mt._check_private(f.read_text(encoding="utf-8"), f"figures/{f.name}", digit_runs=False)
         text = led.text()
         mt._check_private(text, LEDGER.name, digit_runs=False)
-        (tmp / LEDGER.name).write_text(text)
+        (tmp / LEDGER.name).write_text(text, encoding="utf-8")
         n = mt._replace_subdir(out, FIG, tmp / LEDGER.name, LEDGER)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

@@ -938,7 +938,7 @@ def test_the_recorded_fresh_v1_strata_load_and_are_audited(pf):
         st = loaded[STRATUM]
         assert {c.split for _, c in st.candidates} == {Split.eval}
         problems, notes = pf.attempt_audit_problems(m, st, repo_root=R)
-        report = json.loads((R / pf.default_audit_report(STRATUM, m.task_id)).read_text())
+        report = json.loads((R / pf.default_audit_report(STRATUM, m.task_id)).read_text(encoding="utf-8"))
         assert {c.attempt.audit.record for _, c in st.candidates} == {pf.default_audit_report(STRATUM, m.task_id)}
         excluded = report["manual_review"]["excluded_after_review"]
         assert problems == [] and len(notes) == len(excluded), (td.name, problems, notes)
@@ -978,6 +978,7 @@ def test_the_fresh_v1_command_passes_on_the_recorded_tasks_once_labelled(pf, mon
             *FRESH_V1_CONDITIONS, "--with-extra-verifiers", "--repeats", "3", "--pilot"]
     assert pf.main(*argv) == 0, _lines(capsys.readouterr().out, "FAIL")
     notes = _lines(capsys.readouterr().out, "NOTE")
-    excluded = [aid for td in tasks for aid in json.loads((R / pf.default_audit_report(STRATUM, td.name)).read_text())
+    excluded = [aid for td in tasks
+                for aid in json.loads((R / pf.default_audit_report(STRATUM, td.name)).read_text(encoding="utf-8"))
                 ["manual_review"]["excluded_after_review"]]
     assert len([n for n in notes if "is excluded from the primary analysis" in n]) == len(excluded)

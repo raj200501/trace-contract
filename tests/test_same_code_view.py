@@ -71,7 +71,7 @@ def test_it_never_writes_into_the_run_records(capsys):
 
 def test_the_view_states_its_standing(view):
     assert view["standing"] == STANDING
-    md = (OUT / "analysis.md").read_text()
+    md = (OUT / "analysis.md").read_text(encoding="utf-8")
     assert md.splitlines()[2].startswith("*Post hoc, exploratory (not pre-specified).*")
     assert "pre-registered" not in md and "significant" not in md
 

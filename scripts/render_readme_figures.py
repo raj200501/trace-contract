@@ -220,7 +220,7 @@ def _tool(name: str) -> str:
 
 
 def tool_version() -> str:
-    out = subprocess.run([_tool("pdftocairo"), "-v"], capture_output=True, text=True, check=False)
+    out = subprocess.run([_tool("pdftocairo"), "-v"], capture_output=True, text=True, encoding="utf-8", check=False)
     first = (out.stderr or out.stdout).splitlines()[0]
     return first.replace(" version ", " ").strip()
 
@@ -253,8 +253,9 @@ def check_refs(pdf_text: str, number: int, caption: str) -> list[str]:
 def render(repo: Path = REPO) -> list[str]:
     cairo, out = _tool("pdftocairo"), repo / OUT_DIR
     out.mkdir(parents=True, exist_ok=True)
+    # pdftotext writes UTF-8 whatever the locale; the text is compared with the captions, so the decoding is strict.
     pdf_text = subprocess.run([_tool("pdftotext"), str(repo / RELEASE_PDF), "-"], capture_output=True, text=True,
-                              check=True).stdout
+                              encoding="utf-8", check=True).stdout
     problems, record = [], {
         "generated_by": "python scripts/render_readme_figures.py",
         "tool": tool_version(),

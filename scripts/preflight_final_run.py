@@ -1404,7 +1404,8 @@ def natural_run_problems(given: list[tuple[str, bool]], index: dict[str, Any] | 
 def docker_problems() -> list[str]:
     """The host must be idle: the Docker daemon answers `docker ps`, and no container is running."""
     try:
-        ps = subprocess.run(["docker", "ps", "-q"], capture_output=True, text=True, check=False)
+        ps = subprocess.run(["docker", "ps", "-q"], capture_output=True, text=True, encoding="utf-8", errors="replace",
+                            check=False)
     except FileNotFoundError:
         return ["docker: no docker command; a run needs a running Docker daemon"]
     if ps.returncode != 0:
@@ -1612,8 +1613,8 @@ def main(*argv: str) -> int:
     problems += run_problems(repeats=a.repeats, harness=HARNESS_VERSION, run_id=a.run_id, runs_root=R / "results" / "runs",
                              natural_runs_root=R / NATURAL_RUNS_REL)
     problems += docker_problems()
-    dirty = subprocess.run(["git", "status", "--porcelain"], cwd=R, capture_output=True, text=True,
-                           check=False).stdout.strip()
+    dirty = subprocess.run(["git", "status", "--porcelain"], cwd=R, capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", check=False).stdout.strip()
     if dirty:
         problems.append("git working tree not clean")
     for p in problems:

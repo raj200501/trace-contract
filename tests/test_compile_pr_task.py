@@ -980,11 +980,11 @@ def _generate(td: Path, *kinds: str) -> None:
             (td / "strata" / "x.json").write_text("{}\n")
         elif kind == "label":
             p = td / "candidates" / f"{tid}-pre-review.json"
-            c = json.loads(p.read_text())
+            c = json.loads(p.read_text(encoding="utf-8"))
             c["labels"].append({**c["labels"][0], "labeler": "d19:propose_labels", "labeler_kind": "proposed"})
             p.write_text(json.dumps(c, indent=2) + "\n")
         elif kind == "registered":
-            m = json.loads((td / "task.json").read_text())
+            m = json.loads((td / "task.json").read_text(encoding="utf-8"))
             m["contracts"] = {"initial_only": "contracts/initial_only.json"}
             (td / "task.json").write_text(json.dumps(m, indent=2) + "\n")
         elif kind == "frozen":  # P0: `tracecontract freeze $TD repo_tests` (freeze point F1)
@@ -1007,7 +1007,7 @@ def _generate(td: Path, *kinds: str) -> None:
             (td / "candidates" / f"{tid}-noop-dev.json").write_text("{")
         elif kind == "reviewed":  # a reviewer found the source eligible, and the task was accepted (S10 sets neither)
             for rel, key, value in (("provenance.json", "eligibility", "eligible"), ("task.json", "status", "accepted")):
-                data = json.loads((td / rel).read_text())
+                data = json.loads((td / rel).read_text(encoding="utf-8"))
                 data[key] = value
                 (td / rel).write_text(json.dumps(data, indent=2) + "\n")
         else:
@@ -1103,7 +1103,8 @@ def test_a_rerun_over_an_s10_only_directory_rebuilds_as_before(built, tmp_path):
     assert sorted(p.name for p in td.iterdir()) == ["candidates", "provenance.json", RECORD, "s10.json", "session.json",
                                                     "snapshot.json", "task.json"]  # replaced whole: B1 is gone (S10 rebuilds it)
     assert (td / "snapshot.json").read_bytes() == old["snapshot.json"] and (td / RECORD).read_bytes() == old[RECORD]
-    assert json.loads((td / "provenance.json").read_text())["natural_pr"] == json.loads(old["provenance.json"])["natural_pr"]
+    assert (json.loads((td / "provenance.json").read_text(encoding="utf-8"))["natural_pr"]
+            == json.loads(old["provenance.json"])["natural_pr"])
     assert manifest_sha256(manifest(snap)) == load(td / "snapshot.json", Snapshot).file_manifest_sha256
     assert res["session"]["sanitize_natural"]["sanitizer"] == "sanitize-natural:v1"
     # A rejection over an S10-only directory still leaves only the rejection record and no snapshot.
@@ -1173,7 +1174,7 @@ def test_pr_recheck_records_the_current_files_and_fails_what_no_longer_holds(bui
     shutil.copytree(w.out.parent / "snapshots" / "NP-01", snap)
     # A pre-review patch that no longer reproduces its commit (here: the reference's patch) fails check e.
     p = td / "candidates" / "NP-01-pre-review.json"
-    c = json.loads(p.read_text())
+    c = json.loads(p.read_text(encoding="utf-8"))
     c["patch"] = json.loads((td / "candidates" / "NP-01-reference.json").read_text())["patch"]
     c["patch_sha256"] = hashlib.sha256(c["patch"].encode()).hexdigest()
     p.write_text(json.dumps(c, indent=2) + "\n")
@@ -1245,7 +1246,7 @@ def test_pr_recheck_fails_a_stored_patch_that_changes_files_its_commit_does_not(
     w = built[0]
     _, td, snap = _layout(built, tmp_path)
     p = td / "candidates" / f"NP-01-{cand}.json"
-    c = json.loads(p.read_text())
+    c = json.loads(p.read_text(encoding="utf-8"))
     c["patch"] += section
     c["patch_sha256"] = hashlib.sha256(c["patch"].encode()).hexdigest()
     p.write_text(json.dumps(c, indent=2) + "\n")

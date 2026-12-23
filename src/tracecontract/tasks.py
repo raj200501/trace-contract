@@ -76,7 +76,7 @@ def rebuild_snapshot(manifest_: TaskManifest, snapshot_root: Path, cache_dir: Pa
     for rel, content in manifest_.snapshot_overlays.items():
         p = dest / rel
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(content)
+        p.write_text(content, encoding="utf-8")
     return dest
 
 

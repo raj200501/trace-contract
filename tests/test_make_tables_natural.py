@@ -59,7 +59,7 @@ def test_the_funnel_says_the_intervals_treat_comments_as_independent_and_the_ext
     cluster by PR and repository (the table's row of qualifying PRs and repositories, from the manifests' summaries),
     and the extension is all the other S8a comments in comment-id order, not a sample (its manifest's recorded rule;
     protocol §19.2)."""
-    first, ext = (json.loads((ROOT / mt.NATURAL_INPUTS[k]).read_text()) for k in ("M9", "M9x"))
+    first, ext = (json.loads((ROOT / mt.NATURAL_INPUTS[k]).read_text(encoding="utf-8")) for k in ("M9", "M9x"))
     a, b = first["summary"], ext["summary"]
     tex = (made / "natural_funnel.tex").read_text()
     cap = " ".join(tex.split())
@@ -77,7 +77,7 @@ def test_the_funnel_says_the_intervals_treat_comments_as_independent_and_the_ext
 
 
 def test_the_funnel_refuses_an_extension_whose_recorded_rule_is_not_the_comment_id_order(tmp_path, monkeypatch):
-    ext = json.loads((ROOT / mt.NATURAL_INPUTS["M9x"]).read_text())
+    ext = json.loads((ROOT / mt.NATURAL_INPUTS["M9x"]).read_text(encoding="utf-8"))
     ext["sample"]["rule"] = "a random sample of the other S8a comments"
     (tmp_path / "s9x.json").write_text(json.dumps(ext))
     monkeypatch.setattr(mt, "NATURAL_INPUTS", {**mt.NATURAL_INPUTS, "M9x": str(tmp_path / "s9x.json")})

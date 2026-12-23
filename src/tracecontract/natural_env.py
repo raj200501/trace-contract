@@ -427,8 +427,9 @@ def check_resolver_python(python: str | None = None, *, run: Callable[..., Any] 
     python = python or RESOLVER_PYTHON
     try:
         p = run([python, "-I", "-c", "import sys, pip; print('%d.%d.%d' % sys.version_info[:3], pip.__version__)"],
-                capture_output=True, text=True, timeout=120)
-        h = run([python, "-I", "-m", "pip", "install", "--help"], capture_output=True, text=True, timeout=120)
+                capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+        h = run([python, "-I", "-m", "pip", "install", "--help"], capture_output=True, text=True, encoding="utf-8",
+                errors="replace", timeout=120)
     except OSError as exc:
         raise RuntimeError(f"no resolver interpreter at {python} ({type(exc).__name__}); see RESOLVER_PYTHON") from exc
     got = (p.stdout or "").split()
@@ -627,7 +628,7 @@ def build_sdist_wheel(sdist: Path, build_wheels: Path, out: Path, *, image: str 
         except PermissionError:  # not root: the container's user can write only through the mode
             os.chmod(stage, 0o777)
         cmd = command(stage)
-        proc = run(cmd, capture_output=True, text=True, timeout=1800)
+        proc = run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=1800)
         made = sorted(stage.iterdir())
         wheels = [p for p in made if p.name.endswith(".whl") and p.is_file() and not p.is_symlink()]
         if proc.returncode != 0 or len(wheels) != 1 or len(made) != 1:
@@ -672,7 +673,8 @@ def resolve_closure(plan: dict[str, Any], workdir: Path, *, run: Callable[..., A
         # the timeout cannot clean up, and one that backtracked for 30 minutes left 975,916 of them in /tmp.
         tmp.mkdir(parents=True, exist_ok=True)
         try:
-            return run(c, capture_output=True, text=True, timeout=RESOLVER_TIMEOUT_S, env={**os.environ, **env_note})
+            return run(c, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=RESOLVER_TIMEOUT_S,
+                       env={**os.environ, **env_note})
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
@@ -810,7 +812,7 @@ def resolve_with_sdists(plan: dict[str, Any], workdir: Path, *, run: Callable[..
             backends.mkdir(parents=True, exist_ok=True)
             dl = [RESOLVER_PYTHON, "-m", "pip", "download", "--quiet", "--disable-pip-version-check", "--only-binary=:all:",
                   "--python-version", PYTHON, "--implementation", "cp", *_platform_flags(), "-d", str(backends), *reqs]
-            proc = run(dl, capture_output=True, text=True, timeout=900)
+            proc = run(dl, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900)
             if proc.returncode != 0:
                 return _rejected(f"no resolvable closure: the build backend of {name}'s sdist has no wheels", sdist_builds=built)
             rec = build_sdist_wheel(Path(sd["path"]), backends, local, run=run)
@@ -848,14 +850,14 @@ def build_image(pins: list[str], cache_dir: Path, *, local_wheels: Path | None =
         if build is None:  # a real build, whatever ``run`` wraps (as natural_pr checks the resolver interpreter)
             require_pip(cmd[0])
         wh.mkdir(parents=True, exist_ok=True)
-        proc = run(cmd, capture_output=True, text=True, timeout=3600)
+        proc = run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=3600)
         if proc.returncode != 0:
             return _rejected("no resolvable closure: the pinned wheels could not be downloaded", stderr_tail=(proc.stderr or "")[-800:])
         size = sum(f.stat().st_size for f in wh.glob("*.whl"))
         if size > WHEELHOUSE_CAP:
             shutil.rmtree(wh, ignore_errors=True)
             return _rejected(f"environment too large: the wheelhouse holds {size / 1e9:.2f} GB, over the 1.5 GB cap (§17.1)")
-        (wh / ".complete").write_text("\n".join(reqs) + "\n")
+        (wh / ".complete").write_text("\n".join(reqs) + "\n", encoding="utf-8")
     tag, image_id = (build or build_env_image)(reqs, cache_dir)
     return {"image": tag, "image_id": image_id, "wheelhouse": str(wh),
             "wheelhouse_bytes": sum(f.stat().st_size for f in wh.glob("*.whl"))}
@@ -1069,7 +1071,7 @@ def build_b1(task_dir: Path, base_dir: Path, image: str | None, *, subset: list[
     if not passing:
         return {"available": False, "reason": "no test of the subset passes on the reference (B1 unavailable, §17.2)",
                 "excluded": len(failing), **call}
-    (vdir / "check_ids.json").write_text(json.dumps(passing))
+    (vdir / "check_ids.json").write_text(json.dumps(passing), encoding="utf-8")
     spec = build_spec(verifier_id="repo_tests", task_id=m.task_id, condition=VerifierCondition.repo_tests, test_dir=overlay,
                       task_dir=task_dir, isolation=Isolation.in_process, check_ids=passing)
     dump(spec, vdir / "spec.json")

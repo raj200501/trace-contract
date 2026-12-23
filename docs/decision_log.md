@@ -5454,3 +5454,126 @@ session with D110.
   and for all four tasks; and `compile-pr-task` refuses on one line an S9 record without comments, one whose PRs are
   not objects and, without `--qualifying`, an absent default record. The suite and `scripts/check_all.py` are in
   D110's checks.
+
+### D112. The paper's generators, the package and their subprocess calls name the encoding of their text
+Times are UTC, 2026-12-23. A model agent implemented this in a separate git worktree from a commit outside the
+published history, while other work changed the patch handling and the publication scan, and a second model agent
+reviewed it without editing it. The change was moved onto `69dc011` with the review's fixes and merged after D110 and
+D111 (the merge's only conflict was the end of this log), and the eight smaller corrections that a review of the fixed
+version asked for are applied.
+* **What changed.** Every read and write of a text file in `paper/make_tables.py` (113 calls), `paper/make_figures.py`
+  (13) and 8 modules of the package (33, D109's 37 less the Docker runner's 4: `analysis.py` 11, `harbor_export.py`
+  10, `controlled.py` 5, `natural_env.py` 2, `report.py` 2, and `duplicates.py`, `evaluate.py` and `tasks.py` 1 each),
+  which D109 left for a later entry, names UTF-8, with its newline handling unchanged; the pdfTeX log is read with
+  each byte that is not UTF-8 replaced, since pdfTeX breaks its lines after a number of bytes, which can split a UTF-8
+  sequence. Of the 41 subprocess calls of the package, the scripts and the paper's scripts that decoded their output
+  in the locale's encoding at `69dc011`, 30 (17 in 6 modules of the package, 12 in 8 scripts and 1 in
+  `paper/make_figures.py`) decode it in a named encoding; the other 11 are left (below). 26 decode UTF-8 and replace
+  each byte that is not: their children are git, Docker, pip, pdfTeX, a workspace's scripts and the command line that
+  `scripts/verify_frozen_inputs.py` runs, and their output is read for a hash, an id, a count, a status, a version, an
+  option of pip or the requirements pip names, shown in a message or kept as a tail in a record, or not read. 3 decode
+  strict UTF-8: the upstream test ids of `scripts/b1_upstream_checks.py`, and `pdftotext` and `pdftocairo -v` of
+  `scripts/render_readme_figures.py`, compared with the captions or recorded as the tool's version.
+  `scripts/b1_upstream_checks.py` reads the collection's output as bytes: output that is not UTF-8 is refused on one
+  line, with nothing written, and the stderr of a failed collection is quoted with each byte that is not UTF-8
+  replaced. `scripts/check_all.py` decodes its steps' output in the locale's encoding, in which its Python steps write
+  and in which it prints the output back. `scripts/make_agent_workspace.py` reads the paths of a workspace's base
+  commit (`git ls-files -z`) as bytes and decodes each with `os.fsdecode`, as Python decodes the snapshot's file
+  names, so that the check that the base commit holds exactly the snapshot compares the two in any locale. The sweep
+  of `tests/test_text_io.py` now reads `src/tracecontract/**/*.py` and `paper/*.py` as well as `cli.py` and
+  `scripts/*.py`. Besides `read_text`, `write_text`, and `open`, `Path.open` and `os.fdopen` of a text file, it
+  reports the `open` of `gzip`, `bz2` and `lzma` in text mode, `io.TextIOWrapper`, and the `NamedTemporaryFile`,
+  `TemporaryFile` and `SpooledTemporaryFile` of `tempfile` in text mode, each when it names no encoding (an encoding
+  of None, by keyword or in its position, names none); each subprocess call in text mode (`text` or
+  `universal_newlines` true, or `errors` given; `getoutput` and `getstatusoutput`) that names no encoding,
+  `encoding=None` counting as none; and every call written as `os.popen`, which takes no encoding (calls are matched
+  by the names they are written with: an imported alias is not followed). It leaves alone a subprocess call whose
+  `text` flag a name gives and one that passes `**kwargs`, and its self-test holds a probe of each kind of call that
+  it reports or leaves alone. It leaves out, each group with its reason in a comment: the hash-locked scripts
+  (`mutation_probe.py`, `mutation_audit_analysis.py`, `exploratory_reanalysis.py`), the sandbox harness, and the files
+  that the parallel work changes (`scripts/scan_tracked_files.py`, `src/tracecontract/patches.py` and
+  `src/tracecontract/sandbox/docker_runner.py`); the hash-locked `scripts/build_training_selection.py` is swept for
+  its files, not for its one subprocess call, which reads the ASCII that `json.dumps` writes. 152 reads and writes in
+  25 test files name UTF-8, each by an inserted `encoding="utf-8"`, the syntax tree otherwise unchanged: 47 in 5 test
+  files that failed under Latin-1 at `69dc011` or read what `make_tables.py` now writes in UTF-8
+  (`test_analysis_natural.py` 27, `test_make_tables_pilot_design.py` 7, `test_make_tables_natural_run.py` 6,
+  `test_sensitivity_exclusions.py` 6, `test_reconstruction_check.py` 1), 52 in `tests/test_science_posthoc.py` (37)
+  and `tests/test_scan_natural.py` (15), and 53 on the 51 lines of 18 other test files where a run of the offline
+  suite under Latin-1, which recorded each `read_text`, `write_text` and text-mode `open` of a test file that named no
+  encoding, found text that is not ASCII. 2 subprocess calls of `tests/test_docs_claims.py` and
+  `tests/test_natural_template.py`, whose children (git, pdftotext) write UTF-8, decode it as UTF-8. `CHANGELOG.md`
+  and `docs/method.md` give the decision log as D1 to D112.
+* **Why.** Under a Latin-1 locale, `scripts/check_all.py --quick` failed 2 steps at `69dc011` (27 passed, 2 skipped by
+  `--quick`). `tables-design` ended in a `ValueError`: `paper/make_tables.py --design` read
+  `paper/design_constants.json` as Latin-1, so its quote `audit:v1 (≤3 revisions)` became other text, which does not
+  occur in `experiments/protocol.md`. `tree-generated` found 2 generated files changed: `make_tables.py` wrote the
+  section sign of its own strings as one Latin-1 byte, not as UTF-8's two, in 1 line of
+  `paper/evidence_ledger_fresh.md` and in 7 of `paper/evidence_ledger_natural_run.md`. The other generated files came
+  out the same only because they hold ASCII or because a Latin-1 read and a Latin-1 write give back the bytes they
+  got. The offline suite gave 19 failed and 30 errors in 7 files: `tests/test_scan_natural.py` (25 errors) wrote CJK
+  text in the locale's encoding; `tests/test_analysis_natural.py` (8 failed), `tests/test_science_posthoc.py` (3) and
+  `tests/test_sensitivity_exclusions.py` (1) read the analysis's Markdown and HTML or committed documents in it;
+  `tests/test_make_tables_pilot_design.py` (3 failed, 5 errors) met the `tables-design` failure;
+  `tests/test_reconstruction_check.py` (1) wrote a curly quote in it; and `tests/test_patch_safety.py` (3) is left for
+  a later entry (below). `tests/test_make_tables_natural_run.py` reads the natural-run ledger, which `make_tables.py`
+  now writes in UTF-8, so its reads name UTF-8 too. The review of this change found that its first version read the
+  paths of a workspace's base commit as UTF-8 while Python decodes the snapshot's in the file system encoding, so that
+  under Latin-1 a snapshot holding a file name beyond ASCII failed the workspace check, and that a comment there gave
+  a wrong reason (at `69dc011` the check read the paths in the locale's encoding, which under Latin-1 is the file
+  system encoding, and in a UTF-8 locale a name that is not UTF-8 ended it in a `UnicodeDecodeError`); that
+  `scripts/b1_upstream_checks.py` ended in a `UnicodeDecodeError` when the collection's output was not UTF-8; that
+  `tests/test_science_posthoc.py` and `tests/test_scan_natural.py` still read and wrote text in the locale's encoding,
+  the cause of 3 failures and 25 errors left under Latin-1; that the sweep did not look at compressed files,
+  `io.TextIOWrapper`, temporary files or `os.popen`, that its self-test had no probe of `check_call`, `call`,
+  `getstatusoutput` or a `text` flag that a name gives, and that the name of its subprocess test said less than the
+  test checks; and that this entry measured its numbers on a commit outside the published history, counted helper
+  modules as test files and named too few of the children and the uses of the 26 and 3 calls. Each is fixed.
+  `check_all.py` keeps the locale's encoding: decoded as UTF-8, each byte beyond ASCII of a Latin-1 step's output
+  becomes U+FFFD, which a Latin-1 standard output cannot print, so the report of a failing step would end in a
+  `UnicodeEncodeError`. The review of the fixed version found that this entry gave the 30 changed subprocess calls
+  without the 41 of which they are part; that it said that every output is the same in a UTF-8 locale, where the
+  workspace check and `scripts/b1_upstream_checks.py` ended in a `UnicodeDecodeError` on input that is not UTF-8 and
+  now compare it or refuse it on one line; that it said that the 47 test calls were in files that run the changed
+  modules, which `tests/test_reconstruction_check.py` does not; that it gave each other fix of the review a test that
+  fails on the first version, which holds for its fixes of behaviour only; that 2 subprocess calls of the tests
+  decoded the UTF-8 that git and pdftotext write in the locale's encoding, so that under Latin-1 the template test's
+  check for an en dash could not fail; that the sweep took a None in an encoding's position for an encoding, and that
+  this entry did not say that the sweep matches calls by the names they are written with; that the docstring of the
+  workspace check's test put in the past what only the first version did; and that the entry named too few of the uses
+  of the 26 calls. Each is corrected.
+* **What did not change.** In a UTF-8 locale every generated file and record is byte for byte the same, and so is
+  every output for UTF-8 input. No frozen or hash-locked file and no file of the parallel work is edited. The
+  hash-locked scripts keep the locale's encoding (`mutation_probe.py` 13 file calls and 2 subprocess calls,
+  `exploratory_reanalysis.py` 15 file calls, `mutation_audit_analysis.py` 4, `build_training_selection.py` its 1
+  subprocess call), and so does the grading script that `harbor_export.py` writes into an export bundle, which runs
+  the harness's runner in text mode: it is a string template, versioned with the exporter, and the sweep, which reads
+  the syntax tree, does not see code in a string. In `tests/`, 766 reads and writes still leave the encoding to the
+  locale (731 in 68 test files, 4 in 2 helper modules, and 31 in `tests/test_patch_safety.py` and the hash-locked
+  `tests/test_mutation_probe.py`), and so do 39 subprocess calls in text mode: the recorded run under Latin-1 found
+  none of these reads and writes with text that is not ASCII, and a run that recorded their output found it only in
+  the help of `compare_runs.py`, which its child writes in the same encoding; the sweep, which would report them all,
+  does not read `tests/`. The patch handling (`src/tracecontract/patches.py`, and
+  `src/tracecontract/sandbox/docker_runner.py` with 4 writes and 7 subprocess calls in the locale's encoding), the
+  publication scan (`scripts/scan_tracked_files.py`, 1 such subprocess call) and `tests/test_patch_safety.py` are left
+  for the entries that change them, which follow this one.
+* **Checks.** In a UTF-8 locale (`C.UTF-8`), on a local commit of this tree, `scripts/check_all.py` passes its 31
+  steps, `git status` lists no generated file or record, `make lint` passes, and the offline suite gives 2528 passed
+  and 12 skipped (2519 passed and 12 skipped after D110 and D111, the 9 more being this entry's new tests; 2474 passed
+  and 12 skipped at `69dc011`). Under a Latin-1 locale (`en_US.ISO-8859-1`: Python's preferred encoding is ISO-8859-1,
+  UTF-8 mode off), `scripts/check_all.py --quick` passes its 29 steps (2 skipped by `--quick`) with no file changed,
+  against 27 passed and 2 failed at `69dc011`; the offline suite (`pytest -m "not docker" -n auto`) gives 3 failed,
+  2525 passed and 12 skipped, against 19 failed, 30 errors, 2425 passed and 12 skipped at `69dc011`. The 3 failures
+  are in `tests/test_patch_safety.py`: the file system encoding, which follows the locale, writes a file name beyond
+  ASCII as Latin-1 bytes, which git quotes as such (`\351` where UTF-8 gives `\303\251`); one test expects the UTF-8
+  form, and in the other two the patch filter does not take the name, which is not UTF-8. So the `tests` step of
+  `make check` does not pass under Latin-1; `--quick` leaves it out. On the tree of `69dc011`, as on the tree after
+  D110 and D111, each new check of the sweep fails: the file checks report 33 calls in the package and 126 in the
+  paper's scripts, the subprocess checks 17 in the package, 12 in the scripts and 1 in the paper's scripts, the calls
+  changed here; on this tree they pass, D111's changes to `src/tracecontract/cli.py` and
+  `src/tracecontract/taskcard.py` included. With the first version's sweep the new self-test fails, as that sweep
+  misses the 9 new probes of reads and writes and that of `os.popen`, and with the fixed version's, as that sweep
+  misses the 2 probes with a None in an encoding's position. The review's other fixes of behaviour each have a test
+  that fails on the first version and passes here: the workspace check's test, with a UTF-8 name and with one that is
+  not, fails there in a child process under the installed Latin-1 locale; the 2 new tests of
+  `tests/test_b1_upstream_checks.py` end in a `UnicodeDecodeError` there in both locales; and
+  `tests/test_science_posthoc.py` and `tests/test_scan_natural.py` give 3 failed and 25 errors there under Latin-1.

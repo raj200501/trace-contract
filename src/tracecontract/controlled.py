@@ -149,24 +149,25 @@ def prepare_workspace(scenario: dict, *, env_specs: list[str], cache_dir: Path, 
     for rel, content in (overlays or {}).items():
         p = ws_repo / rel
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(content)
+        p.write_text(content, encoding="utf-8")
         approximations.append(f"generated build artefact added: {rel}")
     if approximations:
         snap = snap.model_copy(update={"approximations": approximations, "fidelity": Fidelity.approximate})
-    git = lambda *a: subprocess.run(["git", *a], cwd=ws_repo, check=True, capture_output=True, text=True)  # noqa: E731
+    git = lambda *a: subprocess.run(["git", *a], cwd=ws_repo, check=True, capture_output=True, text=True,  # noqa: E731
+                                    encoding="utf-8", errors="replace")
     git("init", "-q")
     git("add", "-A")
     git("-c", "user.name=dev", "-c", "user.email=dev@localhost", "commit", "-q", "-m", f"base: {scenario['commit'][:12]}")
     pins = resolve_pins(env_specs, cache_dir / "resolve")
     tag, image_id = build_env_image(pins, cache_dir / "images")
     fmt = dict(root=str(root), repo=str(ws_repo), image=tag, pythonpath=pythonpath, extra=extra_pytest_args)
-    (root / "run_tests.sh").write_text(RUN_TESTS_SH.format(**fmt))
-    (root / "run_python.sh").write_text(RUN_PYTHON_SH.format(**fmt))
+    (root / "run_tests.sh").write_text(RUN_TESTS_SH.format(**fmt), encoding="utf-8")
+    (root / "run_python.sh").write_text(RUN_PYTHON_SH.format(**fmt), encoding="utf-8")
     for s in ("run_tests.sh", "run_python.sh"):
         (root / s).chmod(0o755)
-    (root / ".image").write_text(tag + "\n")
+    (root / ".image").write_text(tag + "\n", encoding="utf-8")
     base = subprocess.run([str(root / "run_tests.sh"), "-q", *(baseline_args or [])], capture_output=True, text=True,
-                          timeout=1800, check=False)
+                          encoding="utf-8", errors="replace", timeout=1800, check=False)
     record = {
         "scenario_id": scenario["scenario_id"],
         "snapshot": snap.model_dump(mode="json"),
@@ -180,7 +181,7 @@ def prepare_workspace(scenario: dict, *, env_specs: list[str], cache_dir: Path, 
         "baseline_exit_code": base.returncode,
         "baseline_tail": base.stdout.strip().splitlines()[-3:],
     }
-    (root / "workspace_record.json").write_text(json.dumps(record, indent=2) + "\n")
+    (root / "workspace_record.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
     return record
 
 

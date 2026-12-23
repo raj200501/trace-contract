@@ -363,7 +363,7 @@ class World:
 
     @property
     def md(self) -> str:
-        return (self.run / "analysis.md").read_text()
+        return (self.run / "analysis.md").read_text(encoding="utf-8")
 
 
 def _analysed(root: Path, n: int) -> World:
@@ -425,7 +425,7 @@ def test_three_families_are_case_studies_with_per_family_tables_only(three):
     og = a["oracle_gated"]["conditions"]["initial_plain"]
     assert og["dropped"] == {"NP-90": "does not pass its reference (task_failure)"} and og["cells_kept"] == 2
     assert og["lost_yield_per_family"] == {"NP-90": {"invalid": 4, "valid": 2}} and "NP-90" not in og["per_family"]
-    md = (run / "analysis.md").read_text()
+    md = (run / "analysis.md").read_text(encoding="utf-8")
     assert md.startswith("# Analysis (proposed labels allowed (automated pilot))\n\n> **Exploratory case studies** (protocol "
                          "§19.6, §20.3): the run grades 3 accepted task(s) of its own")
     assert ("The run's 3 families are the 3 accepted families (S11) of its sample(s), first, in the committed index "
@@ -456,7 +456,7 @@ def test_ten_families_get_the_full_rules_with_sign_flip_tests(ten):
     assert (sf["k"], Fraction(sf["p_greater"]).limit_denominator(4096), sf["p_two_sided"]) == (10, Fraction(1, 1024), 2 / 1024)
     assert se["conditions"]["initial_plain"]["invalid"] == {"accepted": 10, "n": 10}
     assert {d["metric"] for d in se["comparisons"]} == {"fa"}  # every source-evidence label is invalid
-    md = (run / "analysis.md").read_text()
+    md = (run / "analysis.md").read_text(encoding="utf-8")
     assert "> **Natural PR-review arm** (protocol §15.6, §19.6, §20.3): the run grades 10 accepted tasks of its own" in md
     # One run over both samples is checked against the accepted families of both (§20.2 checks each run by its samples).
     assert a["natural"]["index"]["run_samples"] == ["first", "extension"] and a["natural"]["index"]["matches"] is True
@@ -479,7 +479,7 @@ def test_b3_is_secondary_and_stays_out_of_the_primary_null_tally(ten):
     assert not [d for d in a["oracle_gated"]["comparisons"] if "diff_derived" in (d["a"], d["b"])]
     assert not [d for d in a["source_evidence"]["comparisons"] if "diff_derived" in (d["a"], d["b"])]
     assert a["source_evidence"]["secondary_comparisons"]
-    md = (run / "analysis.md").read_text()
+    md = (run / "analysis.md").read_text(encoding="utf-8")
     primary = md[md.index("## Paired comparisons: exact sign-flip"):md.index("## Secondary condition: B3")]
     tested = [d for d in a["comparisons"] if d["signflip"]["pooled"]["k"]]
     assert f"of {len(tested)} tested comparisons" in primary and "diff_derived" not in primary
@@ -521,7 +521,7 @@ def test_a_natural_task_without_a_session_falls_back_and_says_so(tmp_path):
     assert a["meta"]["first_prompt_fallback"]["tasks"] == [nt.task_id]
     assert a["natural"]["families"][nt.task_id]["session_readable"] is False
     assert a["natural"]["families"][nt.task_id]["correction_requirements"] == []
-    assert "> **First prompt not read from the session** for NP-90" in (run / "analysis.md").read_text()
+    assert "> **First prompt not read from the session** for NP-90" in (run / "analysis.md").read_text(encoding="utf-8")
 
 
 def test_the_source_evidence_block(three):
@@ -547,7 +547,7 @@ def test_the_source_evidence_block(three):
                      "initial_plain": "pass", "repo_tests": "pass"}}
     assert pre["NP-91/NP-91-pre-review"]["d19"] == "ambiguous" and pre["NP-91/NP-91-pre-review"]["reference_checks_outcome"] == "pass"
     assert pre["NP-92/NP-92-pre-review"]["independent_label"] is None and pre["NP-92/NP-92-pre-review"]["independent_label_left_out"]
-    md = (run / "analysis.md").read_text()
+    md = (run / "analysis.md").read_text(encoding="utf-8")
     assert "> **Source evidence, not a human label: the reviewer's request" in md
     assert "| initial_plain | accepted | accepted | accepted |" in md and "| full_plain | rejected | rejected | rejected |" in md
     assert "| NP-90 | NP-90-pre-review | invalid | invalid | ambiguous (pass) | task_failure | R-corr, R-reply |" in md
@@ -573,7 +573,7 @@ def test_the_independent_labeler_on_natural_tasks(three):
     g = x["agreement"]["per_family"]["NP-90"]["natural"]
     assert g["existed_before_labeler"]["n_units"] == 1 and "existed since S10" in g["existed_before_labeler"]["why"]
     assert g["generated_after_labeler"]["n_units"] == 5 and g["generated_after_labeler"]["agree"] == 5
-    md = (run / "analysis.md").read_text()
+    md = (run / "analysis.md").read_text(encoding="utf-8")
     assert "* NP-92: verifiers/independent_label/status.json records the status 'unusable'" in md
     assert "* Pre-review states, which existed before the labeler was written: 1 unit(s)" in md
 
@@ -587,7 +587,7 @@ def test_the_labeler_rules_also_hold_outside_case_study_mode(ten):
     after = g["natural"]["generated_after_labeler"]
     assert after["n_units"] == 50 and after["n_decided_by_both"] == 45  # NP-92's pool has no second label: "none"
     assert after["crosstab"]["valid"]["none"] == 2 and after["crosstab"]["invalid"]["none"] == 3
-    md = (run / "analysis.md").read_text()
+    md = (run / "analysis.md").read_text(encoding="utf-8")
     assert "Left out of the second labeling (1; their labeler is not usable" in md
 
 
@@ -650,10 +650,10 @@ def test_per_family_construction_facts(tmp_path):
                                       "why": "no readable verifiers/reference_check/status.json"}
     files = a["meta"]["inputs"]["files_sha256"]
     assert {"NP-90/verifiers/reference_check/status.json", "NP-92/verifiers/diff_derived/unavailable.json"} <= set(files)
-    text = (run / "analysis.json").read_text() + (run / "analysis.md").read_text()
+    text = (run / "analysis.json").read_text() + (run / "analysis.md").read_text(encoding="utf-8")
     assert SECRET_FINDING not in text and "test_never_copied" not in text
     # analysis.md shows the construction facts that its natural rule announces.
-    md = (run / "analysis.md").read_text()
+    md = (run / "analysis.md").read_text(encoding="utf-8")
     assert "construction_rule" in nat["rule"] and "### Construction facts per family" in md
     assert (f"| NP-90 | 3, 3, 2 | 2, 3 | 3, 4, 5, 6, 2, {b1}, 3 | 4, 1 | 2 revision(s), passed | 3 revision(s), failed "
             "(reference_not_passing) | available | usable; fix rounds 1 |") in md
@@ -685,7 +685,7 @@ def test_the_funnel_of_both_samples(three):
     assert first["outcomes"] == {"not built": 1, "passed": 3, "rejected": 2} and first["roles"] == {"family": 5, "reserve": 1}
     assert first["rejected_by_reason"] == {"base tests fail to collect": ["NP-80"], "no resolvable closure": ["NP-81"]}
     assert first["s11"] == ["NP-90", "NP-91", "NP-92"] and f["S11"] == {"accepted": 3, "by_sample": {"first": 3}}
-    md = (run / "analysis.md").read_text()
+    md = (run / "analysis.md").read_text(encoding="utf-8")
     assert "| S8a | review_comment | 80 | 40 | 8 |" in md and "| S8' |" not in md
     assert "* S10, first, base tests fail to collect (1): NP-80" in md
 
@@ -721,7 +721,7 @@ def test_the_inputs_are_hashed_and_nothing_private_is_written(three):
         assert key in files, key
     assert "code/stats.py" not in files  # case-study mode runs no sign-flip test
     assert not [k for k in files if "/tests/" in k or k.endswith(".py") and not k.startswith("code/")]  # no test file names
-    text = (run / "analysis.json").read_text() + (run / "analysis.md").read_text()
+    text = (run / "analysis.json").read_text() + (run / "analysis.md").read_text(encoding="utf-8")
     assert str(three.root) not in text and "/home/" not in text and "/tmp/" not in text
     for secret in (ISSUE_TEXT, COMMENT_TEXT, REPLY_TEXT, HUNK_TEXT, PR_TEXT, *AGENT_ONLY_MARKERS):
         assert secret[:24] not in text, secret[:24]
@@ -737,7 +737,7 @@ def test_the_run_families_are_checked_against_the_index(tmp_path):
     assert (idx["s11"], idx["run_families"]) == (["NP-90", "NP-98", "NP-99"], ["NP-90", "NP-91"])
     assert (idx["run_samples"], idx["s11_of_run_samples"], idx["rule"]) == (["first"], ["NP-90", "NP-99"], INDEX_CHECK_RULE)
     assert (idx["run_families_not_s11"], idx["s11_not_in_run"], idx["matches"]) == (["NP-91"], ["NP-99"], False)
-    md = (run / "analysis.md").read_text()
+    md = (run / "analysis.md").read_text(encoding="utf-8")
     # The index is read as the run's code revision holds it (the commit its acceptance gate read).
     rev = json.loads((run / "manifest.json").read_text())["code_revision"]
     assert idx["source"] == f"{NATURAL_INDEX} at the run's code revision {rev[:12]}"
@@ -747,7 +747,7 @@ def test_the_run_families_are_checked_against_the_index(tmp_path):
             "sample's, natural-pr-v2 the extension's (protocol §20.2).") in md
     # The size rule counts the run's own accepted tasks: NP-90 alone (NP-91 is not accepted; NP-98 and NP-99 are not graded).
     assert (a["meta"]["case_study"]["accepted_in_run"], a["meta"]["case_study"]["accepted_in_index"]) == (1, 3)
-    html = build_report(run, tasks[0].tasks_root, tmp_path / "repo", tmp_path / "report.html").read_text()
+    html = build_report(run, tasks[0].tasks_root, tmp_path / "repo", tmp_path / "report.html").read_text(encoding="utf-8")
     assert ("not accepted (S11) there: NP-91; accepted families of its sample(s) (first) that the run leaves out: NP-99. Each "
             "natural run grades the accepted families of its sample: natural-pr-v1 the first sample's, natural-pr-v2 the "
             "extension's (protocol §20.2).</div>") in html
@@ -768,7 +768,7 @@ def test_each_run_is_reported_on_its_own(tmp_path):
     assert not POOLED_KEYS & _keys(a), POOLED_KEYS & _keys(a)
     assert (idx["accepted"], idx["accepted_by_sample"]) == (11, {"first": 3, "extension": 8})
     assert (idx["run_samples"], idx["s11_not_in_run"], idx["matches"]) == (["first"], [], True)
-    md = (run / "analysis.md").read_text()
+    md = (run / "analysis.md").read_text(encoding="utf-8")
     assert ("The run's 3 families are the 3 accepted families (S11) of its sample(s), first, in the committed index "
             f"({idx['source']}), which counts 11 over both samples (first 3, extension 8); each run grades the accepted "
             "families of its sample (protocol §20.2).") in md
@@ -881,7 +881,7 @@ def test_s10_cost_counts_time_and_fetches_of_every_processed_family(tmp_path):
             "(outcome 'built')") in unrecorded
     assert "the time of 1 S10 fetch(es) of the log, which record no seconds (their bytes are counted)" in unrecorded
     assert {"NP-80/s10.json", "NP-81/rejection.json", "NP-83/s10.json", "NP-84/s10.json"} <= set(a["meta"]["inputs"]["files_sha256"])
-    md = (run / "analysis.md").read_text()
+    md = (run / "analysis.md").read_text(encoding="utf-8")
     assert "| Every family S10 processed | 7 processed; a recorded time for 5 of them | 165.0 | 4.5 | 3900 | 55.0 | 1.5 | 1300.0 |" in md
     assert "| The run's families alone (their repositories' fetches) | 3 | 60.0 | - | 3000 | 20.0 | - | 1000.0 |" in md
     assert "Counted, with an S10 record under the tasks root but no S10 outcome in the committed index: NP-83, NP-84." in md
@@ -891,7 +891,7 @@ def test_s10_cost_counts_time_and_fetches_of_every_processed_family(tmp_path):
 def test_the_report_of_a_case_study_run_shows_per_family_tables_only(three, tmp_path):
     """report.py on a case-study analysis (§19.6), which has no pooled key: the banner and per-family tables, nothing
     pooled; it builds without a refusal."""
-    html = build_report(three.run, three.tasks[0].tasks_root, three.root, tmp_path / "report.html").read_text()
+    html = build_report(three.run, three.tasks[0].tasks_root, three.root, tmp_path / "report.html").read_text(encoding="utf-8")
     summary = html[:html.index("<h2>Task NP-90</h2>")]
     for text in ("<b>Exploratory case studies</b> (protocol §19.6, §20.3): the run grades 3 accepted task(s) of its own",
                  "Primary display: false acceptance and false rejection per task family", "Secondary condition: B3 (diff-derived)",
@@ -912,7 +912,7 @@ def test_the_report_of_a_case_study_run_shows_per_family_tables_only(three, tmp_
 def test_the_report_of_a_natural_run_of_ten_families_shows_b3_apart(ten, tmp_path):
     """With 10 or more accepted tasks the report follows the reporting rules of a new run, and B3, which the analysis keeps
     under ``secondary``, is shown apart from the primary conditions instead of being dropped."""
-    html = build_report(ten.run, ten.tasks[0].tasks_root, ten.root, tmp_path / "report.html").read_text()
+    html = build_report(ten.run, ten.tasks[0].tasks_root, ten.root, tmp_path / "report.html").read_text(encoding="utf-8")
     for text in ("<b>Natural PR-review arm</b> (protocol §15.6, §19.6, §20.3)", "<b>Reporting rules of a new run</b>",
                  "Summary by verifier condition", "Secondary condition: B3 (diff-derived)", "Secondary paired comparisons (B3)",
                  "Oracle-gated secondary paired comparisons (B3)", "Paired comparisons under the source-evidence labels",
@@ -954,7 +954,7 @@ def test_the_records_are_read_at_the_run_s_code_revision(tmp_path):
     assert a["natural"]["index"]["s11"] == ["NP-90", "NP-91", "NP-92"] and a["natural"]["index"]["matches"] is True
     assert a["natural"]["funnel"]["S11"]["accepted"] == 3
     assert a["meta"]["inputs"]["files_sha256"][NATURAL_INDEX] == hashlib.sha256(at_run).hexdigest()
-    assert "Records read at HEAD" not in (run / "analysis.md").read_text()
+    assert "Records read at HEAD" not in (run / "analysis.md").read_text(encoding="utf-8")
     # The +dirty mark of evaluate's code revision is dropped: the run's gate read the committed index.
     m = json.loads((run / "manifest.json").read_text())
     write_json({**m, "code_revision": rev + "+dirty"}, run / "manifest.json")
@@ -968,7 +968,7 @@ def test_the_records_are_read_at_the_run_s_code_revision(tmp_path):
     assert b["natural"]["index"]["s11_not_in_run"] == [f"NP-{60 + k}" for k in range(7)]
     assert b["natural"]["index"]["run_families_not_s11"] == ["NP-92"]
     assert ("> **Records read at HEAD**: the run's code revision 'unknown' is not a commit of this repository, so the natural "
-            "index and the screening records are read as the HEAD commit holds them") in (run / "analysis.md").read_text()
+            "index and the screening records are read as the HEAD commit holds them") in (run / "analysis.md").read_text(encoding="utf-8")
 
 
 def test_the_source_evidence_block_leaves_out_only_labelers_the_run_graded(tmp_path):
@@ -979,7 +979,7 @@ def test_the_source_evidence_block_leaves_out_only_labelers_the_run_graded(tmp_p
     assert "independent_labeling" not in a
     pre = a["source_evidence"]["pre_review"]["NP-92/NP-92-pre-review"]
     assert (pre["independent_label"], pre["independent_label_left_out"], pre["independent_label_outcome"]) == (None, False, None)
-    md = (run / "analysis.md").read_text()
+    md = (run / "analysis.md").read_text(encoding="utf-8")
     assert "| NP-92 | NP-92-pre-review | invalid | invalid | not graded | task_failure | R-corr, R-reply |" in md
     assert "left out (labeler not usable)" not in md
 
@@ -991,7 +991,7 @@ def test_an_unscored_requirement_at_a_correction_event_is_not_a_correction_requi
     fam = a["natural"]["families"]["NP-90"]
     assert fam["correction_requirements"] == ["R-corr", "R-reply"] and fam["unscored_at_correction_events"] == ["R-unscored"]
     assert a["source_evidence"]["pre_review"]["NP-90/NP-90-pre-review"]["correction_requirements"] == ["R-corr", "R-reply"]
-    assert "R-corr, R-reply (unscored at a correction event, not counted: R-unscored)" in (run / "analysis.md").read_text()
+    assert "R-corr, R-reply (unscored at a correction event, not counted: R-unscored)" in (run / "analysis.md").read_text(encoding="utf-8")
 
 
 def test_a_family_whose_reference_contract_does_not_observe_the_correction(tmp_path):
@@ -1005,7 +1005,7 @@ def test_a_family_whose_reference_contract_does_not_observe_the_correction(tmp_p
     assert fam["near_misses_on_correction"] == {"near_misses": 3, "on_correction": []}
     assert a["natural"]["families"]["NP-90"]["reference_observes_correction"] is True
     assert a["source_evidence"]["pre_review"]["NP-91/NP-91-pre-review"]["reference_observes_correction"] is False
-    md = (run / "analysis.md").read_text()
+    md = (run / "analysis.md").read_text(encoding="utf-8")
     none = "none: the reference contract does not observe the correction, and no near miss targets it"
     assert f"| NP-91 | NP-91-pre-review | invalid | ambiguous | invalid (task_failure) | pass | {none} |" in md
     assert f"* NP-91: {NO_CORRECTION_REQUIREMENT}." in md
@@ -1044,7 +1044,7 @@ def test_rejection_reasons_under_a_step_prefix_keep_their_failure(tmp_path):
     assert a["natural"]["funnel"]["S10_S11"]["first"]["rejected_by_reason"] == {
         "base tests fail to collect": ["NP-80"], "base tests: the base-test subset is empty": ["NP-83"],
         "no resolvable closure": ["NP-81"]}
-    assert "* S10, first, base tests: the base-test subset is empty (1): NP-83" in (run / "analysis.md").read_text()
+    assert "* S10, first, base tests: the base-test subset is empty (1): NP-83" in (run / "analysis.md").read_text(encoding="utf-8")
 
 
 def test_the_oracle_gated_b3_comparisons_are_rendered_apart(ten):
@@ -1070,7 +1070,7 @@ def test_the_pool_is_checked_to_be_generated_after_the_labeler_was_frozen(tmp_pa
     order = per["NP-91"]["natural"]["generated_after_labeler"]["order"]
     assert (order["after"], order["not_after"]) == (0, [f"NP-91/NP-91-{k}" for k in ("eval-alt-1", "eval-alt-2", "eval-nm-1",
                                                                                       "eval-nm-2")])
-    md = (run / "analysis.md").read_text()
+    md = (run / "analysis.md").read_text(encoding="utf-8")
     assert ("Generated after the labeler was frozen: 4 of 5 candidate(s); not shown for NP-90/NP-90-eval-nm-3 (no generation "
             "record).") in md
     assert "Generated after the labeler was frozen: 0 of 5 candidate(s); not after it: NP-91/NP-91-eval-alt-1, " in md
@@ -1157,10 +1157,10 @@ def test_the_label_block_carries_d19_s_reason_for_each_ambiguous_candidate(tmp_p
     for nt, kind in ((tasks[0], "eval-nm-1"), (tasks[1], "pre-review"), (tasks[2], "eval-nm-3")):
         path = nt.task_dir / "candidates" / f"{nt.candidate_id(kind)}.json"
         assert files[f"{nt.task_id}/candidates/{nt.candidate_id(kind)}.json"] == hashlib.sha256(path.read_bytes()).hexdigest()
-    text = (run / "analysis.json").read_text() + (run / "analysis.md").read_text()
+    text = (run / "analysis.json").read_text() + (run / "analysis.md").read_text(encoding="utf-8")
     for secret in ("test_never_copied", "test_x.py", "refcheck_failed", "R-corr'"):  # the notes' details stay out
         assert secret not in text, secret
-    md = (run / "analysis.md").read_text()
+    md = (run / "analysis.md").read_text(encoding="utf-8")
     assert (f"* NP-90: 1, 3, 2, 0; ambiguous: NP-90-eval-alt-2 (construction valid but checks fail); NP-90-eval-nm-1 "
             f"({passes})") in md
     assert f"* NP-92: 2, 2, 2, 0; ambiguous: NP-92-eval-nm-1 ({analysis.D19_NO_REASON}); NP-92-eval-nm-3 " in md

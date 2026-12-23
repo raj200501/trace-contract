@@ -87,7 +87,8 @@ def test_export_packages_only_the_reference_by_default(tmp_path, no_wheelhouse):
     assert (out / "solution" / "candidates" / "reference" / "calc.py").read_text() == "def add(a, b):\n    return a + b\n"
     # Nothing of the held-out candidate (its id or its code) is in the package.
     files = [p for p in out.rglob("*") if p.is_file() and p.suffix != ".whl"]
-    assert not any("FX-01-wrong" in p.as_posix() or "return a - b" in p.read_text(errors="replace") for p in files)
+    assert not any("FX-01-wrong" in p.as_posix() or "return a - b" in p.read_text(encoding="utf-8", errors="replace")
+                   for p in files)
 
 
 def test_rejected_task_is_refused(tmp_path, no_wheelhouse):

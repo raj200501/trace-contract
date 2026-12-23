@@ -54,7 +54,8 @@ def made(tmp_path_factory) -> dict:
     out = paper / "generated" / "fresh"
     a = json.loads((RUN / "analysis.json").read_text())
     rows = [json.loads(x) for x in (RUN / "results.jsonl").read_text().splitlines() if x.strip()]
-    return {"out": out, "n": macros(out / "numbers.tex", "fv"), "ledger": (paper / "evidence_ledger_fresh.md").read_text(),
+    return {"out": out, "n": macros(out / "numbers.tex", "fv"),
+            "ledger": (paper / "evidence_ledger_fresh.md").read_text(encoding="utf-8"),
             "a": a, "rows": {(r["task_id"], r["verifier_id"], r["candidate_id"]): r for r in rows}}
 
 
@@ -85,7 +86,8 @@ def test_the_design_counts_come_from_the_records(made):
 
 def test_the_attempts_by_instruction_and_their_split(made):
     n, a = made["n"], made["a"]
-    recs = [(t, x) for t in FAMS for x in json.loads((ROOT / "data" / "fresh" / "fresh-v1" / f"attempts_{t}.json").read_text())["attempts"]]
+    recs = [(t, x) for t in FAMS for x in json.loads(
+        (ROOT / "data" / "fresh" / "fresh-v1" / f"attempts_{t}.json").read_text(encoding="utf-8"))["attempts"]]
     units = _units(a)
     for var in ("u1", "final"):
         ids = [(t, x["id"]) for t, x in recs if x["variant"] == var and x["audit_passed"]]
@@ -343,7 +345,7 @@ def test_c1_on_the_pre_correction_states_is_the_fresh_run_s_c1_and_passes_each(m
     for run in PILOT_GATE_RUNS:
         d = ROOT / "results" / "runs" / run
         m = json.loads((d / "manifest.json").read_text())
-        rows = [json.loads(x) for x in (d / "results.jsonl").read_text().splitlines() if x.strip()]
+        rows = [json.loads(x) for x in (d / "results.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
         assert sorted(t["task_id"] for t in m["tasks"]) == list(FAMS)
         for t in m["tasks"]:
             tid, v = t["task_id"], t["verifiers"]["initial_plain"]
@@ -373,7 +375,7 @@ def test_the_pre_correction_labels_come_from_the_candidate_records_and_the_pilot
     of the D19 labeler in each candidate record, which every pilot run's analysis proposes too."""
     label = {}
     for t in FAMS:
-        rec = json.loads((ROOT / "tasks" / t / "candidates" / f"{t}-pre-correction.json").read_text())
+        rec = json.loads((ROOT / "tasks" / t / "candidates" / f"{t}-pre-correction.json").read_text(encoding="utf-8"))
         label[t] = [lb["value"] for lb in rec["labels"] if lb["labeler"] == mt.D19_LABELER][-1]
         for run in PILOT_GATE_RUNS:
             a = json.loads((ROOT / "results" / "runs" / run / "analysis.json").read_text())
@@ -647,10 +649,10 @@ def test_the_margins_split_counts_the_violators_failing_checks_on_the_correction
     # every violator is an attempt made without the correction (u1); no u1 attempt of CS-01 has the keyword in its patch,
     # every final attempt has it
     for t in ("CS-01", "CS-03", "CS-04"):
-        att = json.loads((ROOT / "data" / "fresh" / "fresh-v1" / f"attempts_{t}.json").read_text())["attempts"]
-        variant = {json.loads((ROOT / x["candidate"]).read_text())["candidate_id"]: x["variant"] for x in att}
+        att = json.loads((ROOT / "data" / "fresh" / "fresh-v1" / f"attempts_{t}.json").read_text(encoding="utf-8"))["attempts"]
+        variant = {json.loads((ROOT / x["candidate"]).read_text(encoding="utf-8"))["candidate_id"]: x["variant"] for x in att}
         assert {variant[cid] for cid in _violators(made, t)} == {"u1"}, t
-    att = json.loads((ROOT / "data" / "fresh" / "fresh-v1" / "attempts_CS-01.json").read_text())["attempts"]
+    att = json.loads((ROOT / "data" / "fresh" / "fresh-v1" / "attempts_CS-01.json").read_text(encoding="utf-8"))["attempts"]
     has = {x["variant"]: set() for x in att}
     for x in att:
         has[x["variant"]].add(IFACE_KW in json.loads((ROOT / x["candidate"]).read_text())["patch"])

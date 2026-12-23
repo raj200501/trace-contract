@@ -1439,7 +1439,8 @@ def docker_problem() -> str | None:
     if shutil.which("docker") is None:
         return "no `docker` command is installed"
     try:
-        p = subprocess.run(["docker", "info"], capture_output=True, text=True, timeout=60, check=False)
+        p = subprocess.run(["docker", "info"], capture_output=True, text=True, encoding="utf-8", errors="replace",
+                           timeout=60, check=False)
     except (OSError, subprocess.SubprocessError) as exc:
         return f"`docker info` could not run ({type(exc).__name__})"
     if p.returncode != 0:
@@ -1500,9 +1501,9 @@ def _git_revision(repo_root: Path) -> str | None:
     """HEAD, with ``+dirty`` when tracked files differ from it (the convention of ``evaluate.code_revision``)."""
 
     def git(*args: str) -> str | None:
-        try:
-            p = subprocess.run(["git", "-C", str(repo_root), *args], capture_output=True, text=True, timeout=30,
-                               check=False)
+        try:  # only the hash and whether the status is empty are read: a byte that is not UTF-8 is replaced
+            p = subprocess.run(["git", "-C", str(repo_root), *args], capture_output=True, text=True, encoding="utf-8",
+                               errors="replace", timeout=30, check=False)
         except (OSError, subprocess.TimeoutExpired):
             return None
         return p.stdout.strip() if p.returncode == 0 else None

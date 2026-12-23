@@ -120,9 +120,9 @@ def test_the_committed_manifests_regenerate():
     index, ledger = bm.build(R)
     assert json.loads((R / "data" / "manifests" / "provenance_index.json").read_text()) == index
     assert json.loads((R / "data" / "manifests" / "rejection_ledger.json").read_text()) == ledger
-    s9 = json.loads((R / "data" / "manifests" / "screening_natural_aidev_s9.json").read_text())
+    s9 = json.loads((R / "data" / "manifests" / "screening_natural_aidev_s9.json").read_text(encoding="utf-8"))
     s9x_path = R / "data" / "manifests" / "screening_natural_aidev_s9x.json"  # the S9 extension (§19.2), when present
-    s9x = json.loads(s9x_path.read_text()) if s9x_path.is_file() else {"summary": {"failed": 0}, "rows": []}
+    s9x = json.loads(s9x_path.read_text(encoding="utf-8")) if s9x_path.is_file() else {"summary": {"failed": 0}, "rows": []}
     assert sum(r.get("stage") == "S9" for r in ledger["rejections"]) == s9["summary"]["failed"] + s9x["summary"]["failed"]
     failed = {r["comment_id"] for d in (s9, s9x) for r in d["rows"] if not r["qualifies"] and r["failure_reason"] != "judges_disagree"}
     assert {r["comment_id"] for r in ledger["rejections"] if r.get("stage") == "S9"} == failed

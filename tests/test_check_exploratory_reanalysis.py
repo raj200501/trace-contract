@@ -74,7 +74,8 @@ def test_untampered_copies_pass_and_a_changed_git_revision_is_not_a_difference(c
 
 
 @pytest.mark.parametrize("tamper, expected", [
-    (lambda c: (c["committed"] / "analysis.md").write_text((c["committed"] / "analysis.md").read_text() + "x\n"),
+    (lambda c: (c["committed"] / "analysis.md").write_text(
+        (c["committed"] / "analysis.md").read_text(encoding="utf-8") + "x\n", encoding="utf-8"),
      "analysis.md does not regenerate byte for byte"),
     (lambda c: (c["committed"] / "analysis.json").write_text(
         (c["committed"] / "analysis.json").read_text().replace('"n_heldout": 32', '"n_heldout": 33', 1)),

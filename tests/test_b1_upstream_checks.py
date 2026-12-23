@@ -1,5 +1,6 @@
-"""scripts/b1_upstream_checks.py: a collection in the sandbox that fails, or that would record an empty upstream set,
-is refused before anything is written; every task named is collected before the first file is written; and a complete
+"""scripts/b1_upstream_checks.py: a collection in the sandbox that fails, whose output is not UTF-8 or that would
+record an empty upstream set is refused before anything is written, and a failed collection's stderr is quoted with
+each byte that is not UTF-8 replaced; every task named is collected before the first file is written; and a complete
 collection writes the file as the committed ones are written.
 
 Offline: the image build and the sandbox's ``docker run`` are replaced, and each task is a temporary copy of a recorded
@@ -10,8 +11,10 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import locale
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -49,7 +52,8 @@ def _b1_checks(tid: str) -> list[str]:
 @pytest.fixture
 def sandbox(tmp_path, monkeypatch):
     """Replace the image build and ``subprocess.run``: ``sandbox[task id] = (status, stdout, stderr)`` is what the
-    collection of that task gives; every command run is kept in ``sandbox["commands"]``."""
+    collection of that task gives (bytes, or text that stands for its UTF-8 bytes); every command run is kept in
+    ``sandbox["commands"]``."""
     answers: dict = {"commands": []}
 
     def build(reqs, cache_dir):
@@ -61,6 +65,11 @@ def sandbox(tmp_path, monkeypatch):
         answers["commands"].append(cmd)
         mount = next(a for a in cmd if a.endswith(":/work:ro"))
         status, out, err = answers[Path(mount.split(":")[0]).name]
+        # The child writes bytes (an answer given as text is its UTF-8), which subprocess.run decodes in text mode.
+        out, err = (x.encode("utf-8") if isinstance(x, str) else x for x in (out, err))
+        if any(kwargs.get(k) for k in ("text", "universal_newlines", "encoding", "errors")):
+            codec = kwargs.get("encoding") or ("utf-8" if sys.flags.utf8_mode else locale.getencoding())
+            out, err = (x.decode(codec, kwargs.get("errors") or "strict") for x in (out, err))
         return subprocess.CompletedProcess(cmd, status, out, err)
 
     monkeypatch.setattr(b1, "build_env_image", build)
@@ -93,6 +102,32 @@ def test_a_collection_without_stderr_still_says_so(tmp_path, sandbox):
     sandbox["CS-01"] = (125, "", "")
     with pytest.raises(SystemExit, match=r"exited with status 125; the last lines of its stderr:\n\(no stderr\)$"):
         b1.main(str(task))
+    assert not (task / UPSTREAM).exists()
+
+
+def test_a_collection_whose_output_is_not_utf8_is_refused_and_nothing_is_written(tmp_path, sandbox):
+    """The test ids are recorded, so a byte of the collection's output that is not UTF-8 is refused on one line;
+    decoded in text mode as strict UTF-8, it ended in a UnicodeDecodeError."""
+    task = _task(tmp_path, "CS-01")
+    out = (_nodeid(_b1_checks("CS-01")[0]) + "\n").encode("utf-8") + b"tests/test_caf\xe9.py::test_x\n"
+    offset = out.index(b"\xe9")
+    sandbox["CS-01"] = (0, out, b"")
+    with pytest.raises(SystemExit) as e:
+        b1.main(str(task))
+    assert str(e.value) == ("b1_upstream_checks refused, nothing written: CS-01: the collection's output is not UTF-8 "
+                            f"(byte 0xe9 at offset {offset})")
+    assert not (task / UPSTREAM).exists()
+
+
+def test_a_failed_collection_s_stderr_is_quoted_with_each_byte_that_is_not_utf8_replaced(tmp_path, sandbox):
+    """The collection's stderr is only quoted in the refusal, so a byte that is not UTF-8 is replaced; decoded in text
+    mode as strict UTF-8, it ended in a UnicodeDecodeError instead of the refusal."""
+    task = _task(tmp_path, "CS-01")
+    sandbox["CS-01"] = (2, b"", b"ERROR collecting tests/test_caf\xe9.py\n")
+    with pytest.raises(SystemExit) as e:
+        b1.main(str(task))
+    assert str(e.value) == ("b1_upstream_checks refused, nothing written: CS-01: the collection in the sandbox exited "
+                            "with status 2; the last lines of its stderr:\nERROR collecting tests/test_caf\ufffd.py")
     assert not (task / UPSTREAM).exists()
 
 

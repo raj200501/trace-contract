@@ -463,7 +463,7 @@ def test_the_commit_messages_end_with_the_co_author_and_session_lines():
     family = _model_identifier().split("-")[0]
     rev = re.search(r'^RELEASE_REV = "(\w+)"', _text(ROOT / "scripts" / "verify_frozen_inputs.py"), re.M).group(1)
     done = subprocess.run(["git", "log", "--no-merges", "--format=%H%x00%B%x01", rev], cwd=ROOT, capture_output=True,
-                          text=True, check=True)
+                          text=True, encoding="utf-8", check=True)
     commits = [c.strip("\n").split("\x00", 1) for c in done.stdout.split("\x01") if c.strip()]
     assert commits
     for sha, body in commits:

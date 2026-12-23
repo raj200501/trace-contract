@@ -379,8 +379,18 @@ def git_env() -> dict[str, str]:
 
 
 def _git(repo: Path, *args: str) -> str:
-    return subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True, text=True,
-                          env=git_env()).stdout
+    # Its output is read for a commit id and a count only (_tracked reads the paths), so a byte that is not UTF-8 is
+    # replaced.
+    return subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True, text=True, encoding="utf-8",
+                          errors="replace", env=git_env()).stdout
+
+
+def _tracked(repo: Path) -> list[str]:
+    """The paths of ``repo``'s index, sorted: ``git ls-files`` is read as bytes and each path decoded with
+    ``os.fsdecode``, as Python decodes the snapshot's file names, so the two compare whatever the locale."""
+    out = subprocess.run(["git", "-C", str(repo), "ls-files", "-z"], check=True, capture_output=True,
+                         env=git_env()).stdout
+    return sorted(os.fsdecode(x) for x in out.split(b"\0") if x)
 
 
 def _is_workspace(d: Path) -> bool:
@@ -1052,16 +1062,16 @@ def smoke_wrappers(ws: Path, timeout: int = 300, names: tuple[str, ...] | None =
     problems = []
     try:
         if "run_python.sh" in names:
-            p = subprocess.run([str(ws / "run_python.sh"), "-c", _PROBE], capture_output=True, text=True, timeout=timeout,
-                               stdin=subprocess.DEVNULL, check=False)
+            p = subprocess.run([str(ws / "run_python.sh"), "-c", _PROBE], capture_output=True, text=True, encoding="utf-8",
+                               errors="replace", timeout=timeout, stdin=subprocess.DEVNULL, check=False)
             lines = p.stdout.splitlines()
             want = ["repo read-only", "no network", f"entries {len(os.listdir(ws / 'repo'))}"]
             if p.returncode != 0 or len(lines) != 4 or not lines[0].startswith("python 3 ") or lines[1:] != want:
                 problems.append(f"run_python.sh: exit {p.returncode}, output {lines[:4]!r}, expected Python 3 and "
                                 f"{want!r}; {p.stderr.strip()[-300:]}")
         if "run_tests.sh" in names:
-            q = subprocess.run([str(ws / "run_tests.sh"), "--version"], capture_output=True, text=True, timeout=timeout,
-                               stdin=subprocess.DEVNULL, check=False)
+            q = subprocess.run([str(ws / "run_tests.sh"), "--version"], capture_output=True, text=True, encoding="utf-8",
+                               errors="replace", timeout=timeout, stdin=subprocess.DEVNULL, check=False)
             if q.returncode != 0:
                 problems.append(f"run_tests.sh --version: exit {q.returncode}; {(q.stderr or q.stdout).strip()[-300:]}")
     except (OSError, subprocess.TimeoutExpired) as exc:
@@ -1105,8 +1115,7 @@ def check_workspace(ws: Path, *, expected: set[str], snapshot: Path | None, repo
         if (ws / "repo" / ".git").is_dir():
             if _git(ws / "repo", "rev-list", "--count", "HEAD").strip() != "1":
                 problems.append("repo/ has more than its one base commit")
-            tracked = sorted(x for x in _git(ws / "repo", "ls-files", "-z").split("\0") if x)
-            if tracked != sorted(path for path, _ in base):
+            if _tracked(ws / "repo") != sorted(path for path, _ in base):
                 problems.append("the base commit does not hold exactly the snapshot")
         else:
             problems.append("repo/ is not a git repository")

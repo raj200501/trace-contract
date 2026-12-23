@@ -113,7 +113,7 @@ def test_pilot_numbers_are_the_records_values(pilot):
 
 def test_pilot_b1_false_rejections_by_the_origin_of_their_checks(pilot):
     n, a = pilot["n"], pilot["a"]
-    rows = [json.loads(x) for x in (PILOT / "results.jsonl").read_text().splitlines() if x.strip()]
+    rows = [json.loads(x) for x in (PILOT / "results.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
     labels = {(t, r["candidate"]): r["label"] for t in FAMS for r in a["per_task"][t]["repo_tests"]}
     added = base = 0
     for r in rows:
@@ -144,7 +144,7 @@ def design(tmp_path_factory) -> dict:
     paper = _generate(tmp_path_factory.mktemp("design"), ["--design"])
     out = paper / "generated" / "design"
     return {"paper": paper, "out": out, "n": macros(out / "numbers.tex", "dv"),
-            "ledger": (paper / "evidence_ledger_design.md").read_text()}
+            "ledger": (paper / "evidence_ledger_design.md").read_text(encoding="utf-8")}
 
 
 @pytest.mark.requires_history
@@ -153,7 +153,7 @@ def test_design_writes_its_numbers_and_the_amendments_table_only(design):
     assert sorted(p.name for p in (design["paper"] / "generated").iterdir()) == ["design", "results_summary.tex"]
     keys = {m.group(1) for m in re.finditer(r"^- \[numbers\] \\dv\{([^}]*)\}", design["ledger"], re.MULTILINE)}
     assert keys == set(design["n"])
-    constants = json.loads(mt.DESIGN.read_text())["constants"]
+    constants = json.loads(mt.DESIGN.read_text(encoding="utf-8"))["constants"]
     assert {c["key"] for c in constants} <= keys
     for c in constants:  # the value as printed, its checks named in its ledger entry
         assert design["n"][c["key"]] == (mt._int(int(c["value"])) if re.fullmatch(r"\d{4,}", str(c["value"])) else str(c["value"]))
@@ -184,9 +184,9 @@ def test_design_values_are_the_plan_s(design):
 
 @pytest.mark.requires_history
 def test_every_protocol_version_s_hash_is_recomputed_and_logged(design):
-    n, log = design["n"], (ROOT / "docs" / "decision_log.md").read_text()
+    n, log = design["n"], (ROOT / "docs" / "decision_log.md").read_text(encoding="utf-8")
     cur = (ROOT / "experiments" / "protocol.md").read_bytes()
-    versions = json.loads(mt.DESIGN.read_text())["protocol"]["versions"]
+    versions = json.loads(mt.DESIGN.read_text(encoding="utf-8"))["protocol"]["versions"]
     assert [v["version"] for v in versions] == [f"0.{i}" for i in range(1, 13)]
     for v in versions:
         if "commit" in v:
@@ -211,7 +211,7 @@ def test_every_protocol_version_s_hash_is_recomputed_and_logged(design):
     ({"key": "fresh.labelers.first", "value": "08:30:40"}, "gives '08:30:39'"),  # a field of recorded JSON files
 ])
 def test_a_constant_that_disagrees_with_its_source_is_refused(tmp_path, change, message):
-    doc = json.loads(mt.DESIGN.read_text())
+    doc = json.loads(mt.DESIGN.read_text(encoding="utf-8"))
     c = next(x for x in doc["constants"] if x["key"] == change["key"])
     c.update({k: v for k, v in change.items() if k != "key"})
     path = tmp_path / "design_constants.json"
@@ -224,7 +224,7 @@ def test_a_constant_that_disagrees_with_its_source_is_refused(tmp_path, change, 
 
 @pytest.mark.requires_history
 def test_a_protocol_version_the_decision_log_does_not_record_is_refused(tmp_path, monkeypatch):
-    doc = json.loads(mt.DESIGN.read_text())
+    doc = json.loads(mt.DESIGN.read_text(encoding="utf-8"))
     doc["protocol"]["versions"][6]["before_section"] = 17  # a prefix whose hash D48 does not hold
     path = tmp_path / "design_constants.json"
     path.write_text(json.dumps(doc))

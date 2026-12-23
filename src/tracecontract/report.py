@@ -675,8 +675,8 @@ def build_report(run_dir: Path, tasks_root: Path, repo_root: Path, out: Path) ->
 
     from .analysis import LABEL_SUPPORT_CONDITION, LABEL_SUPPORT_VERIFIERS, attempt_exclusion
 
-    analysis = json.loads((run_dir / "analysis.json").read_text())
-    manifest = json.loads((run_dir / "manifest.json").read_text())
+    analysis = json.loads((run_dir / "analysis.json").read_text(encoding="utf-8"))
+    manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
     results = read_jsonl(run_dir / "results.jsonl", VerificationResult)
     meta = analysis["meta"]
     # A natural run in case-study mode (protocol §19.6) has per-family tables only: no pooled key to read.

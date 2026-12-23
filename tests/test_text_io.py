@@ -1,5 +1,5 @@
 """Text that the command line and the scripts read or write is UTF-8 whatever the locale, and a patch file keeps its
-bytes (the code review of ``086dc46``, D104).
+bytes (the code review of ``086dc46``, D104); so is the text of the package and of the paper's scripts (D112).
 
 * ``add-candidate --patch-file`` stores the file's bytes, decoded as strict UTF-8: a carriage return stays (a diff of
   a CRLF file applies only with it), a file whose every LF became CRLF, or every LF a CR, is stored as git wrote it,
@@ -7,8 +7,12 @@ bytes (the code review of ``086dc46``, D104).
   nothing written.
 * ``render-session`` and ``export-gen-workspace`` write UTF-8, and the bytes they write in a UTF-8 locale.
 * ``sandbox-python`` and ``sandbox-pytest`` decode the sandbox's output as UTF-8 and replace a byte that is not.
-* No ``read_text``, ``write_text`` or ``open`` of a text file in ``cli.py`` or in a script of ``scripts/`` (but the
-  hash-locked ones and the scan) leaves the encoding to the locale.
+* ``make_agent_workspace.py`` compares the paths of a workspace's base commit with its snapshot's as Python decodes
+  file names, whatever the locale.
+* No ``read_text``, ``write_text`` or ``open`` of a text file in the package, the scripts of ``scripts/`` or those of
+  ``paper/`` leaves the encoding to the locale, nor does any other read or write of text that the sweep looks for
+  (compressed files, ``io.TextIOWrapper``, temporary files), and each subprocess call there in text mode names the
+  encoding of the child's output (``NOT_SWEPT`` lists the files left out, each with its reason).
 
 A command runs under a locale whose encoding is not UTF-8 in one of two ways, and each test names the way in its
 assertion messages. Where the locale is installed (a Latin-1 one, e.g. ``en_US.ISO-8859-1``, or the C locale, whose
@@ -25,6 +29,7 @@ from __future__ import annotations
 import ast
 import codecs
 import hashlib
+import importlib.util
 import io
 import json
 import locale
@@ -44,8 +49,20 @@ from tracecontract.tasks import render_session, session_for_task
 
 REPO = Path(__file__).resolve().parents[1]
 LATIN1_LOCALES = ("en_US.ISO-8859-1", "en_US.iso88591", "de_DE.ISO-8859-1", "fr_FR.ISO-8859-1", "en_US")
-# The hash-locked scripts (CONTRIBUTING.md, "Code locks") and the scan, which another change owns.
-NOT_SWEPT = {"mutation_probe.py", "mutation_audit_analysis.py", "exploratory_reanalysis.py", "scan_tracked_files.py"}
+# The sweep at the end of this file reads every Python file of src/tracecontract/, scripts/ and paper/ but these
+# (paths relative to the repository; one that ends in "/" is a directory):
+NOT_SWEPT = {
+    # hash-locked (CONTRIBUTING.md, "Code locks"): records hold their sha256, so they are not edited
+    "scripts/mutation_probe.py", "scripts/mutation_audit_analysis.py", "scripts/exploratory_reanalysis.py",
+    # the sandbox harness, whose bytes are tied to the harness version that graded the runs (CONTRIBUTING.md, "Code
+    # locks"): a change to it is a new harness version
+    "src/tracecontract/sandbox/harness/",
+    # left for the entries after D112 that change these files (the patch handling and the publication scan)
+    "scripts/scan_tracked_files.py", "src/tracecontract/patches.py", "src/tracecontract/sandbox/docker_runner.py",
+}
+# Swept for its files, not for its subprocess call: it is hash-locked (the training selection), and the call reads the
+# JSON that json.dumps writes in ASCII.
+PROCESSES_NOT_SWEPT = {"scripts/build_training_selection.py"}
 
 
 # --------------------------------------------------------------------------- locales
@@ -331,29 +348,124 @@ def test_the_sandbox_output_is_decoded_as_utf8_and_a_byte_that_is_not_is_replace
                                                    "stderr": "\ufffd warning\n"}
 
 
+# --------------------------------------------------------------------------- make_agent_workspace: the base commit
+
+
+def _make_agent_workspace():
+    """``scripts/make_agent_workspace.py`` as a module, loaded once (dataclasses look their module up in
+    ``sys.modules``, so it is registered there under a name of its own)."""
+    name = "make_agent_workspace_for_test_text_io"
+    if name not in sys.modules:
+        spec = importlib.util.spec_from_file_location(name, REPO / "scripts" / "make_agent_workspace.py")
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[name] = module
+        spec.loader.exec_module(module)
+    return sys.modules[name]
+
+
+def _base_commit_problems(root: Path, name: bytes) -> list[str]:
+    """What ``check_workspace`` reports on a workspace whose ``repo/`` is a copy of a snapshot that holds a file named
+    by the bytes ``name``, committed with the git commands that ``make_workspace`` runs."""
+    maw = _make_agent_workspace()
+    snapshot, ws = root / "snapshot", root / "workspace"
+    snapshot.mkdir()
+    with open(os.path.join(os.fsencode(snapshot), name), "wb") as fh:  # the name's bytes, whatever the locale
+        fh.write(b"A = 1\n")
+    (snapshot / "plain.py").write_bytes(b"B = 2\n")
+    ws.mkdir()
+    shutil.copytree(snapshot, ws / "repo")
+    for args in (("init", "-q", "--template=", "-b", "main"), ("add", "-A", "-f"),
+                 ("commit", "-q", "--no-verify", "-m", "base")):
+        maw._git(ws / "repo", *args)
+    return maw.check_workspace(ws, expected={"repo"}, snapshot=snapshot, repo_root=root / "study", sealed=())
+
+
+_BASE_COMMIT_IN_A_CHILD = ("import json, sys; from pathlib import Path; sys.path.insert(0, sys.argv[1]); "
+                           "from test_text_io import _base_commit_problems; "
+                           "print(json.dumps(_base_commit_problems(Path(sys.argv[2]), bytes.fromhex(sys.argv[3]))))")
+
+
+@pytest.mark.parametrize("name", [b"caf\xc3\xa9.py", b"caf\xe9.py"], ids=["a UTF-8 name", "a name that is not UTF-8"])
+def test_the_workspace_check_reads_the_base_commit_s_paths_as_the_snapshot_s_under_a_latin1_locale(
+        tmp_path, monkeypatch, name):
+    """The check that a workspace's base commit holds exactly its snapshot compares the paths of ``git ls-files`` with
+    the snapshot's, which Python decodes in the file system encoding. Read as UTF-8, a name beyond ASCII would differ
+    from the snapshot's under a Latin-1 locale (the file system encoding follows it), and so would a name that is not
+    UTF-8, in any locale: a workspace that holds its snapshot would be reported; read in the locale's encoding, a name
+    that is not UTF-8 ends the check in a UnicodeDecodeError in a UTF-8 locale. It runs in a child process where the
+    locale is installed; where it is simulated, the file system encoding stays this process's, and only the name that
+    is not UTF-8 tells the two readings apart."""
+    loc = _locale("latin-1")
+    if loc.env is not None:
+        p = subprocess.run([sys.executable, "-c", _BASE_COMMIT_IN_A_CHILD, str(REPO / "tests"), str(tmp_path),
+                            name.hex()], env=loc.env, cwd=REPO, capture_output=True, timeout=300, check=False)
+        assert p.returncode == 0, (loc.how, p.stderr.decode(loc.codec, errors="replace"))
+        problems = json.loads(p.stdout)
+    else:
+        with monkeypatch.context() as mp:
+            _simulate(mp, loc.codec)
+            problems = _base_commit_problems(tmp_path, name)
+    assert problems == [], loc.how
+
+
 # --------------------------------------------------------------------------- the sweep
 
 
 _MODULES_WITH_OPEN = {"os", "tarfile", "gzip", "bz2", "lzma", "zipfile", "webbrowser", "shelve", "dbm"}
+# Their open() is in binary mode unless its mode holds "t"; in text mode it takes an encoding.
+_COMPRESSED = {"gzip", "bz2", "lzma"}
+# tempfile's files, in binary mode ("w+b") unless their mode says otherwise: the position of their mode argument.
+_TEMPORARY_FILES = {"NamedTemporaryFile": 0, "TemporaryFile": 0, "SpooledTemporaryFile": 1}
 
 
 def _keyword(call: ast.Call, name: str) -> ast.keyword | None:
     return next((k for k in call.keywords if k.arg == name), None)
 
 
-def _mode(call: ast.Call, position: int) -> str | None:
-    """The constant mode of an open call: "r" when it is absent, ``None`` when a name or an expression gives it."""
+def _mode(call: ast.Call, position: int, default: str = "r") -> str | None:
+    """The constant mode of an open call: ``default`` when it is absent, ``None`` when a name or an expression gives
+    it."""
     node = _keyword(call, "mode")
     value = node.value if node is not None else call.args[position] if len(call.args) > position else None
     if value is None:
-        return "r"
+        return default
     return value.value if isinstance(value, ast.Constant) and isinstance(value.value, str) else None
 
 
-def text_io_without_encoding(path: Path, root: Path = REPO) -> list[str]:
-    """Each ``read_text``, ``write_text``, ``open``, ``Path.open`` and ``os.fdopen`` of a text file in ``path`` that
-    names no encoding, and in ``cli.py`` each subprocess run in text mode that names none, as ``file:line: call``."""
+# Matched by name whatever the owner, so that a runner passed in as a parameter (natural_env's ``run``) is judged too.
+_SUBPROCESS_CALLS = {"run", "Popen", "check_output", "check_call", "call"}
+
+
+def _given(call: ast.Call, name: str) -> bool:
+    """Whether a call passes the keyword ``name`` with a value other than the constant None."""
+    node = _keyword(call, name)
+    return node is not None and not (isinstance(node.value, ast.Constant) and node.value.value is None)
+
+
+def _text_mode(call: ast.Call) -> bool:
+    """Whether a subprocess call opens the child's streams in text mode: ``text`` or ``universal_newlines`` is the
+    constant true, or ``errors`` is given (a value given by an expression is not judged, so it is never reported)."""
+    text = _keyword(call, "text") or _keyword(call, "universal_newlines")
+    constant_true = text is not None and isinstance(text.value, ast.Constant) and bool(text.value.value)
+    return constant_true or _given(call, "errors")
+
+
+def text_io_without_encoding(path: Path, root: Path = REPO, *, files: bool = True, processes: bool = True) -> list[str]:
+    """As ``file:line: call``: with ``files``, each call in ``path`` that reads or writes text and names no encoding:
+    ``read_text``, ``write_text``, and ``open``, ``Path.open`` and ``os.fdopen`` of a text file; the ``open`` of
+    ``gzip``, ``bz2`` and ``lzma`` in text mode; ``io.TextIOWrapper``; and tempfile's ``NamedTemporaryFile``,
+    ``TemporaryFile`` and ``SpooledTemporaryFile`` in text mode. With ``processes``, each subprocess call in text mode
+    (``run``, ``Popen``, ``check_output``, ``check_call`` and ``call``; and ``getoutput`` and ``getstatusoutput``,
+    which are always in text mode) that names none, so that the child's output is decoded in the locale's encoding,
+    and every call written as ``os.popen``, which takes no encoding. An encoding of None, by keyword or in its
+    position, names none. Calls are matched by the names they are written with: an imported alias is not followed. A
+    subprocess call that passes ``**kwargs`` is not judged, since they may name the encoding."""
     source = path.read_text(encoding="utf-8")
+
+    def _none(n: ast.expr) -> bool:
+        """Whether a positional argument is the constant None, which names no encoding."""
+        return isinstance(n, ast.Constant) and n.value is None
+
     found = []
     for node in ast.walk(ast.parse(source, filename=str(path))):
         if not isinstance(node, ast.Call):
@@ -363,34 +475,97 @@ def text_io_without_encoding(path: Path, root: Path = REPO) -> list[str]:
         owner = f.value.id if isinstance(f, ast.Attribute) and isinstance(f.value, ast.Name) else None
         bad = False
         if name in ("read_text", "write_text"):
-            bad = _keyword(node, "encoding") is None and len(node.args) < (1 if name == "read_text" else 2)
+            pos = 0 if name == "read_text" else 1
+            bad = files and not _given(node, "encoding") and (len(node.args) <= pos or _none(node.args[pos]))
+        elif name == "open" and owner in _COMPRESSED:
+            mode = _mode(node, 1, "rb")
+            bad = files and (mode is None or "t" in mode) and not _given(node, "encoding")
         elif (name == "open" and owner not in _MODULES_WITH_OPEN) or name == "fdopen":
             mode = _mode(node, 1 if (isinstance(f, ast.Name) or owner in ("io", "os")) else 0)
-            bad = (mode is None or "b" not in mode) and _keyword(node, "encoding") is None
-        elif name in ("run", "Popen", "check_output") and path.name == "cli.py":
-            text = _keyword(node, "text") or _keyword(node, "universal_newlines")
-            bad = (text is not None and isinstance(text.value, ast.Constant) and bool(text.value.value)
-                   and _keyword(node, "encoding") is None)
+            bad = files and (mode is None or "b" not in mode) and not _given(node, "encoding")
+        elif name == "TextIOWrapper":
+            bad = files and not _given(node, "encoding") and (len(node.args) <= 1 or _none(node.args[1]))
+        elif name in _TEMPORARY_FILES:
+            mode = _mode(node, _TEMPORARY_FILES[name], "w+b")
+            bad = files and (mode is None or "b" not in mode) and not _given(node, "encoding")
+        elif name == "popen" and owner == "os":
+            bad = processes  # always in text mode, in the locale's encoding: it takes none
+        elif name in _SUBPROCESS_CALLS or name in ("getoutput", "getstatusoutput"):
+            judged = processes and not any(k.arg is None for k in node.keywords)
+            text_mode = name in ("getoutput", "getstatusoutput") or _text_mode(node)
+            bad = judged and text_mode and not _given(node, "encoding")
         if bad:
             found.append(f"{path.relative_to(root)}:{node.lineno}: {ast.get_source_segment(source, node)[:100]}")
     return found
 
 
+def _relative(path: Path) -> str:
+    return path.relative_to(REPO).as_posix()
+
+
+def _swept(*patterns: str) -> list[Path]:
+    """The Python files of the repository that ``patterns`` match, but those that ``NOT_SWEPT`` lists."""
+    paths = sorted({p for pattern in patterns for p in REPO.glob(pattern)})
+    return [p for p in paths if not any(_relative(p) == x or (x.endswith("/") and _relative(p).startswith(x))
+                                        for x in NOT_SWEPT)]
+
+
 def test_no_text_file_of_the_command_line_or_the_scripts_is_read_or_written_in_the_locales_encoding():
-    swept = [REPO / "src" / "tracecontract" / "cli.py",
-             *sorted(p for p in (REPO / "scripts").glob("*.py") if p.name not in NOT_SWEPT)]
-    found = [x for p in swept for x in text_io_without_encoding(p)]
+    found = [x for p in _swept("src/tracecontract/cli.py", "scripts/*.py")
+             for x in text_io_without_encoding(p, processes=False)]
+    assert not found, "\n".join(found)
+
+
+@pytest.mark.parametrize("where", ["src/tracecontract/**/*.py", "paper/*.py"])
+def test_no_text_file_of_the_package_or_the_paper_s_scripts_is_read_or_written_in_the_locales_encoding(where):
+    """Under a Latin-1 locale, ``paper/make_tables.py --design`` read ``paper/design_constants.json`` as Latin-1, so
+    its quote with a less-than-or-equal sign did not occur in the protocol, and the natural-run ledger was written in
+    Latin-1, its section signs one byte each."""
+    found = [x for p in _swept(where) for x in text_io_without_encoding(p, processes=False)]
+    assert not found, "\n".join(found)
+
+
+@pytest.mark.parametrize("where", ["src/tracecontract/**/*.py", "scripts/*.py", "paper/*.py"])
+def test_each_subprocess_call_in_text_mode_names_the_encoding_of_its_output(where):
+    found = [x for p in _swept(where) if _relative(p) not in PROCESSES_NOT_SWEPT
+             for x in text_io_without_encoding(p, files=False)]
     assert not found, "\n".join(found)
 
 
 def test_the_sweep_finds_what_it_looks_for(tmp_path):
-    probe = tmp_path / "cli.py"
-    probe.write_text("\n".join([
-        "from pathlib import Path", "import io, os, subprocess, tarfile",
-        "Path('a').read_text()", "Path('a').write_text('x')", "open('a')", "open('a', 'w')", "Path('a').open()",
-        "os.fdopen(3, 'w')", "io.open('a', 'a')", "subprocess.run(['x'], text=True, check=False)",
-        "Path('a').read_text(encoding='utf-8')", "Path('a').write_text('x', encoding='utf-8')", "open('a', 'rb')",
-        "open('a', encoding='utf-8')", "Path('a').open('rb')", "os.fdopen(3, 'wb')", "tarfile.open('a')",
-        "os.open('a', os.O_RDONLY)", "subprocess.run(['x'], text=True, encoding='utf-8', check=False)",
-        "subprocess.run(['x'], capture_output=True, check=False)", ""]), encoding="utf-8")
-    assert [int(x.split(":")[1]) for x in text_io_without_encoding(probe, tmp_path)] == list(range(3, 11))
+    probe = tmp_path / "probe.py"
+    files = [
+        "Path('a').read_text()", "Path('a').write_text('x')", "Path('a').read_text(None)", "open('a')", "open('a', 'w')",
+        "Path('a').open()", "os.fdopen(3, 'w')", "io.open('a', 'a')", "open('a', encoding=None)", "gzip.open('a', 'rt')",
+        "bz2.open('a', mode='wt')", "lzma.open('a', 'at', encoding=None)", "io.TextIOWrapper(buffer)",
+        "io.TextIOWrapper(buffer, None)", "tempfile.NamedTemporaryFile('w')", "tempfile.TemporaryFile(mode='w+')",
+        "tempfile.SpooledTemporaryFile(0, 'w+')"]
+    processes = [
+        "subprocess.run(['x'], text=True, check=False)", "subprocess.run(['x'], universal_newlines=True, check=False)",
+        "subprocess.Popen(['x'], text=True)", "subprocess.check_output(['x'], text=True)",
+        "subprocess.check_call(['x'], text=True)", "subprocess.call(['x'], universal_newlines=True)",
+        "subprocess.run(['x'], errors='replace', check=False)", "subprocess.run(['x'], text=True, encoding=None)",
+        "subprocess.getoutput('x')", "subprocess.getstatusoutput('x')", "os.popen('x')"]
+    not_reported = [
+        "Path('a').read_text(encoding='utf-8')", "Path('a').write_text('x', encoding='utf-8')",
+        "Path('a').read_text('utf-8')", "open('a', 'rb')", "open('a', encoding='utf-8')", "Path('a').open('rb')",
+        "os.fdopen(3, 'wb')", "tarfile.open('a')", "os.open('a', os.O_RDONLY)", "gzip.open('a')", "bz2.open('a', 'wb')",
+        "lzma.open('a', 'rt', encoding='utf-8')", "io.TextIOWrapper(buffer, encoding='utf-8')",
+        "io.TextIOWrapper(buffer, 'utf-8')", "tempfile.NamedTemporaryFile()", "tempfile.TemporaryFile('w+b')",
+        "tempfile.SpooledTemporaryFile(mode='w+', encoding='utf-8')",
+        "subprocess.run(['x'], text=True, encoding='utf-8', check=False)",
+        "subprocess.run(['x'], capture_output=True, check=False)", "subprocess.run(['x'], text=False, check=False)",
+        "subprocess.run(['x'], text=flag, check=False)", "subprocess.run(['x'], errors=None, check=False)",
+        "subprocess.run(['x'], text=True, encoding=locale.getpreferredencoding(False), check=False)",
+        "subprocess.run(['x'], text=True, check=False, **kw)", "subprocess.getoutput('x', encoding='utf-8')"]
+    imports = "import bz2, gzip, io, locale, lzma, os, subprocess, tarfile, tempfile"
+    probe.write_text("\n".join(["from pathlib import Path", imports, *files, *processes, *not_reported, ""]),
+                     encoding="utf-8")
+
+    def lines(**which: bool) -> list[int]:
+        return sorted(int(x.split(":")[1]) for x in text_io_without_encoding(probe, tmp_path, **which))
+
+    first, between = 3, 3 + len(files)  # the lines of the first call and of the first subprocess call
+    assert lines(processes=False) == list(range(first, between))
+    assert lines(files=False) == list(range(between, between + len(processes)))
+    assert lines() == list(range(first, between + len(processes)))

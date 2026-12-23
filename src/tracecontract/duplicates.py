@@ -138,5 +138,5 @@ def same_code_duplicates(task_dir: Path, snapshot_root: Path | None = None) -> d
         if hits:
             out[c.candidate_id] = hits
     return {"task_id": m.task_id, "rule": "same code apart from comments and docstrings, different graded patch",
-            "snapshot_manifest_sha256": json.loads((task_dir / (m.snapshot or "snapshot.json")).read_text()).get("file_manifest_sha256"),
+            "snapshot_manifest_sha256": json.loads((task_dir / (m.snapshot or "snapshot.json")).read_text(encoding="utf-8")).get("file_manifest_sha256"),
             "duplicates": out}

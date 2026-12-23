@@ -188,7 +188,7 @@ def docker_image_id(image: str) -> str | None:
     """The local image's id, or None when it is not present (it is never built or pulled here)."""
     try:
         proc = subprocess.run(["docker", "image", "inspect", "--format", "{{.Id}}", image], capture_output=True,
-                              text=True, timeout=120, check=False)
+                              text=True, encoding="utf-8", errors="replace", timeout=120, check=False)
     except (OSError, subprocess.TimeoutExpired):
         return None
     out = proc.stdout.strip()

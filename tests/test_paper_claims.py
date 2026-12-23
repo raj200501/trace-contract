@@ -58,14 +58,14 @@ FV, CMV, NAT = macros("fv", "fresh"), macros("cmv", "common_mode"), macros("nat"
 
 
 def _json(p: Path) -> dict:
-    return json.loads(p.read_text())
+    return json.loads(p.read_text(encoding="utf-8"))
 
 
 A = _json(RUN / "analysis.json")
 
 
 def _raw(name: str) -> str:
-    return re.sub(r"(?<!\\)%.*", "", (SECTIONS / name).read_text())
+    return re.sub(r"(?<!\\)%.*", "", (SECTIONS / name).read_text(encoding="utf-8"))
 
 
 def flat(name: str) -> str:
@@ -217,7 +217,7 @@ def test_the_nulls_give_the_smallest_one_sided_p_and_why_the_planned_measure_has
             "to the paired comparisons (protocol~\\S15.7), whose false acceptance counts every invalid attempt, CS-02's "
             "regression-only ones included. On the violators alone a test would rest on the \\fv{cv.families.w} "
             "families that have any, so its one-sided $p$ could not fall below \\fv{cv.floor.one}.") in nulls
-    proto = " ".join((ROOT / "experiments" / "protocol.md").read_text().split())
+    proto = " ".join((ROOT / "experiments" / "protocol.md").read_text(encoding="utf-8").split())
     assert "* **Estimands.** All are descriptive, since there are four families:" in proto
     assert ("Each paired comparison carries an exact sign-flip randomization p-value over families, with its attainable "
             "floor.") in proto
@@ -303,8 +303,8 @@ def test_table_1_gives_the_reference_check_writers_no_configuration_their_record
             "no generation record behind them (Table~\\ref{tab:roles}); whether the second labeler and the reference checks "
             "come from different configurations cannot be checked from the release.") in between(
         flat("results_controlled.tex"), "\\label{sec:results-robust}", "\\fv{disagree}")
-    proto = " ".join((ROOT / "experiments" / "protocol.md").read_text().split())
-    dlog = " ".join((ROOT / "docs" / "decision_log.md").read_text().split())
+    proto = " ".join((ROOT / "experiments" / "protocol.md").read_text(encoding="utf-8").split())
+    dlog = " ".join((ROOT / "docs" / "decision_log.md").read_text(encoding="utf-8").split())
     assert "the reference-check writers, who were configuration A" in proto
     assert "a different agent configuration from the configuration-A writers of the reference checks" in dlog
 

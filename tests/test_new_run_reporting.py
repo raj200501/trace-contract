@@ -189,7 +189,7 @@ def test_the_per_family_table_and_exact_sign_flip_tests(new_run):
     assert all(d["ci95_not_inferential"] for d in [*a["comparisons"], *a["conditions"].values()])
     assert a["meta"]["bootstrap"]["inferential"] is False and a["meta"]["reporting_rules"]["rules"] == NEW_RUN_RULES
     assert "code/stats.py" in a["meta"]["inputs"]["files_sha256"]
-    md = (run / "analysis.md").read_text()
+    md = (run / "analysis.md").read_text(encoding="utf-8")
     order = ["**Reporting rules of a new run**", "## Primary display", "## Paired comparisons: exact sign-flip",
              "**Null results.** 4 of 4 tested comparisons", "## Pooled false acceptance", "## Oracle-gated view",
              "## Distinct graded patches", "## Appendix: cluster-bootstrap intervals"]
@@ -231,7 +231,7 @@ def test_fresh_attempts_solve_rates_and_audit_exclusions(new_run):
     assert {q["candidate"] for q in a["labels"]["T1"]["strata"]["fresh-v1"]["review_queue"]} == {"T1-fa-1", "T1-fa-2"}
     fresh = a["by_stratum"]["fresh-v1"]["conditions"]["initial_plain"]["false_acceptance"]
     assert (fresh["num"], fresh["den"]) == (2, 2)  # within the stratum, T1-fa-2 is its own patch
-    md = (run / "analysis.md").read_text()
+    md = (run / "analysis.md").read_text(encoding="utf-8")
     assert "| config-A | u1 | 2 | 2 | 0 | 0 | 1.00 | 2 / 0 / 0 | T1 1/1, T2 1/1 |" in md
     assert "* T2-fa-4 (T2, attempt fresh-v1-T2-fa-4): not audited" in md
 
@@ -251,7 +251,7 @@ def test_the_pilot_rules_can_be_asked_for_and_keep_the_earlier_tables(tmp_path):
 
 def test_the_report_of_a_new_run(new_run, tmp_path):
     run, _ = new_run
-    html = build_report(run, tmp_path / "tasks", tmp_path, tmp_path / "report.html").read_text()
+    html = build_report(run, tmp_path / "tasks", tmp_path, tmp_path / "report.html").read_text(encoding="utf-8")
     for text in ("<b>Reporting rules of a new run</b>", "Primary display: rates per task family", "p (A &gt; B)",
                  "<b>Null results.</b>", "Oracle-gated view (secondary)", "Distinct graded patches", "Fresh-agent attempts",
                  "B3 diff-derived", "Appendix: cluster-bootstrap intervals", "<b>Not inferential:</b>", "<th>Stratum</th>",
@@ -269,7 +269,7 @@ def test_natural_sub_populations_are_reported_apart_and_never_called_controlled(
     a = analyze(run, tmp_path / "tasks", allow_proposed=True, n_boot=50, pool_populations=True)
     assert list(a["by_population"]) == ["natural:chat", "natural:pr-review"]
     assert a["by_population"]["natural:pr-review"]["tasks"] == ["T1", "T2"]
-    html = build_report(run, tmp_path / "tasks", tmp_path, tmp_path / "report.html").read_text()
+    html = build_report(run, tmp_path / "tasks", tmp_path, tmp_path / "report.html").read_text(encoding="utf-8")
     banner = html[html.index("<div class='banner'>"):html.index("<h2>")]
     assert "<b>Populations pooled</b>" in banner and "natural PR-review" in banner and "controlled" not in banner
     assert "<h3>By population</h3>" in html and "<h4>natural:chat" in html
@@ -279,7 +279,7 @@ def test_a_natural_run_banner_names_its_population(tmp_path):
     pops = {t: Population.natural_pr_review for t in TASKS}
     run = _run(tmp_path, populations=pops, with_strata=False, harness="tc-harness/0.3.3")
     analyze(run, tmp_path / "tasks", allow_proposed=True, n_boot=50)
-    html = build_report(run, tmp_path / "tasks", tmp_path, tmp_path / "report.html").read_text()
+    html = build_report(run, tmp_path / "tasks", tmp_path, tmp_path / "report.html").read_text(encoding="utf-8")
     banner = html[html.index("<div class='banner'>"):html.index("<h2>")]
     assert "Tasks are <b>natural PR-review</b>" in banner and "controlled" not in banner
 
@@ -295,4 +295,4 @@ def test_source_evidence_labels_are_reported_apart_from_d19(tmp_path):
     assert s["conditions"]["full_plain"]["invalid"] == {"accepted": 0, "n": 3}
     # D19 still labels the candidates: the source-evidence label is never a proposal or a human label.
     assert a["conditions"]["initial_plain"]["false_acceptance"]["den"] == 6
-    assert "## Source-evidence labels (reported apart from D19)" in (run / "analysis.md").read_text()
+    assert "## Source-evidence labels (reported apart from D19)" in (run / "analysis.md").read_text(encoding="utf-8")

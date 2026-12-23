@@ -68,7 +68,7 @@ def test_a_second_labeling_with_all_three_verdicts(analysed):
     # The reference and the no-op are sanity checks of the labeler, never labeled candidates.
     assert x["sanity"]["T1"] == {"reference": {"pass": 1, "n": 1, "outcomes": {"pass": 1}},
                                  "noop": {"pass": 0, "n": 1, "outcomes": {"task_failure": 1}}}
-    md = (run / "analysis.md").read_text()
+    md = (run / "analysis.md").read_text(encoding="utf-8")
     assert ("Held-out candidates: 4 valid, 7 invalid, 3 ambiguous (timeout 1, unresolved 1, verifier_error 1), 0 not graded"
             in md)
     # The primary labels are untouched: the labeler never changes a D19 label.
@@ -94,7 +94,7 @@ def test_fa_and_fr_under_each_labeling_side_by_side(analysed):
     own = x["by_stratum"]["task"]["conditions"]["initial_plain"]  # the primary column is the main by-stratum table
     assert _counts(own["primary"]) == _counts(a["by_stratum"]["task"]["conditions"]["initial_plain"]) == (2, 4, 0, 2)
     assert _counts(own["independent_label"]) == (3, 4, 1, 2)
-    md = (run / "analysis.md").read_text()
+    md = (run / "analysis.md").read_text(encoding="utf-8")
     assert "| initial_plain | 0.71 (5/7) | 0.86 (6/7) | 0.00 (0/5) | 0.33 (1/3) | 1 / 3 |" in md
     assert "| initial_plain | independent | 3/4 | 0/2 | 3/3 | 1/1 | 0.86 (6/7) | 0.33 (1/3) |" in md
     assert "| full_plain | primary | 0/4 | 0/3 | 0/3 | 0/2 | 0.00 (0/7) | 0.00 (0/5) |" in md
@@ -117,7 +117,7 @@ def test_the_agreement_between_d19_and_the_labeler(analysed):
     assert own["table"] == {"valid": {"valid": 1, "invalid": 1}, "invalid": {"valid": 1, "invalid": 3}}
     assert own["kappa"] == pytest.approx(0.25) and "existed before the labeler was written" in own["why_exploratory"]
     assert (pooled["n_units"], pooled["n_decided_by_both"], pooled["agree"], pooled["exploratory"]) == (13, 10, 7, True)
-    md = (run / "analysis.md").read_text()
+    md = (run / "analysis.md").read_text(encoding="utf-8")
     section = md[md.index("### Agreement between D19 and the independent labeler"):md.index("**All strata pooled**")]
     assert "**Stratum fresh-v1 (tasks: T1, T2)**: 7 unit(s); both decide 4: agree 3, disagree 1 (agreement 0.75, Cohen's kappa 0.50)." in section
     assert "| D19 \\ independent | valid | invalid |\n| --- | --- | --- |\n| valid | 1 | 1 |\n| invalid | 0 | 2 |" in section
@@ -145,7 +145,7 @@ def test_solve_rates_under_each_labeling(analysed):
     assert cells["config-A/u1"]["independent_label"]["rate"] == pytest.approx(1 / 3)
     assert cells["config-A/u1"]["independent_label"]["per_family"] == {"T1": {"attempts": 2, "solved": 1}, "T2": {"attempts": 1, "solved": 0}}
     assert "undecided, counted as not solved" in a["fresh_attempts"]["rule_independent_label"]
-    md = (run / "analysis.md").read_text()
+    md = (run / "analysis.md").read_text(encoding="utf-8")
     assert "### Solve rates under each labeling" in md
     assert "| config-A | u1 | 3 | 2 | 0.67 | 1 | 1 | 1 | 0.33 | T1 1/2, T2 0/1 |" in md
 
@@ -163,7 +163,7 @@ def test_label_support_verifiers_are_never_scored_as_conditions(analysed):
     assert a["meta"]["label_support"]["results"] == {"independent_label": 18, "reference_check": 18}
     entry = json.loads((run / "manifest.json").read_text())["tasks"][0]
     assert entry["verifiers"]["independent_label"]["condition"] == entry["verifiers"]["reference_check"]["condition"] == "reference_check"
-    md = (run / "analysis.md").read_text()
+    md = (run / "analysis.md").read_text(encoding="utf-8")
     for line in md.splitlines():
         assert not line.startswith(("| reference_check |", "| independent_label |")), line
 
@@ -175,7 +175,7 @@ def test_without_the_labeler_there_is_no_second_labeling(world):
     assert all("independent_label" not in d for d in a["fresh_attempts"]["by_configuration_variant"].values())
     assert a["meta"]["label_support"]["results"] == {"reference_check": 18}
     assert list(a["conditions"]) == ["initial_plain", "full_plain"]
-    assert "Independent labeler" not in (run / "analysis.md").read_text()
+    assert "Independent labeler" not in (run / "analysis.md").read_text(encoding="utf-8")
 
 
 def test_another_label_support_verifier_is_kept_apart_and_is_not_the_labeler(tmp_path, monkeypatch):
@@ -220,7 +220,7 @@ def test_a_reference_check_recorded_under_an_evaluated_condition_is_refused(worl
 
 def test_the_report_shows_the_second_labeling(analysed, tmp_path):
     run, _ = analysed
-    html = build_report(run, tmp_path / "tasks", tmp_path, tmp_path / "report.html").read_text()
+    html = build_report(run, tmp_path / "tasks", tmp_path, tmp_path / "report.html").read_text(encoding="utf-8")
     for text in ("<h3>Independent labeler: a second labeling</h3>", "<h4>Agreement between D19 and the independent labeler</h4>",
                  "<h4>Solve rates under each labeling</h4>", "<b>Exploratory:</b>", "<th>FA, independent</th>",
                  "independent_label<br><span class='muted'>label support, not a condition</span>",

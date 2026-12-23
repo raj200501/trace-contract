@@ -115,7 +115,7 @@ def _stub(monkeypatch, td: Path, log: dict, repo: Path) -> dict[str, list]:
 
 def _same_record(new: Path, recorded: Path) -> None:
     """A candidate file as recorded, apart from the time of its D19 proposal (its last label)."""
-    a, b = json.loads(new.read_text()), json.loads(recorded.read_text())
+    a, b = json.loads(new.read_text(encoding="utf-8")), json.loads(recorded.read_text(encoding="utf-8"))
     assert a["labels"][-1]["labeler"] == pl.LABELER and b["labels"][-1]["labeler"] == pl.LABELER
     a["labels"][-1]["timestamp"] = b["labels"][-1]["timestamp"]
     assert a == b, new.name

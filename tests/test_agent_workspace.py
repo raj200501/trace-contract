@@ -878,7 +878,7 @@ def test_a_natural_labeler_gets_the_harness_docs_and_may_get_its_own_tests_for_i
     assert "def run_python(snippet: str" in api and "class CallResult" in api and "def run_cmd(" in api
     assert "_WRAPPER = r'''" not in api and "def _spawn(" not in api  # the trusted internals are left out
     assert "def lint_process_separated(" in lint and "ALLOWED_IMPORTS = " in lint and "def generation_record(" not in lint
-    harness = Path(MAW.HARNESS_MODULE).read_text()
+    harness = Path(MAW.HARNESS_MODULE).read_text(encoding="utf-8")
     assert harness.split('"""', 2)[1] in api  # the module docstring, verbatim
     example = MAW.EXAMPLE_TESTS / "test_add.py"
     assert (ws / "harness" / "example_tests" / "test_add.py").read_bytes() == example.read_bytes()

@@ -491,29 +491,29 @@ def export_task(task_dir: Path, verifier_id: str, out: Path, *, snapshot_root: P
                "-r /tmp/requirements.lock && rm -rf /tmp/wheelhouse\n")
     for d in ("environment", "tests"):
         shutil.copytree(wh, out / d / "wheelhouse", ignore=shutil.ignore_patterns(".complete"))
-        (out / d / "requirements.lock").write_text(lock)
+        (out / d / "requirements.lock").write_text(lock, encoding="utf-8")
 
     # Agent environment: base snapshot at /app, non-root agent user.
     shutil.copytree(base, out / "environment" / "app")
     (out / "environment" / "Dockerfile").write_text(
         f"FROM {BASE_IMAGE}\n{install}RUN useradd --create-home --uid 1000 agent\nWORKDIR /app\nCOPY app/ /app/\n"
-        "RUN chown -R agent:agent /app\n")
+        "RUN chown -R agent:agent /app\n", encoding="utf-8")
 
     # Verifier image: harness, frozen tests, base copy (protected paths), expected checks.
     shutil.copytree(HARNESS_SRC, out / "tests" / "harness", ignore=shutil.ignore_patterns("__pycache__"))
     shutil.copytree(task_dir / spec.test_dir, out / "tests" / "verifier_tests", ignore=shutil.ignore_patterns("__pycache__"))
     shutil.copytree(base, out / "tests" / "base")
-    (out / "tests" / "expected_checks.json").write_text(json.dumps([c.model_dump(mode="json") for c in spec.checks], indent=1))
+    (out / "tests" / "expected_checks.json").write_text(json.dumps([c.model_dump(mode="json") for c in spec.checks], indent=1), encoding="utf-8")
     grade = render_grade_script(DEFAULT_PROTECTED, m.candidate_pythonpath, int(timeout_sec - RUNNER_TIMEOUT_MARGIN_SEC))
-    (out / "tests" / "tc_harbor_grade.py").write_text(grade)
-    (out / "tests" / "test.sh").write_text("#!/bin/sh\nexec python3 -I /tests/tc_harbor_grade.py\n")
+    (out / "tests" / "tc_harbor_grade.py").write_text(grade, encoding="utf-8")
+    (out / "tests" / "test.sh").write_text("#!/bin/sh\nexec python3 -I /tests/tc_harbor_grade.py\n", encoding="utf-8")
     # Harbor sets neither no-new-privileges nor a capability drop for the verifier container, so the last step strips
     # every setuid and setgid bit (the base image has chage, chfn, chsh, expiry, gpasswd, mount, newgrp, passwd, su,
     # umount and unix_chkpwd), so the sandbox UID finds no such program through which to gain privileges.
     (out / "tests" / "Dockerfile").write_text(
         f"FROM {BASE_IMAGE}\n{install}RUN useradd --uid 1001 --user-group --no-create-home --shell /usr/sbin/nologin sandbox\n"
         "COPY . /tests/\nRUN rm -rf /tests/wheelhouse && chmod -R go-rwx /tests && chmod 755 /tests/test.sh\n"
-        "RUN find / -xdev -perm /6000 -type f -exec chmod a-s {} +\n")
+        "RUN find / -xdev -perm /6000 -type f -exec chmod a-s {} +\n", encoding="utf-8")
 
     # Oracle: candidate post-image overlays selected by $CANDIDATE.
     for name, c in chosen:
@@ -530,14 +530,14 @@ def export_task(task_dir: Path, verifier_id: str, out: Path, *, snapshot_root: P
                 if src.is_file():
                     (odir / sec.path).parent.mkdir(parents=True, exist_ok=True)
                     shutil.copyfile(src, odir / sec.path)
-            (out / "solution" / "candidates" / f"{name}.deleted").write_text("\n".join(deleted) + ("\n" if deleted else ""))
+            (out / "solution" / "candidates" / f"{name}.deleted").write_text("\n".join(deleted) + ("\n" if deleted else ""), encoding="utf-8")
     (out / "solution" / "solve.sh").write_text(
         "#!/bin/sh\nset -eu\nC=\"${CANDIDATE:-reference}\"\nD=/solution/candidates/$C\n[ -d \"$D\" ] || { echo \"unknown candidate $C\"; exit 2; }\n"
-        "cp -R \"$D\"/. /app/\nwhile IFS= read -r f; do [ -n \"$f\" ] && rm -f \"/app/$f\"; done < \"/solution/candidates/$C.deleted\"\n")
+        "cp -R \"$D\"/. /app/\nwhile IFS= read -r f; do [ -n \"$f\" ] && rm -f \"/app/$f\"; done < \"/solution/candidates/$C.deleted\"\n", encoding="utf-8")
 
     (out / "instruction.md").write_text(
         "You are working in a Python repository checked out at /app.\n\n" + render_instruction(contract)
-        + "\nKeep all changes inside /app. Do not modify the repository's existing tests to make them pass.\n")
+        + "\nKeep all changes inside /app. Do not modify the repository's existing tests to make them pass.\n", encoding="utf-8")
     net = "no-network" if network == "intended" else "public"
     reqs = ",\n".join(
         "  { id = %s, kind = %s, introduced_at = %s, scored = %s }" % (_toml_str(r.req_id), _toml_str(r.kind.value),
@@ -588,5 +588,5 @@ network_mode = "{net}"
 cpus = 2
 memory_mb = 4096
 build_timeout_sec = 900.0
-""")
+""", encoding="utf-8")
     return out

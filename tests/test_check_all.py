@@ -55,9 +55,9 @@ def test_the_steps_are_named_once_and_their_scripts_exist():
 
 def test_every_generator_that_the_documentation_lists_is_a_step():
     steps = {tuple(s.command[1:]) for s in ca.STEPS if s.command and s.command[1].startswith("paper/make_")}
-    documented = _generators((ROOT / "docs" / "reproduce.md").read_text())
+    documented = _generators((ROOT / "docs" / "reproduce.md").read_text(encoding="utf-8"))
     assert documented == steps  # reproduce.md lists the seven, as check_all runs them
-    assert _generators((ROOT / "paper" / "README.md").read_text()) <= steps
+    assert _generators((ROOT / "paper" / "README.md").read_text(encoding="utf-8")) <= steps
     i = [s.name for s in ca.STEPS].index("tree-generated")
     assert all(s.name in ("env", "lint") or s.command[1].startswith("paper/make_") for s in ca.STEPS[:i])
 
@@ -66,9 +66,9 @@ def test_the_revisions_are_the_frozen_check_s_and_the_pdf_hash_is_the_committed_
     vfi_text = (ROOT / "scripts" / "verify_frozen_inputs.py").read_text()
     assert f'FROZEN_REV = "{ca.FROZEN_REV}"' in vfi_text and f'RELEASE_REV = "{ca.RELEASE_REV}"' in vfi_text
     assert hashlib.sha256((ROOT / ca.RELEASE_PDF).read_bytes()).hexdigest() == ca.RELEASE_PDF_SHA256
-    assert ca.RELEASE_PDF_SHA256 in (ROOT / "docs" / "reproduce.md").read_text()
+    assert ca.RELEASE_PDF_SHA256 in (ROOT / "docs" / "reproduce.md").read_text(encoding="utf-8")
     assert ca.RELEASE_PDFTEX in (ROOT / "paper" / "evidence_ledger_figures.md").read_text()
-    assert f"SOURCE_DATE_EPOCH={ca.SOURCE_DATE_EPOCH}" in (ROOT / "docs" / "reproduce.md").read_text()
+    assert f"SOURCE_DATE_EPOCH={ca.SOURCE_DATE_EPOCH}" in (ROOT / "docs" / "reproduce.md").read_text(encoding="utf-8")
 
 
 def test_a_step_skips_with_its_reason(monkeypatch):
@@ -237,7 +237,7 @@ def test_the_workflow_runs_make_check_once_per_commit_and_the_rest_only_by_hand(
     for name, job in jobs.items():
         assert "runs-on: ubuntu-24.04" in job and (name == "lint" or "fetch-depth: 0" in job)
     assert all(re.fullmatch(r"[\w-]+/[\w-]+@v\d+", u) for u in re.findall(r"uses: (\S+)", wf))  # majors only
-    reproduce = (ROOT / "docs" / "reproduce.md").read_text()
+    reproduce = (ROOT / "docs" / "reproduce.md").read_text(encoding="utf-8")
     for package in re.search(r"--no-install-recommends ([^\n]+(?:\\\n[^\n]+)*)", wf).group(1).replace("\\", " ").split():
         assert package in reproduce, package
 

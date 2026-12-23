@@ -388,7 +388,7 @@ def build_rows(run_dir: Path, tasks_root: Path, *, allow_proposed: bool, policy:
     it is its session's first user prompt, the linked issue (:func:`natural_first_prompt`). A natural task whose
     session cannot be read keeps the smallest ``introduced_at``, and the meta lists it (``first_prompt_fallback``).
     """
-    manifest = json.loads((run_dir / "manifest.json").read_text())
+    manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
     results = read_jsonl(run_dir / "results.jsonl", VerificationResult)
     policy = policy or ("pilot" if allow_proposed else "human")
     meta: dict = {"label_policy": "proposed labels allowed (automated pilot)" if allow_proposed else "human labels only",
@@ -407,7 +407,7 @@ def build_rows(run_dir: Path, tasks_root: Path, *, allow_proposed: bool, policy:
         for t in manifest["tasks"]:
             cp = tasks_root / t["task_id"] / "labels" / "construction_checks.json"
             if cp.exists():
-                _CHECKS.update(json.loads(cp.read_text()).get("checks", {}))
+                _CHECKS.update(json.loads(cp.read_text(encoding="utf-8")).get("checks", {}))
     for t in manifest["tasks"]:
         tid = t["task_id"]
         tdir = tasks_root / tid
@@ -490,7 +490,7 @@ def _describe(populations: dict[str, list[str]]) -> str:
 
 def _stratum_candidates(run_dir: Path, tasks_root: Path) -> dict[str, dict[str, tuple[str, str, Candidate]]]:
     """The stratum candidates the run graded, by task id (:func:`strata.run_stratum_candidates`); empty without strata."""
-    manifest = json.loads((run_dir / "manifest.json").read_text())
+    manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
     found = {t["task_id"]: run_stratum_candidates(tasks_root / t["task_id"], t) for t in manifest["tasks"]}
     return {tid: f for tid, f in found.items() if f}
 
@@ -2020,7 +2020,7 @@ def _analysis(run_dir: Path, tasks_root: Path, *, allow_proposed: bool, n_boot: 
     if rules is not None and rules != default_rules:
         basis = f"asked for; by default this run would get the {default_rules} rules, since {basis}"
     new_rules = (rules or default_rules) == NEW_RUN_RULES
-    manifest = json.loads((run_dir / "manifest.json").read_text())
+    manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
     natural_ids = _natural_task_ids(manifest, tasks_root)
     if len(natural_ids) != len(manifest.get("tasks", [])):  # the natural arm's run grades natural PR-review tasks alone (§15.2)
         natural_ids = []
@@ -2111,7 +2111,7 @@ def _analysis(run_dir: Path, tasks_root: Path, *, allow_proposed: bool, n_boot: 
         out["by_population"] = _by_group(every, conds, "population", n_boot, prepare)
     stratum_cands = found if with_strata else {}
     if with_strata:
-        manifest = json.loads((run_dir / "manifest.json").read_text())
+        manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
         out["meta"]["strata"] = {t["task_id"]: t["strata"] for t in manifest["tasks"] if t.get("strata") and t["task_id"] in tasks}
         out["by_stratum"] = _by_group(every, conds, "stratum", n_boot, prepare)
     if allow_proposed:
@@ -2449,10 +2449,11 @@ def _git_revision(cwd: Path) -> str | None:
     """HEAD, with ``+dirty`` when tracked files differ from it (as in evaluate.code_revision), or when ``git status``
     fails and so cannot show that they do not (as in bench); ``None`` outside a repository or before its first commit,
     where ``git rev-parse HEAD`` fails (and prints ``HEAD``)."""
-    try:
-        head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=cwd, capture_output=True, text=True, check=False)
+    try:  # only the hash and whether the status is empty are read: a byte that is not UTF-8 is replaced
+        head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=cwd, capture_output=True, text=True, encoding="utf-8",
+                              errors="replace", check=False)
         status = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=cwd,
-                                capture_output=True, text=True, check=False)
+                                capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
     except OSError:
         return None
     rev = head.stdout.strip() if head.returncode == 0 else ""
@@ -2573,7 +2574,7 @@ def _duplicates(tasks_root: Path, task_ids: list[str], stratum_cands: dict[str, 
         # Same code apart from comments and docstrings (recorded by scripts/find_duplicates.py, D40).
         dp = tasks_root / t / "labels" / "duplicates.json"
         if dp.exists():
-            for cid, hits in json.loads(dp.read_text()).get("duplicates", {}).items():
+            for cid, hits in json.loads(dp.read_text(encoding="utf-8")).get("duplicates", {}).items():
                 dup.setdefault(cid, {"task_id": t}).update({k: ", ".join(v) for k, v in hits.items()})
     return dup
 
@@ -2601,7 +2602,7 @@ def _b1_upstream_rows(run_dir: Path, tasks_root: Path, rows: list[Row], primary:
     for t in sorted({r.task_id for r in rows}):
         f = tasks_root / t / "verifiers" / "repo_tests" / "upstream_check_ids.json"
         if f.exists():
-            up[t] = set(json.loads(f.read_text())["upstream_check_ids"])
+            up[t] = set(json.loads(f.read_text(encoding="utf-8"))["upstream_check_ids"])
     b1: list[Row] = []
     if up:
         label_of = {(r.task_id, r.candidate_id): r for r in primary if r.condition == "repo_tests"}
@@ -3680,7 +3681,7 @@ def contract_coverage(task_dir: Path) -> dict:
         for prefix, key in (("mapping_", "variants"), ("mapping2_", "variants_mapper2")):
             mp = task_dir / "contracts" / f"{prefix}{variant}.json"
             if mp.exists():
-                out[key][variant] = _coverage_one(c, json.loads(mp.read_text()), ref_scored)
+                out[key][variant] = _coverage_one(c, json.loads(mp.read_text(encoding="utf-8")), ref_scored)
     return out
 
 
@@ -3711,7 +3712,7 @@ def mapping_agreement(task_dir: Path) -> dict:
             continue
         c = load(task_dir / m.contracts[variant], TaskContract)
         rec = sorted(r.req_id for r in c.active() if r.scored)
-        m1, m2 = json.loads(p1.read_text()), json.loads(p2.read_text())
+        m1, m2 = json.loads(p1.read_text(encoding="utf-8")), json.loads(p2.read_text(encoding="utf-8"))
         res = {}
         for field in ("map", "contradicts"):
             a = [int(x in m1.get(field, {}).get(rid, [])) for rid in rec for x in ref_ids]
@@ -3745,7 +3746,7 @@ def label_summary(task_dirs: list[Path], strata: dict[str, dict[str, list[Candid
     for tdir in task_dirs:
         m = load(tdir / "task.json", TaskManifest)
         checks_p = tdir / "labels" / "construction_checks.json"
-        checks = json.loads(checks_p.read_text()).get("checks", {}) if checks_p.exists() else {}
+        checks = json.loads(checks_p.read_text(encoding="utf-8")).get("checks", {}) if checks_p.exists() else {}
         cands = [load(tdir / p, Candidate) for p in m.candidates]
         out[m.task_id] = _label_pool(cands, checks)
         if (strata or {}).get(m.task_id):

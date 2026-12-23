@@ -24,7 +24,8 @@ from .schemas import Fidelity, LeakageCheck, Snapshot, SnapshotSource
 
 
 def _git(args: list[str], cwd: Path | None = None, timeout: int = 900) -> subprocess.CompletedProcess:
-    return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, timeout=timeout, check=True,
+    return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                          timeout=timeout, check=True,
                           env={"GIT_LFS_SKIP_SMUDGE": "1", "GIT_TERMINAL_PROMPT": "0", "PATH": "/usr/bin:/bin:/usr/local/bin", "HOME": "/tmp"})
 
 
@@ -131,7 +132,9 @@ def build_snapshot(task_id: str, source: SnapshotSource, dest: Path, cache_dir: 
     export_tree(bare, source.commit, dest, source.subdir)
     entries = manifest(dest)
     approximations = []
-    links = subprocess.run(["git", "ls-tree", "-r", source.commit], cwd=bare, capture_output=True, text=True, check=True).stdout
+    # Only each entry's mode is read, so a byte that is not UTF-8 (a path need not be) is replaced.
+    links = subprocess.run(["git", "ls-tree", "-r", source.commit], cwd=bare, capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", check=True).stdout
     n_links = sum(1 for ln in links.splitlines() if ln.startswith("120000 "))
     if n_links:
         approximations.append(f"{n_links} symlink(s) in the source tree were not materialised")

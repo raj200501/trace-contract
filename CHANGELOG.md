@@ -34,7 +34,7 @@ The first release of TraceContract: the code, the task and run records of the st
   verifiers, the candidates, the label proposals, the internal reviews and the manuscript text were produced with an
   AI coding agent under the author's instructions; the author is responsible for the content (paper §9).
 * **Records:** the protocol ([`experiments/protocol.md`](experiments/protocol.md)), the decision log
-  ([`docs/decision_log.md`](docs/decision_log.md), D1 to D111) and the state of the study ([`STATUS.md`](STATUS.md)).
+  ([`docs/decision_log.md`](docs/decision_log.md), D1 to D112) and the state of the study ([`STATUS.md`](STATUS.md)).
 * **Licences and citation:** the code under the MIT licence ([`LICENSE`](LICENSE)); the data, documentation and text
   that the study created under CC BY 4.0 ([`LICENSE-DATA`](LICENSE-DATA)); third-party material under its own
   licence ([`THIRD_PARTY_LICENSES/`](THIRD_PARTY_LICENSES/README.md)). To cite: [`CITATION.cff`](CITATION.cff).

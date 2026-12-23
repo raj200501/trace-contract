@@ -97,32 +97,35 @@ def _np91(root: Path) -> None:
     (td / "contracts").mkdir(parents=True)
     url = "https://github.com/fx-org/fx-widgets"
     (td / "task.json").write_text(json.dumps({"task_id": "NP-91", "population": "natural:pr-review",
-                                              "snapshot_source": {"repo_url": url, "commit": "1" * 40}}))
+                                              "snapshot_source": {"repo_url": url, "commit": "1" * 40}}), encoding="utf-8")
     events = [("issue", "human", NP91_ISSUE), ("commit/1", "agent", "Initial plan"), ("commit/2", "agent", AGENT_SHORT),
               ("review/1", "human", CJK_SHORT), ("reply/1", "human", LIST_TEXT), ("reply/2", "human", CJK_TEXT),
               ("reply/3", "human", TWO_WORDS)]
     (td / "session.json").write_text(json.dumps({
         "session_id": "s91", "population": "natural:pr-review", "repo_url": url,
-        "events": [{"event_id": f"s91/{e}", "author": a, "text": t} for e, a, t in events]}, ensure_ascii=False))
+        "events": [{"event_id": f"s91/{e}", "author": a, "text": t} for e, a, t in events]}, ensure_ascii=False),
+        encoding="utf-8")
     (td / "contracts" / "full_session.json").write_text(json.dumps({"requirements": [
-        {"req_id": "R1", "evidence": [{"event_id": "s91/issue", "start": 0, "end": len(NP91_QUOTE), "quote": NP91_QUOTE}]}]}))
+        {"req_id": "R1", "evidence": [{"event_id": "s91/issue", "start": 0, "end": len(NP91_QUOTE), "quote": NP91_QUOTE}]}]}),
+        encoding="utf-8")
     snap = root / "data" / "natural" / "snapshots" / "NP-91" / "src" / "fx_widgets"
     snap.mkdir(parents=True)
-    (snap / "gallery.py").write_text("def paint(self, widget):\n    return widget\n")
+    (snap / "gallery.py").write_text("def paint(self, widget):\n    return widget\n", encoding="utf-8")
 
 
 def _np95(root: Path) -> None:
     td = root / "data" / "natural" / "tasks" / "NP-95"
     (td / "contracts").mkdir(parents=True)
-    (td / "task.json").write_text(json.dumps({"task_id": "NP-95", "population": "natural:pr-review"}))
+    (td / "task.json").write_text(json.dumps({"task_id": "NP-95", "population": "natural:pr-review"}), encoding="utf-8")
     events = [("issue", "human", NP95_ISSUE), ("review/1", "human", SHORT_21), ("reply/1", "human", SHORT_37),
               ("reply/2", "human", NP95_REPLY)]
     (td / "session.json").write_text(json.dumps({
         "session_id": "s95", "population": "natural:pr-review",
-        "events": [{"event_id": f"s95/{e}", "author": a, "text": t} for e, a, t in events]}, ensure_ascii=False))
+        "events": [{"event_id": f"s95/{e}", "author": a, "text": t} for e, a, t in events]}, ensure_ascii=False),
+        encoding="utf-8")
     at = NP95_REPLY.index(SHORT_QUOTE)
     (td / "contracts" / "full_session.json").write_text(json.dumps({"requirements": [{"req_id": "R1", "evidence": [
-        {"event_id": "s95/reply/2", "start": at, "end": at + len(SHORT_QUOTE), "quote": SHORT_QUOTE}]}]}))
+        {"event_id": "s95/reply/2", "start": at, "end": at + len(SHORT_QUOTE), "quote": SHORT_QUOTE}]}]}), encoding="utf-8")
 
 
 def _half_built(tasks: Path) -> None:
@@ -131,10 +134,12 @@ def _half_built(tasks: Path) -> None:
     td = tasks / "NP-92"
     (td / "verifiers" / "repo_tests").mkdir(parents=True)
     (td / "session.json").write_text(json.dumps({"session_id": "s92", "events": [
-        {"event_id": "s92/review/1", "author": "human", "text": HALF_BUILT}]}))
-    (td / "verifiers" / "repo_tests" / "selection.json").write_text(json.dumps({"selected": [HALF_BUILT_CHECK]}))
+        {"event_id": "s92/review/1", "author": "human", "text": HALF_BUILT}]}), encoding="utf-8")
+    (td / "verifiers" / "repo_tests" / "selection.json").write_text(json.dumps({"selected": [HALF_BUILT_CHECK]}),
+                                                                    encoding="utf-8")
     (tasks / "NP-93").mkdir()
-    (tasks / "NP-93" / "rejection.json").write_text(json.dumps({"task_id": "NP-93", "reason": "fetch over the caps"}))
+    (tasks / "NP-93" / "rejection.json").write_text(json.dumps({"task_id": "NP-93", "reason": "fetch over the caps"}),
+                                                    encoding="utf-8")
 
 
 @pytest.fixture
@@ -520,7 +525,8 @@ def test_a_base_line_of_common_words_tells_no_repository_apart(tasks_root):
     url = '    "https://example.org/fxgallerydocs/stable/index.html",'
     _base_file(tasks_root, "errors.py", f"try:\n    pass\nexcept (ValueError, KeyError):\n    pass\n"
                                         f"except (ValueError, FxGalleryError):\n    pass\nDOCS = [\n{url}\n]\n")
-    (tasks_root / "NP-90" / "verifiers" / "repo_tests" / "test_errors.txt").write_text("except (ValueError, KeyError):\n")
+    (tasks_root / "NP-90" / "verifiers" / "repo_tests" / "test_errors.txt").write_text(
+        "except (ValueError, KeyError):\n", encoding="utf-8")
     nm = npv.NaturalMaterial.load(tasks_root, generic=generic)
     assert _report("except (ValueError, FxGalleryError):\n", "docs/notes.md", nm) == (
         1, "docs/notes.md:1: code line of a natural task's base snapshot (NP-90)\n")
@@ -844,8 +850,8 @@ def screening(tmp_path: Path) -> tuple[Path, list[Path]]:
     texts.parent.mkdir()
     texts.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
     m9, m9x = tmp_path / "outside" / "s9.json", tmp_path / "outside" / "s9x.json"
-    m9.write_text(json.dumps({"sample": {"rows": [{"comment_id": 501}]}}))
-    m9x.write_text(json.dumps({"sample": {"id": "S9x"}, "rows": [{"comment_id": 502}]}))
+    m9.write_text(json.dumps({"sample": {"rows": [{"comment_id": 501}]}}), encoding="utf-8")
+    m9x.write_text(json.dumps({"sample": {"id": "S9x"}, "rows": [{"comment_id": 502}]}), encoding="utf-8")
     return texts, [m9, m9x]
 
 
@@ -865,7 +871,7 @@ def test_screening_texts_cover_every_sampled_comment(tasks_root, screening):
         block = "import json\nimport subprocess\nimport sys\nimport tempfile\nfrom pathlib import Path\n"
         assert _report(block, "results/runs/natural-x/report.html", nm)[0] == 0
     # Every sampled comment of both manifests must be in the texts.
-    manifests[1].write_text(json.dumps({"rows": [{"comment_id": 502}, {"comment_id": 503}]}))
+    manifests[1].write_text(json.dumps({"rows": [{"comment_id": 502}, {"comment_id": 503}]}), encoding="utf-8")
     with pytest.raises(ValueError, match="lack 1 sampled comment"):
         scan.natural_material(tasks_root, [texts], manifests=manifests)
 
@@ -881,7 +887,7 @@ def test_screening_texts_on_the_command_line(tasks_root, screening, tmp_path):
     with pytest.raises(SystemExit, match="--screening-texts"):  # the real manifests sample comments these texts lack
         scan.main("--natural-texts", str(tasks_root), "--screening-texts", str(texts))
     bad = tmp_path / "outside" / "bad.jsonl"
-    bad.write_text('{"no_comment_id": 1}\n')
+    bad.write_text('{"no_comment_id": 1}\n', encoding="utf-8")
     with pytest.raises(ValueError, match="no comment_id"):
         list(npv.screening_texts(bad))
 

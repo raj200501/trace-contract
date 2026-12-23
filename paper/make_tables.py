@@ -149,18 +149,18 @@ def table(caption: str, label: str, spec: str, header: str, rows: list[str], siz
 def tasks_and_scenarios(led: Ledger, out: Path) -> None:
     rows, srows = [], []
     for td in sorted((ROOT / "tasks").glob("*/task.json")):
-        m = json.loads(td.read_text())
+        m = json.loads(td.read_text(encoding="utf-8"))
         repo = m["snapshot_source"]["repo_url"].split("github.com/")[-1]
         n_eval = 0
         for p in m["candidates"]:
-            c = json.loads((td.parent / p).read_text())
+            c = json.loads((td.parent / p).read_text(encoding="utf-8"))
             n_eval += c["split"] == "eval" and c["origin"] not in ("noop", "reference")
         rows.append(f"{tex(m['task_id'])} & {tex(m['population'])} & \\texttt{{{tex(repo)}}} & \\texttt{{{m['snapshot_source']['commit'][:7]}}} & "
                     f"{len(m['verifiers'])} & {n_eval} \\\\")
         led.add("tasks", f"{m['task_id']} verifiers / held-out candidates", f"{len(m['verifiers'])} / {n_eval}", rel(td))
         sc = ROOT / "data" / "controlled" / "scenarios" / f"{m['task_id']}.json"
         if sc.exists():
-            s = json.loads(sc.read_text())
+            s = json.loads(sc.read_text(encoding="utf-8"))
             ir = s["intended_requirements"]
             ir = ir if isinstance(ir, list) else ast.literal_eval(ir)
             u1 = [r for r in ir if r["turn"] == "U1"]
@@ -170,16 +170,16 @@ def tasks_and_scenarios(led: Ledger, out: Path) -> None:
             led.add("scenarios", f"{m['task_id']} requirements U1/U2", f"{len(u1)}/{len(u2)}", rel(sc))
     (out / "tasks_table.tex").write_text(table(
         "Tasks (generated from task manifests). Held-out candidates exclude the reference solution and the no-op.", "tab:tasks",
-        "lllllr", "Task & Population & Repository & Commit & Verifiers & Held-out", rows))
+        "lllllr", "Task & Population & Repository & Commit & Verifiers & Held-out", rows), encoding="utf-8")
     (out / "scenario_table.tex").write_text(table(
         "Intended requirements of the controlled scenarios (hashed and logged locally before each session), by the user turn "
         "that introduced them (generated from \\texttt{data/controlled/scenarios}).", "tab:scenarios", "llp{0.33\\linewidth}p{0.33\\linewidth}",
-        "Task & Library & Initial request ($U_1$) & Correction ($U_2$)", srows, size="\\footnotesize"))
+        "Task & Library & Initial request ($U_1$) & Correction ($U_2$)", srows, size="\\footnotesize"), encoding="utf-8")
 
 
 def results(run: Path, led: Ledger, out: Path) -> None:
-    a = json.loads((run / "analysis.json").read_text())
-    run_id = json.loads((run / "manifest.json").read_text())["run_id"]
+    a = json.loads((run / "analysis.json").read_text(encoding="utf-8"))
+    run_id = json.loads((run / "manifest.json").read_text(encoding="utf-8"))["run_id"]
     src = rel(run / "analysis.json")
     pilot = "automated pilot" in a["meta"]["label_policy"]
     pre = ("\\textbf{Automated pilot: labels are rule-based proposals (D19), not human labels.} " if pilot else "")
@@ -214,7 +214,7 @@ def results(run: Path, led: Ledger, out: Path) -> None:
         "Reference solution and no-op excluded; ambiguous candidates excluded. $J$ = (1$-$FR)$-$FA. "
         "Tasks w/ FA: families with at least one accepted invalid candidate. Infra: infrastructure outcomes.", "tab:summary",
         "lp{0.23\\linewidth}p{0.23\\linewidth}rrr",
-        "Condition & False acceptance & False rejection & $J$ & Tasks w/ FA & Infra", rows, size="\\footnotesize"))
+        "Condition & False acceptance & False rejection & $J$ & Tasks w/ FA & Infra", rows, size="\\footnotesize"), encoding="utf-8")
 
     crow = []
     for d in a["comparisons"]:
@@ -229,7 +229,7 @@ def results(run: Path, led: Ledger, out: Path) -> None:
         f"Pre-specified paired comparisons on the same candidates, run \\texttt{{{tex(run_id)}}}" + (" (automated pilot)" if pilot else "") +
         ". n: labeled candidates for the metric (invalid for FA, valid for FR). $^{*}$: degenerate interval (every family has "
         "the same difference). Last column: A accepts \\& B rejects / A rejects \\& B accepts.", "tab:comparisons", "lllllrr",
-        "A & B & Metric & A$-$B & 95\\% CI & n & discordant", crow, size="\\footnotesize"))
+        "A & B & Metric & A$-$B & 95\\% CI & n & discordant", crow, size="\\footnotesize"), encoding="utf-8")
 
     # Accepted negatives by origin and type.
     nrows = []
@@ -248,7 +248,7 @@ def results(run: Path, led: Ledger, out: Path) -> None:
     (out / "negatives_table.tex").write_text(table(
         "Accepted invalid candidates by origin and by negative type (accepted/total)" + (" (automated pilot)" if pilot else "") +
         ". Correction-violating: violates a reference requirement introduced after the first user request.", "tab:negatives",
-        "lrrrr", "Condition & Pre-correction state & Near miss & Correction-violating & Initial-violating", nrows, size="\\footnotesize"))
+        "lrrrr", "Condition & Pre-correction state & Near miss & Correction-violating & Initial-violating", nrows, size="\\footnotesize"), encoding="utf-8")
 
     srows = []
     for c, s in ordered(a["sanity"]):
@@ -257,7 +257,7 @@ def results(run: Path, led: Ledger, out: Path) -> None:
         led.add("sanity", f"{run_id} {c} reference/no-op passes", f"{r.get('pass')}/{r.get('n')}, {n.get('pass')}/{n.get('n')}", f"{src} sanity.{c}")
     (out / "sanity_table.tex").write_text(table(
         "Sanity checks (excluded from the rates): reference solution and no-op passes per condition.", "tab:sanity", "lrr",
-        "Condition & Reference passes & No-op passes", srows, size="\\footnotesize"))
+        "Condition & Reference passes & No-op passes", srows, size="\\footnotesize"), encoding="utf-8")
 
     if a.get("sensitivity_construction_labels"):
         xrows = []
@@ -276,7 +276,7 @@ def results(run: Path, led: Ledger, out: Path) -> None:
             "\\textbf{Exploratory, not pre-specified (protocol v0.3):} rates when constructed candidates are labeled by construction "
             "intent (including those the pre-specified rule marked ambiguous). $^{*}$: degenerate interval; exact: binomial "
             "interval ignoring clustering.", "tab:sensitivity", "lll",
-            "Condition & False acceptance & False rejection", xrows, size="\\footnotesize"))
+            "Condition & False acceptance & False rejection", xrows, size="\\footnotesize"), encoding="utf-8")
 
     if a.get("near_miss_crosstab"):
         prow = []
@@ -303,7 +303,7 @@ def results(run: Path, led: Ledger, out: Path) -> None:
             f"checks' labels; rates without the {n_dup} held-out candidates that duplicate another candidate (same graded "
             "patch, or same code apart from comments and docstrings). Last row: B1 scored only on checks from the base "
             "commit's own tests (all candidates, primary labels).", "tab:posthoc", "lrrrrrr",
-            "Condition & NM conf. & NM amb. & FA (checks) & FR (checks) & FA (no dup.) & FR (no dup.)", prow, size="\\footnotesize"))
+            "Condition & NM conf. & NM amb. & FA (checks) & FR (checks) & FA (no dup.) & FR (no dup.)", prow, size="\\footnotesize"), encoding="utf-8")
 
     lrows = []
     for t, d in a.get("labels", {}).items():
@@ -315,7 +315,7 @@ def results(run: Path, led: Ledger, out: Path) -> None:
         (out / "labels_table.tex").write_text(table(
             "Proposed labels of held-out candidates under rule D19 and the queue for human review (ambiguous, unlabeled, or "
             "disagreeing with the independent construction check).", "tab:labels", "lrrrrr",
-            "Task & Valid & Invalid & Ambiguous & Unlabeled & Queued", lrows, size="\\footnotesize"))
+            "Task & Valid & Invalid & Ambiguous & Unlabeled & Queued", lrows, size="\\footnotesize"), encoding="utf-8")
 
     vrows = []
     for t, cv in a.get("coverage", {}).items():
@@ -337,7 +337,7 @@ def results(run: Path, led: Ledger, out: Path) -> None:
             "builder, see text). Coverage: share of active scored reference requirements that a recovered requirement maps to "
             "without contradicting it. Contra.\\ cov.: covered requirements that another recovered requirement contradicts "
             "(reported, not subtracted).", "tab:coverage", "llrrrrrr",
-            "Task & Contract & Coverage & Contra.\\ cov. & Unsupported & Contradicting & Coverage (mapper 2) & $\\kappa$", vrows, size="\\footnotesize"))
+            "Task & Contract & Coverage & Contra.\\ cov. & Unsupported & Contradicting & Coverage (mapper 2) & $\\kappa$", vrows, size="\\footnotesize"), encoding="utf-8")
 
     # Compact outcome matrix (appendix).
     mrows = []
@@ -354,7 +354,7 @@ def results(run: Path, led: Ledger, out: Path) -> None:
     hdr = "Candidate & Origin & Label & " + " & ".join(tex(PILOT_COND_TEX.get(c, c).split(' ')[0]) for c in conds)
     (out / "outcome_matrix.tex").write_text(table(
         f"Outcome of every verifier on every held-out candidate, run \\texttt{{{tex(run_id)}}} (\\checkmark{{}} pass, $\\times$ any "
-        "non-pass outcome).", "tab:matrix", "lll" + "c" * len(conds), hdr, mrows, size="\\scriptsize"))
+        "non-pass outcome).", "tab:matrix", "lll" + "c" * len(conds), hdr, mrows, size="\\scriptsize"), encoding="utf-8")
     led.add("matrix", f"{run_id} outcome matrix rows", len(mrows), f"{src} per_task")
 
 
@@ -364,7 +364,7 @@ def comparisons(new_run: Path, old_runs: list[Path], led: Ledger, out: Path) -> 
         p = new_run / f"compare_{old.name}.json"
         if not p.exists():
             continue
-        d = json.loads(p.read_text())
+        d = json.loads(p.read_text(encoding="utf-8"))
         if "pairs_same_verifier" not in d:
             raise SystemExit(f"{rel(p)} predates the changed-verifier split (D37); regenerate it with scripts/compare_runs.py")
         n = d["pairs_same_verifier"]
@@ -372,7 +372,7 @@ def comparisons(new_run: Path, old_runs: list[Path], led: Ledger, out: Path) -> 
         ch = d.get("changed_verifier_pairs", [])
         ch_same = sum((c["old"] == "pass") == (c["new"] == "pass") for c in ch)
         ch_txt = f"{ch_same}/{len(ch)}" if ch else "--"
-        harness = sorted({json.loads(x).get("harness_version") or "?" for x in (old / "results.jsonl").read_text().split("\n") if x.strip()})
+        harness = sorted({json.loads(x).get("harness_version") or "?" for x in (old / "results.jsonl").read_text(encoding="utf-8").split("\n") if x.strip()})
         h_txt = ", ".join(h.split("/")[-1] for h in harness)
         r_txt, o_txt = (f"{n - rd}/{n}", f"{n - od}/{n}") if n else ("--", "--")
         rows.append(f"\\texttt{{{tex(d['old_run'])}}} & {tex(h_txt)} & {n} & {r_txt} & {o_txt} & {ch_txt} \\\\")
@@ -387,19 +387,19 @@ def comparisons(new_run: Path, old_runs: list[Path], led: Ledger, out: Path) -> 
             "(same version, test content and scored check list: the check-list hash where both run manifests record it, "
             "otherwise the number of scored checks). The last column covers pairs whose verifier changed between the runs "
             "(B1 re-selection, D31).", "tab:reliability", "llrrrr",
-            "Earlier run & Harness & Pairs & Reward agr. & Outcome agr. & Changed verifier", rows, size="\\footnotesize"))
+            "Earlier run & Harness & Pairs & Reward agr. & Outcome agr. & Changed verifier", rows, size="\\footnotesize"), encoding="utf-8")
 
 
 def verifiers(run: Path, led: Ledger, out: Path) -> None:
     """Verifier construction: checks per verifier, audit revisions, and the B1 checks the session agent added."""
-    a = json.loads((run / "analysis.json").read_text())
+    a = json.loads((run / "analysis.json").read_text(encoding="utf-8"))
     up = (a.get("b1_upstream_only") or {}).get("n_checks", {})
     rows = []
     for td in sorted((ROOT / "tasks").glob("*/task.json")):
-        m = json.loads(td.read_text())
+        m = json.loads(td.read_text(encoding="utf-8"))
         specs = {}
         for p in m["verifiers"]:
-            sp = json.loads((td.parent / p).read_text())
+            sp = json.loads((td.parent / p).read_text(encoding="utf-8"))
             specs[sp["condition"]] = (sp, td.parent / p)
         cells = []
         for cond in ("initial_plain", "initial_audited", "full_plain", "full_audited", "llm_freeform", "repo_tests", "reference_check"):
@@ -428,7 +428,7 @@ def verifiers(run: Path, led: Ledger, out: Path) -> None:
         "Verifiers per task (generated from \\texttt{tasks/*/verifiers/*/spec.json}): scored checks. Audited verifiers: audit "
         "revisions, whether the audit passed, and ``= plain'' when the audited tests are identical to the plain ones. B1: checks "
         "added to the repository's tests by the session agent (not in the base commit). Ref.: reference checks used for labels.",
-        "tab:verifiers", "lccccccc", "Task & C1 & C2 & C3 & C4 & B2 & B1 & Ref.", rows, size="\\scriptsize"))
+        "tab:verifiers", "lccccccc", "Task & C1 & C2 & C3 & C4 & B2 & B1 & Ref.", rows, size="\\scriptsize"), encoding="utf-8")
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -608,10 +608,10 @@ def _fa_fr(d: dict) -> str:
 
 def fresh_inputs(run: Path) -> dict:
     """Read a fresh-attempt run and the files its tables join with, and check what the captions take for granted."""
-    a = json.loads((run / "analysis.json").read_text())
-    s = json.loads((run / "analysis_sensitivity.json").read_text())
-    m = json.loads((run / "manifest.json").read_text())
-    rows = [json.loads(x) for x in (run / "results.jsonl").read_text().split("\n") if x.strip()]
+    a = json.loads((run / "analysis.json").read_text(encoding="utf-8"))
+    s = json.loads((run / "analysis_sensitivity.json").read_text(encoding="utf-8"))
+    m = json.loads((run / "manifest.json").read_text(encoding="utf-8"))
+    rows = [json.loads(x) for x in (run / "results.jsonl").read_text(encoding="utf-8").split("\n") if x.strip()]
     src = rel(run / "analysis.json")
     if "automated pilot" not in a["meta"]["label_policy"]:
         raise ValueError(f"{src}: label policy {a['meta']['label_policy']!r}; the captions say every label is a model proposal")
@@ -627,12 +627,12 @@ def fresh_inputs(run: Path) -> dict:
     att, att_src, up, up_src = {}, {}, {}, {}
     for t in fams:
         p = ROOT / "data" / "fresh" / strata[0] / f"attempts_{t}.json"
-        f = json.loads(p.read_text())
+        f = json.loads(p.read_text(encoding="utf-8"))
         if f["task_id"] != t or f["stratum"] != strata[0]:
             raise ValueError(f"{rel(p)}: task {f['task_id']}, stratum {f['stratum']}; expected {t}, {strata[0]}")
         att[t], att_src[t] = f, rel(p)
         q = ROOT / "tasks" / t / "verifiers" / "repo_tests" / "upstream_check_ids.json"
-        up[t], up_src[t] = json.loads(q.read_text()), rel(q)
+        up[t], up_src[t] = json.loads(q.read_text(encoding="utf-8")), rel(q)
     attempt = {x["id"]: dict(x, task_id=t) for t in fams for x in att[t]["attempts"]}
     return {"a": a, "s": s, "m": m, "rows": rows, "fams": fams, "stratum": strata[0], "att": att, "att_src": att_src,
             "attempt": attempt, "up": up, "up_src": up_src, "run_id": m["run_id"], "src": src,
@@ -672,7 +672,7 @@ def fresh_posthoc_numbers(F: dict, led: SectionLedger, nums: Numbers) -> None:
     p = ROOT / "results" / "analyses" / f"{F['run_id']}-same-code" / "analysis.json"
     if not p.exists():
         return
-    v, vsrc = json.loads(p.read_text()), rel(p)
+    v, vsrc = json.loads(p.read_text(encoding="utf-8")), rel(p)
     if v.get("standing") != SAME_CODE_STANDING:
         raise ValueError(f"{vsrc}: standing {v.get('standing')!r}; the text calls the same-code view post hoc and exploratory")
     for key in (F["src"], F["msrc"], F["rsrc"]):
@@ -819,7 +819,7 @@ def fresh_run_numbers(F: dict, led: SectionLedger, nums: Numbers) -> None:
             p = ROOT / "tasks" / t / "verifiers" / c / "spec.json"
             if p.exists():
                 key = {"reference_check": "ref", "independent_label": "il"}.get(c, SHORT.get(c, c).lower())
-                n = len(json.loads(p.read_text())["checks"])
+                n = len(json.loads(p.read_text(encoding="utf-8"))["checks"])
                 nums.put(f"checks.{_fk(t)}.{key}", n, f"{rel(p)} checks (count)")
                 if c not in ("repo_tests", "reference_check", "independent_label"):
                     generated["audited" if c.endswith("_audited") else "plain"].append(n)
@@ -948,13 +948,13 @@ def _req_key(req: str) -> str:
 def scenario_requirements(task: str) -> tuple[list[dict], str]:
     """The intended requirements of a controlled scenario (hashed and logged before its session), and the file."""
     p = ROOT / "data" / "controlled" / "scenarios" / f"{task}.json"
-    ir = json.loads(p.read_text())["intended_requirements"]
+    ir = json.loads(p.read_text(encoding="utf-8"))["intended_requirements"]
     return (ir if isinstance(ir, list) else ast.literal_eval(ir)), rel(p)
 
 
 def _spec(task: str, cond: str) -> tuple[dict, str]:
     p = ROOT / "tasks" / task / "verifiers" / cond / "spec.json"
-    return json.loads(p.read_text()), rel(p)
+    return json.loads(p.read_text(encoding="utf-8")), rel(p)
 
 
 def fresh_behaviours(F: dict, led: SectionLedger, nums: Numbers, out: Path, *, units: dict, viol: dict, unspec: list,
@@ -986,7 +986,7 @@ def fresh_behaviours(F: dict, led: SectionLedger, nums: Numbers, out: Path, *, u
         ir, ssrc = scenario_requirements(t)
         sup = [r["id"] for r in ir if r["turn"] == "U1" and r["final_status"] == "superseded"]
         add = [r["id"] for r in ir if r["turn"] != "U1"]
-        ref_contract = json.loads((ROOT / "tasks" / t / "contracts" / "reference.json").read_text())
+        ref_contract = json.loads((ROOT / "tasks" / t / "contracts" / "reference.json").read_text(encoding="utf-8"))
         if sorted(r["req_id"] for r in ref_contract["requirements"] if r["status"] == "superseded") != sorted(sup):
             raise ValueError(f"tasks/{t}/contracts/reference.json: its superseded requirements are not the scenario's {sup}")
         how = f"{ssrc} intended_requirements[] (turn, final_status)"
@@ -997,7 +997,7 @@ def fresh_behaviours(F: dict, led: SectionLedger, nums: Numbers, out: Path, *, u
         # What the family's invalid units broke (each distinct graded patch once).
         inv = sorted(cid for (tt, cid), u in units.items() if tt == t and u["label"] == "invalid")
         plp = f"tasks/{t}/strata/{F['stratum']}/proposed_labels.json"
-        recorded = json.loads((ROOT / plp).read_text())["candidates"]
+        recorded = json.loads((ROOT / plp).read_text(encoding="utf-8"))["candidates"]
         for cid in inv:
             if recorded[cid]["proposed"] != "invalid" or sorted(recorded[cid]["violated"]) != sorted(violated[cid]):
                 raise ValueError(f"{plp}: {cid} is {recorded[cid]['proposed']} and violates {recorded[cid]['violated']}, the "
@@ -1039,7 +1039,7 @@ def fresh_behaviours(F: dict, led: SectionLedger, nums: Numbers, out: Path, *, u
             if not targets:
                 continue
             for mapper, mk in (("mapping_initial_only", ""), ("mapping2_initial_only", ".mapper2")):
-                mp = json.loads((ROOT / "tasks" / t / "contracts" / f"{mapper}.json").read_text())["map"]
+                mp = json.loads((ROOT / "tasks" / t / "contracts" / f"{mapper}.json").read_text(encoding="utf-8"))["map"]
                 k = sum(bool({x for rid in ch["requirement_ids"] for x in mp.get(rid, [])} & set(targets)) for ch in c1["checks"])
                 counts[(kind, mk)] = k
                 nums.put(f"c1.{fk}.checks.{kind}{mk}", k, f"{c1src} checks[].requirement_ids through tasks/{t}/contracts/"
@@ -1131,7 +1131,7 @@ def fresh_behaviours(F: dict, led: SectionLedger, nums: Numbers, out: Path, *, u
         req, kw = "R-keep-meaningful", "strip_trailing_zero"
         ir, ssrc = scenario_requirements("CS-01")
         refp = ROOT / "tasks" / "CS-01" / "contracts" / "reference.json"
-        stmt = {r["req_id"]: r["statement"] for r in json.loads(refp.read_text())["requirements"]}
+        stmt = {r["req_id"]: r["statement"] for r in json.loads(refp.read_text(encoding="utf-8"))["requirements"]}
         turn = {r["id"]: (r["turn"], r["final_status"]) for r in ir}
         rc, _ = _spec("CS-01", "reference_check")
         on_req = {ch["check_id"] for ch in rc["checks"] if req in ch["requirement_ids"]}
@@ -1155,7 +1155,7 @@ def fresh_behaviours(F: dict, led: SectionLedger, nums: Numbers, out: Path, *, u
         "whose only violated requirement is the regression norm (Regression only). " + note + marker(name),
         "tab:fresh-behaviours",
         spec, head, rows,
-        size="\\scriptsize\\setlength{\\tabcolsep}{2pt}"))
+        size="\\scriptsize\\setlength{\\tabcolsep}{2pt}"), encoding="utf-8")
 
 
 # -- post hoc readings of the fresh run: practice-style gates applied to C1, and the violators' margins ---------------
@@ -1177,8 +1177,8 @@ def _pre_correction_states(F: dict, led: SectionLedger, name: str) -> dict[str, 
     out: dict[str, list[tuple[str, str, int]]] = {t: [] for t in F["fams"]}
     for run in GATE_PILOT_RUNS:
         mp, rp = ROOT / run / "manifest.json", ROOT / run / "results.jsonl"
-        m = json.loads(mp.read_text())
-        rows = [json.loads(x) for x in rp.read_text().splitlines() if x.strip()]
+        m = json.loads(mp.read_text(encoding="utf-8"))
+        rows = [json.loads(x) for x in rp.read_text(encoding="utf-8").splitlines() if x.strip()]
         tasks = {t["task_id"]: t for t in m["tasks"]}
         for t in F["fams"]:
             v = tasks[t]["verifiers"]["initial_plain"]
@@ -1212,14 +1212,14 @@ def _pre_correction_labels(F: dict, led: SectionLedger, name: str) -> dict[str, 
     for t in F["fams"]:
         cid = f"{t}-pre-correction"
         p = ROOT / "tasks" / t / "candidates" / f"{cid}.json"
-        rec = json.loads(p.read_text())
+        rec = json.loads(p.read_text(encoding="utf-8"))
         d19 = [lb["value"] for lb in rec["labels"] if lb["labeler"] == D19_LABELER]
         if rec["candidate_id"] != cid or rec["origin"] != "observed_pre_correction" or not d19:
             raise ValueError(f"{rel(p)}: not the pre-correction state of {t} with a label of {D19_LABELER}")
         got, srcs = {d19[-1]}, [f"{rel(p)} labels[] (labeler {D19_LABELER}, the last)"]
         for run in GATE_PILOT_RUNS:
             ap = ROOT / run / "analysis.json"
-            props = [c["proposed"] for c in json.loads(ap.read_text())["labels"][t]["candidates"] if c["candidate"] == cid]
+            props = [c["proposed"] for c in json.loads(ap.read_text(encoding="utf-8"))["labels"][t]["candidates"] if c["candidate"] == cid]
             if len(props) != 1:
                 raise ValueError(f"{rel(ap)}: {len(props)} label rows of {cid}; the caption reads one")
             got.add(props[0])
@@ -1359,7 +1359,7 @@ def fresh_practice_gates(F: dict, led: SectionLedger, nums: Numbers, out: Path, 
         f"{nums.values['cv.b1']} correction violators and rejects {nums.values['b1.fr']} valid attempts. Without a gate: "
         "Table~\\ref{tab:fresh-family}. " + marker(name), "tab:fresh-gates",
         ">{\\raggedright\\arraybackslash}p{0.17\\linewidth}" + "r" * (2 * n + 1), head, rows,
-        size="\\footnotesize\\setlength{\\tabcolsep}{3.5pt}"))
+        size="\\footnotesize\\setlength{\\tabcolsep}{3.5pt}"), encoding="utf-8")
 
 
 def _short_check(check_id: str) -> str:
@@ -1387,7 +1387,7 @@ def correction_identifiers(task: str) -> tuple[set[str], str]:
     """The identifiers that a controlled scenario's correction (turn U2) holds and its first request (turn U1) does not,
     and the scenario file."""
     p = ROOT / "data" / "controlled" / "scenarios" / f"{task}.json"
-    turns = json.loads(p.read_text())["turns"]
+    turns = json.loads(p.read_text(encoding="utf-8"))["turns"]
     return set(_IDENTIFIER.findall(turns["U2"])) - set(_IDENTIFIER.findall(turns["U1"])), rel(p)
 
 
@@ -1518,7 +1518,7 @@ def fresh_margins(F: dict, led: SectionLedger, nums: Numbers, out: Path, *, unit
                 raise ValueError(f"{csrc}: contract {spec['contract_id']!r} is not one of {t}'s")
             contract = spec["contract_id"].removeprefix(f"{t}-")
             for mapper, mk in ((f"mapping_{contract}", ""), (f"mapping2_{contract}", ".mapper2")):
-                mp = json.loads((ROOT / "tasks" / t / "contracts" / f"{mapper}.json").read_text())["map"]
+                mp = json.loads((ROOT / "tasks" / t / "contracts" / f"{mapper}.json").read_text(encoding="utf-8"))["map"]
                 on = [ch["check_id"] for ch in spec["checks"]
                       if {x for rid in ch["requirement_ids"] for x in mp.get(rid, [])} & set(broken)]
                 src = f"{csrc} checks[].requirement_ids through tasks/{t}/contracts/{mapper}.json map, onto {', '.join(broken)}"
@@ -1571,7 +1571,7 @@ def fresh_margins(F: dict, led: SectionLedger, nums: Numbers, out: Path, *, unit
         "them that a violator fails (Failing, min / median / max; 0: the condition accepts the violator); "
         f"{_listed(no_cv)} has no violator.{split_note}{note} " + marker(name), "tab:fresh-margins",
         "l" + "".join("r" * width[t] for t in with_cv), head, rows,
-        size="\\footnotesize" + ("\\setlength{\\tabcolsep}{4.5pt}" if iface_cols else "")))
+        size="\\footnotesize" + ("\\setlength{\\tabcolsep}{4.5pt}" if iface_cols else "")), encoding="utf-8")
 
 
 def fresh_tables(F: dict, led: SectionLedger, nums: Numbers, out: Path) -> None:
@@ -1606,13 +1606,13 @@ def fresh_tables(F: dict, led: SectionLedger, nums: Numbers, out: Path) -> None:
                 f"({n_units} graded patches; excluded by the reviewed audit: {excl_txt}). Run {run_tt} graded every pair "
                 f"{man['repeats']} times under harness {tex(rows_[0]['harness_version'].split('/')[-1])} ({_int(len(rows_))} pairs, "
                 f"{unresolved} unresolved). n/a: the family has no attempt of that kind. The second labeler's view: "
-                f"Table~\\ref{{tab:fresh-family-labeler}}. " + marker("fresh_per_family")))
+                f"Table~\\ref{{tab:fresh-family-labeler}}. " + marker("fresh_per_family")), encoding="utf-8")
     (out / "fresh_per_family_labeler.tex").write_text(fresh_split_table(
         F, cells, "labeler", label="tab:fresh-family-labeler",
         caption=f"Per-family false acceptance and false rejection on the fresh-agent stratum, run {run_tt}, under the second "
                 f"labeler: the independent labeler's verdicts (protocol \\S15.5; {lab['invalid']} invalid, {lab['valid']} valid "
                 f"attempts), which never change D19's labels. The labeler has no regression part. n/a: the family has no attempt of "
-                f"that kind under this labeling. Rule D19's view: Table~\\ref{{tab:fresh-family}}. " + marker("fresh_per_family_labeler")))
+                f"that kind under this labeling. Rule D19's view: Table~\\ref{{tab:fresh-family}}. " + marker("fresh_per_family_labeler")), encoding="utf-8")
 
     # (a2) pooled rates
     rows = []
@@ -1644,7 +1644,7 @@ def fresh_tables(F: dict, led: SectionLedger, nums: Numbers, out: Path) -> None:
         f"Infra: infrastructure outcomes. Cluster-bootstrap intervals are reported separately and are not inferential with "
         f"{a['n_families']} families. " + marker("fresh_pooled"), "tab:fresh-pooled", COND_P + "rrrrrrrrr",
         "Condition & FA & exact 95\\% & macro & FR & exact 95\\% & macro & $J$ & Fam.\\ w/ FA & Infra", rows,
-        size="\\scriptsize\\setlength{\\tabcolsep}{3.5pt}"))
+        size="\\scriptsize\\setlength{\\tabcolsep}{3.5pt}"), encoding="utf-8")
 
     # (a3) the paired comparisons planned in protocol §15.7: a compact table for the main text, the full one for the appendix
     rows, compact, floors1, floors2, ptwo = [], [], set(), set(), []
@@ -1700,7 +1700,7 @@ def fresh_tables(F: dict, led: SectionLedger, nums: Numbers, out: Path) -> None:
         f"{_p(f2)} two-sided; Floor: the one-sided bound given families with zero difference. Full: "
         "Table~\\ref{tab:fresh-comparisons-full}. " + marker("fresh_comparisons"),
         "tab:fresh-comparisons", "lllrrrrr", "A & B & Metric (n) & A$-$B & Disc. & $p_{>}$ & $p$ 2-s. & Floor", compact,
-        size="\\footnotesize"))
+        size="\\footnotesize"), encoding="utf-8")
     (out / "fresh_comparisons_full.tex").write_text(table(
         f"The {len(a['comparisons'])} paired comparisons planned before grading (protocol \\S15.7) on the same attempts, run "
         f"{run_tt}, rule D19's labels, in full. "
@@ -1714,7 +1714,7 @@ def fresh_tables(F: dict, led: SectionLedger, nums: Numbers, out: Path) -> None:
         + marker("fresh_comparisons_full"), "tab:fresh-comparisons-full",
         "lllr" + "r" * len(fams) + "rrrrrr",
         "A & B & Metric (n) & A$-$B & " + " & ".join(tex(t) for t in fams) + " & Disc. & $p_{>}$ & $p_{<}$ & $p$ 2-s. & "
-        "$p$ 2-s.\\ (mean) & Floor", rows, size="\\scriptsize\\setlength{\\tabcolsep}{4pt}"))
+        "$p$ 2-s.\\ (mean) & Floor", rows, size="\\scriptsize\\setlength{\\tabcolsep}{4pt}"), encoding="utf-8")
 
     # (b) correction-violating u1 attempts
     units = _units(a, fams)
@@ -1809,7 +1809,7 @@ def fresh_tables(F: dict, led: SectionLedger, nums: Numbers, out: Path) -> None:
         f"after it, by family, and how many of them each condition accepts (accepted/violating), run {run_tt}, rule D19's labels. "
         "Last column: the invalid attempts whose only violated requirement is the regression norm (accepted/total); they violate "
         "no correction requirement. " + marker("fresh_correction_violating"), "tab:fresh-cv", "l" + "r" * (len(fams) + 2),
-        " & " + " & ".join(tex(t) for t in fams) + " & Pooled & Regression only", rows, size="\\footnotesize"))
+        " & " + " & ".join(tex(t) for t in fams) + " & Pooled & Regression only", rows, size="\\footnotesize"), encoding="utf-8")
 
     # (c) solve rates by configuration and variant
     rows = []
@@ -1862,7 +1862,7 @@ def fresh_tables(F: dict, led: SectionLedger, nums: Numbers, out: Path) -> None:
         "nowhere. Ended: finished/gave up/error. The \\texttt{u1}--\\texttt{final} contrast measures the information in the "
         "instruction, not the agents' capability. " + marker("fresh_solve_rates"),
         "tab:fresh-solve", "lll" + "r" * (len(fams) + 2),
-        "Config. & Instruction & Labels & Solved & " + " & ".join(tex(t) for t in fams) + " & Ended", rows, size="\\footnotesize"))
+        "Config. & Instruction & Labels & Solved & " + " & ".join(tex(t) for t in fams) + " & Ended", rows, size="\\footnotesize"), encoding="utf-8")
 
     # (d) the sensitivity view (every flagged attempt excluded)
     sm = s["meta"]["sensitivity"]
@@ -1903,7 +1903,7 @@ def fresh_tables(F: dict, led: SectionLedger, nums: Numbers, out: Path) -> None:
                 f"table: accepted/invalid $\\cdot$ rejected/valid. Correction-violating \\texttt{{u1}} attempts: "
                 f"{s_cv['correction_violating']}/{s_cv['attempts']}; C1 accepts {g['initial_plain']['accepted']}/{g['initial_plain']['n']}, "
                 f"C3 {g['full_plain']['accepted']}/{g['full_plain']['n']}. D19 and the labeler agree on {s_ag['agree']}/{s_ag['n_units']} "
-                f"graded patches ($\\kappa$ = {_r2(s_ag['kappa'])}, model--model agreement). " + marker("fresh_sensitivity")))
+                f"graded patches ($\\kappa$ = {_r2(s_ag['kappa'])}, model--model agreement). " + marker("fresh_sensitivity")), encoding="utf-8")
 
     # (d2) the oracle-gated view (secondary)
     og = a["oracle_gated"]
@@ -1946,7 +1946,7 @@ def fresh_tables(F: dict, led: SectionLedger, nums: Numbers, out: Path) -> None:
         f"Oracle-gated view of run {run_tt} (secondary, protocol \\S15.7): a verifier's cell of a family is dropped when the "
         "verifier does not pass that family's reference solution, and the dropped cell's attempts are the lost yield (invalid/valid). "
         "Rule D19's labels. Gated C1$-$C3: " + "; ".join(gl) + ". " + marker("fresh_oracle_gated"), "tab:fresh-oracle", "lrrlrll",
-        "Condition & Ref.\\ passes & Cells kept & Dropped & Lost yield & FA & FR", rows, size="\\footnotesize"))
+        "Condition & Ref.\\ passes & Cells kept & Dropped & Lost yield & FA & FR", rows, size="\\footnotesize"), encoding="utf-8")
 
     # (g) B1 split by the origin of its checks
     up_ids = {t: set(F["up"][t]["upstream_check_ids"]) for t in fams}
@@ -2060,7 +2060,7 @@ def fresh_tables(F: dict, led: SectionLedger, nums: Numbers, out: Path) -> None:
         "valid attempts that B1 rejects and that fail "
         f"at least one check of that origin. Sensitivity view (every flagged attempt excluded): FA {srec['fa_num']}/{srec['fa_den']}, "
         f"FR {srec['fr_num']}/{srec['fr_den']} on base-commit checks only. " + marker("fresh_b1_split"), "tab:fresh-b1", "l" + "r" * (len(fams) + 1),
-        " & " + " & ".join(tex(t) for t in fams) + " & Pooled", lines, size="\\footnotesize"))
+        " & " + " & ".join(tex(t) for t in fams) + " & Pooled", lines, size="\\footnotesize"), encoding="utf-8")
 
     # (h) attempt cost and time
     rows = []
@@ -2095,7 +2095,7 @@ def fresh_tables(F: dict, led: SectionLedger, nums: Numbers, out: Path) -> None:
         "tokens. Tokens sum the input, cache-creation, cache-read and output tokens of every response, so they are not a cost; no money "
         f"cost was recorded, and verifier generation cost was not recorded. The longest attempt took {budget_max:.0f} s.",
         "tab:fresh-costs", "llrrrrrr", "Config. & Instruction & n & Wall (s) & Range (s) & Turns & Tool calls & Tokens (M)", rows,
-        size="\\footnotesize"))
+        size="\\footnotesize"), encoding="utf-8")
 
     # (i) agreement of D19 and the independent labeler
     ag = a["independent_labeling"]["agreement"]["by_stratum"][F["stratum"]]
@@ -2135,7 +2135,7 @@ def fresh_tables(F: dict, led: SectionLedger, nums: Numbers, out: Path) -> None:
         "that D19 labels invalid through the regression norm alone are structural. " + marker("fresh_agreement"), "tab:fresh-agree", "lrrrr",
         f" & \\multicolumn{{2}}{{c}}{{Primary ({ag['n_units']} graded patches)}} & \\multicolumn{{2}}{{c}}{{Sensitivity ({s_ag['n_units']} graded patches)}} \\\\"
         "\\cmidrule(lr){2-3}\\cmidrule(lr){4-5} & labeler valid & labeler invalid & labeler valid & labeler invalid", rows,
-        size="\\footnotesize"))
+        size="\\footnotesize"), encoding="utf-8")
 
     # (j) the outcome matrix (longtable)
     il_lab = a["independent_labeling"]["candidates"]
@@ -2168,7 +2168,7 @@ def fresh_tables(F: dict, led: SectionLedger, nums: Numbers, out: Path) -> None:
         "graded and counts in no rate. " + marker("fresh_outcome_matrix") + "}\\label{tab:fresh-matrix}\\\\\n"
         f"\\toprule {hdr} \\\\\\midrule\n\\endfirsthead\n\\toprule {hdr} \\\\\\midrule\n\\endhead\n"
         f"\\midrule\\multicolumn{{{ncol}}}{{r}}{{continued}} \\\\\n\\endfoot\n\\bottomrule\n\\endlastfoot\n"
-        + "\n".join(body) + "\n\\midrule\n" + "\n".join(exrows) + "\n\\end{longtable}\n\\endgroup\n")
+        + "\n".join(body) + "\n\\midrule\n" + "\n".join(exrows) + "\n\\end{longtable}\n\\endgroup\n", encoding="utf-8")
 
     # (k) cluster-bootstrap intervals, not inferential
     bmeta = a["meta"]["bootstrap"]
@@ -2199,7 +2199,7 @@ def fresh_tables(F: dict, led: SectionLedger, nums: Numbers, out: Path) -> None:
         f"\\textbf{{Not inferential.}} Cluster-bootstrap 95\\% intervals over the {bmeta['n_families']} task families of run {run_tt} "
         "(fewer than 10 families, protocol \\S15.7), for the pooled rates (top) and the paired differences (bottom), D19 labels; "
         "$^{*}$: degenerate, every resample gives the same value. " + marker("fresh_bootstrap"), "tab:fresh-boot", "lll",
-        "Pooled rate & FA & FR", rows, size="\\footnotesize"))
+        "Pooled rate & FA & FR", rows, size="\\footnotesize"), encoding="utf-8")
 
     # (l) the behaviours behind the violators, by family (restructure plan, part 6, Tab. 4), from the keys put above
     fresh_behaviours(F, led, nums, out, units=units, viol=viol, unspec=unspec, violated=violated, marker=marker)
@@ -2211,15 +2211,15 @@ def fresh_tables(F: dict, led: SectionLedger, nums: Numbers, out: Path) -> None:
 
 def regrade_table(regrade: Path, led: SectionLedger, nums: Numbers, out: Path) -> None:
     """The reliability re-grade of the pilot under a later harness (protocol §15.3, §16.1): one column per run."""
-    m = json.loads((regrade / "manifest.json").read_text())
+    m = json.loads((regrade / "manifest.json").read_text(encoding="utf-8"))
     comps = sorted(regrade.glob("compare_*.json"))
     if not comps:
         raise ValueError(f"{rel(regrade)}: no compare_<run>.json (scripts/compare_runs.py)")
     cols: list[dict[str, str]] = []
 
     def run_col(run_dir: Path, run_id: str, agree: tuple[str, str] | None) -> None:
-        mm = json.loads((run_dir / "manifest.json").read_text())
-        rr = [json.loads(x) for x in (run_dir / "results.jsonl").read_text().split("\n") if x.strip()]
+        mm = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
+        rr = [json.loads(x) for x in (run_dir / "results.jsonl").read_text(encoding="utf-8").split("\n") if x.strip()]
         oc = Counter(r["outcome"] for r in rr)
         hv = sorted({r["harness_version"].split("/")[-1] for r in rr})
         other = sum(v for k, v in oc.items() if k not in ("pass", "task_failure"))
@@ -2250,7 +2250,7 @@ def regrade_table(regrade: Path, led: SectionLedger, nums: Numbers, out: Path) -
     run_col(regrade, m["run_id"], None)
     crit = set()
     for p in comps:
-        d = json.loads(p.read_text())
+        d = json.loads(p.read_text(encoding="utf-8"))
         if d["new_run"] != m["run_id"]:
             raise ValueError(f"{rel(p)}: new_run {d['new_run']}, expected {m['run_id']}")
         old = regrade.parent / d["old_run"]
@@ -2276,7 +2276,7 @@ def regrade_table(regrade: Path, led: SectionLedger, nums: Numbers, out: Path) -
         "run it re-grades, on the pairs graded in both with an unchanged verifier (" + ", ".join(sorted(tex(c) for c in crit)) +
         "). Pairs whose repeats disagree: n/a for a run graded once. Reward agreement is pass vs non-pass, outcome agreement the "
         "exact outcome. A reliability run, not a new pilot result.", "tab:regrade", "l" + "l" * len(cols),
-        " & " + " & ".join(c["run"] for c in cols), rows, size="\\footnotesize"))
+        " & " + " & ".join(c["run"] for c in cols), rows, size="\\footnotesize"), encoding="utf-8")
 
 
 # -- the construction pilot's numbers for the prose (--pilot-numbers; restructure plan, parts 5.2 and 5.4) ---------------
@@ -2293,17 +2293,17 @@ def pilot_inputs(run: Path) -> dict:
               exp / "planning_simulation.json"):
         if not p.is_file():
             raise ValueError(f"--pilot-numbers: {rel(p)} does not exist")
-    a = json.loads((run / "analysis.json").read_text())
+    a = json.loads((run / "analysis.json").read_text(encoding="utf-8"))
     if "automated pilot" not in a["meta"]["label_policy"]:
         raise ValueError(f"{rel(run / 'analysis.json')}: label policy {a['meta']['label_policy']!r}; the text calls every label a "
                          "model proposal")
-    e = json.loads((exp / "analysis.json").read_text())
-    if e["meta"]["run_id"] != json.loads((run / "manifest.json").read_text())["run_id"]:
+    e = json.loads((exp / "analysis.json").read_text(encoding="utf-8"))
+    if e["meta"]["run_id"] != json.loads((run / "manifest.json").read_text(encoding="utf-8"))["run_id"]:
         raise ValueError(f"{rel(exp / 'analysis.json')}: the exploratory re-analysis is not of {run.name}")
-    return {"a": a, "m": json.loads((run / "manifest.json").read_text()), "run": run,
-            "rows": [json.loads(x) for x in (run / "results.jsonl").read_text().split("\n") if x.strip()],
-            "e": e, "plan": json.loads((exp / "planning_simulation.json").read_text()),
-            "compares": [(p, json.loads(p.read_text())) for p in sorted(run.glob("compare_*.json"))],
+    return {"a": a, "m": json.loads((run / "manifest.json").read_text(encoding="utf-8")), "run": run,
+            "rows": [json.loads(x) for x in (run / "results.jsonl").read_text(encoding="utf-8").split("\n") if x.strip()],
+            "e": e, "plan": json.loads((exp / "planning_simulation.json").read_text(encoding="utf-8")),
+            "compares": [(p, json.loads(p.read_text(encoding="utf-8"))) for p in sorted(run.glob("compare_*.json"))],
             "src": rel(run / "analysis.json"), "msrc": rel(run / "manifest.json"), "rsrc": rel(run / "results.jsonl"),
             "esrc": rel(exp / "analysis.json"), "psrc": rel(exp / "planning_simulation.json")}
 
@@ -2430,7 +2430,7 @@ def pilot_numbers(P: dict, led: SectionLedger, nums: Numbers) -> None:
     labels = {(t, r["candidate"]): r["label"] for t in fams for r in a["per_task"][t]["repo_tests"]}
     for t in fams:
         up_path = ROOT / "tasks" / t / "verifiers" / "repo_tests" / "upstream_check_ids.json"
-        up = set(json.loads(up_path.read_text())["upstream_check_ids"])
+        up = set(json.loads(up_path.read_text(encoding="utf-8"))["upstream_check_ids"])
         if len(up) != b1["n_checks"][t]:
             raise ValueError(f"{rel(up_path)}: {len(up)} upstream checks, {src} b1_upstream_only.n_checks.{t} = {b1['n_checks'][t]}")
         spec, _ = _spec(t, "repo_tests")
@@ -2597,7 +2597,7 @@ class Design:
     """paper/design_constants.json, read and checked. ``protocol``: the versions with their recomputed hashes."""
 
     def __init__(self, path: Path) -> None:
-        self.path, self.doc = path, json.loads(path.read_text())
+        self.path, self.doc = path, json.loads(path.read_text(encoding="utf-8"))
         self.src = rel(path)
         self.protocol: dict[str, dict] = {}
 
@@ -2634,7 +2634,7 @@ class Design:
             files = sorted(ROOT.glob(source))
             if not files:
                 raise ValueError(f"{self.src}: {key}: no file matches {source}")
-            vals = [v for p in files for v in _json_values(json.loads(p.read_text()), ck["json"])]
+            vals = [v for p in files for v in _json_values(json.loads(p.read_text(encoding="utf-8")), ck["json"])]
             got = self._reduce(key, vals, ck.get("reduce", "one"), ck.get("format", "str"))
             if got != value:
                 raise ValueError(f"{self.src}: {key} = {value!r}, but {source} {ck['json']} gives {got!r}")
@@ -2768,7 +2768,7 @@ def design_numbers(D: Design, led: SectionLedger, nums: Numbers, out: Path) -> N
         "was hashed; after: the relevant data that existed then.}\\label{tab:amendments}\\\\\n"
         f"\\toprule {head} \\\\\\midrule\n\\endfirsthead\n\\toprule {head} \\\\\\midrule\n\\endhead\n"
         "\\midrule\\multicolumn{4}{r}{continued} \\\\\n\\endfoot\n\\bottomrule\n\\endlastfoot\n"
-        + "\n".join(rows) + "\n\\end{longtable}\n\\endgroup\n")
+        + "\n".join(rows) + "\n\\end{longtable}\n\\endgroup\n", encoding="utf-8")
 
 
 # -- natural PR-review arm and the Trace Commons screen -----------------------------------------------------------------
@@ -2831,7 +2831,7 @@ def _agent_names(m0: dict) -> tuple[str, ...]:
 
 
 def natural_inputs() -> dict:
-    N = {k: json.loads((ROOT / p).read_text()) for k, p in NATURAL_INPUTS.items()}
+    N = {k: json.loads((ROOT / p).read_text(encoding="utf-8")) for k, p in NATURAL_INPUTS.items()}
     N["sha256"] = {k: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for k, p in NATURAL_INPUTS.items()}
     N["agent_names"] = _agent_names(N["M0"])
     return N
@@ -3085,7 +3085,7 @@ def natural_tables(N: dict, led: SectionLedger, nums: Numbers, out: Path) -> Non
         "\\begin{tabular}{llrrr}\\toprule Stage & Rule & Comments & PRs & Repositories \\\\\\midrule\n" + "\n".join(rows1) +
         "\n\\bottomrule\\end{tabular}\n\n\\medskip\n"
         "\\begin{tabular}{p{0.48\\linewidth}p{0.22\\linewidth}p{0.22\\linewidth}}\\toprule S9 to S11 & First sample & Extension "
-        "\\\\\\midrule\n" + "\n".join(rows2) + "\n\\bottomrule\\end{tabular}\\end{table}\n")
+        "\\\\\\midrule\n" + "\n".join(rows2) + "\n\\bottomrule\\end{tabular}\\end{table}\n", encoding="utf-8")
 
     # (e2) S10 per family of the first sample
     rows = []
@@ -3121,7 +3121,7 @@ def natural_tables(N: dict, led: SectionLedger, nums: Numbers, out: Path) -> Non
         f"only to replace a rejected family of their repository. The {n_ext} families and reserves of the S9 extension "
         f"({tex(ext_ids[0])} to {tex(ext_ids[-1])}) have no S10 outcome, {EXT_S10}.", "tab:natural-s10", "llllrrrlllc",
         "Task & Role & Fidelity & Licence & Pins & Subset & Base tests & B1 & S10 & Reason & S11", rows,
-        size="\\scriptsize\\setlength{\\tabcolsep}{4pt}"))
+        size="\\scriptsize\\setlength{\\tabcolsep}{4pt}"), encoding="utf-8")
     nums.put("ni.ext.rows", n_ext, f"{src['NI']} tasks[] with sample extension (count)")
     nums.put("ni.ext.first", tex(ext_ids[0]), f"{src['NI']} tasks[] with sample extension (first task_id)")
     nums.put("ni.ext.last", tex(ext_ids[-1]), f"{src['NI']} tasks[] with sample extension (last task_id)")
@@ -3162,7 +3162,7 @@ def natural_tables(N: dict, led: SectionLedger, nums: Numbers, out: Path) -> Non
         f"{elig.get('eligible', 0)} eligible. Reasons are multi-valued; each session counts once per category. Indented rows: "
         "sessions per recorded detail; a session can carry several details of one category, so these rows can sum to more than "
         "the category. No task was built from this source.", "tab:trace-commons", "lr", "Rejection reason & Sessions", rows,
-        size="\\footnotesize"))
+        size="\\footnotesize"), encoding="utf-8")
 
 
 # -- a natural run in case-study mode (protocol §19.6, §20.3) ----------------------------------------------------------
@@ -3456,7 +3456,7 @@ def natural_run_fa_fr_table(R: dict, led: SectionLedger, nums: Numbers, out: Pat
     # Sized as the fresh-v1 tables are; a cell wraps only when it does not fit (six families of two-digit counts fit).
     size, spec = _nr_layout(fams, small=True)
     head = "Condition & " + " & ".join(tex(t) for t in fams)
-    (out / "natural_run_fa_fr.tex").write_text(table(caption, "tab:nr-fa-fr", spec, head, T.rows, size=size))
+    (out / "natural_run_fa_fr.tex").write_text(table(caption, "tab:nr-fa-fr", spec, head, T.rows, size=size), encoding="utf-8")
 
 
 def _nr_pairs_rows(T: NRTable) -> None:
@@ -3566,7 +3566,7 @@ def natural_run_source_table(R: dict, led: SectionLedger, nums: Numbers, out: Pa
                + NR_MARKER)
     size, spec = _nr_layout(fams)
     head = "Condition & " + " & ".join(tex(t) for t in fams)
-    (out / "natural_run_source_evidence.tex").write_text(table(caption, "tab:nr-source", spec, head, T.rows, size=size))
+    (out / "natural_run_source_evidence.tex").write_text(table(caption, "tab:nr-source", spec, head, T.rows, size=size), encoding="utf-8")
 
 
 def natural_run_sanity_table(R: dict, led: SectionLedger, nums: Numbers, out: Path) -> None:
@@ -3606,7 +3606,7 @@ def natural_run_sanity_table(R: dict, led: SectionLedger, nums: Numbers, out: Pa
                "the condition. " + _nr_case_study(T) + " " + NR_MARKER)
     size, spec = _nr_layout(fams)
     head = "Condition & " + " & ".join(tex(t) for t in fams)
-    (out / "natural_run_sanity.tex").write_text(table(caption, "tab:nr-sanity", spec, head, T.rows, size=size))
+    (out / "natural_run_sanity.tex").write_text(table(caption, "tab:nr-sanity", spec, head, T.rows, size=size), encoding="utf-8")
 
 
 def natural_run_labeler_table(R: dict, led: SectionLedger, nums: Numbers, out: Path) -> None:
@@ -3681,7 +3681,7 @@ def natural_run_labeler_table(R: dict, led: SectionLedger, nums: Numbers, out: P
                + " No agreement is pooled over the families. " + NR_MARKER)
     size, spec = _nr_layout(fams)
     head = "Second labeling & " + " & ".join(tex(t) for t in fams)
-    (out / "natural_run_labeler.tex").write_text(table(caption, "tab:nr-labeler", spec, head, T.rows, size=size))
+    (out / "natural_run_labeler.tex").write_text(table(caption, "tab:nr-labeler", spec, head, T.rows, size=size), encoding="utf-8")
 
 
 def _audit_cell(revisions: object, passed: object, codes: object) -> str:
@@ -3870,7 +3870,7 @@ def natural_run_construction_table(R: dict, led: SectionLedger, nums: Numbers, o
                "regression-norm overlay. " + _nr_case_study(T) + " No total is given. " + NR_MARKER)
     size, spec = _nr_layout(fams, small=True)
     head = "Fact & " + " & ".join(tex(t) for t in fams)
-    (out / "natural_run_construction.tex").write_text(table(caption, "tab:nr-construction", spec, head, T.rows, size=size))
+    (out / "natural_run_construction.tex").write_text(table(caption, "tab:nr-construction", spec, head, T.rows, size=size), encoding="utf-8")
 
 
 def natural_run_coverage_table(R: dict, led: SectionLedger, nums: Numbers, out: Path) -> None:
@@ -3984,7 +3984,7 @@ def natural_run_coverage_table(R: dict, led: SectionLedger, nums: Numbers, out: 
                + _nr_case_study(T) + " " + NR_MARKER)
     size, spec = _nr_layout(fams)
     head = "Coverage & " + " & ".join(tex(t) for t in fams)
-    (out / "natural_run_coverage.tex").write_text(table(caption, "tab:nr-coverage", spec, head, T.rows, size=size))
+    (out / "natural_run_coverage.tex").write_text(table(caption, "tab:nr-coverage", spec, head, T.rows, size=size), encoding="utf-8")
 
 
 NOT_RECORDED = "not recorded"  # a macro whose field the manifest or the analysis does not hold, or holds in no usable form
@@ -4175,7 +4175,7 @@ def common_mode_inputs(d: Path) -> dict:
     for p in paths.values():
         if not p.is_file():
             raise ValueError(f"--common-mode: {rel(p)} does not exist")
-    doc = {k: json.loads(p.read_text()) for k, p in paths.items() if k not in ("plan", "dx")}
+    doc = {k: json.loads(p.read_text(encoding="utf-8")) for k, p in paths.items() if k not in ("plan", "dx")}
     m, lock = doc["manifest"], doc["lock"]
     for k, want in CM_SCHEMAS.items():
         if doc[k].get("schema") != want:
@@ -4203,9 +4203,9 @@ def common_mode_inputs(d: Path) -> dict:
     for p in rpaths:  # the gradings, whose rows the appendix counts, are checked like the other records
         if m["files"].get(p.relative_to(d).as_posix(), {}).get("sha256") != hashlib.sha256(p.read_bytes()).hexdigest():
             raise ValueError(f"{rel(p)}: its sha256 differs from the one {rel(paths['manifest'])} records")
-    rows = {t: [json.loads(x) for name in reps[t] for x in (d / t / name).read_text().splitlines() if x.strip()]
+    rows = {t: [json.loads(x) for name in reps[t] for x in (d / t / name).read_text(encoding="utf-8").splitlines() if x.strip()]
             for t in fams}
-    dxrows = [json.loads(x) for x in paths["dx"].read_text().splitlines() if x.strip()]
+    dxrows = [json.loads(x) for x in paths["dx"].read_text(encoding="utf-8").splitlines() if x.strip()]
     return {**doc, "d": d, "fams": fams, "rows": rows, "repeats": len(reps[fams[0]]), "dxrows": dxrows,
             "src": {k: rel(p) for k, p in paths.items()}, "rsrc": f"{rel(d)}/<family>/results_r*.jsonl",
             "rpaths": [rel(p) for p in rpaths]}
@@ -4290,7 +4290,7 @@ def common_mode_tables(C: dict, led: SectionLedger, nums: Numbers, out: Path) ->
         "reference both pass); interval: exact 95\\% for LBQ over valid; signatures: distinct sets of failing qualifying "
         "checks; S0a: qualifying by the base-held rule alone, without the mappers. Every witness is a model-written check "
         "(B1a or B2). " + marker(tab), "tab:cm-lbq", "lrrrrcrr",
-        "Family & Attempts & Valid & LB & LBQ & 95\\% interval & Signatures & S0a", trows, size="\\footnotesize"))
+        "Family & Attempts & Valid & LB & LBQ & 95\\% interval & Signatures & S0a", trows, size="\\footnotesize"), encoding="utf-8")
     kq, lt = p0["kq_rule"]["cells"], p0["lead_table_sensitivity"]["cells"]
     for key, name in (("C3&KQ0|D19", "kq.c3"), ("C3|D19", "kq.c3alone")):
         cells = kq[key] if "KQ" in key else lt[key]
@@ -4352,7 +4352,7 @@ def common_mode_tables(C: dict, led: SectionLedger, nums: Numbers, out: Path) ->
         "gated list source and by the reference checks. " + marker(tab), "tab:cm-dx", "lrrrrrrrr",
         "Family & \\shortstack{Base-held\\\\groups} & Valid & \\shortstack{Base-held\\\\difference} & Accepted & "
         "\\shortstack{Rejected\\\\by B1a} & \\shortstack{Rejected\\\\by none} & LBQ & \\shortstack{LBQ with\\\\difference}",
-        trows, size="\\footnotesize"))
+        trows, size="\\footnotesize"), encoding="utf-8")
 
     # Phase 1: constructed violations, the labels' agreement, the manipulation check.
     for t in fams:
@@ -4415,7 +4415,7 @@ def common_mode_tables(C: dict, led: SectionLedger, nums: Numbers, out: Path) ->
         "item it fails in every graded repeat. " + marker(tab), "tab:cm-mutants", "lrrrrrrr",
         "Family & \\shortstack{Mutants and\\\\reverts} & \\shortstack{Base-held\\\\change} & \\shortstack{Both labels\\\\accept} & "
         "\\shortstack{Rejected by a\\\\list verifier} & \\shortstack{Rejected\\\\by B2} & \\shortstack{Rejected\\\\by B1a} & "
-        "\\shortstack{Rejected\\\\by none}", trows, size="\\footnotesize"))
+        "\\shortstack{Rejected\\\\by none}", trows, size="\\footnotesize"), encoding="utf-8")
 
     # The preservation-norm sensitivity of the lead table, and B1's false rejections by what the failing checks test.
     common_mode_pn(C, led, nums, out, marker)
@@ -4444,7 +4444,7 @@ def common_mode_pn(C: dict, led: SectionLedger, nums: Numbers, out: Path, marker
         raise ValueError(f"{sa} phase0.lead_table_sensitivity.title is {lt['title']!r}; the appendix calls it a sensitivity")
     cells = lt["cells"]
     run = ROOT / CM_FRESH
-    A = json.loads((run / "analysis.json").read_text())
+    A = json.loads((run / "analysis.json").read_text(encoding="utf-8"))
     fsrc, rsrc = rel(run / "analysis.json"), rel(run / "results.jsonl")
     if sorted(A["per_task"]) != fams or A["distinct_patches"]["groups"]:
         raise ValueError(f"{fsrc}: families {sorted(A['per_task'])} or same-patch groups; Phase 0 reads {fams}, one attempt "
@@ -4456,11 +4456,11 @@ def common_mode_pn(C: dict, led: SectionLedger, nums: Numbers, out: Path, marker
     atts = {t: ROOT / "data" / "fresh" / stratum[0] / f"attempts_{t}.json" for t in fams}
     for q in (run / "analysis.json", run / "results.jsonl", *ups.values(), *atts.values()):
         led.add("inputs", f"{rel(q)} sha256", hashlib.sha256(q.read_bytes()).hexdigest(), rel(q))
-    up = {t: set(json.loads(q.read_text())["upstream_check_ids"]) for t, q in ups.items()}
-    variant = {x["id"]: x["variant"] for t in fams for x in json.loads(atts[t].read_text())["attempts"]}
+    up = {t: set(json.loads(q.read_text(encoding="utf-8"))["upstream_check_ids"]) for t, q in ups.items()}
+    variant = {x["id"]: x["variant"] for t in fams for x in json.loads(atts[t].read_text(encoding="utf-8"))["attempts"]}
     units = _units(A, fams)
     b1 = {}
-    for line in (run / "results.jsonl").read_text().splitlines():
+    for line in (run / "results.jsonl").read_text(encoding="utf-8").splitlines():
         if line.strip():
             r = json.loads(line)
             if r["verifier_id"] == "repo_tests":
@@ -4560,7 +4560,7 @@ def common_mode_pn(C: dict, led: SectionLedger, nums: Numbers, out: Path, marker
         "is open. " + marker(tab), "tab:cm-pn", "l" + "r" * 6,
         f" & \\multicolumn{{{n}}}{{c}}{{False acceptance}} & \\multicolumn{{{n}}}{{c}}{{False rejection}} & "
         f"\\multicolumn{{{n}}}{{c}}{{Correction violators}} \\\\\\cmidrule(lr){{2-3}}\\cmidrule(lr){{4-5}}\\cmidrule(lr){{6-7}} "
-        "Condition & D19 & PN & D19 & PN & D19 & PN", trows, size="\\footnotesize"))
+        "Condition & D19 & PN & D19 & PN & D19 & PN", trows, size="\\footnotesize"), encoding="utf-8")
 
     # B1's false rejections under D19, by the class the two blind mappers give the failing agent-added checks.
     fr = sorted(k for k, u in units.items() if u["label"] == "valid" and u["outcome"]["repo_tests"] != "pass")
@@ -4757,7 +4757,7 @@ def main(argv: list[str]) -> None:
                 results(Path(rd), led, out)
                 verifiers(Path(rd), led, out)
                 comparisons(Path(rd), olds, led, out)
-            (tmp / "evidence_ledger.md").write_text("\n".join(led.lines) + "\n")
+            (tmp / "evidence_ledger.md").write_text("\n".join(led.lines) + "\n", encoding="utf-8")
         subs = []
         if a.fresh:
             cmd = _cmd(["--fresh", rel(Path(a.fresh).resolve()), *(["--regrade", rel(Path(a.regrade).resolve())] if a.regrade else [])])
@@ -4776,8 +4776,8 @@ def main(argv: list[str]) -> None:
             if a.regrade:
                 regrade_table(Path(a.regrade), fled, fnums, fout)
             fresh_posthoc_numbers(F, fled, fnums)
-            (fout / "numbers.tex").write_text(fnums.tex(cmd))
-            (tmp / "evidence_ledger_fresh.md").write_text(fled.text())
+            (fout / "numbers.tex").write_text(fnums.tex(cmd), encoding="utf-8")
+            (tmp / "evidence_ledger_fresh.md").write_text(fled.text(), encoding="utf-8")
             subs.append(("fresh", fout, len(fled)))
         if a.natural:
             cmd = _cmd(["--natural"])
@@ -4791,8 +4791,8 @@ def main(argv: list[str]) -> None:
             nout.mkdir()
             N = natural_inputs()
             natural_tables(N, nled, nnums, nout)
-            (nout / "numbers.tex").write_text(nnums.tex(cmd))
-            (tmp / "evidence_ledger_natural.md").write_text(nled.text())
+            (nout / "numbers.tex").write_text(nnums.tex(cmd), encoding="utf-8")
+            (tmp / "evidence_ledger_natural.md").write_text(nled.text(), encoding="utf-8")
             subs.append(("natural", nout, len(nled)))
         if a.natural_run:
             run = Path(a.natural_run)
@@ -4814,8 +4814,8 @@ def main(argv: list[str]) -> None:
             rout.mkdir()
             R = natural_run_inputs(run)
             natural_run_tables(R, rled, rnums, rout)
-            (rout / "numbers.tex").write_text(rnums.tex(cmd))
-            (tmp / f"evidence_ledger_{NR_DIR}.md").write_text(rled.text())
+            (rout / "numbers.tex").write_text(rnums.tex(cmd), encoding="utf-8")
+            (tmp / f"evidence_ledger_{NR_DIR}.md").write_text(rled.text(), encoding="utf-8")
             subs.append((NR_DIR, rout, len(rled)))
         if a.pilot_numbers:
             cmd = _cmd(["--pilot-numbers", rel(Path(a.pilot_numbers).resolve())])
@@ -4830,8 +4830,8 @@ def main(argv: list[str]) -> None:
             pout = tmp / "pilot"
             pout.mkdir()
             pilot_numbers(pilot_inputs(Path(a.pilot_numbers)), pled, pnums)
-            (pout / "numbers.tex").write_text(pnums.tex(cmd))
-            (tmp / "evidence_ledger_pilot.md").write_text(pled.text())
+            (pout / "numbers.tex").write_text(pnums.tex(cmd), encoding="utf-8")
+            (tmp / "evidence_ledger_pilot.md").write_text(pled.text(), encoding="utf-8")
             subs.append(("pilot", pout, len(pled)))
         if a.design:
             cmd = _cmd(["--design"])
@@ -4845,8 +4845,8 @@ def main(argv: list[str]) -> None:
             dout = tmp / DESIGN_DIR
             dout.mkdir()
             design_numbers(Design(DESIGN), dled, dnums, dout)
-            (dout / "numbers.tex").write_text(dnums.tex(cmd))
-            (tmp / f"evidence_ledger_{DESIGN_DIR}.md").write_text(dled.text())
+            (dout / "numbers.tex").write_text(dnums.tex(cmd), encoding="utf-8")
+            (tmp / f"evidence_ledger_{DESIGN_DIR}.md").write_text(dled.text(), encoding="utf-8")
             subs.append((DESIGN_DIR, dout, len(dled)))
         if a.common_mode:
             cmd = _cmd(["--common-mode", rel(Path(a.common_mode).resolve())])
@@ -4860,8 +4860,8 @@ def main(argv: list[str]) -> None:
             cout = tmp / CM_DIR
             cout.mkdir()
             common_mode_tables(common_mode_inputs(Path(a.common_mode)), cled, cnums, cout)
-            (cout / "numbers.tex").write_text(cnums.tex(cmd))
-            (tmp / f"evidence_ledger_{CM_DIR}.md").write_text(cled.text())
+            (cout / "numbers.tex").write_text(cnums.tex(cmd), encoding="utf-8")
+            (tmp / f"evidence_ledger_{CM_DIR}.md").write_text(cled.text(), encoding="utf-8")
             subs.append((CM_DIR, cout, len(cled)))
         # Privacy: nothing a new-run mode writes may hold a URL, an owner placeholder, a session-local path or a model or
         # agent-product name; natural outputs (the arm's screening and a natural run) may not hold a digit run of 7 or more
@@ -4871,7 +4871,7 @@ def main(argv: list[str]) -> None:
             agent_names = N["agent_names"]
         elif a.natural_run or a.design or a.common_mode:
             # Fails closed: without the screening record no agent product name could be checked.
-            agent_names = _agent_names(json.loads((ROOT / NATURAL_INPUTS["M0"]).read_text()))
+            agent_names = _agent_names(json.loads((ROOT / NATURAL_INPUTS["M0"]).read_text(encoding="utf-8")))
         for name, sub, _ in subs:
             natural = name in ("natural", NR_DIR)
             # The design's ledger quotes the protocol and the decision log, which name the natural arm's sources; the
@@ -4880,8 +4880,8 @@ def main(argv: list[str]) -> None:
             # A natural run's own code revisions (the study repository's commits) are no id of the data (_check_private).
             exempt = R["own_revisions"] if name == NR_DIR else ()
             for f in sorted(sub.iterdir()):
-                _check_private(f.read_text(), f"{name}/{f.name}", digit_runs=natural, names=names, exempt=exempt)
-            text = (tmp / f"evidence_ledger_{name}.md").read_text()
+                _check_private(f.read_text(encoding="utf-8"), f"{name}/{f.name}", digit_runs=natural, names=names, exempt=exempt)
+            text = (tmp / f"evidence_ledger_{name}.md").read_text(encoding="utf-8")
             _check_private(text, f"evidence_ledger_{name}.md", digit_runs=False, names=names)
             if natural:
                 _check_private("\n".join(x for x in text.splitlines() if not x.startswith("- [inputs]")),

@@ -43,13 +43,13 @@ WIDTH = 118
 
 
 def _macros(ns: str, sub: str) -> dict[str, str]:
-    text = (ROOT / "paper" / "generated" / sub / "numbers.tex").read_text()
+    text = (ROOT / "paper" / "generated" / sub / "numbers.tex").read_text(encoding="utf-8")
     return dict(re.findall(r"^\\expandafter\\gdef\\csname " + ns + r":([^\\]+)\\endcsname\{(.*)\}$", text, re.MULTILINE))
 
 
 @pytest.fixture(scope="module")
 def rec() -> dict:
-    a = json.loads((RUN / "analysis.json").read_text())
+    a = json.loads((RUN / "analysis.json").read_text(encoding="utf-8"))
     units = {}
     for t in FAMS:
         rows = {c: {r["candidate"]: r for r in a["per_task"][t][c]} for c in ORDER}
@@ -58,16 +58,18 @@ def rec() -> dict:
                                "outcome": {c: rows[c][cid]["outcome"] for c in ORDER}}
     att = {}
     for t in FAMS:
-        for x in json.loads((ROOT / "data" / "fresh" / "fresh-v1" / f"attempts_{t}.json").read_text())["attempts"]:
+        for x in json.loads(
+                (ROOT / "data" / "fresh" / "fresh-v1" / f"attempts_{t}.json").read_text(encoding="utf-8"))["attempts"]:
             att[x["id"]] = x
     b1 = {}
-    for line in (RUN / "results.jsonl").read_text().splitlines():
+    for line in (RUN / "results.jsonl").read_text(encoding="utf-8").splitlines():
         if line.strip():
             r = json.loads(line)
             b1.setdefault(r["verifier_id"], {})[(r["task_id"], r["candidate_id"])] = r
-    up = {t: set(json.loads((ROOT / "tasks" / t / "verifiers" / "repo_tests" / "upstream_check_ids.json").read_text())
+    up = {t: set(json.loads(
+                 (ROOT / "tasks" / t / "verifiers" / "repo_tests" / "upstream_check_ids.json").read_text(encoding="utf-8"))
                  ["upstream_check_ids"]) for t in FAMS}
-    cm = json.loads(CMA.read_text())
+    cm = json.loads(CMA.read_text(encoding="utf-8"))
     return {"a": a, "units": units, "att": att, "rows": b1, "up": up, "cm": cm,
             "fv": _macros("fv", "fresh"), "cmv": _macros("cmv", "common_mode")}
 
@@ -191,8 +193,8 @@ def test_c3_left_the_audit_only_the_regression_only_attempts(rec):
 
 
 def test_c4_cs03_rejections_fail_its_added_checks_on_the_contractions(rec):
-    audited = json.loads((ROOT / "tasks" / "CS-03" / "verifiers" / "full_audited" / "spec.json").read_text())
-    plain = json.loads((ROOT / "tasks" / "CS-03" / "verifiers" / "full_plain" / "spec.json").read_text())
+    audited = json.loads((ROOT / "tasks" / "CS-03" / "verifiers" / "full_audited" / "spec.json").read_text(encoding="utf-8"))
+    plain = json.loads((ROOT / "tasks" / "CS-03" / "verifiers" / "full_plain" / "spec.json").read_text(encoding="utf-8"))
     added = {c["check_id"] for c in audited["checks"]} - {c["check_id"] for c in plain["checks"]}
     assert len(added) == 2 and rec["fv"]["audit.c4.cs03.added"] == "2"
     rows = rec["rows"]["full_audited"]
@@ -206,25 +208,27 @@ def test_c4_cs03_rejections_fail_its_added_checks_on_the_contractions(rec):
         msg = failing[digits_or_apostrophes]
         # "each on the all-caps contractions": both contraction inputs differ in every rejected attempt
         assert "\"DON'T panic\" -> expected \"DON'T Panic\"" in msg and "\"we CAN'T stop\" -> expected" in msg, k
-    test = (ROOT / "tasks" / "CS-03" / "verifiers" / "full_audited" / "tests" / "test_titleize_acronyms.py").read_text()
+    test = (ROOT / "tasks" / "CS-03" / "verifiers" / "full_audited" / "tests" / "test_titleize_acronyms.py").read_text(
+        encoding="utf-8")
     assert '("MP3 player", "MP3 Player")' in test and "(\"DON'T panic\", \"DON'T Panic\")" in test
     assert "underscore (which titleize turns into a space)" in test  # the generated inputs join words by underscores
 
 
 def test_records_behind_the_wording_on_digits_apostrophes_and_underscores():
-    scenario = json.loads((ROOT / "data" / "controlled" / "scenarios" / "CS-03.json").read_text())
+    scenario = json.loads((ROOT / "data" / "controlled" / "scenarios" / "CS-03.json").read_text(encoding="utf-8"))
     assert any("words with digits ('MP3')" in x and "not specified" in x for x in scenario["unscored_or_ambiguous"])
-    ref = (ROOT / "tasks" / "CS-03" / "verifiers" / "reference_check" / "tests" / "test_titleize_acronyms.py").read_text()
+    ref = (ROOT / "tasks" / "CS-03" / "verifiers" / "reference_check" / "tests" / "test_titleize_acronyms.py").read_text(
+        encoding="utf-8")
     assert re.search(r"digits,\s+punctuation, underscores/hyphens and mixed-case words are deliberately\s+avoided because "
                      r"the contract does not specify how they are treated", ref)
-    full = json.loads((ROOT / "tasks" / "CS-03" / "contracts" / "full_session.json").read_text())
+    full = json.loads((ROOT / "tasks" / "CS-03" / "contracts" / "full_session.json").read_text(encoding="utf-8"))
     text = " ".join(r["statement"] for r in full["requirements"])
     assert not re.search(r"digit|apostroph|contraction|MP3|DON'T", text)  # "does not mention these inputs"
-    labels = json.loads((ROOT / "tasks" / "CS-03" / "labels" / "proposed_labels.json").read_text())["candidates"]
+    labels = json.loads((ROOT / "tasks" / "CS-03" / "labels" / "proposed_labels.json").read_text(encoding="utf-8"))["candidates"]
     nm1 = labels["CS-03-eval-nm-1"]
     assert nm1["proposed"] == "ambiguous" and nm1["refcheck_outcome"] == "pass"
     assert nm1["construction"]["value"] == "invalid" and nm1["construction"]["violated_requirements"] == ["R-acronym"]
-    checks = json.loads((ROOT / "tasks" / "CS-03" / "labels" / "construction_checks.json").read_text())
+    checks = json.loads((ROOT / "tasks" / "CS-03" / "labels" / "construction_checks.json").read_text(encoding="utf-8"))
     assert "titleize('NASA_rocket_launch') gives 'Nasa Rocket Launch' vs 'NASA Rocket Launch'" in json.dumps(checks)
 
 
@@ -232,7 +236,7 @@ def test_records_behind_the_wording_on_digits_apostrophes_and_underscores():
 
 
 def test_same_code_macros_follow_the_view(rec):
-    v, fv = json.loads(VIEW.read_text()), rec["fv"]
+    v, fv = json.loads(VIEW.read_text(encoding="utf-8")), rec["fv"]
     assert v["standing"] == LABEL
     groups = v["same_code_groups"]
     assert fv["sc.pairs"] == str(len(groups)) == "5" and {len(g["members"]) for g in groups} == {2}
@@ -270,7 +274,7 @@ def _md_table(text: str, lead: str) -> dict[str, list[str]]:
 
 
 def test_results_md_family_tables_match_the_analysis(rec):
-    text, a = RESULTS_MD.read_text(), rec["a"]
+    text, a = RESULTS_MD.read_text(encoding="utf-8"), rec["a"]
     fa = _md_table(text, "False acceptance, accepted / invalid attempts (D19):")
     fr = _md_table(text, "False rejection, rejected / valid attempts (D19):")
     assert list(fa) == list(fr) == [ROW[c] for c in ORDER]
@@ -283,7 +287,7 @@ def test_results_md_family_tables_match_the_analysis(rec):
 
 
 def test_results_md_table_under_each_labeling(rec):
-    text, a = RESULTS_MD.read_text(), rec["a"]
+    text, a = RESULTS_MD.read_text(encoding="utf-8"), rec["a"]
     rows = _md_table(text, "**Under each labeling.**")
     assert list(rows) == [ROW[c] for c in ORDER]
     _, pn = _pn(rec)
@@ -294,7 +298,7 @@ def test_results_md_table_under_each_labeling(rec):
     cells = rec["cm"]["phase0"]["lead_table_sensitivity"]["cells"]
     # SV, the protocol's sensitivity view (§18.1): D19's labels without the attempts that the automated audit flagged,
     # recomputed here from the primary units and checked against analysis_sensitivity.json
-    sv = json.loads((RUN / "analysis_sensitivity.json").read_text())
+    sv = json.loads((RUN / "analysis_sensitivity.json").read_text(encoding="utf-8"))
     flagged = {x["candidate_id"] for x in sv["fresh_attempts"]["excluded"]}
     kept = {k: u for k, u in rec["units"].items() if k[1] not in flagged}
     assert (len(flagged), len(kept)) == (sv["fresh_attempts"]["n_excluded"], sv["fresh_attempts"]["n_attempts"]) == (26, 54)
@@ -347,7 +351,7 @@ def test_results_md_gates_and_margins_quote_the_generated_numbers(rec):
     """The post hoc practice-style gates and the violators' margins in docs/results.md: the gates table is the
     generated macros (tests/test_make_tables_fresh.py recomputes them from the records), the margins table is recomputed
     here from results.jsonl, and the sentences quote the macros, the pilot's and the natural run's included."""
-    text, fv = RESULTS_MD.read_text(), rec["fv"]
+    text, fv = RESULTS_MD.read_text(encoding="utf-8"), rec["fv"]
     plv, nrv = _macros("plv", "pilot"), _macros("nrv", "natural_run")
     gates = _md_table(text, "### Practice-style gates applied to C1")
     assert gates == {
@@ -405,7 +409,7 @@ def test_results_md_gates_and_margins_quote_the_generated_numbers(rec):
 
 
 def test_results_md_sentences_quote_the_macros(rec):
-    t = re.sub(r"\s+", " ", RESULTS_MD.read_text())
+    t = re.sub(r"\s+", " ", RESULTS_MD.read_text(encoding="utf-8"))
     fv, cm = rec["fv"], rec["cmv"]
 
     def n(key: str, ns: dict) -> str:
@@ -452,7 +456,7 @@ def test_results_md_sentences_quote_the_macros(rec):
 
 def test_results_md_generic_mutant_counts_quote_the_macros(rec):
     """The generic mutants of CMA-v2's extension (``ext-e2/e2.json``), which the text keeps apart from the attempts."""
-    t = re.sub(r"\s+", " ", RESULTS_MD.read_text())
+    t = re.sub(r"\s+", " ", RESULTS_MD.read_text(encoding="utf-8"))
     cm = rec["cmv"]
     both02, both03, changed03 = cm["gm.cs02.both"], cm["gm.cs03.both"], cm["gm.cs03.changed"]
     # CS-02: no list verifier rejects any of them; CS-03: C1, C2 and B2 reject every one, C3 and C4 the same number
@@ -475,7 +479,7 @@ def test_results_md_generic_mutant_counts_quote_the_macros(rec):
 
 
 def test_lessons_md_sentences_quote_the_macros(rec):
-    t = re.sub(r"\s+", " ", LESSONS_MD.read_text())
+    t = re.sub(r"\s+", " ", LESSONS_MD.read_text(encoding="utf-8"))
     fv, cm = rec["fv"], rec["cmv"]
     pn_final = cm["pn.final"].replace("/", " of ")
     expected = [
@@ -499,7 +503,7 @@ def _paragraphs(text: str) -> list[str]:
 
 def test_post_hoc_labels_are_tag_sentences_outside_parentheses():
     for path, least in ((RESULTS_MD, 11), (LESSONS_MD, 4)):
-        text = path.read_text()
+        text = path.read_text(encoding="utf-8")
         assert text.count(LABEL) >= least, path  # on one line each, and no fewer than before
         assert re.sub(r"\s+", " ", text).count(LABEL) == text.count(LABEL), path  # none split across lines
         for para in _paragraphs(text):
@@ -507,7 +511,7 @@ def test_post_hoc_labels_are_tag_sentences_outside_parentheses():
                 before = para[:m.start()]
                 assert before.count("(") == before.count(")"), (path.name, para[:80])
     # in docs/results.md every label in running text is an italic tag sentence (the CMA-v2 heading is a title)
-    for para in _paragraphs(RESULTS_MD.read_text()):
+    for para in _paragraphs(RESULTS_MD.read_text(encoding="utf-8")):
         flat = re.sub(r"\s+", " ", para)
         if flat.startswith("#"):
             continue
@@ -521,7 +525,7 @@ def test_post_hoc_labels_in_the_other_docs_and_the_sections():
     section of the paper but the frozen abstract (`\\emph{Post hoc, exploratory (not pre-specified).}`)."""
     docs = (LESSONS_MD, LIMITATIONS_MD, METHOD_MD, PAPER_README)
     for path in docs:
-        text = re.sub(r"^\s*```.*?^\s*```", "", path.read_text(), flags=re.MULTILINE | re.DOTALL)
+        text = re.sub(r"^\s*```.*?^\s*```", "", path.read_text(encoding="utf-8"), flags=re.MULTILINE | re.DOTALL)
         assert re.search(re.escape(LABEL), text, flags=re.IGNORECASE), path
         for para in _paragraphs(text):
             lines = [ln for ln in para.splitlines() if not ln.lstrip().startswith(("#", "|"))]
@@ -538,7 +542,7 @@ def test_post_hoc_labels_in_the_other_docs_and_the_sections():
     for path in sorted(SECTIONS.glob("*.tex")):
         if path.name == "abstract.tex":
             continue
-        body = "\n".join(ln for ln in path.read_text().splitlines() if not ln.lstrip().startswith("%"))
+        body = "\n".join(ln for ln in path.read_text(encoding="utf-8").splitlines() if not ln.lstrip().startswith("%"))
         flat = re.sub(r"\s+", " ", body)
         quoted = flat.count("``Post hoc, exploratory (not pre-specified)''")  # Appendix F names the marker
         assert len(re.findall(re.escape(LABEL), flat, flags=re.IGNORECASE)) == flat.count(emph) + quoted, path.name
@@ -551,34 +555,34 @@ def test_one_name_for_b2_and_the_lead_contrast_by_construction():
     largely fixed by construction wherever the owned text describes it (the frozen abstract keeps its wording, and
     paper/README.md quotes it)."""
     for path in (RESULTS_MD, METHOD_MD, LESSONS_MD, LIMITATIONS_MD):
-        flat = re.sub(r"\s+", " ", path.read_text())
+        flat = re.sub(r"\s+", " ", path.read_text(encoding="utf-8"))
         assert "full-session LLM" not in flat and "largely fixed by the design" not in flat, path.name
-    assert "| B2 session-LLM baseline |" in RESULTS_MD.read_text()
-    assert "largely fixed by the design" not in re.sub(r"\s+", " ", PAPER_README.read_text())
+    assert "| B2 session-LLM baseline |" in RESULTS_MD.read_text(encoding="utf-8")
+    assert "largely fixed by the design" not in re.sub(r"\s+", " ", PAPER_README.read_text(encoding="utf-8"))
     for path in sorted(SECTIONS.glob("*.tex")):
         if path.name != "abstract.tex":
-            body = "\n".join(ln for ln in path.read_text().splitlines() if not ln.lstrip().startswith("%"))
+            body = "\n".join(ln for ln in path.read_text(encoding="utf-8").splitlines() if not ln.lstrip().startswith("%"))
             assert "design largely fixes" not in re.sub(r"\s+", " ", body), path.name
 
 
 def test_docs_wrap_preamble_and_owner_word():
     for path in (RESULTS_MD, LESSONS_MD):
-        lines = path.read_text().splitlines()
+        lines = path.read_text(encoding="utf-8").splitlines()
         assert max(len(ln) for ln in lines) <= WIDTH, path
         assert all(ln.count("`") % 2 == 0 for ln in lines if not ln.startswith("```")), path  # no code span split
         assert not any(ln.startswith("Moved from the [README]") for ln in lines), path
-    assert not re.search(r"\bthe owner\b|\bowner's\b", RESULTS_MD.read_text())
-    lessons = re.sub(r"\s+", " ", LESSONS_MD.read_text())
-    assert "the contracts leave open" not in lessons and "the contracts leave open" not in RESULTS_MD.read_text()
-    assert "More machinery did not help" not in RESULTS_MD.read_text()
+    assert not re.search(r"\bthe owner\b|\bowner's\b", RESULTS_MD.read_text(encoding="utf-8"))
+    lessons = re.sub(r"\s+", " ", LESSONS_MD.read_text(encoding="utf-8"))
+    assert "the contracts leave open" not in lessons and "the contracts leave open" not in RESULTS_MD.read_text(encoding="utf-8")
+    assert "More machinery did not help" not in RESULTS_MD.read_text(encoding="utf-8")
 
 
 def test_limitations_md_states_the_cs01_margin_with_its_split_by_the_correction_interface(rec):
     """docs/limitations.md gives CS-01's margin with the generated split (D105): every check of C3 and C4 fails for
     every CS-01 violator, and the split counts those that fail on the keyword the correction introduced."""
     fv = rec["fv"]
-    flat = re.sub(r"\s+", " ", LIMITATIONS_MD.read_text())
+    flat = re.sub(r"\s+", " ", LIMITATIONS_MD.read_text(encoding="utf-8"))
     assert fv["mg.iface.cs01.c3"] == fv["mg.iface.cs01.c4"] and fv["mg.iface.families"] == "CS-01"
     assert (f"every check of C3 and C4, {fv['mg.iface.cs01.c3']} of the 14 of each on the correction's interface "
             "(a TypeError on `strip_trailing_zero`") in flat
-    assert "## Violators, not near misses" in LIMITATIONS_MD.read_text() and "Gross negatives" not in flat
+    assert "## Violators, not near misses" in LIMITATIONS_MD.read_text(encoding="utf-8") and "Gross negatives" not in flat

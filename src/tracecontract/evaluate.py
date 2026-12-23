@@ -58,10 +58,11 @@ EXTERNAL_DATA = STUDY_HOME / "ext"  # third-party data (decision log D47)
 def code_revision(repo_root: Path) -> str:
     """HEAD, with ``+dirty`` when tracked files differ from it or when ``git status`` fails and so cannot show that they
     do not; ``unknown`` when there is no HEAD to read (no git, no repository, or no commit yet)."""
-    try:
-        head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo_root, capture_output=True, text=True, check=False)
+    try:  # only the hash and whether the status is empty are read: a byte that is not UTF-8 is replaced
+        head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo_root, capture_output=True, text=True,
+                              encoding="utf-8", errors="replace", check=False)
         status = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=repo_root,
-                                capture_output=True, text=True, check=False)
+                                capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
     except OSError:
         return "unknown"
     rev = head.stdout.strip() if head.returncode == 0 else ""
@@ -193,7 +194,7 @@ def local_image_id(tag: str) -> str | None:
     say. It never builds or pulls an image."""
     try:
         p = subprocess.run(["docker", "image", "inspect", "--format", "{{.Id}}", tag], capture_output=True, text=True,
-                           timeout=120, check=False)
+                           encoding="utf-8", errors="replace", timeout=120, check=False)
     except (OSError, subprocess.TimeoutExpired):
         return None
     found = p.stdout.strip()
@@ -388,7 +389,7 @@ def run_matrix(task_dirs: list[Path], *, run_id: str, out_root: Path, cache_dir:
         if problem:
             raise RunRefused(f"natural PR-review task(s) {', '.join(natural)}: the run directory {out} is refused: {problem}; "
                              "write the run under a git-ignored root such as data/natural/runs (--out-root)")
-    prior = _json.loads((out / "manifest.json").read_text()) if (out / "manifest.json").exists() else None
+    prior = _json.loads((out / "manifest.json").read_text(encoding="utf-8")) if (out / "manifest.json").exists() else None
     names = list(dict.fromkeys(strata or []))
     selected = select_strata(task_dirs, names, only_strata=only_strata, prior=prior)  # before anything is written
     # Every task's snapshot, frozen verifiers and image, before anything is written, so that a run cannot

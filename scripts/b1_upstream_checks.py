@@ -11,8 +11,8 @@ also exist at the base commit. The analysis uses it for an exploratory split of 
 Every task named is collected before anything is written. The script refuses, and writes
 nothing, when a collection exits with a status other than 0 (for example 125 when Docker
 cannot run the container, 2 when pytest meets a collection error, 5 when it collects no
-test), or when a task's upstream set would be empty: a partial or empty set would count the
-missing checks as added in the reference.
+test), when a collection's output is not UTF-8, or when a task's upstream set would be
+empty: a partial or empty set would count the missing checks as added in the reference.
 
 Usage: python scripts/b1_upstream_checks.py tasks/CS-01 [...]
 """
@@ -56,12 +56,20 @@ def collect(task_dir: Path) -> list[str]:
            "-e", "PYTHONDONTWRITEBYTECODE=1", "-e", f"PYTHONPATH={m.candidate_pythonpath}", "-v", f"{base}:/work:ro",
            "-w", "/work", "--user", "1001:1001", tag,
            "python", "-m", "pytest", "-p", "no:cacheprovider", "--collect-only", "-q", *m.repo_test_args]
-    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=600, check=False)  # its status is checked
+    # Read as bytes. The ids are recorded, so the output, which the sandbox's Python writes in UTF-8, is decoded as
+    # strict UTF-8 and refused if it is not. stderr is only quoted in a refusal, with each byte that is not UTF-8
+    # replaced.
+    proc = subprocess.run(cmd, capture_output=True, timeout=600, check=False)  # its status is checked
     if proc.returncode != 0:
-        tail = "\n".join((proc.stderr or "").strip().splitlines()[-STDERR_LINES:]) or "(no stderr)"
+        stderr = (proc.stderr or b"").decode("utf-8", errors="replace")
+        tail = "\n".join(stderr.strip().splitlines()[-STDERR_LINES:]) or "(no stderr)"
         raise Refused(f"{m.task_id}: the collection in the sandbox exited with status {proc.returncode}; the last "
                       f"lines of its stderr:\n{tail}")
-    lines = proc.stdout.splitlines()
+    try:
+        lines = proc.stdout.decode("utf-8").splitlines()
+    except UnicodeDecodeError as exc:
+        raise Refused(f"{m.task_id}: the collection's output is not UTF-8 "
+                      f"(byte {proc.stdout[exc.start]:#04x} at offset {exc.start})") from None
     return sorted(junit_id(line.strip()) for line in lines if "::" in line and not line.startswith(" "))
 
 

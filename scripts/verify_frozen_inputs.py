@@ -190,7 +190,8 @@ def check_regeneration(f: Findings, run: str, input_status: dict[str, str]) -> N
             shutil.copy2(src / name, copy / name)
         cli = [sys.executable, "-m", "tracecontract.cli"]
         for argv in (["analyze", str(copy), "--allow-proposed-labels"], ["report", str(copy), "--out", str(copy / "report.html")]):
-            p = subprocess.run(cli + argv, cwd=tmp, capture_output=True, text=True, check=False)
+            p = subprocess.run(cli + argv, cwd=tmp, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                               check=False)
             if p.returncode != 0:
                 f.add("d", f"`tracecontract {argv[0]}` failed: {p.stderr.strip()[-300:]}")
                 f.summary["d"] = "regeneration failed"

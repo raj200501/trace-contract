@@ -629,7 +629,7 @@ def test_the_template_compiles_with_main_tex_s_preamble_and_every_number_filled(
     assert set(re.findall(r"Reference `([^']+)' on page \d+ undefined", log)) <= set(CROSS_REFS)
     if shutil.which("pdftotext"):
         text = " ".join(subprocess.run(["pdftotext", "-layout", "doc.pdf", "-"], cwd=build, capture_output=True, text=True,
-                                       check=True).stdout.split())
+                                       encoding="utf-8", check=True).stdout.split())
         assert "UNFILLED" not in text and SLOT not in text, text[text.find("UNFILLED") - 20:][:200]
         assert "missing number" not in text and "TODO" not in text
         assert "eval-alt-1 (construction valid but checks fail), eval-nm-2 (construction invalid" in text  # as generated

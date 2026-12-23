@@ -219,5 +219,5 @@ def test_main_tex_and_the_number_checker_know_the_namespace():
     assert cn.NAMESPACES["cmv"] == mt.CM_DIR
     lookup = (ROOT / "paper" / "generated" / mt.CM_DIR / "numbers.tex").read_text().splitlines()[2]
     assert lookup.removeprefix("% ") in main
-    used = set(re.findall(r"\\cmv\{([^{}]*)\}", "".join(p.read_text() for p in cn.manuscript_files())))
+    used = set(re.findall(r"\\cmv\{([^{}]*)\}", "".join(p.read_text(encoding="utf-8") for p in cn.manuscript_files())))
     assert used and used <= set(cn.load_numbers()["cmv"])

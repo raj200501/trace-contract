@@ -36,6 +36,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import io
+import locale
 import os
 import re
 import shlex
@@ -134,9 +135,12 @@ def _sha256(path: Path) -> str:
 
 def _run(argv: list[str], cwd: Path = ROOT, env: dict[str, str] | None = None) -> tuple[int, str]:
     """Exit status and output (stdout and stderr together) of a command; 127 if the program does not exist."""
+    # The locale's encoding, in which the Python steps write and this script prints their output: as UTF-8, a Latin-1
+    # step's bytes would be U+FFFD, which a Latin-1 standard output cannot print (the run would end in a traceback).
     try:
         p = subprocess.run(argv, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                           stderr=subprocess.STDOUT, text=True, errors="replace", check=False)
+                           stderr=subprocess.STDOUT, text=True, encoding=locale.getpreferredencoding(False),
+                           errors="replace", check=False)
     except FileNotFoundError:
         return 127, f"{argv[0]}: not found"
     return p.returncode, p.stdout

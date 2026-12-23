@@ -296,7 +296,7 @@ def test_a_stratum_grades_extra_candidates_and_never_changes_the_task(repo, grad
     files = a["meta"]["inputs"]["files_sha256"]
     assert f"{CTL}/strata/fresh/candidates/{CTL}-fresh-good.json" in files and "code/strata.py" in files
     assert [x["candidate"] for x in a["labels"][CTL]["strata"]["fresh"]["candidates"]] == sorted(fresh)
-    md = (run / "analysis.md").read_text()
+    md = (run / "analysis.md").read_text(encoding="utf-8")
     assert "## By candidate stratum" in md and "| Candidate | Stratum | Origin |" in md
     assert f"| {CTL}-fresh-bad | fresh | fresh_attempt | invalid | correction_violating | pass | task_failure |" in md
     # Every fresh attempt is queued for human review (protocol §15.4); their solve rates are reported.

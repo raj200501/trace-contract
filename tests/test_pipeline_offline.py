@@ -130,5 +130,5 @@ def test_analysis_and_report_from_recorded_run(tmp_path):
     md = (run / "analysis.md").read_text()
     assert "Automated pilot" in md and "initial_plain" in md
     out = build_report(run, tmp_path / "tasks", tmp_path, tmp_path / "report.html")
-    html = out.read_text()
+    html = out.read_text(encoding="utf-8")
     assert "Automated pilot" in html and "T1-pre" in html and "<table>" in html
