@@ -92,9 +92,9 @@ Tables and figures of the later runs (decision log D66):
   table split into false acceptance and false rejection with rule D19's rows only (`tab:fresh-family`) and the second
   labeler's view apart (`fresh_per_family_labeler.tex`, `tab:fresh-family-labeler`), and the comparisons in a compact
   table (`tab:fresh-comparisons`) and in full (`fresh_comparisons_full.tex`, `tab:fresh-comparisons-full`). Every caption
-  of fresh-v1's tables and figures ends with one marker, "◇ Automated pilot; model-proposed labels, no human labels; <n>
-  controlled families; descriptive" (a diamond, since the natural false-acceptance table marks with a dagger the cells
-  the oracle-gated view drops), with <n> read from the run's analysis, and names the conditions as the
+  of fresh-v1's tables and figures ends with one marker, "◇ Automated pilot; model-proposed labels, no human labels;
+  `<n>` controlled families; descriptive" (a diamond, since the natural false-acceptance table marks with a dagger the
+  cells the oracle-gated view drops), with `<n>` read from the run's analysis, and names the conditions as the
   restructured text does (initial-only C1 and C2, correction-aware C3 and C4, the session-LLM baseline B2). The pilot's
   own tables (`generated/*.tex`, `evidence_ledger.md`) are frozen at `c5ede4c` (`scripts/verify_frozen_inputs.py`,
   check e) and keep the names and captions they were frozen with.
@@ -201,7 +201,7 @@ Tables and figures of the later runs (decision log D66):
 
 ## Posting to arXiv
 
-Nothing is uploaded or submitted without the owner's explicit instruction (D84). These steps come from
+Nothing is uploaded or submitted without the author's explicit instruction (D84). These steps come from
 `docs/submission_readiness.md`, which D90 removed from the tree; git history keeps it, with the results of each check
 before a commit and the arXiv rules as read on 2026-11-13, 2026-11-18 and 2026-11-23. The pages read are listed in
 `data/manifests/third_party_downloads.json` (`pages-arxiv-help`, `pages-arxiv-help-2026-11-23` and
@@ -218,12 +218,19 @@ regeneration must leave `git status` empty.
   ```bash
   .venv/bin/python paper/make_tables.py results/runs/pilot-v0.3.3 --compare results/runs/pilot-v0.3.2 results/runs/pilot-v0.3.1 results/runs/pilot-v0.3 results/runs/pilot-v0.2 results/runs/pilot-v0.2-h2
   .venv/bin/python paper/make_tables.py --fresh results/runs/fresh-v1 --regrade results/runs/pilot-v0.3.5-regrade --natural
+  .venv/bin/python scripts/exploratory_reanalysis.py
+  git checkout -- results/analyses/pilot-v0.3.3-exploratory/analysis.json
   .venv/bin/python paper/make_tables.py --pilot-numbers results/runs/pilot-v0.3.3
   .venv/bin/python paper/make_tables.py --design
   .venv/bin/python paper/make_tables.py --natural-run results/runs/natural-pr-v1
   .venv/bin/python paper/make_tables.py --common-mode results/analyses/mutation-audit-v2
   .venv/bin/python paper/make_figures.py results/runs/fresh-v1
   ```
+
+  `scripts/exploratory_reanalysis.py` (about 70 s) writes the post hoc, exploratory (not pre-specified) tables of
+  `generated/exploratory/`, two of which Appendix F inputs, and `evidence_ledger_exploratory.md`. It also rewrites the
+  git revision recorded in `results/analyses/pilot-v0.3.3-exploratory/analysis.json`, a frozen file whose sha256
+  `--pilot-numbers` records, so the `git checkout` line restores that file before `--pilot-numbers` reads it.
 - [ ] `.venv/bin/python scripts/verify_frozen_inputs.py`: the frozen pilot's inputs and outputs (it needs the
       snapshots).
 - [ ] `.venv/bin/python scripts/check_abstract.py`: at most 1,900 characters with the macros expanded (arXiv's limit
@@ -234,17 +241,21 @@ regeneration must leave `git status` empty.
       box, no LaTeX warning and no undefined reference or citation. The PDF text must have no `UNFILLED` marker, no
       TODO, and no model, provider or agent-product name.
 - [ ] Before any push, the pre-push scan with the private markers and the natural checks, which must exit 0 (D44,
-      D69): `.venv/bin/python -I scripts/scan_tracked_files.py --private-markers <file kept outside the repository>
-      --aidev-logins <AIDev directory> --natural-texts data/natural/tasks`.
+      D69):
 
-**The source package** (only on the owner's instruction).
+  ```bash
+  .venv/bin/python -I scripts/scan_tracked_files.py --private-markers <file kept outside the repository> \
+    --aidev-logins <AIDev directory> --natural-texts data/natural/tasks
+  ```
+
+**The source package** (only on the author's instruction).
 
 - [x] The author line (D84). The author is the only author, so the consent is the submitter's own.
 - [x] The working-draft subtitle removed, since arXiv expects complete final drafts; its disclosure is also in the
       title note and the abstract (D84).
 - [ ] The date: `\date{\today}` was replaced by a fixed date (November 25, 2026; D84), moved to December 10, 2026
-      after Appendix J was added (D86), and to December 22, 2026, the date of release v0.1.0 (D94); set it to the
-      upload day.
+      after Appendix J was added (D86), to December 22, 2026, the date of release v0.1.0 (D94), and to December 23,
+      2026, when the release moved to the commit of D96, whose paper changes it builds; set it to the upload day.
 - [ ] The bibliography for arXiv's default TeX Live 2025 (D84): upload `references.bib` and leave `main.bbl` out, so
       that arXiv runs Biber. The local `main.bbl` is in format 3.2 (TeX Live 2023, Biber 2.19), which TeX Live 2025
       does not support, and arXiv uses an uploaded `.bbl` that carries the main file's name instead of running Biber.
@@ -258,8 +269,8 @@ regeneration must leave `git status` empty.
 - [ ] The TeX comments removed from the upload copy only (D90). arXiv lets readers download the source of a TeX
       submission, and the comments are this repository's provenance notes (which round changed what, and why): they
       stay in the repository and are left out of the upload. In a copy of the files above, empty each comment but keep
-      its `%`, because a `%` at the end of a line also removes the line break's space: for example with `latexpand
-      --empty-comments` (TeX Live; it also inlines the `\input` files unless told not to) or with
+      its `%`, because a `%` at the end of a line also removes the line break's space: for example with
+      `latexpand --empty-comments` (TeX Live; it also inlines the `\input` files unless told not to) or with
       `arxiv_latex_cleaner`. Neither was installed where this step was written, so check the options of the version
       used. A `%` escaped as `\%`, or inside a URL, is text. Treat `references.bib` apart: delete its comment lines
       outside the entries (134 lines; none of its 42 entries holds one). Then build the copy with the same TeX Live as
@@ -270,7 +281,7 @@ regeneration must leave `git status` empty.
 - [ ] The abstract pasted from `check_abstract.py --print` (1,897 of 1,900 characters at D86).
 - [ ] Endorsement checked for cs.SE: automatic endorsement needs both an institutional address and a claimed arXiv
       paper in the same domain; otherwise a personal endorsement.
-- [ ] The owner's explicit instruction to submit.
+- [ ] The author's explicit instruction to submit.
 
 **What the author must check by hand.**
 

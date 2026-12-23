@@ -1055,8 +1055,8 @@ NATURAL_FINDING = re.compile(r": (?:natural (?:text window|short text|repository
 def test_the_repository_passes_against_its_natural_tasks(capsys):
     """No natural finding in the working tree or in the file versions and metadata a push would send, against every
     task directory of the natural arm (both samples' families, the extension's half-built ones included) and their base
-    snapshots. The generic rules' findings in commits already pushed (STATUS.md) are another matter: a checkout whose
-    branch has no upstream scans the whole history."""
+    snapshots. The generic rules' findings in commits already pushed (docs/data_card.md; RELEASING.md) are another
+    matter: a checkout whose branch has no upstream scans the whole history."""
     scan.main("--natural-texts", "data/natural/tasks")
     out = capsys.readouterr().out.strip().splitlines()
     natural_findings = [line for line in out[:-1] if NATURAL_FINDING.search(line)]

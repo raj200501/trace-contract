@@ -242,10 +242,22 @@ def _grader(tdir: Path, m: TaskManifest, command: str = "grade"):
     return grade
 
 
+def _no_docker(command: str, problem: object) -> SystemExit:
+    """Print one line on stderr (``command`` needs a Docker daemon, and none answers) and return the exit, status 2."""
+    print(f"tracecontract {command}: no Docker daemon answers ({problem}), and grading needs one; the offline commands "
+          "bench-score, analyze, report and render-session need none (docs/reproduce.md)", file=sys.stderr)
+    return SystemExit(2)
+
+
 def cmd_grade(a) -> None:
+    from .sandbox.docker_runner import DockerUnavailable
+
     tdir, m = _task(a.task)
     spec = load(_spec_path(tdir, a.verifier_id), VerifierSpec)
-    res = _grader(tdir, m)(spec, _candidate(tdir, m, a.candidate_id), a.repeats)
+    try:
+        res = _grader(tdir, m)(spec, _candidate(tdir, m, a.candidate_id), a.repeats)
+    except DockerUnavailable as exc:  # before any image is built
+        raise _no_docker("grade", exc) from None
     _out(res)
 
 
@@ -487,28 +499,86 @@ def cmd_accept_task(a) -> None:
     sys.exit(0 if gate.passed else 1)
 
 
-def cmd_ingest(a) -> None:
-    from .ingest.claude_code import parse_claude_code_jsonl
-    from .schemas import Population
+INJECTED_HINT = ("{n} user-role {entries} read as harness text (system_injected), not as user prompts. If the "
+                 "session's later user turns were delivered through the harness, as the controlled sessions' corrections "
+                 "were, pass --task tasks/<id>: the task's registered scripted turns are then read as user prompts")
 
-    s = parse_claude_code_jsonl(a.transcript, population=Population(a.population), source=a.source)
+
+def _transcript_session(a, source: str) -> tuple[Session, dict, list[str]]:
+    """The session of ``a.transcript`` for ``ingest`` and ``triage``, what the output reports about ``--task``, and the
+    output's warnings.
+
+    With ``--task``, the parser gets the scripted user turns that the task's ``task.json`` registers: user-role text
+    that contains one is a user prompt even when the harness delivered it, as ``scripts/triage_controlled.py`` parses
+    the controlled sessions, whose corrections arrived as harness messages. The population is then the task's unless
+    ``--population`` names one, and the transcript's sha256 is compared with the trace sha256 of the task's provenance
+    record; a transcript that is not the task's session, or that lacks a registered turn, gets a warning.
+    """
+    from .ingest.claude_code import parse_claude_code_jsonl
+    from .schemas import ProvenanceRecord
+
+    turns: tuple[str, ...] = ()
+    population = a.population
+    if a.task:
+        if not (Path(a.task) / "task.json").is_file():
+            raise SystemExit(f"--task {a.task}: no task.json in that directory (give a task directory, e.g. tasks/CS-04)")
+        tdir, m = _task(a.task)
+        turns = tuple(t for t in m.scripted_turns if t.strip())
+        population = population or m.population.value
+    s = parse_claude_code_jsonl(a.transcript, population=Population(population or Population.fixture.value),
+                                source=source, scripted_turns=turns)
+    if not a.task:
+        return s, {}, []
+    prompts = [e.text for e in s.user_prompts()]
+    found = sum(any(t.strip() in p for p in prompts) for t in turns)
+    prov_path = tdir / m.provenance
+    recorded = load(prov_path, ProvenanceRecord).trace_sha256 if prov_path.is_file() else None
+    matches = None if recorded is None else recorded == s.trace_sha256
+    task = {"task_id": m.task_id, "scripted_turns_registered": len(turns), "scripted_turns_found": found,
+            "transcript_matches_task": matches}
+    warnings = []
+    if matches is False:
+        warnings.append(f"the transcript is not the session that {m.task_id} records: its sha256 differs from the trace "
+                        f"sha256 of the task's provenance record ({m.provenance})")
+    if found < len(turns):
+        warnings.append(f"{len(turns) - found} of the {len(turns)} scripted turns that {m.task_id} registers are not in "
+                        "the transcript's user turns")
+    return s, task, warnings
+
+
+def _injected_hint(s: Session) -> str | None:
+    """:data:`INJECTED_HINT` for a session with user-role entries read as harness text, or None."""
+    from .schemas import EventKind
+
+    n = sum(e.kind == EventKind.system_injected for e in s.events)
+    return INJECTED_HINT.format(n=n, entries="entry was" if n == 1 else "entries were") if n else None
+
+
+def cmd_ingest(a) -> None:
+    s, task, warnings = _transcript_session(a, a.source)
     if a.out:
         dump(s, a.out)
     kinds: dict[str, int] = {}
     for e in s.events:
         kinds[e.kind.value] = kinds.get(e.kind.value, 0) + 1
-    _out({"session_id": s.session_id, "events": len(s.events), "kinds": kinds, "trace_sha256": s.trace_sha256,
-          "user_prompts": [p.event_id for p in s.user_prompts()]})
+    prompts = [p.event_id for p in s.user_prompts()]
+    if not a.task and len(prompts) <= 1 and (hint := _injected_hint(s)):
+        warnings.append(f"the transcript has {len(prompts)} user prompt{'' if len(prompts) == 1 else 's'}; {hint}")
+    out = {"session_id": s.session_id, "events": len(s.events), "kinds": kinds, "trace_sha256": s.trace_sha256,
+           "user_prompts": prompts}
+    _out({**out, **({"task": task} if task else {}), **({"warnings": warnings} if warnings else {})})
 
 
 def cmd_triage(a) -> None:
     from .contract import propose_correction_events
-    from .ingest.claude_code import parse_claude_code_jsonl
-    from .schemas import Population
 
-    s = parse_claude_code_jsonl(a.transcript, population=Population(a.population), source="cli")
-    _out({"session_id": s.session_id, "correction_proposals": propose_correction_events(s),
-          "note": "rule-based proposals (high recall); not ground truth"})
+    s, task, warnings = _transcript_session(a, "cli")
+    proposals = propose_correction_events(s)
+    if not a.task and not proposals and (hint := _injected_hint(s)):
+        warnings.append(f"no correction proposal: corrections are looked for in the user prompts after the first; {hint}")
+    out = {"session_id": s.session_id, "correction_proposals": proposals,
+           "note": "rule-based proposals (high recall); not ground truth"}
+    _out({**out, **({"task": task} if task else {}), **({"warnings": warnings} if warnings else {})})
 
 
 def _mapping_problem(path: Path) -> str | None:
@@ -900,8 +970,12 @@ def cmd_merge_reviews(a) -> None:
     file in the stratum, as the packet's key records it; ``review.merge_labels``)."""
     from .review import merge_labels
 
-    _out(merge_labels([Path(f) for f in a.label_files], Path(a.key), _tasks_root(a), min_reviewers=a.min_reviewers,
-                      dry_run=a.dry_run))
+    try:
+        report = merge_labels([Path(f) for f in a.label_files], Path(a.key), _tasks_root(a),
+                              min_reviewers=a.min_reviewers, dry_run=a.dry_run)
+    except ValueError as exc:  # every refusal comes before anything is written
+        raise SystemExit(f"merge-reviews refused, nothing written: {exc}") from None
+    _out(report)
 
 
 def cmd_evaluate(a) -> None:
@@ -911,6 +985,7 @@ def cmd_evaluate(a) -> None:
     task must go to a git-ignored root such as ``data/natural/runs``; every refusal comes before anything is written.
     """
     from .evaluate import RunRefused, TaskRefused, run_matrix
+    from .sandbox.docker_runner import DockerUnavailable
     from .schemas import Split
     from .strata import StratumError
 
@@ -931,6 +1006,8 @@ def cmd_evaluate(a) -> None:
         raise SystemExit(f"evaluate refused: {exc}") from None
     except RunRefused as exc:  # nothing was written
         raise SystemExit(f"evaluate refused, nothing written: {exc}") from None
+    except DockerUnavailable as exc:  # nothing was written: images are built before the run directory
+        raise _no_docker("evaluate", exc) from None
     _out({"run_dir": str(out)})
 
 
@@ -963,36 +1040,104 @@ def cmd_analyze(a) -> None:
 
 def cmd_bench(a) -> None:
     """Grade an outside verifier (or a published condition's frozen tests, ``--baseline``) on the controlled pool of
-    fresh attempts and score it as the published analysis scores a condition (:mod:`tracecontract.bench`, D87)."""
+    fresh attempts and score it as the published analysis scores a condition (:mod:`tracecontract.bench`, D87).
+
+    ``--check`` grades nothing and writes nothing: it stages and lints the submission, lists its checks and says
+    whether this host has the base snapshots and Docker (exit 1 when the submission cannot be graded)."""
     from . import bench
 
+    submission = Path(a.submission) if a.submission else None
     try:
-        report = bench.run(REPO, out_dir=Path(a.out), submission=Path(a.submission) if a.submission else None,
-                           baseline=a.baseline, tasks=a.tasks, repeats=a.repeats, cache_dir=CACHE / "images",
-                           n_boot=a.n_boot, progress=lambda line: print(line, file=sys.stderr, flush=True))
+        if a.check:
+            res = bench.check_submission(REPO, submission=submission, baseline=a.baseline, tasks=a.tasks)
+        else:
+            if not a.out:
+                raise bench.BenchError("give --out, the output directory (or --check, to check the submission without "
+                                       "grading it)")
+            report = bench.run(REPO, out_dir=Path(a.out), submission=submission, baseline=a.baseline, tasks=a.tasks,
+                               repeats=a.repeats, cache_dir=CACHE / "images", n_boot=a.n_boot,
+                               progress=lambda line: print(line, file=sys.stderr, flush=True))
     except bench.BenchError as exc:
         raise SystemExit(f"bench refused: {exc}") from None
+    except OSError as exc:
+        raise SystemExit(f"bench refused: {exc}") from None
+    if a.check:
+        _out(res)
+        if not res["ok"]:
+            raise SystemExit(1)
+        return
     _out(bench.summary(report))
 
 
 def cmd_bench_score(a) -> None:
-    """Score results graded elsewhere (a results.jsonl, e.g. the run's own) on the pool, as ``bench`` does."""
+    """Score outcomes graded elsewhere on the pool, as ``bench`` does: a results file of ``VerificationResult`` lines
+    (``--verifier-id``; a ``bench.json`` beside it, as ``bench`` writes it, gives the grading notes and the name), or
+    a file of one verifier's outcomes (``--outcomes``: JSON Lines or CSV with task_id, candidate_id and outcome).
+    Every refusal, nothing written, is a ``bench-score refused:`` message."""
     from . import bench
-    from .schemas import VerificationResult
-    from .store import read_jsonl, write_json
+    from .store import write_json
 
     try:
+        out = Path(a.out) if a.out else None
+        if out is not None:
+            bench.check_out_dir(out, REPO)
+        if (a.results is None) == (a.outcomes is None):
+            raise bench.BenchError("give a results file (with --verifier-id) or an outcomes file (--outcomes), not both "
+                                   "and not neither")
         pool = bench.load_pool(REPO)
-        outcomes = bench.outcomes_from_results(read_jsonl(Path(a.results), VerificationResult), a.verifier_id)
-        report = bench.score_report(pool, outcomes, tasks=a.tasks, n_boot=a.n_boot, name=a.verifier_id)
+        grading = None
+        if a.outcomes is not None:
+            if a.verifier_id:
+                raise bench.BenchError("--verifier-id chooses a verifier in a results file; an outcomes file holds one "
+                                       "verifier's outcomes")
+            outcomes = bench.read_outcomes(Path(a.outcomes))
+            source, name = a.outcomes, a.name or Path(a.outcomes).stem
+        else:
+            if not a.verifier_id:
+                raise bench.BenchError("give --verifier-id: whose results in the file to score, e.g. submission or "
+                                       "initial_plain")
+            outcomes = bench.read_results(Path(a.results), a.verifier_id)
+            grading, recorded_name = bench.recorded_grading(Path(a.results), a.verifier_id, pool)
+            source, name = a.results, a.name or recorded_name or a.verifier_id
+        bench.check_known(pool, outcomes, source)
+        report = bench.score_report(pool, outcomes, tasks=a.tasks, n_boot=a.n_boot, name=name, grading=grading)
+        if out is not None:
+            write_json(report, out / "score.json")
+            (out / "score.md").write_text(bench.render_markdown(report), encoding="utf-8")
     except bench.BenchError as exc:
         raise SystemExit(f"bench-score refused: {exc}") from None
-    if a.out:
-        out = Path(a.out)
-        bench.check_out_dir(out, REPO)
-        write_json(report, out / "score.json")
-        (out / "score.md").write_text(bench.render_markdown(report), encoding="utf-8")
+    except OSError as exc:
+        raise SystemExit(f"bench-score refused: {exc}") from None
     _out(bench.summary(report))
+
+
+def cmd_bench_compare(a) -> None:
+    """Compare the output of ``bench --baseline`` with the run's recorded results of the same frozen tests, pair by pair
+    (:func:`tracecontract.bench.compare_with_run`, the comparison of D89); exit 1 when a pair differs."""
+    from . import bench
+
+    try:
+        res = bench.compare_with_run(REPO, Path(a.out_dir))
+    except bench.BenchError as exc:
+        raise SystemExit(f"bench-compare refused: {exc}") from None
+    _out(res)
+    if res["differ"]:
+        raise SystemExit(1)
+
+
+def cmd_bench_leaderboard(a) -> None:
+    """Write (or, with ``--check``, compare) the generated leaderboard of the bench's guide, ``docs/benchmark.md``
+    (:func:`tracecontract.bench.write_leaderboard`), from the run's recorded outcomes."""
+    from . import bench
+
+    guide = Path(a.guide) if a.guide else REPO / bench.GUIDE
+    try:
+        same = bench.write_leaderboard(REPO, guide=guide, check=a.check)
+    except bench.BenchError as exc:
+        raise SystemExit(f"bench-leaderboard refused: {exc}") from None
+    _out({"guide": str(guide), "unchanged": same, "checked": a.check})
+    if a.check and not same:
+        raise SystemExit(1)
 
 
 def cmd_task_card(a) -> None:
@@ -1099,6 +1244,41 @@ def cmd_natural_index(a) -> None:
     _out({"index": str(Path(a.out) if a.out else npr.INDEX), "tasks": len(idx["tasks"]), "counts": idx["counts"]})
 
 
+def _n_boot(text: str) -> int:
+    """The argparse type of ``--n-boot``: the number of bootstrap resamples, at least 1."""
+    return _at_least_1(text)
+
+
+def _at_least_1(text: str) -> int:
+    """An argparse type: an integer of at least 1 (``--n-boot``, ``--repeats``)."""
+    try:
+        n = int(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"invalid int value: {text!r}") from None
+    if n < 1:
+        raise argparse.ArgumentTypeError(f"must be at least 1, not {n}")
+    return n
+
+
+def _checkout_warning(cwd: Path | None = None) -> str | None:
+    """A warning when the working directory lies in another checkout of this project than the installed package's.
+
+    Whatever the working directory, the commands read and write the files of the checkout that the package was installed
+    from (``REPO``: its snapshots, transcripts, and default task and result directories). A checkout is recognised by
+    its ``pyproject.toml`` and ``src/tracecontract/cli.py``; the nearest one above the working directory counts."""
+    installed = Path(__file__).resolve().parents[2]
+    here = (cwd or Path.cwd()).resolve()
+    for d in (here, *here.parents):
+        if (d / "pyproject.toml").is_file() and (d / "src" / "tracecontract" / "cli.py").is_file():
+            if d == installed:
+                return None
+            return (f"tracecontract: warning: the working directory is in the checkout {d}, but this command runs the "
+                    f"package installed from {installed}, whose files (snapshots, transcripts, default task and result "
+                    "directories) it reads and writes; use a virtual environment installed from this checkout (one per "
+                    "checkout)")
+    return None
+
+
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(prog="tracecontract")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -1127,7 +1307,7 @@ def main(argv: list[str] | None = None) -> None:
     p.set_defaults(fn=cmd_build_verifier)
     p = sub.add_parser("grade", help="grade one candidate with one verifier (sandboxed)")
     p.add_argument("task"); p.add_argument("verifier_id"); p.add_argument("candidate_id")
-    p.add_argument("--repeats", type=int, default=1); p.set_defaults(fn=cmd_grade)
+    p.add_argument("--repeats", type=_at_least_1, default=1); p.set_defaults(fn=cmd_grade)
     p = sub.add_parser("audit", help="run audit:v1 on a verifier with development candidates only")
     p.add_argument("task"); p.add_argument("verifier_id"); p.add_argument("--contract")
     p.add_argument("--only", nargs="*"); p.add_argument("--audit-set", help="only dev candidates whose produced_by contains this tag")
@@ -1172,11 +1352,17 @@ def main(argv: list[str] | None = None) -> None:
     p = sub.add_parser("accept-task", help="run the task acceptance gate; set the status to 'accepted' only if it passes")
     p.add_argument("task"); p.add_argument("--dry-run", action="store_true", help="report the gate; never change the task")
     p.set_defaults(fn=cmd_accept_task)
+    task_help = ("a task directory, e.g. tasks/CS-04: read the scripted user turns that its task.json registers as user "
+                 "prompts (the controlled sessions' corrections arrived as harness messages), take its population unless "
+                 "--population names one, and compare the transcript with the task's recorded trace sha256")
+    population_help = "the session's population (default: the task's with --task, else fixture)"
     p = sub.add_parser("ingest", help="parse a Claude Code JSONL transcript")
-    p.add_argument("transcript"); p.add_argument("--population", default="fixture"); p.add_argument("--source", default="cli")
+    p.add_argument("transcript"); p.add_argument("--population", choices=[x.value for x in Population], help=population_help)
+    p.add_argument("--source", default="cli"); p.add_argument("--task", metavar="TASK_DIR", help=task_help)
     p.add_argument("--out"); p.set_defaults(fn=cmd_ingest)
     p = sub.add_parser("triage", help="rule-based correction proposals for a transcript")
-    p.add_argument("transcript"); p.add_argument("--population", default="fixture"); p.set_defaults(fn=cmd_triage)
+    p.add_argument("transcript"); p.add_argument("--population", choices=[x.value for x in Population], help=population_help)
+    p.add_argument("--task", metavar="TASK_DIR", help=task_help); p.set_defaults(fn=cmd_triage)
     p = sub.add_parser("schema-check", help="validate JSON artifacts against their schemas")
     p.add_argument("files", nargs="+"); p.set_defaults(fn=cmd_schema_check)
 
@@ -1236,7 +1422,7 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("tasks", nargs="+"); p.add_argument("--run-id", required=True); p.add_argument("--split", default="eval")
     p.add_argument("--conditions", nargs="*", metavar="CONDITION", choices=[c.value for c in VerifierCondition],
                    help="only verifiers of these conditions, e.g. initial_plain ... repo_tests, diff_derived (B3)")
-    p.add_argument("--repeats", type=int, default=1)
+    p.add_argument("--repeats", type=_at_least_1, default=1)
     p.add_argument("--allow-unfrozen", action="store_true")
     p.add_argument("--pilot", action="store_true", help="automated pilot only: also evaluate tasks that have not passed the "
                    "acceptance gate (recorded in the run manifest); rejected tasks are always refused")
@@ -1251,7 +1437,7 @@ def main(argv: list[str] | None = None) -> None:
     p.set_defaults(fn=cmd_evaluate)
     p = sub.add_parser("analyze", help="compute FA/FR, paired comparisons and tables for a run")
     p.add_argument("run_dir"); p.add_argument("--allow-proposed-labels", action="store_true", help="automated pilot only")
-    p.add_argument("--n-boot", type=int, default=2000)
+    p.add_argument("--n-boot", type=_n_boot, default=2000)
     p.add_argument("--pool-populations", action="store_true", help="analyse a run whose tasks come from more than one "
                    "population (controlled, natural:pr-review, natural:chat, natural, fixture): the pooled tables are marked "
                    "and each population is also reported separately; without it such a run is refused")
@@ -1276,20 +1462,37 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("submission", nargs="?", help="a directory of process-separated checks, <submission>/<task id>/test_*.py")
     p.add_argument("--baseline", choices=["initial_plain", "initial_audited", "full_plain", "full_audited", "llm_freeform"],
                    help="grade a published condition's frozen tests as the submission instead (a check of the bench)")
-    p.add_argument("--out", required=True, help="output directory, outside the repository's tasks/, results/ and "
-                   "snapshots/; running again with the same submission resumes")
+    p.add_argument("--out", help="output directory, outside the repository's tasks/, results/ and snapshots/ (needed "
+                   "unless --check); running again with the same submission resumes")
+    p.add_argument("--check", action="store_true", help="grade nothing and write nothing: lint the submission, list its "
+                   "checks and say whether the base snapshots and Docker are ready (exit 1 if it cannot be graded)")
     p.add_argument("--tasks", nargs="+", metavar="TASK", help="only these tasks of the pool (default: every task the "
                    "submission has a directory for)")
-    p.add_argument("--repeats", type=int, help="runs per pair (default: the run's, 3); runs that disagree are unresolved")
-    p.add_argument("--n-boot", type=int, default=2000)
+    p.add_argument("--repeats", type=_at_least_1, help="runs per pair (default: the run's, 3); runs that disagree are unresolved")
+    p.add_argument("--n-boot", type=_n_boot, default=2000)
     p.set_defaults(fn=cmd_bench)
-    p = sub.add_parser("bench-score", help="score a results file graded elsewhere on the pool, as bench does")
-    p.add_argument("results", help="a results.jsonl (one VerificationResult per line)")
-    p.add_argument("--verifier-id", required=True, help="whose results to score, e.g. submission or initial_plain")
+    p = sub.add_parser("bench-score", help="score outcomes graded elsewhere on the pool, as bench does: a results file "
+                       "(with --verifier-id) or a file of one verifier's outcomes (--outcomes)")
+    p.add_argument("results", nargs="?", help="a results.jsonl (one VerificationResult per line), with --verifier-id")
+    p.add_argument("--verifier-id", help="whose results in the results file to score, e.g. submission or initial_plain")
+    p.add_argument("--outcomes", metavar="FILE", help="instead of a results file: one verifier's outcomes, JSON Lines or "
+                   "CSV with task_id, candidate_id and outcome (pass, fail, or another outcome value)")
+    p.add_argument("--name", help="the verifier's name in the report (default: the verifier id, the name in a bench.json "
+                   "beside the results, or the outcomes file's name)")
     p.add_argument("--tasks", nargs="+", metavar="TASK", help="only these tasks of the pool (default: every task)")
     p.add_argument("--out", help="also write score.json and score.md to this directory")
-    p.add_argument("--n-boot", type=int, default=2000)
+    p.add_argument("--n-boot", type=_n_boot, default=2000)
     p.set_defaults(fn=cmd_bench_score)
+    p = sub.add_parser("bench-compare", help="compare the output of bench --baseline with the run's recorded results, "
+                       "pair by pair (exit 1 when a pair differs)")
+    p.add_argument("out_dir", help="the output directory of `tracecontract bench --baseline CONDITION --out DIR`")
+    p.set_defaults(fn=cmd_bench_compare)
+    p = sub.add_parser("bench-leaderboard", help="write the generated leaderboard of docs/benchmark.md from the run's "
+                       "recorded outcomes (--check compares)")
+    p.add_argument("--check", action="store_true", help="write nothing; exit 1 unless the guide holds the leaderboard "
+                   "as generated")
+    p.add_argument("--guide", help="the guide to write (default: docs/benchmark.md)")
+    p.set_defaults(fn=cmd_bench_leaderboard)
     p = sub.add_parser("task-card", help="write each controlled task's card: the checks that need no human, run, and "
                        "what still needs a human (docs/task_cards/)")
     p.add_argument("tasks", nargs="+", metavar="TASK", help="task directories, e.g. tasks/CS-01")
@@ -1318,7 +1521,15 @@ def main(argv: list[str] | None = None) -> None:
     p.set_defaults(fn=cmd_natural_index)
 
     a = ap.parse_args(argv)
-    a.fn(a)
+    warning = _checkout_warning()
+    if warning:
+        print(warning, file=sys.stderr)
+    from .sandbox.docker_runner import DockerUnavailable
+
+    try:
+        a.fn(a)
+    except DockerUnavailable as exc:  # any command that reaches a sandbox (audit, sandbox-python, ...): one line, exit 2
+        raise _no_docker(a.cmd, exc) from None
 
 
 if __name__ == "__main__":

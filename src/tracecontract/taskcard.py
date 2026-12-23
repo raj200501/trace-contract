@@ -341,6 +341,16 @@ def _md_escape(text: str) -> str:
     return text.replace("|", "\\|").replace("\n", " ")
 
 
+def _md_text(text: str) -> str:
+    """Free text (a requirement's statement) for a Markdown table cell. Outside code spans, backslashes, ``*`` and ``<``
+    are escaped, so that ``10**7`` or ``**kwargs`` is not read as emphasis and ``<x>`` not as HTML; ``|`` is escaped
+    everywhere, as a table cell needs (:func:`_md_escape`)."""
+    parts = re.split(r"(`[^`]*`)", text.replace("\n", " "))  # odd items: the code spans, shown as they are
+    return "".join(_md_escape(p) if i % 2 else
+                   _md_escape(p.replace("\\", "\\\\")).replace("*", "\\*").replace("<", "\\<")
+                   for i, p in enumerate(parts))
+
+
 def render_markdown(card: dict) -> str:
     """The card as Markdown (``<id>.md``)."""
     s, n, g = card["summary"], card["needs_a_human"], card["gate"]
@@ -370,14 +380,14 @@ def render_markdown(card: dict) -> str:
         lines += ["**Reference requirements without a human accept** (each needs a human review that accepts it):", "",
                   "| requirement | kind | status | statement | reviews so far |", "|---|---|---|---|---|"]
         for r in n["reference_requirements"]:
-            lines.append(f"| {r['req_id']} | {r['kind']} | {r['status']} | {_md_escape(r['statement'])} | "
-                         f"{_md_escape('; '.join(r['reviews']) or 'none')} |")
+            lines.append(f"| {r['req_id']} | {r['kind']} | {r['status']} | {_md_text(r['statement'])} | "
+                         f"{_md_text('; '.join(r['reviews']) or 'none')} |")
         lines.append("")
     if n["condition_contract_items"]:
         lines += [f"**Condition-contract items** ({n['condition_contract_note']}):", "",
                   "| contract | requirement | status | statement |", "|---|---|---|---|"]
         for r in n["condition_contract_items"]:
-            lines.append(f"| {r['contract']} | {r['req_id']} | {r['status']} | {_md_escape(r['statement'])} |")
+            lines.append(f"| {r['contract']} | {r['req_id']} | {r['status']} | {_md_text(r['statement'])} |")
         lines.append("")
     lb = n["labels"]
     lines += [f"**Labels.** {lb['with_a_human_label']} of {lb['candidates']} candidates have a human label; {lb['rule']}.", ""]

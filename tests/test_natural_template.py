@@ -26,7 +26,8 @@
 * The template's part in Appendix G (paper/sections/app_natural_cases.tex, :data:`MOVED`): its caveats on the build's
   process, its table of per-family caveats, its family paragraphs and the cost per family, moved there unchanged after
   the analysis (D80), and the status paragraph's sentence on the run's dates and invocations, moved there unchanged in
-  a later round (decision-log entry D82). Every check here reads both files as the template.
+  a later round (decision-log entry D82); on 2026-12-23 three of those caveats came to say that the builder decision
+  they name was adopted without a review (D84). Every check here reads both files as the template.
 * (c) The template holds none of the words that the plan bans (part 2; "how often" only to say that the case studies
   cannot show it), no model identifier, agent-tool name or tier wording, no digit outside a macro or an identifier, no
   count written as a word, and no option written so that it prints as an en dash.
@@ -782,17 +783,19 @@ DISCLOSURES = {
     "The run's dates and invocations.": (
         "D76 records why the first invocation was stopped",  # whatever the manifest's count of invocations
     ),
-    # Moved unchanged from the list of caveats to the template's part in Appendix G (D80).
+    # Moved unchanged from the list of caveats to the template's part in Appendix G (D80). On 2026-12-23 the three
+    # builder decisions that it called pending the owner's review became adopted without a review (D84), as §2.1 says.
     "Caveats on the build's process.": (
         ("as the run's first step, once building had stopped for the first sample: a builder reading of "
-         "protocol~\\S19.7 and \\S20.2, pending the owner's review (D73, D74, D76)"),
+         "protocol~\\S19.7 and \\S20.2, which the build session adopted without a review (D73, D74, D76, D84)"),
         "and so did some host coordinators, which write no generated content (D65, D72)",
         "a search of each exposed generator run's text and tool inputs",
-        "The templates whose sources carry an owner-context line leave it out",
+        ("The templates whose sources carry an owner-context line leave it out, a builder decision adopted without a "
+         "review (D64, deviation~(i) and decision~17; D84)."),
         ("The runs of P1 and of P5 carried, in their first message, a harness entry relaying the owner's latest "
          "message"),
         ("It could still nudge an agent toward less or more work. The decision log records which runs carried it, and "
-         "nothing was regenerated for it, a builder decision pending the owner's review (D67, D68, D77)."),
+         "nothing was regenerated for it, a builder decision adopted without a review (D67, D68, D77, D84)."),
         ("The agent tool offers no per-call tool restriction, so each natural agent had its agent type's tools, as the "
          "controlled agents of the same source workflows had, and the natural-agent audit read every network use and "
          "tool call (D64, ``Agents'' and decision~11; D65)."),

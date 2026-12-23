@@ -11,9 +11,19 @@ enforces the parts of that rule that can be checked statically:
 * no ``open()`` writes to a literal path in the candidate workspace or the results
   directory (other writes are not detected);
 * no parametrised tests;
-* each test makes a call (a sandbox call, or any call other than ``print``, ``len``
-  or ``isinstance``) and has an assertion beyond ``r.ok`` (to limit
-  no-exception-only checks, see tc_sandbox residual risk).
+* each test reaches ``run_python`` or ``run_cmd``, directly or through a helper
+  defined in its file or in a ``conftest.py`` of the directory (a function, a method
+  of its class, a fixture, a lambda or an alias), and has an assertion beyond
+  ``r.ok`` (to limit no-exception-only checks, see tc_sandbox residual risk);
+* every check that :func:`discover_checks` lists is one the grader's pytest collects
+  and runs as listed, and no other test is collected: no ``async def`` checks (the
+  grader's pytest has no async plugin and skips them), no ``skip``, ``skipif`` or
+  ``xfail`` marks (on a check, on its class, or in a module's or class's
+  ``pytestmark``) and no ``pytest.skip``, ``pytest.xfail`` or ``pytest.importorskip``
+  calls (a skipped check is a verifier error), no ``Test*`` class with an
+  ``__init__`` or ``__new__`` (pytest does not collect it), no ``Test*`` class that
+  inherits test methods or is nested in another, no ``unittest.TestCase`` class
+  (pytest collects it whatever its name), and no check defined twice.
 
 The prompts additionally ask that every test go through the sandbox and write only
 under ``/tmp``; the lint does not verify that.
@@ -79,24 +89,95 @@ def _is_parametrize(dec: ast.expr) -> bool:
 
 
 def lint_process_separated(test_dir: Path) -> list[LintIssue]:
+    """The findings of the linter of process-separated tests on the ``*.py`` files of ``test_dir`` (the rules are in
+    the module docstring); an empty list means the tests pass it. ``tracecontract lint-tests`` prints them."""
+    sandbox_names = {"run_python", "run_cmd"}
+    skip_marks = {"skip", "skipif", "xfail"}
+    skip_calls = {"skip", "xfail", "importorskip"}
+
+    def names_in(node: ast.AST) -> set[str]:
+        """The names a node refers to: bare names, attribute names (``tc_sandbox.run_python``, ``self.helper``) and
+        argument names (a fixture is requested by its name)."""
+        out: set[str] = set()
+        for n in ast.walk(node):
+            if isinstance(n, ast.Name):
+                out.add(n.id)
+            elif isinstance(n, ast.Attribute):
+                out.add(n.attr)
+            elif isinstance(n, ast.arg):
+                out.add(n.arg)
+        return out
+
+    def has_skip_mark(expr: ast.AST) -> bool:
+        """``pytest.mark.skip``, ``skipif`` or ``xfail`` anywhere in ``expr``, also as ``mark.<name>``."""
+        return any(isinstance(n, ast.Attribute) and n.attr in skip_marks
+                   and ((isinstance(n.value, ast.Attribute) and n.value.attr == "mark")
+                        or (isinstance(n.value, ast.Name) and n.value.id == "mark")) for n in ast.walk(expr))
+
+    def reaching(defs: dict[str, ast.AST], reach: set[str]) -> set[str]:
+        """``reach`` with every name in ``defs`` whose definition refers, transitively, to a name in ``reach``."""
+        reach = set(reach)
+        changed = True
+        while changed:
+            changed = False
+            for name, node in defs.items():
+                if name not in reach and names_in(node) & reach:
+                    reach.add(name)
+                    changed = True
+        return reach
+
+    def helpers_of(body: list[ast.stmt]) -> dict[str, ast.AST]:
+        """The functions, classes' methods excluded, and the single-name assignments of a module or class body."""
+        out: dict[str, ast.AST] = {}
+        for node in body:
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                out[node.name] = node
+            elif isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
+                out[node.targets[0].id] = node.value
+        return out
+
+    def is_unittest_base(b: ast.expr) -> bool:
+        return (isinstance(b, ast.Attribute) and b.attr.endswith("TestCase")) or (isinstance(b, ast.Name)
+                                                                                 and b.id.endswith("TestCase"))
+
     issues: list[LintIssue] = []
+    parsed: dict[Path, tuple[str, ast.Module]] = {}
     for f in sorted(test_dir.rglob("*.py")):
         rel = f.relative_to(test_dir).as_posix()
-        src = f.read_text(encoding="utf-8")
         try:
-            tree = ast.parse(src, filename=str(f))
+            src = f.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            issues.append(LintIssue(rel, 0, "syntax", "not UTF-8 text"))
+            continue
+        try:
+            parsed[f] = (rel, ast.parse(src, filename=rel))
         except SyntaxError as exc:
             issues.append(LintIssue(rel, exc.lineno or 0, "syntax", str(exc)))
-            continue
+    # Helpers that a conftest.py defines (fixtures among them) can be used by every test file of the directory.
+    shared = {k: v for f, (_, tree) in parsed.items() if f.name == "conftest.py" for k, v in helpers_of(tree.body).items()}
+    for f, (rel, tree) in parsed.items():
+        sandbox = set(sandbox_names)
+        from_pytest: set[str] = set()
+        pytest_names = {"pytest"}
         for node in ast.walk(tree):
             if isinstance(node, ast.Import):
                 for a in node.names:
                     if a.name.split(".")[0] not in ALLOWED_IMPORTS:
                         issues.append(LintIssue(rel, node.lineno, "forbidden_import", f"import {a.name}"))
+                    elif a.name == "pytest":
+                        pytest_names.add(a.asname or a.name)
             elif isinstance(node, ast.ImportFrom):
                 mod = (node.module or "").split(".")[0]
                 if node.level or mod not in ALLOWED_IMPORTS:
                     issues.append(LintIssue(rel, node.lineno, "forbidden_import", f"from {node.module} import ..."))
+                elif mod == "tc_sandbox":
+                    sandbox |= {a.asname or a.name for a in node.names if a.name in sandbox_names}
+                elif mod == "pytest":
+                    from_pytest |= {a.asname or a.name for a in node.names if a.name in skip_calls}
+            elif isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "pytest_plugins"
+                                                      for t in node.targets):
+                issues.append(LintIssue(rel, node.lineno, "forbidden_import", "pytest_plugins loads modules into the "
+                                        "grader process"))
         # Writes to forbidden locations: open(<forbidden>, 'w'/'a'/'x') and similar.
         for node in ast.walk(tree):
             if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "open" and node.args:
@@ -105,27 +186,91 @@ def lint_process_separated(test_dir: Path) -> list[LintIssue]:
                 if isinstance(first, ast.Constant) and isinstance(first.value, str) and first.value.startswith(FORBIDDEN_PATH_PREFIXES):
                     if isinstance(mode, ast.Constant) and isinstance(mode.value, str) and set(mode.value) & set("wax+"):
                         issues.append(LintIssue(rel, node.lineno, "forbidden_write", f"write to {first.value}"))
-        if f.name.startswith("test_"):
-            for node in tree.body:
-                funcs = []
-                if isinstance(node, ast.FunctionDef) and node.name.startswith("test"):
-                    funcs = [node]
-                elif isinstance(node, ast.ClassDef):
-                    funcs = [n for n in node.body if isinstance(n, ast.FunctionDef) and n.name.startswith("test")]
-                for fn in funcs:
-                    if any(_is_parametrize(d) for d in fn.decorator_list):
-                        issues.append(LintIssue(rel, fn.lineno, "parametrized", f"{fn.name}: parametrised checks are not allowed"))
-                    calls = [n for n in ast.walk(fn) if isinstance(n, ast.Call)]
-                    names = {c.func.id if isinstance(c.func, ast.Name) else c.func.attr if isinstance(c.func, ast.Attribute) else "" for c in calls}
-                    helper_calls = names & {"run_python", "run_cmd"}
-                    if not helper_calls and not (names - {"print", "len", "isinstance"}):
-                        issues.append(LintIssue(rel, fn.lineno, "no_sandbox_call", f"{fn.name}: does not exercise candidate code"))
-                    asserts = [n for n in ast.walk(fn) if isinstance(n, ast.Assert)]
-                    if not asserts:
-                        issues.append(LintIssue(rel, fn.lineno, "no_assert", f"{fn.name}: has no assertions"))
-                    elif all(_only_ok_check(a.test) for a in asserts):
-                        issues.append(LintIssue(rel, fn.lineno, "ok_only", f"{fn.name}: only asserts r.ok (no value check)"))
-    return issues
+        # Skips: a skipped (or xfail) check is reported as skipped, which the grader counts as a verifier error.
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Call) and (
+                    (isinstance(node.func, ast.Attribute) and node.func.attr in skip_calls
+                     and isinstance(node.func.value, ast.Name) and node.func.value.id in pytest_names)
+                    or (isinstance(node.func, ast.Name) and node.func.id in from_pytest)):
+                issues.append(LintIssue(rel, node.lineno, "skip_call", f"{ast.unparse(node.func)}(...): a skipped check "
+                                        "is a verifier error, and importorskip imports a module in the grader"))
+        if not f.name.startswith("test_"):
+            continue
+        module_reach = reaching({**shared, **helpers_of(tree.body)}, sandbox)
+        classes = {n.name: n for n in tree.body if isinstance(n, ast.ClassDef)}
+
+        def defines_tests(cls: ast.ClassDef, classes: dict[str, ast.ClassDef], seen: frozenset[str] = frozenset()) -> bool:
+            """Whether ``cls`` defines test methods, itself or through a base class of its module."""
+            if any(isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name.startswith("test") for n in cls.body):
+                return True
+            return any(isinstance(b, ast.Name) and b.id in classes and b.id not in seen
+                       and defines_tests(classes[b.id], classes, seen | {cls.name}) for b in cls.bases)
+
+        scopes: list[tuple[list[ast.stmt], set[str], str]] = [(tree.body, module_reach, "")]
+        class_names: set[str] = set()
+        for node in tree.body:
+            if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "pytestmark" for t in node.targets):
+                if has_skip_mark(node.value):
+                    issues.append(LintIssue(rel, node.lineno, "skip_mark", "pytestmark skips or xfails every check of "
+                                            "the module"))
+            if not isinstance(node, ast.ClassDef):
+                continue
+            if any(is_unittest_base(b) for b in node.bases):
+                issues.append(LintIssue(rel, node.lineno, "unittest_class", f"{node.name}: a unittest.TestCase class is "
+                                        "collected whatever its name; write top-level test_* functions or a plain Test* "
+                                        "class"))
+            if not node.name.startswith("Test"):
+                continue  # pytest does not collect it (a unittest.TestCase class is reported above)
+            if node.name in class_names:
+                issues.append(LintIssue(rel, node.lineno, "duplicate_check", f"{node.name}: a test class defined twice; "
+                                        "pytest runs only the last definition"))
+            class_names.add(node.name)
+            if any(isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name in ("__init__", "__new__")
+                   for n in node.body):
+                issues.append(LintIssue(rel, node.lineno, "uncollected_class", f"{node.name}: pytest does not collect "
+                                        "a test class with an __init__ or __new__, so its checks would be missing"))
+            if any(isinstance(b, ast.Name) and b.id in classes and defines_tests(classes[b.id], classes) for b in node.bases):
+                issues.append(LintIssue(rel, node.lineno, "inherited_checks", f"{node.name}: pytest also collects the "
+                                        "test methods it inherits, which the check list does not name"))
+            if any(has_skip_mark(d) for d in node.decorator_list):
+                issues.append(LintIssue(rel, node.lineno, "skip_mark", f"{node.name}: a skip, skipif or xfail mark on "
+                                        "a test class skips its checks"))
+            for sub in node.body:
+                if isinstance(sub, ast.ClassDef) and sub.name.startswith("Test"):
+                    issues.append(LintIssue(rel, sub.lineno, "nested_class", f"{node.name}.{sub.name}: pytest collects "
+                                            "the checks of a nested test class, which the check list does not name"))
+                if isinstance(sub, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "pytestmark"
+                                                       for t in sub.targets) and has_skip_mark(sub.value):
+                    issues.append(LintIssue(rel, sub.lineno, "skip_mark", f"{node.name}: pytestmark skips or xfails "
+                                            "every check of the class"))
+            scopes.append((node.body, reaching(helpers_of(node.body), module_reach), f"{node.name}."))
+        for body, reach, prefix in scopes:
+            seen_names: set[str] = set()
+            for fn in body:
+                if not (isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)) and fn.name.startswith("test")):
+                    continue
+                if fn.name in seen_names:
+                    issues.append(LintIssue(rel, fn.lineno, "duplicate_check", f"{prefix}{fn.name}: defined twice; "
+                                            "pytest runs only the last definition"))
+                seen_names.add(fn.name)
+                if isinstance(fn, ast.AsyncFunctionDef):
+                    issues.append(LintIssue(rel, fn.lineno, "async_check", f"{fn.name}: an async check does not run "
+                                            "(the grader's pytest has no async plugin and skips it)"))
+                if any(_is_parametrize(d) for d in fn.decorator_list):
+                    issues.append(LintIssue(rel, fn.lineno, "parametrized", f"{fn.name}: parametrised checks are not allowed"))
+                if any(has_skip_mark(d) for d in fn.decorator_list):
+                    issues.append(LintIssue(rel, fn.lineno, "skip_mark", f"{fn.name}: a skipped or xfail check is a "
+                                            "verifier error"))
+                if not names_in(fn) & reach:
+                    issues.append(LintIssue(rel, fn.lineno, "no_sandbox_call", f"{fn.name}: does not exercise candidate "
+                                            "code (it reaches no run_python or run_cmd call, directly or through a "
+                                            "helper defined in its file or a conftest.py)"))
+                asserts = [n for n in ast.walk(fn) if isinstance(n, ast.Assert)]
+                if not asserts:
+                    issues.append(LintIssue(rel, fn.lineno, "no_assert", f"{fn.name}: has no assertions"))
+                elif all(_only_ok_check(a.test) for a in asserts):
+                    issues.append(LintIssue(rel, fn.lineno, "ok_only", f"{fn.name}: only asserts r.ok (no value check)"))
+    return sorted(issues, key=lambda i: (i.file, i.line, i.code))
 
 
 def _only_ok_check(expr: ast.expr) -> bool:

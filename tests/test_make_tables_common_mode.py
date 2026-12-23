@@ -30,7 +30,7 @@ cn = importlib.util.module_from_spec(cspec)
 cspec.loader.exec_module(cn)
 
 FAMS = ("CS-01", "CS-02", "CS-03", "CS-04")
-TABLES = ("common_mode_dx_fresh.tex", "common_mode_mutants.tex", "common_mode_phase0.tex")
+TABLES = ("common_mode_dx_fresh.tex", "common_mode_mutants.tex", "common_mode_phase0.tex", "common_mode_pn.tex")
 
 
 def macros(path: Path) -> dict[str, str]:

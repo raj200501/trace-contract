@@ -805,3 +805,36 @@ def test_the_committed_fresh_v1_selection_regenerates_from_its_records(tmp_path)
         for which, want in (("gated", gated), ("ungated", ungated)):
             k = d[which]["counts"]
             assert (k["admitted"]["total"], k["correction_violator"]["total"], k["regression_only"]["total"]) == want
+
+
+def test_check_tolerates_changed_code_hashes_but_not_a_changed_file_set(tmp_path, capsys, monkeypatch):
+    """--check reports code that changed since the selection was written and compares everything else byte for byte,
+    as the committed-selection test above and scripts/verify_frozen_inputs.py allow; a different set of hashed files,
+    or any other changed byte, still fails it."""
+    run, tasks = _world(tmp_path)
+    assert _select(tmp_path, run, tasks) == 0
+    recorded = _manifest(tmp_path / "out")["code_revision"]["selection_files_sha256"]
+    real_code = bts._code
+    edited = sorted(recorded)[-1]
+
+    def changed_hash(natural: bool) -> dict[str, str]:
+        files = real_code(natural)
+        return {**files, edited: "0" * 64}
+
+    monkeypatch.setattr(bts, "_code", changed_hash)
+    capsys.readouterr()
+    assert _select(tmp_path, run, tasks, "--check") == 0
+    captured = capsys.readouterr()
+    assert f"info: {edited} changed since the selection was written" in captured.err
+    assert "regenerates byte for byte" in captured.out
+    assert _manifest(tmp_path / "out")["code_revision"]["selection_files_sha256"] == recorded  # nothing written
+
+    def extra_file(natural: bool) -> dict[str, str]:
+        return {**real_code(natural), "src/tracecontract/new_module.py": "1" * 64}
+
+    monkeypatch.setattr(bts, "_code", extra_file)
+    assert _select(tmp_path, run, tasks, "--check") == 1
+    monkeypatch.setattr(bts, "_code", changed_hash)
+    table = tmp_path / "out" / bts.TABLE
+    table.write_bytes(table.read_bytes().replace(b"7 (4, 3)", b"7 (3, 4)"))
+    assert _select(tmp_path, run, tasks, "--check") == 1

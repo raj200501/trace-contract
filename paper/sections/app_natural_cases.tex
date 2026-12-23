@@ -10,14 +10,17 @@
 %   the caveats, of the parts and of the cost; in the later round (D82), the title of the paragraph of the run's dates
 %   and invocations, and the first paragraph's mention of it, with its citations.
 % * Written in a later round (D84): the first paragraph's last sentence, on the caveats' wording.
+% * Changed on 2026-12-23, after D95: the three caveats on the build's process that called a builder decision pending
+%   the owner's review now say that it was adopted without a review (D84), as the paper's Section 2.1 does, and the
+%   first paragraph's last sentence says which caveats changed; the caveats keep their wording otherwise.
 \subsection{The case studies in detail}
 \label{app:natural-cases}
 This subsection holds the parts of Section~\ref{sec:natural-cases} that were moved here unchanged after the
 analysis (D80, D82): the run's dates and invocations from its status paragraph, its caveats on the build's process,
 its table of per-family caveats, its family paragraphs and the cost per family. The caveats of
-Section~\ref{sec:natural-cases} hold for all of it. The caveats on the build's process keep their wording, which
-records the state when the run was analysed: the builder decisions they mark were later adopted without a review
-(D84).
+Section~\ref{sec:natural-cases} hold for all of it. The caveats on the build's process record the state when the run
+was analysed, except that those on D19's first step, the owner-context line and the harness context now say that the
+builder decision they name was later adopted without a review (D84).
 
 \paragraph{The run's dates and invocations.}
 Its manifest records its start on \nrv{run.date} at \nrv{run.started} UTC, its end at \nrv{run.finished} UTC, and
@@ -27,8 +30,8 @@ stopped, within seconds and before any pair was graded, and that the run was the
 \paragraph{Caveats on the build's process.}
 \begin{itemize}
 \item D19 graded the frozen reference checks and the regression norm on every held-out candidate as the run's first
-  step, once building had stopped for the first sample: a builder reading of protocol~\S19.7 and \S20.2, pending the
-  owner's review (D73, D74, D76).
+  step, once building had stopped for the first sample: a builder reading of protocol~\S19.7 and \S20.2, which the
+  build session adopted without a review (D73, D74, D76, D84).
 \item Some reference-check writers, labelers and their revisions, reviews, alternatives, near misses and fix rounds of P5
   and P6 had in their context the titles of the build session's task-list items (about the paper's tables and review
   fixes), and so did some host coordinators, which write no generated content (D65, D72). No title names a family, requirement, check, target, label or candidate; a search of
@@ -37,14 +40,14 @@ stopped, within seconds and before any pair was graded, and that the run was the
 \item Some runs worked outside the recipe: they started the task image themselves, wrote temporary files outside their
   workspaces, or queried the container engine read-only. Each was assessed and none is excluded (D75); the family
   paragraphs name those that D75 names.
-\item The templates whose sources carry an owner-context line leave it out, a builder decision pending the owner's
-  review (D64, deviation~(i) and decision~17). The drafter of the reference contract reads the reference diff beyond the
+\item The templates whose sources carry an owner-context line leave it out, a builder decision adopted without a
+  review (D64, deviation~(i) and decision~17; D84). The drafter of the reference contract reads the reference diff beyond the
   inputs that protocol~\S15.6 names (D64, deviation~(k)).
 \item The harness context. The runs of P1 and of P5 carried, in their first message, a harness entry relaying the
   owner's latest message (about the usage budget at P1, about finishing the study at P5), which names no task, input or
   output and which the harness ranks above the computed task where they conflict. It could still nudge an agent
   toward less or more work. The decision log records which runs carried it, and nothing was regenerated for it, a
-  builder decision pending the owner's review (D67, D68, D77). The agent tool offers no per-call tool restriction, so each natural agent had its
+  builder decision adopted without a review (D67, D68, D77, D84). The agent tool offers no per-call tool restriction, so each natural agent had its
   agent type's tools, as the controlled agents of the same source workflows had, and the natural-agent audit read every
   network use and tool call (D64, ``Agents'' and decision~11; D65). An environment block naming the study repository as
   the working directory was in every natural agent's context, as in the fresh attempts (D65; protocol~\S18.2).

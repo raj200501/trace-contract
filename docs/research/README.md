@@ -29,8 +29,8 @@ Reviewers who label candidates must not open this folder before their labels are
 | [`corrections.md`](notes/corrections.md) | user corrections and feedback in coding-agent interactions | access date 2026-11-13 (UTC) for every source |
 | [`env_synthesis.md`](notes/env_synthesis.md) | executable software-engineering task and environment synthesis (SWE-smith, R2E-Gym, SWE-Hub, ScaleSWE and successors) | access date 2026-11-13 (UTC) for every source |
 | [`harbor.md`](notes/harbor.md) | a version-pinned integration spec for Harbor 0.25.0 | access date 2026-11-13 (UTC) for every source |
+| [`industry_essay.md`](notes/industry_essay.md) | the problem statement of an industry essay on production traces (Guo and Siddiqi, byline 2026-10-01), which the brief §1 and the paper cite; named `sfdata.md` until 2026-12-23 | access date 2026-11-13 (UTC); privacy and rights revision 2026-11-18; revised 2026-12-23 |
 | [`newest_closest.md`](notes/newest_closest.md) | a search for the newest and closest work, 2025 to 2026 (focus August to November 2026) | access date 2026-11-13 (UTC) for every source |
-| [`sfdata.md`](notes/sfdata.md) | the problem statement of an industry essay (byline 2026-10-01), which the brief §1 and the paper cite | access date 2026-11-13 (UTC); privacy and rights revision 2026-11-18 |
 | [`swechat.md`](notes/swechat.md) | SWE-chat as a candidate natural data source | access date 2026-11-13 (UTC) for every source |
 | [`trace2eval.md`](notes/trace2eval.md) | a close reading of Trace2Eval (arXiv 2611.06506) | access date 2026-11-13 (UTC) for every source |
 | [`training_and_datasets.md`](notes/training_and_datasets.md) | (A) TRACE disambiguation and failure-driven training; (B) alternative sources of agent traces | access date 2026-11-13 (UTC) for every source |

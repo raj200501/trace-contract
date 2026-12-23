@@ -57,6 +57,23 @@ acronyms, on a possessive acronym), but the attempt keeps the acronym and writes
 letter after the apostrophe, a rule of the base that no statement covers, and differs from the reference on the
 possessive acronyms of the probe.
 
+\input{generated/common_mode/common_mode_pn.tex}
+
+\paragraph{The lead table under a preservation norm.} The plan also fixed, in its phase P0, a sensitivity of the lead
+table, which it titles a sensitivity and not a relabelling. Its preservation norm PN keeps every label of the label
+rule and also labels invalid each attempt that the label rule labels valid and that fails a check of B1a passing on
+both the base and the reference: \cmv{pn.relabelled} attempts, \cmv{pn.relabelled.cs02} of CS-02 and
+\cmv{pn.relabelled.cs03} of CS-03, \cmv{pn.relabelled.final} of them given the correction (Table~\ref{tab:cm-pn}). C3,
+C4 and B2 accept all of them, C1 and C2 \cmv{pn.acc.c1} and B1 none, so under PN C3's false acceptance is
+\cmv{pn.c3.fa}, C1's \cmv{pn.c1.fa} and B1's false rejection \cmv{pn.b1.fr}, and \cmv{pn.final} of the attempts given
+the correction are valid; the correction violators and their acceptance do not change. PNm, which counts a failing
+check only when both mappers also class it as preserving behaviour, gives the same counts. Of B1's \cmv{b1fr.n} false
+rejections under the label rule, the relabelled attempts are \cmv{b1fr.pres}; of the others, \cmv{b1fr.unc} fail only
+checks that both mappers class as unconstrained, a choice that no statement fixes, and \cmv{b1fr.expl} fail a check
+that both class as following from the first request (\cmv{b1fr.expl.req}). PN shows how far the lead table depends on
+whether the behaviours these checks hold are requirements of the task, which is the author's adjudication and open; it
+does not replace the label rule.
+
 \input{generated/common_mode/common_mode_dx_fresh.tex}
 
 \paragraph{The fresh attempts under the probes.} Decided after the primary count and before any graded metric was
@@ -118,7 +135,7 @@ compared, only the tests the session agent wrote around its own implementation r
 
 \paragraph{What this does not show.} Most of the evidence comes from CS-02, where \cmv{dx.cs02.w} attempts change what a
 storage sees when another storage shares its file; the counts are descriptive. Whether those behaviours are requirements
-of the task is the owner's adjudication, which is open: if they are, the label rule is blind to them; if they are not,
+of the task is the author's adjudication, which is open: if they are, the label rule is blind to them; if they are not,
 B1a over-specifies there. The records bear on it without settling it: the CS-02 user says that their app keeps its
 TinyDB instance open for its whole lifetime and needs reads through that instance to see what was just written, the
 reference contract adds that a database opened on the file afterwards sees the writes, and the shared-file test keeps

@@ -26,10 +26,12 @@ the lock, and changes none of those files:
   ``dx-fresh --run`` accepts.
 * ``regenerate``: rebuild ``analysis/analysis.{json,md}``, ``ext-dx-fresh/e1.{json,md}`` and ``ext-e2/e2.{json,md}`` of
   the published directory from committed records only, recording the check map's path relative to the repository.
-  ``--check`` writes to a temporary directory, compares the bytes with the committed files and also runs the
-  ``dx-modules`` check (exit 1 on a difference).
+  ``--check`` writes to a temporary directory, compares the bytes with the committed files, also runs the
+  ``dx-modules`` check, and compares every sha256 that ``manifest.json`` and ``prereg_lock.json`` record (the
+  manifest's ``files``, both ``code_sha256`` maps of the locked scripts and test, the lock's plan, check map,
+  population and RN specs) with the current files (:func:`recorded_hash_problems`); exit 1 on a difference.
 
-Run from the repository root with ``PYTHONPATH=src``.
+Run from the repository root (with ``PYTHONPATH=src`` unless the package is installed).
 """
 from __future__ import annotations
 
@@ -446,6 +448,52 @@ REGENERATED = ("analysis/analysis.json", "analysis/analysis.md", "ext-dx-fresh/e
                "ext-e2/e2.json", "ext-e2/e2.md")
 
 
+def _file_sha256(path: Path) -> str | None:
+    return hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
+
+
+def recorded_hash_problems(pub: Path, repo: Path | None = None) -> tuple[int, list[str]]:
+    """Every sha256 that ``manifest.json`` and ``prereg_lock.json`` record for a file, against the file as it is now:
+    the manifest's ``files`` (sha256 and size, relative to ``pub``) and ``code_sha256`` (the locked scripts and test,
+    relative to ``repo``); the lock's ``code_sha256``, its plan, check map, population index (the file, and the
+    ``sha256`` field inside it), and each task's population file and RN spec. The lock's hashes of ``dx/record.json``
+    and of the DX compare module are checked by :func:`dx_module_problems`. Returns ``(the number of hashes compared,
+    the problems)``; this only reads. ``repo``: the repository root (``REPO`` if None)."""
+    repo = REPO if repo is None else repo
+    m = json.loads((pub / "manifest.json").read_text(encoding="utf-8"))
+    lock = json.loads((pub / "prereg_lock.json").read_text(encoding="utf-8"))
+    pairs: list[tuple[str, Path, str]] = []  # (where the hash is recorded, the file, the recorded sha256)
+    bad: list[str] = []
+
+    def shown(path: Path) -> Path:
+        return path.relative_to(repo) if path.is_relative_to(repo) else path
+
+    for rel, entry in sorted(m["files"].items()):
+        pairs.append(("manifest.json files", pub / rel, entry["sha256"]))
+        size = (pub / rel).stat().st_size if (pub / rel).is_file() else None
+        if size is not None and size != entry["bytes"]:
+            bad.append(f"{shown(pub / rel)}: {size} bytes, manifest.json records {entry['bytes']}")
+    for name, doc in (("manifest.json", m), ("prereg_lock.json", lock)):
+        pairs += [(f"{name} code_sha256", repo / rel, want) for rel, want in sorted(doc["code_sha256"].items())]
+    pairs.append(("prereg_lock.json plan_sha256", pub / lock["plan"], lock["plan_sha256"]))
+    pairs.append(("prereg_lock.json check_map_sha256", pub / "mapping" / "check_map.json", lock["check_map_sha256"]))
+    index = pub / "population" / "index.json"
+    pairs.append(("prereg_lock.json population_index_file_sha256", index, lock["population_index_file_sha256"]))
+    if index.is_file() and json.loads(index.read_text(encoding="utf-8")).get("sha256") != lock["population_index_sha256"]:
+        bad.append("population/index.json: its sha256 field differs from the lock's population_index_sha256")
+    for t, lt in sorted(lock["tasks"].items()):
+        pairs.append((f"prereg_lock.json tasks.{t}.population_file_sha256", pub / "population" / f"{t}.json",
+                      lt["population_file_sha256"]))
+        pairs.append((f"prereg_lock.json tasks.{t}.rn_spec_sha256", pub / t / "rn_spec.json", lt["rn_spec_sha256"]))
+    for where, path, want in pairs:
+        got = _file_sha256(path)
+        if got is None:
+            bad.append(f"{shown(path)}: missing; {where} records its sha256")
+        elif got != want:
+            bad.append(f"{shown(path)}: sha256 {got[:12]} differs from {want[:12]}, which {where} records")
+    return len(pairs) + 1, bad  # and the population index's own sha256 field
+
+
 def check(pub: Path) -> int:
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp)
@@ -455,7 +503,16 @@ def check(pub: Path) -> int:
     for rel in bad:
         print(f"differs from a regeneration: {pub / rel}")
     print("OK: the published analysis regenerates byte for byte" if not bad else f"{len(bad)} file(s) differ")
-    return max(1 if bad else 0, check_dx_modules(pub))
+    return max(1 if bad else 0, check_dx_modules(pub), check_recorded_hashes(pub))
+
+
+def check_recorded_hashes(pub: Path) -> int:
+    n, bad = recorded_hash_problems(pub)
+    for b in bad:
+        print(b)
+    print(f"OK: the {n} sha256 values that manifest.json and prereg_lock.json record match the files, the locked "
+          "scripts and test included" if not bad else f"{len(bad)} recorded hash problem(s)")
+    return 1 if bad else 0
 
 
 def check_dx_modules(pub: Path) -> int:

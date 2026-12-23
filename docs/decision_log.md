@@ -4572,3 +4572,196 @@ line, analysis code or paper file changed.
   * `git diff --check`: clean; every added line of prose is 118 characters or fewer;
   * the scan, with its generic rules only: 0 findings on the working tree before the commit; it is run again on the
     commit before the push.
+
+### D96. The release moves to a later commit: the paper changes of 2026-12-23, the rebuilt PDF and the checks' commits
+Times are UTC, 2026-12-23. No run under `results/runs/`, recorded label, result, task record, frozen file or protocol
+line changed. D96 to D99 record one round of work: model agents of the build session audited the repository and
+implemented the resulting plan, seven of them in separate git worktrees, and the build session merged their changes,
+added its own corrections and checked the result.
+* **The instruction.** The owner asked the build session to keep improving the project, with as many agents as it
+  needed, to audit it for new improvements and make them, to commit along the way under the owner's name, and in the
+  end to finalize `main` and clean up the repository for public viewing.
+* **The audit.** Eight model agents read the repository through one lens each (a first reading, code quality,
+  reproducibility, a sceptical reading of the science, a bug hunt, the bench's usability, presentation and public
+  hygiene), and a ninth merged their findings into a plan. Its items are what D97 to D99 record. The items that need
+  the owner (the repository's settings, the agent product's name in the ingestion module that D84 kept, wording in
+  the frozen plan and hash-locked scripts of CMA-v2, the author's review, the pushed history) were left, and so were
+  rejected proposals: no `ruff --fix` with the default rules, no edit of a hash-locked file, of a frozen record or of
+  the git history, no relabelling, nothing that implies a review by the author, and no caveat hidden in a collapsed
+  block.
+* **Why the release moves.** D94 prepared release `v0.1.0` and D95 named `035d227` as its tag's target, but GitHub
+  refused the tag and the release, so neither exists. D97 and D99 change the paper, so the PDF of `035d227` is no
+  longer the build of the paper's files. The release is to be published at the newest commit of `main`, as
+  `RELEASING.md` says, with this round in it.
+* **The PDF.** Rebuilt from the tracked files under `paper/` of the commit of this entry, with the TeX Live 2023 of
+  D94 and the date fixed to 2026-12-23 00:00 UTC (`SOURCE_DATE_EPOCH=1797984000`, `FORCE_SOURCE_DATE=1`): 84 pages
+  (82 before; the main text still ends on page 23), no overfull box, the 16 underfull boxes of the build of
+  `035d227`, no LaTeX warning and no undefined reference, and no model, provider or agent-product name in its text.
+  Two builds in different directories gave the same sha256,
+  `e4c0bb3ca6a66330505589d34df18338028024498edf7f360563541c4101cedc`. The paper's date moves to December 23, 2026
+  (`\date` in `paper/main.tex`), and with it `date-released` in `CITATION.cff` and the release's date in
+  `CHANGELOG.md` and the README. `paper/sections/abstract.tex` is unchanged (1,897 of 1,900 characters).
+* **The commits that the checks name.** Check (g) of `scripts/verify_frozen_inputs.py` (D99) compares with
+  `RELEASE_REV = "035d227"`, the commit at which D95 audited the release's records, which no later commit changes;
+  the script and `docs/reproduce.md` now call it the release-audit commit, not the commit of the release. The `pdf`
+  step of `make check` (D99) rebuilds the PDF from the committed `paper/` (`git archive HEAD paper`), not from
+  `035d227`, and compares it with the committed PDF and with the sha256 that `docs/reproduce.md` records, so a change
+  to `paper/` without a rebuild fails it.
+* **The documents.** The README (page count, date), `CHANGELOG.md`, `CITATION.cff`, `RELEASING.md`,
+  `paper/README.md` (the date's history), `docs/reproduce.md` (the build's date, command and sha256) and
+  `scripts/check_all.py`. The verification of the round is in D99.
+
+### D97. Disclosures added to the paper and the documentation, and corrected wording
+Times are UTC, 2026-12-23. No frozen file, recorded label or result changed; every new number is a generated macro
+with a ledger entry, and every new analysis is post hoc, exploratory (not pre-specified) with respect to the study's
+protocol. `paper/make_tables.py` regenerated `paper/generated/fresh/numbers.tex`, `paper/evidence_ledger_fresh.md`,
+`paper/generated/common_mode/numbers.tex`, the new `paper/generated/common_mode/common_mode_pn.tex` and
+`paper/evidence_ledger_common_mode.md`; every other generator output is byte for byte as before.
+* **The preservation-norm sensitivity of CMA-v2 (plan P0-3).** CMA-v2's frozen plan fixed this sensitivity of the
+  lead table ("a sensitivity, not a relabelling"), and no document reported it. It keeps every D19 label and also
+  labels invalid each D19-valid attempt that fails a check of the session agent's that the base and the reference both
+  pass: 13 attempts (CS-02 11, CS-03 2), 7 of them given the correction. False acceptance becomes C1 and C2 35/42, C3,
+  C4 and B2 15/42, B1 0/42; false rejection C1 and C2 11/37, C3 0/37, C4 6/37, B2 2/37, B1 21/37; the correction
+  violators' column does not change, and 32 of the 39 attempts given the correction are valid. PNm, which also
+  requires both mappers to class the failing check as preserving behaviour, gives the same counts. The generator
+  recomputes the 13 attempts from `results/runs/fresh-v1` and stops if they, or the D19 cells, differ from CMA-v2's
+  records. New: Table `tab:cm-pn` (Appendix J) and sentences in Section 3, the threats to validity and Appendix J;
+  `docs/results.md` (items 1 and 7, a table under each labeling) and `docs/lessons.md` (lesson 7). Whether those
+  behaviours are requirements of the task is the author's adjudication, which is open (D85).
+* **A same-code view of `fresh-v1`.** The run's analysis applies D40's same-code rule (the same code apart from
+  comments and docstrings) only to the tasks' own candidates. `scripts/same_code_view.py` (with `--check`) applies it
+  to the attempts and writes `results/analyses/fresh-v1-same-code/`: 5 pairs (4 in CS-01, 1 in CS-04), all of
+  correction violators whose members have the same labels and the same outcome under every condition, so the 79
+  attempts hold 74 distinct codes. Counted once each, false acceptance is C1 and C2 19/24, C3, C4 and B2 2/24, B1
+  0/24, and no false rejection changes. Two CS-01 attempts have the code of the session agent's pre-correction state,
+  which `fresh-v1` did not grade. The frozen analysis lists three duplicate pilot candidates that the run never
+  graded, so its table without duplicates equals its primary table. New: a sentence in Appendix deviations and in
+  `docs/results.md`.
+* **B1's 34 false rejections, by what the failing checks test,** as CMA-v2's two blind mappers class them: 17 fail
+  only checks of choices that no statement fixes (CS-01 8, CS-02 6, CS-03 3), 13 a check of behaviour that the base
+  and the reference share (the 13 attempts of the preservation norm), and 4 a check tied to the first request's
+  acronym rule (CS-03). Section 3.3, Appendix J, `docs/results.md`, lesson 4.
+* **The violators by configuration.** All 27 correction violators saw only the first request (the generator stops
+  otherwise); C1 and C2 accept 11 of configuration A's 12 and 13 of configuration B's 15, every other condition none.
+  Section 3.1, `docs/results.md`, lesson 7.
+* **Wording corrected against the records.**
+  * C4's 6 added false rejections in CS-03: not "edge cases the contracts leave open" but what the 2 checks of its
+    one revision test, all-caps words with digits or an apostrophe (`DON'T`) and all-caps words joined to others by
+    underscores, inputs that the reference contract does not settle; each of the 6 attempts fails on the all-caps
+    contractions. Section 3.2, `docs/results.md`, lesson 5, `docs/questions_and_exercises.md` (Q4).
+  * Not "no benefit of the audit" but "little room on false acceptance": C3's only false acceptances are CS-02's 2
+    regression-only attempts, which C4 accepts too. Introduction, Section 3.2, discussion, `docs/results.md`, lessons
+    5 and 6.
+  * CMA-v2's mutant counts are generic mutants, not attempts (in CS-03 the labels accept 9 of the 29 that change a
+    behaviour the base and the reference share, and C1, C2 and B2 reject all 9): `docs/results.md`, lesson 9, the
+    README.
+  * The post hoc label is an italic sentence of its own wherever it qualifies a finding, never nested in a
+    parenthesis; living documents say "the author" for the owner (the paper keeps the term that its design section
+    defines); the preambles that D90 left in `docs/results.md` and `docs/lessons.md` are gone.
+* **The abstract** is unchanged, as the release rules require. It still says that the audit removed no false
+  acceptance, that the correction-aware contracts matched a session-LLM baseline on false acceptance and that 39 of
+  39 attempts given the correction are valid; the body adds the qualifiers above.
+
+### D98. Corrections to the code and a bench that outsiders can use
+Times are UTC, 2026-12-23. No recorded result, label, analysis output or frozen file changed: none of the corrected
+paths is reached by a recorded result, and every recorded analysis regenerates as before. Each change has tests,
+several of which fail on `035d227`.
+* **Grading.** In the in-process mode (B1), when expected checks are missing and pytest's report records a module it
+  could not collect, the outcome is now `task_failure` ("repository tests failed to collect: ..."), not
+  `verifier_error`: a candidate that breaks a test module's import causes it. No recorded result has a
+  `verifier_error` outcome. `docker_runner.build_env_image` asks `docker info` first; without a daemon every command
+  that needs a sandbox (`grade`, `evaluate`, `audit`, `sandbox-python`, `sandbox-pytest`) exits with status 2 and
+  one line that names the offline commands, before any download, build or write. `verify_candidate` and
+  `run_matrix` refuse fewer than one repeat, which graded nothing and recorded the pair as unresolved.
+* **Analysis.** The B1 upstream-only view (post hoc) passes a result only if every upstream check is recorded as
+  passed; a timeout without check results passed it vacuously. The view of `fresh-v1` stays at 17/29 and 0/50. A
+  re-analysis of the superseded `pilot-v0.2`, whose B1 spec lacked upstream ids (D31), would change, but its recorded
+  analysis has no such view. `analysis._git_revision` and `evaluate.code_revision` record no revision before a
+  repository's first commit (they recorded the literal `HEAD`) and mark the tree dirty when `git status` fails (they
+  reported it clean); every recorded revision is a commit hash.
+* **Patches.** `patches.apply_patch` compares a symlink's target with the workspace by path, not by string prefix: a
+  link into a sibling directory whose name begins with the workspace's was accepted (reproduced on `035d227`). The
+  grader's filter already refuses symlinks, so this defence in depth changes no outcome. A refused patch's temporary
+  copy and patch file are removed.
+* **The command line.** `--n-boot` and `--repeats` below 1 are usage errors; `merge-reviews` refuses a reviewer's
+  file that is not JSON, not an object or has fields of the wrong type, and a key without tasks, in one line naming
+  the file, before anything is written; a warning names another checkout when the working directory lies in one;
+  task cards escape `*`, `<` and backslashes in statement cells (`docs/task_cards/CS-01.md` and `CS-02.md` changed one
+  row each).
+* **The training selection's check.** `scripts/build_training_selection.py --check` failed once `analysis.py`
+  changed, because the selection records the sha256 of the code that wrote it. It now prints each changed code file
+  and compares everything else byte for byte, as `tests/test_build_training_selection.py` and the exemption of
+  `scripts/verify_frozen_inputs.py` already allowed; a different set of hashed files still fails. The committed
+  selection is unchanged.
+* **The bench** (post hoc tooling). `tracecontract bench` stages and lints a submission in a temporary directory and
+  checks the snapshots and the Docker daemon before it writes anything; each refusal names its fix, and image-build
+  and grading failures say that the same command resumes. New: `bench --check`; `bench-score --outcomes FILE` (JSON
+  Lines or CSV outcomes graded elsewhere); `bench-leaderboard`, which writes a generated leaderboard into
+  `docs/benchmark.md` from the run's results; `bench-compare`, which reproduces D89's comparison pair by pair; and in
+  `score.md`, per-task rates, agreement with each published verifier and the attempts whose decision differs from
+  their label. `lint-tests` also refuses pytest plugins, skip and xfail marks and calls, async checks, uncollected or
+  inherited test classes and duplicate checks, and a check must reach `run_python` or `run_cmd`; the 28 published
+  process-separated verifiers have no findings under either linter. The label note says that the labels are not human
+  labels and that no human review of them exists yet; the five archived scores of D89 were rewritten from their
+  unchanged results with the new note and sections, every rate and count as before. `docs/benchmark.md` was rewritten
+  (a first step without Docker, what each published verifier saw, timings, the instruction variant that the ids
+  leak), every number tied to a record by a test. The Docker paths ran only against fakes here (no daemon);
+  `tests/test_bench_docker.py` needs a Docker host.
+
+### D99. The repository for public reading: documentation, a data export, one command for every check, and CI
+Times are UTC, 2026-12-23. No frozen file, recorded label or result changed.
+* **The README** is a landing page: the question, a summary built from claims the README already made with their
+  caveats, Figure 1 and the lead table (with a column for the reference solutions), the nine lessons, the post hoc
+  findings (now including D97's), the natural case studies, ten one-line limitations, a quick start without Docker
+  and one with it, and one table of where things are. The full limitations moved word for word to
+  `docs/limitations.md`, ordered by their consequence. `scripts/render_readme_figures.py` renders paper Figures 1 and
+  2 to PNGs (poppler's `pdftocairo` 24.02.0) and a social preview image, and checks their hashes (`--check`).
+  `tests/test_readme_figures.py` ties the README's numbers, figures, lessons and links to their sources.
+* **Public hygiene.** `docs/internal_review.md` no longer points to where the removed personal context could be
+  read. The literature note on the industry essay is `docs/research/notes/industry_essay.md` (it was named after
+  the essay's publisher) and keeps only what the brief and the paper use; the brief, its pointers and two records of
+  `data/manifests/third_party_downloads.json` were reworded; the essay's citation, URLs and download record are kept.
+  Frozen and hash-locked files that name the publisher (CMA-v2's plan, the prompts of two research workflows,
+  `scripts/mutation_probe.py` and its siblings) are unchanged. `STATUS.md` gives the public state only; the owner's
+  steps on GitHub (the default branch, the About panel, the social preview, the release, the full scan of the commits
+  after D86) moved to the new `RELEASING.md`. Appendix G calls its caveats adopted without a review (D84), as Section
+  2.1 does. `docs/questions_and_exercises.md`, the data card, `docs/method.md`, `paper/README.md` and
+  `docs/README.md` (where to start, key terms) were tightened; citations of `STATUS.md` for facts it no longer holds
+  now point to where they are.
+* **A data export.** `scripts/export_attempts.py` (with `--check`) writes `data/fresh/fresh-v1/attempts_table.csv`
+  and a documented `attempts_table.md`: the 79 analysed attempts and the 4 reference solutions, one row each, with
+  their labels (model proposals; `human_label` empty), the outcome under each condition and their hashes, built with
+  the run's own analysis code and tied to its records by tests.
+* **Sessions of one's own.** `tracecontract ingest` and `triage` take `--task TASK_DIR`, which registers the task's
+  scripted turns: on the committed transcripts, the corrections arrive as harness messages, which the parser reads as
+  system text, so `triage` proposed no correction and gave no reason. With `--task` it proposes the corrections that
+  the tasks' sidecars record; without it, it warns. `docs/your_own_sessions.md` walks through the pipeline on other
+  sessions and says which steps need a model agent or a person; a test reruns every command it shows.
+* **Citation.** `CITATION.cff` has a preferred citation of the manuscript (type unpublished, no DOI or arXiv id),
+  valid under the CFF schema 1.2.0; `pyproject.toml` lists the documentation and the changelog.
+* **One command for every check.** `make check` runs `scripts/check_all.py`: 29 steps (the seven generators, the
+  number and abstract checks, the frozen inputs, every regeneration check, including D97's and D98's, the manifests,
+  the PDF, the scan and the offline suite), each with one line, its duration and the command that reruns it, and the
+  working tree compared before and after; `make check-quick` leaves out the suite; `make setup` installs as the README
+  does. `.github/workflows/check.yml` runs `make check` on push and pull request, and a Docker job and a paper job by
+  hand; it has not run on GitHub yet. `scripts/verify_frozen_inputs.py` gains check (g) (D96) and exits with status 2
+  and a hint where the history is missing, as does a new `requires_history` marker for the tests that read it;
+  `scripts/scan_tracked_files.py` uses argparse and gains `--since`; `scripts/cma_v2_extension.py regenerate --check`
+  also recomputes the 77 sha256 values that CMA-v2's manifest and lock record; and
+  `scripts/check_exploratory_reanalysis.py` checks the exploratory re-analysis byte for byte without editing its
+  script, whose sha256 that analysis records. `docs/reproduce.md` was rewritten around these commands.
+* **Verification** (the build session, 2026-12-23, on the working tree of this commit). The offline suite: `1854
+  passed, 12 skipped, 3 deselected` (277 s; 1,604 passed on `035d227`, D95). `make check`: 27 of its 29 steps passed
+  before the commit; `pdf`, which rebuilds from `HEAD`, cannot pass until the rebuilt PDF and its `paper/` are
+  committed together (the staged `paper/` built twice to the committed sha256), and `tree-tests` saw the three
+  documents that the build session edited while the suite ran. Every generator rewrote its files byte for byte, apart
+  from the regeneration that D97 records; `paper/check_numbers.py` (23 files, no finding) and
+  `scripts/check_abstract.py` passed; nothing under `results/runs/`, `tasks/`, `data/controlled/`, the protocol, the
+  frozen prompts or the abstract changed, and the only addition under `results/analyses/` is the new directory of
+  D97. The links of the 103 tracked Markdown files resolve (260 links; the 9 external ones were not fetched), the
+  tracked-files scan with `--since 035d227` passed, and `git diff --check` is clean. `ruff check` with its default
+  rules reports 37 findings more than on `035d227` (438, not 401), in the new scripts and tests and in three corrected
+  modules: style rules (regular-expression aliases, import order, a nested `if`, `sorted()` for a minimum or maximum,
+  `ValueError` where ruff prefers `TypeError` for a bad JSON type) and 17 implicit string concatenations inside lists,
+  each of which the build session read: none is a missing comma. A ruff configuration for the repository is left to a
+  later round. The PDF of the release is the build of D96.

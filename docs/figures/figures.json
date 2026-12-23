@@ -1,0 +1,52 @@
+{
+ "generated_by": "python scripts/render_readme_figures.py",
+ "tool": "pdftocairo 24.02.0",
+ "refs": {
+  "source": "paper/TraceContract-v0.1.0.pdf",
+  "numbers": {
+   "tab:fresh-family": "3",
+   "tab:fresh-behaviours": "4",
+   "tab:fresh-cv": "15",
+   "sec:intro": "1"
+  }
+ },
+ "figures": [
+  {
+   "figure": 1,
+   "source": "paper/generated/figures/design_example.pdf",
+   "source_sha256": "f0a44b18c9efcb1ed89704d7504a3f2decaa57c966d509181d98e839975c6c76",
+   "caption_source": "paper/generated/figures/design_example.tex",
+   "caption_source_sha256": "b2a70e62e88e084f81410dad0060fed6769d47b3f585a84a46e42c94702e74fc",
+   "png": "docs/figures/design_example.png",
+   "png_sha256": "de9f5fe629601f5e79e37f67fee46c519d05aa1cfdc2f9055258d168b65a95c7",
+   "width": 1300,
+   "height": 686,
+   "dpi": 200,
+   "command": "pdftocairo -png -r 200 -singlefile paper/generated/figures/design_example.pdf docs/figures/design_example",
+   "caption": "The design (a), and two worked examples from the fresh-agent stratum, run `fresh-v1`, under rule D19's labels and read post hoc, exploratory (not pre-specified): (b) CS-04 and (c) CS-01, each with excerpts of its first request (U<sub>1</sub>) and correction (U<sub>2</sub>), quoted from the synthetic scenario files. Every number in the panels is a value of paper Tables 3, 4 and 15. ◇ Automated pilot; model-proposed labels, no human labels; 4 controlled families; descriptive (paper §1)."
+  },
+  {
+   "figure": 2,
+   "source": "paper/generated/figures/fresh_fa_fr_by_family.pdf",
+   "source_sha256": "b3ef76fc5455bcc80987e8afcdb0f07dc9fc08a07207d1ef8335a73fe3e39585",
+   "caption_source": "paper/generated/figures/fresh_fa_fr_by_family.tex",
+   "caption_source_sha256": "28b427b150bf516ce9ca03c5648ff677502a2cc164a8f7f403e1301e4c02369a",
+   "png": "docs/figures/fresh_fa_fr_by_family.png",
+   "png_sha256": "222c226db4a534525d8616bd724e85620cd5a12cdda6edf89e8287b3b2953fd9",
+   "width": 1300,
+   "height": 975,
+   "dpi": 200,
+   "command": "pdftocairo -png -r 200 -singlefile paper/generated/figures/fresh_fa_fr_by_family.pdf docs/figures/fresh_fa_fr_by_family",
+   "caption": "False acceptance (top) and false rejection (bottom) per family and condition, run `fresh-v1`, under rule D19's labels, each distinct graded patch once. Filled marks: correction violators accepted, or valid attempts rejected; hollow marks: a family's invalid attempts when it has no correction violators. Colour: the contract source. Counts: paper Tables 3 and 15. ◇ Automated pilot; model-proposed labels, no human labels; 4 controlled families; descriptive (paper §1)."
+  }
+ ],
+ "social_preview": {
+  "source": "paper/generated/figures/design_example.pdf",
+  "source_sha256": "f0a44b18c9efcb1ed89704d7504a3f2decaa57c966d509181d98e839975c6c76",
+  "png": "docs/figures/social_preview.png",
+  "png_sha256": "5f0327351eb4c136bc34d11c320bd03313bf163dbc4be328e8e1041012a701c8",
+  "width": 1280,
+  "height": 640,
+  "command": "pdftocairo -png -singlefile -scale-to-x -1 -scale-to-y 600 paper/generated/figures/design_example.pdf <tmp>/figure; centred on a white 1280x640 canvas by this script"
+ }
+}

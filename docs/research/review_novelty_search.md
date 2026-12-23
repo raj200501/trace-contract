@@ -1,6 +1,8 @@
 # Novelty review B (fresh search): work not in the brief that bears on the D25 claim
 
 Reviewer role: novelty skeptic B (fresh search). Access date for every source: **2026-11-18 (UTC)**.
+Revision of 2026-12-23: one mention of V8, the brief's §1.2 statement from an industry essay, names the essay instead
+of its publisher; git history keeps the earlier wording.
 Draft under review: `docs/research_brief.md` (§2, §3.1, §3.2, §9). Claim under test: decision log D25 / brief §3.1 (unchanged in the current decision log; protocol is now v0.3, which does not change the claim).
 
 Claim under test (D25): a pre-specified, verifier-level counterfactual measurement of correction-attributable false acceptance (FA) and false rejection (FR): verifiers produced by one frozen procedure from initial-only vs correction-aware contracts, with and without a predefined audit, plus repository tests and a full-session LLM baseline, all scored on one frozen, held-out candidate pool whose anchor negatives are the agent's own pre-correction states (rejected by the user in the session), with independent valid alternatives and near misses, against independent human labels (and the model-proposed vs human label discrepancy reported).
@@ -98,7 +100,7 @@ Also opened and judged low or no overlap (abstract level unless noted): RepoTrac
   - It uses user-rejected behaviour as the negative condition, from real recorded sessions. But that behaviour is *re-enacted by a new agent told to repeat it*, not the recorded pre-correction state.
   - The object under test is the user simulator plus an LLM goal judge, not a verifier.
   - There is no initial-only vs correction-aware verifier contrast, no executable tests, no held-out labelled pool and no human candidate labels.
-  - It is the published counterpart of the SF Data V8 intuition at simulator level, and its existence weakens the brief's absolute wording in §3.2 (see §5).
+  - It is the published counterpart of the industry essay's V8 intuition at simulator level, and its existence weakens the brief's absolute wording in §3.2 (see §5).
 
 ### 3.2 Agentic Auto-Rubrics (AAR; OpenReview `bbOKndWGRf`, ICLR 2027 submission): abstract only
 

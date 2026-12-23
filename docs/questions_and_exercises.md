@@ -5,7 +5,11 @@ this title, name and §1 heading and changed five passages: the pointers to the 
 (§4 items 5 and 23 now point to `paper/README.md`), §4 item 17 on the git history, §4 item 20 on the default branch,
 and a pointer to a section of `STATUS.md` that D90 removed (§5). It describes the repository through D86 (2026-12-10),
 as the next paragraph says; the bench (D87), the task cards (D88), the bench's re-grading of the published verifiers
-(D89) and the cleanup (D90) are in the decision log.
+(D89) and the cleanup (D90) are in the decision log. On 2026-12-23 (D97, D99) more passages changed: §4's opening
+keeps only the request to settle the open decisions, item 5 keeps only its decision, item 13 only its step, item 20
+no longer names the former working branch, §5's answer on the audit says what its added checks test, and the
+citations of `STATUS.md` for facts that D90 and the revision of 2026-12-23 removed from it now point to where those
+facts are; git history keeps the earlier wording.
 
 Updated at commit `2daa725` (decision log through D81). The commands it reports were run for this update on 2026-11-23
 and 2026-11-24 (UTC). Its passages on the review packet's candidate strata (§4 items 1 and 2, Q2, E1 and E11), on
@@ -200,7 +204,7 @@ provider (D56, D80). This document names no model, as the paper names none; D84 
   not run, not adopted; D82); the annotation guide, data card, status and readiness documents, and this document.
 * **Controlled sessions.** The study's agent, the same model as the session agent, wrote the scenarios, including the
   scripted user turns, the corrections and the intended requirements that define the labels, and their reference
-  operationalisation (`STATUS.md`). Agents produced the sessions, the recovered contracts, every verifier, the
+  operationalisation (`docs/limitations.md`, One model family). Agents produced the sessions, the recovered contracts, every verifier, the
   development attacks, valid alternatives and near misses, the reference checks, the construction checks, both
   requirement mappers and every label proposal.
 * **Fresh-agent run.** The 80 attempts, run by configurations A and B as subagents (D56, D57). Also by agents: the
@@ -235,12 +239,11 @@ approval of per-sample natural runs (D71). The records cited here attribute none
 
 ## 4. Decisions of the owner, and reviews only people can make
 
-From `STATUS.md` and D79 to D84. On 2026-11-25 the owner asked the build session to settle the open decisions, said
-that the work is the owner's alone and gave the owner's Cornell address; D84 records each decision, and where the
-author's name comes from, and each item below ends with its outcome. None of these decisions is a
-review of the work by a person, and none claims a contribution of the author's that the records do not show. Items 1,
-2 (the reviews themselves), 3, 4 (the author's own review), 13, 21 and 23 stay open: they need people, money or the
-owner's own act.
+From `STATUS.md` and D79 to D84. On 2026-11-25 the author asked the build session to settle the open decisions; D84
+records each decision, and where the author's name comes from, and each item below ends with its outcome. None of
+these decisions is a review of the work by a person, and none claims a contribution of the author's that the records
+do not show. Items 1, 2 (the reviews themselves), 3, 4 (the author's own review), 13, 21 and 23 stay open: they need
+people, money or the owner's own act.
 
 **Labels, the gate and the lead result**
 
@@ -288,12 +291,8 @@ owner's own act.
    can do: only the author can say what they instructed, wrote or checked. Every check of the bibliography so far is by
    model agents (D80; `STATUS.md`), so the author's review
    includes opening each reference and confirming each sentence that cites it.
-5. **The venue and the length.** The model reviewer that checked D80's round judged the paper close to a credible
-   preprint as a methods or negative-results note, fit for a workshop or an arXiv note but not a main track; for a
-   workshop the main text (22 pages at D80, about 23 now) would have to be cut to its page limit (D80, D83). For arXiv,
-   the primary category, which
-   decides the endorsement route (`paper/README.md`, Posting to arXiv). *Decided (D84):* an arXiv preprint, primary
-   category cs.SE, cross-listed to cs.LG, at its present length.
+5. **The venue and the length.** *Decided (D84):* an arXiv preprint, primary category cs.SE, cross-listed to cs.LG,
+   at its present length; the primary category decides the endorsement route (`paper/README.md`, Posting to arXiv).
 6. **Naming the models.** Also the model identifier in the committed controlled transcripts, which 439 assistant
    entries carry in their `model` field (CS-01 114, CS-02 162, CS-03 62, CS-04 101; counted in
    `data/controlled/transcripts/*.jsonl`; D79 gives 450, D83): keep it as the raw session
@@ -330,8 +329,7 @@ owner's own act.
 
 **Data, privacy and publication**
 
-13. **SWE-chat.** Accept its terms and supply a working token; the saved one fails authentication (D4). *Open,* if it
-    is to be used (D84).
+13. **SWE-chat.** Accept its terms and obtain access (D4). *Open,* if it is to be used (D84).
 14. **Whether the screening download records keep the fetched repositories' URLs** before publication (D50, D63).
     *Decided (D84):* they keep them; the paper's ethics paragraph and the data card say what they link (D83).
 15. **The scan's open rules.** How it treats organisation accounts, before `--aidev-logins` loads both S9 samples (D66);
@@ -349,9 +347,8 @@ owner's own act.
     (`LICENSE`, declared in `pyproject.toml`), and the study's data, documentation and text under CC BY 4.0
     (`LICENSE-DATA`); third-party material keeps its own (`THIRD_PARTY_LICENSES/README.md`); `CITATION.cff` gives the
     citation, and the arXiv version is to carry CC BY 4.0.
-20. **Whether, where and when the repository is made public.** *Decided (D84):* it is public. D86 meant `main`, which holds the
-    same history as `claude/new-session-2khocq`, to become its default branch; the build session's GitHub access
-    refused that change, which is the owner's step (D90). The paper's §10 gives its address and licences
+20. **Whether, where and when the repository is made public.** *Decided (D84):* it is public. D86 meant `main` to
+    become the default branch; that change is the author's step (D90). The paper's §10 gives its address and licences
     (`paper/sections/reproducibility.tex`).
 
 **Spending and next steps**
@@ -405,7 +402,7 @@ frozen before any attempt existed (D55, D58). It agrees on 77 of 79 units. The t
 that D19 marks invalid only because a base test asserts on a private attribute they removed (D62). Both labelings
 share the reference contract and one model family with the correction-aware verifiers, so their agreement is not
 independence (D80). The scenarios that define the intended requirements were written by the same model as the session
-agent (`STATUS.md`).
+agent (`docs/limitations.md`, One model family).
 For the lead result, `review-packet --strata fresh-v1` puts the 79 analysed fresh-attempt patches among the pilot's
 held-out candidates, blinded as they are, and `merge-reviews` writes their labels to the stratum's files (§4, item 1);
 no reviewer has labelled them yet.
@@ -437,15 +434,17 @@ exercises E4, E5 and E8.
 tests reject 34 of 50 valid attempts. What do the machinery and the baselines add?**
 Less than the design hoped, and the paper reports each result as it came out (abstract, §3.2, §3.3).
 * **The audit.** On the fresh attempts C2 equals C1 on every outcome, and C4 equals C3 on false acceptance. C4's 6 extra
-  false rejections, all in CS-03, come from 2 checks that its single revision added: they fix the answers of edge cases
-  the contract leaves open, and the audit record does not show that they were added (D62). In the pilot, four of the
-  eight audited verifiers are identical to the plain ones, and on the other four the audit changed one outcome of 32
-  (`STATUS.md`). In the natural arm the revisers pulled checks toward the reference (D70): C2 accepts more invalid
+  false rejections, all in CS-03, come from 2 checks that its single revision added: they fix the answers for all-caps
+  words with digits or an apostrophe (`DON'T`) or joined by underscores, which the reference contract does not settle,
+  each rejection fails on the all-caps contractions, and the audit record does not show that they were added (D62).
+  C3's only false acceptances are CS-02's 2 regression-only attempts, so the audit had little to remove. In the pilot,
+  four of the eight audited verifiers are identical to the plain ones, and on the other four the audit changed one
+  outcome of 32 (`docs/results.md`, construction pilot). In the natural arm the revisers pulled checks toward the reference (D70): C2 accepts more invalid
   candidates than C1 in NP-03, NP-05 and NP-20 (1/3 against 0/3) and fewer in NP-19 (1/4 against 2/4), and rejects
   fewer valid ones in NP-05, NP-18 and NP-20 (0/2 against 2/2; `results/runs/natural-pr-v1/analysis.md`). Its attacks
   come from the verifier's own contract, so it cannot add a requirement that the contract lacks (paper §2.2).
 * **B2** has 2/29 false acceptance, as C3 and C4 do, and 2/50 false rejection; in the pilot it accepts 1/17 against
-  C3's 0/17 (`STATUS.md`). Four families can show neither a difference nor equivalence.
+  C3's 0/17 (`results/runs/pilot-v0.3.3/analysis.md`). Four families can show neither a difference nor equivalence.
 * **B1** is the suite a task builder gets without writing tests, and its result is a warning about such suites rather
   than a strawman. All 34 false rejections come from the 40 checks, of 2,219, that the session agent added
   (`b1.checks.*`; D62). The base commit's own tests reject no valid attempt, and alone they accept 17 of the 29
@@ -533,7 +532,7 @@ What a candidate can still do:
   (`ok_only` in `src/tracecontract/verifier.py`; D3, D36, D40); no test can rule out behaviour that differs under test
   (paper App. C);
 * a candidate's `__repr__` or `__str__` that runs while a result is formatted can still end or stall that call
-  (`STATUS.md`), which ends in a rejection, not a pass;
+  (`docs/method.md`, harness 0.3.5), which ends in a rejection, not a pass;
 * B1 can be forged (Q4).
 
 The runs that the harness fixes superseded agree with the final pilot on all 240 pairs (D45), and so does the 0.3.5

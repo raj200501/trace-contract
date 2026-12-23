@@ -389,7 +389,7 @@
         "<scratchpad>/dl/quotes_essay.txt"
       ],
       "documented_in": [
-        "docs/research/notes/sfdata.md §1",
+        "docs/research/notes/industry_essay.md §1 (the essay's row; the rows of the homepage and the sitemap were removed on 2026-12-23)",
         "docs/research_brief.md §1"
       ],
       "purpose": "public industry problem statement (essay); quotes checked by string match",
@@ -1216,10 +1216,10 @@
     {
       "id": "synthesis-rechecks",
       "kind": "web_pages",
-      "source": "primary pages re-opened for the research brief (arXiv pages, the SF Data essay and homepage, HF and PyPI JSON, the SWE-chat gate probe)",
+      "source": "primary pages re-opened for the research brief (arXiv pages, the industry essay and its site's homepage, HF and PyPI JSON, the SWE-chat gate probe)",
       "version": "as served on 2026-11-13",
       "license": "NOASSERTION",
-      "license_note": "per source; the SF Data pages are all rights reserved",
+      "license_note": "per source; the industry essay's pages are all rights reserved",
       "size_bytes": 8517493,
       "local_path": [
         "<scratchpad>/dl/synthesis",
@@ -1257,7 +1257,7 @@
       "source": "primary pages listed in review_fact_check.md (Sources)",
       "version": "as served on 2026-11-18",
       "license": "NOASSERTION",
-      "license_note": "per source; SF Data copies are all rights reserved",
+      "license_note": "per source; the copies of the industry essay's pages are all rights reserved",
       "size_bytes": 17682503,
       "local_path": "/home/user/tc_review_dl/fact_check",
       "documented_in": [

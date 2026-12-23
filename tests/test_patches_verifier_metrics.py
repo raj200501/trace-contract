@@ -52,6 +52,53 @@ def test_diff_and_apply_roundtrip(tmp_path):
     assert (ws / "pkg/a.py").read_text() == "x = 2\n" and (ws / "pkg/b.py").read_text() == "y = 3\n"
 
 
+_SYMLINK_PATCH = """diff --git a/link b/link
+new file mode 120000
+index 0000000..{blob}
+--- /dev/null
++++ b/link
+@@ -0,0 +1 @@
++{target}
+\\ No newline at end of file
+"""
+
+
+@pytest.mark.parametrize("target, escapes", [
+    ("../ws_sibling/secret", True),  # a sibling whose name starts with the workspace's: outside it
+    ("../../etc/passwd", True),
+    ("pkg/a.py", False),
+])
+def test_a_symlink_that_leaves_the_workspace_is_refused(tmp_path, target, escapes):
+    import hashlib
+
+    from tracecontract.patches import PatchApplyError
+
+    base = _tree(tmp_path / "base", {"pkg/a.py": "x = 1\n"})
+    (tmp_path / "ws_sibling").mkdir()
+    (tmp_path / "ws_sibling" / "secret").write_text("s\n")
+    blob = hashlib.sha1(f"blob {len(target)}\0{target}".encode()).hexdigest()[:7]
+    patch = _SYMLINK_PATCH.format(blob=blob, target=target)
+    if escapes:
+        with pytest.raises(PatchApplyError, match="symlink escapes workspace: link"):
+            apply_patch(base, patch, tmp_path / "ws")
+    else:
+        ws, _ = apply_patch(base, patch, tmp_path / "ws")
+        assert (ws / "link").is_symlink()
+
+
+def test_a_refused_patch_leaves_no_temporary_workspace(tmp_path, monkeypatch):
+    import tempfile
+
+    from tracecontract.patches import PatchApplyError
+
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path / "tmp"))
+    (tmp_path / "tmp").mkdir()
+    base = _tree(tmp_path / "base", {"pkg/a.py": "x = 1\n"})
+    with pytest.raises(PatchApplyError):
+        apply_patch(base, "diff --git a/nope.py b/nope.py\n--- a/nope.py\n+++ b/nope.py\n@@ -1 +1 @@\n-a\n+b\n")
+    assert list((tmp_path / "tmp").iterdir()) == []  # neither the copy nor the patch file is left
+
+
 def test_diff_sees_same_size_edits_with_preserved_mtimes(tmp_path):
     """Every edit is in the diff, even when size and mtime are those of the base file.
 

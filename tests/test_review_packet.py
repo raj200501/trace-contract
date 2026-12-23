@@ -201,3 +201,38 @@ def test_reviewers_who_name_different_requirements_disagree():
                 adjudicated=True, timestamp="2026-01-01T00:00:03Z")
     c2 = c.model_copy(update={"labels": [rule, r1, r2, adj]})
     assert not c2.human_disagreement() and c2.final_label() is adj
+
+
+@pytest.mark.parametrize("content, message", [
+    ("{not json", "is not JSON"),
+    ("[1, 2]", "must be a JSON object, not list"),
+    ('{"task_id": 7, "reviewer": "R1"}', "task_id and reviewer must be text"),
+    ('{"task_id": "FX-01", "reviewer": ["R1"]}', "task_id and reviewer must be text"),
+    ('{"task_id": "FX-01", "reviewer": "R1", "labels": [1]}', "labels must be an object keyed by id"),
+    ('{"task_id": "FX-01", "reviewer": "R1", "contract_reviews": "accept"}', "contract_reviews must be an object"),
+])
+def test_merge_refuses_a_malformed_file_with_its_name(tmp_path, monkeypatch, capsys, content, message):
+    """A reviewer's file that is not JSON, not an object, or has fields of the wrong type is refused by name, as a
+    ValueError from merge_labels and as a one-line refusal (exit status 1, no traceback) from merge-reviews."""
+    from tracecontract import cli
+
+    td = _task(tmp_path)
+    monkeypatch.setattr(tasks_mod, "verify_snapshot", lambda t, s: True)
+    out, key = tmp_path / "packet", tmp_path / "key.json"
+    export_packet([td], out, key, snapshot_root=FX / "snapshots", repo_root=_repo(tmp_path), seed=2)
+    f = tmp_path / "labels_R1.json"
+    f.write_text(content)
+    with pytest.raises(ValueError, match=message):
+        merge_labels([f], key, _repo(tmp_path) / "tasks", min_reviewers=1)
+    with pytest.raises(SystemExit) as exc:
+        cli.main(["merge-reviews", str(f), "--key", str(key), "--tasks-root", str(_repo(tmp_path) / "tasks"),
+                  "--min-reviewers", "1", "--dry-run"])
+    assert str(exc.value).startswith("merge-reviews refused, nothing written: ") and message in str(exc.value)
+    assert str(f) in str(exc.value)
+
+
+def test_merge_refuses_a_key_that_is_not_a_packet_key(tmp_path):
+    key = tmp_path / "key.json"
+    key.write_text('{"seed": 1}')
+    with pytest.raises(ValueError, match="has no 'tasks' object"):
+        merge_labels([], key, tmp_path / "tasks")

@@ -3,12 +3,14 @@
 Cluster: newest/closest work, 2025-2026 (focus Aug-Nov 2026), for the TraceContract (working name) related-work review.
 Access date for every source below: **2026-11-13 (UTC)**. Publication and version dates are recorded separately from the access date.
 No commits were made in this research step, and no git commands were run inside the study repository. The only file written in the repository is this notes file.
+Revision of 2026-12-23: the sibling note on the industry essay is now `industry_essay.md`, and the two pointers to it
+name the essay by its authors rather than its publisher; git history keeps the earlier wording.
 
 Conventions:
 - "States:" or a quotation means the source says it. "Inference:" or "My check:" marks my own reasoning or arithmetic.
 - Quotations are verbatim (at most 2 sentences) and give the section they come from. Section numbers are those of the arXiv version I read (v1 unless noted).
 - "Verified" means I opened the primary page myself in this session (arXiv abstract page, arXiv HTML full text, or the vendor's own page).
-- Sibling notes in this folder (`swechat.md`, `trace2eval.md`, `corrections.md`, `verifier_fidelity.md`, `env_synthesis.md`, `training_and_datasets.md`, `sfdata.md`) already cover SWE-chat, SWE-Together, SecureForge, SWE-INTERACT, RealClawBench, Trace2Eval, TellOnce, PersonaCodeBench, FeatureLoop, EvoCode-Bench, SWE-Shift, AfterVibe, the Verification Horizon, traj2envs, Trace Commons, SF Data, and the SWE-bench-audit literature. I re-verified only what I needed for comparisons. **Everything in sections 3-6 is new relative to those notes** (I grepped the sibling notes for every arXiv ID and title I report as new; none appeared).
+- Sibling notes in this folder (`swechat.md`, `trace2eval.md`, `corrections.md`, `verifier_fidelity.md`, `env_synthesis.md`, `training_and_datasets.md`, `industry_essay.md`) already cover SWE-chat, SWE-Together, SecureForge, SWE-INTERACT, RealClawBench, Trace2Eval, TellOnce, PersonaCodeBench, FeatureLoop, EvoCode-Bench, SWE-Shift, AfterVibe, the Verification Horizon, traj2envs, Trace Commons, an industry essay on production traces (Guo and Siddiqi, 2026), and the SWE-bench-audit literature. I re-verified only what I needed for comparisons. **Everything in sections 3-6 is new relative to those notes** (I grepped the sibling notes for every arXiv ID and title I report as new; none appeared).
 
 ---
 
@@ -408,7 +410,7 @@ All accessed 2026-11-13. "Full" = arXiv HTML full text converted to text and rea
 
 ## 5. Companies and labs publicly describing trace-to-environment or trace-to-benchmark pipelines (2026)
 
-All verified on the primary page unless marked otherwise. This adds to `sfdata.md` (SF Data) and `training_and_datasets.md` (Hugging Face traj2envs).
+All verified on the primary page unless marked otherwise. This adds to `industry_essay.md` (an industry essay, Guo and Siddiqi, 2026) and `training_and_datasets.md` (Hugging Face traj2envs).
 
 | Org | Artifact | What is stated | Corrections? | Verifier validation |
 |---|---|---|---|---|

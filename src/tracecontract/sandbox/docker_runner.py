@@ -156,12 +156,35 @@ def ensure_wheelhouse(reqs: list[str], cache_dir: Path) -> Path:
     return wh
 
 
+class DockerUnavailable(RuntimeError):
+    """No Docker daemon answers on this host, so no image can be built and nothing can be graded."""
+
+
+def docker_daemon_problem(timeout: float = 60.0) -> str | None:
+    """Why no Docker daemon can be used from this host (``docker info``); ``None`` when one answers."""
+    try:
+        p = subprocess.run(["docker", "info"], capture_output=True, text=True, timeout=timeout, check=False)
+    except FileNotFoundError:
+        return "the docker command is not installed"
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return f"docker info failed ({type(exc).__name__})"
+    if p.returncode == 0:
+        return None
+    lines = [ln.strip() for ln in (p.stderr or "").splitlines() if ln.strip()]
+    return lines[-1] if lines else f"docker info exited with status {p.returncode}"
+
+
 def build_env_image(reqs: list[str], cache_dir: Path, *, tag_prefix: str = "tc-env") -> tuple[str, str]:
     """Build (offline) an image with the pinned requirements. Returns (tag, image_id).
 
     Requirements must be a fully pinned, transitively closed list (``--no-deps``
     is used both for download and install, so nothing unpinned can slip in).
+    Without a Docker daemon it raises :class:`DockerUnavailable` before it looks
+    for the image or downloads anything.
     """
+    problem = docker_daemon_problem()
+    if problem:
+        raise DockerUnavailable(problem)
     reqs = sorted(set(reqs))
     key = _req_hash(reqs)
     tag = f"{tag_prefix}:{key}"
@@ -308,6 +331,18 @@ def _run_container(image: str, name: str, grader: Path, results: Path, workspace
 # ---------------------------------------------------------------------------
 
 
+def junit_collection_errors(tests: list[dict[str, Any]]) -> list[str]:
+    """The test modules and directories that a repository-test run could not collect, from its reported tests.
+
+    ``tests`` are the run's tests as ``tc_runner._parse_junit`` reads them from pytest's JUnit report. That report
+    records a module or directory that pytest could not collect (an import or syntax error, for example) as a test case
+    with an empty class name and an ``error`` child, so its node id has no ``::``; every test that ran has one
+    (``<class name>::<name>``), and after a collection error pytest runs no test at all. A JUnit report that is missing
+    or unreadable is recorded by the harness in ``collect_errors`` instead."""
+    return sorted({nodeid for t in tests if (nodeid := str(t.get("nodeid") or "")) and "::" not in nodeid
+                   and t.get("outcome") in ("error", "failed")})
+
+
 def aggregate(raw: RawRun, spec: VerifierSpec, nonce: str) -> tuple[Outcome, list[CheckResult], list[str]]:
     """Recompute the outcome from raw container output. Never trusts exit codes alone."""
     diags: list[str] = list(raw.patch_diagnostics)
@@ -352,8 +387,13 @@ def aggregate(raw: RawRun, spec: VerifierSpec, nonce: str) -> tuple[Outcome, lis
         return Outcome.verifier_error, checks, diags + [f"unexpected tests not in verifier spec: {unexpected[:10]}"]
     if any_missing:
         if in_process and r.get("collect_errors"):
-            # Candidate broke import/collection of repository tests.
+            # Candidate broke import/collection of repository tests (no usable JUnit report).
             return Outcome.task_failure, checks, diags + ["repository tests failed to collect"]
+        uncollected = junit_collection_errors(r.get("tests", [])) if in_process else []
+        if uncollected:
+            # Candidate broke import/collection of repository tests: pytest ran none of them.
+            why = "repository tests failed to collect: " + ", ".join(uncollected[:10])
+            return Outcome.task_failure, checks, diags + [why]
         return Outcome.verifier_error, checks, diags + ["expected checks missing from results"]
     if any_setup_error:
         return Outcome.verifier_error, checks, diags + ["verifier setup error"]
@@ -383,6 +423,8 @@ def verify_candidate(
 
     With ``log_dir`` the grader output of every run is kept there (one text file per
     pair, whose sha256 is the result's ``log_sha256``)."""
+    if repeats < 1:  # range(0) would grade nothing and record the pair as unresolved
+        raise ValueError(f"repeats must be at least 1, not {repeats}")
     started = _now()
     t0 = time.time()
     ws, pdiags, perr = prepare_workspace(base_dir, candidate.patch, protected)

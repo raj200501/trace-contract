@@ -1,0 +1,71 @@
+# The offline checks of docs/reproduce.md on every push and pull request. The Docker tests and the release PDF run
+# only when started by hand (Actions, check, Run workflow), never on a push.
+name: check
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  offline:
+    name: make check (offline, without the Docker tests)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0  # the frozen and the release commit, which the frozen-input check and --design read
+      - uses: astral-sh/setup-uv@v6
+      - name: Install, as the README's quick start does
+        run: |
+          uv venv --python 3.13 .venv
+          uv pip install --python .venv/bin/python -c constraints.txt -e ".[dev,data]"
+      - name: Build the four base snapshots from their pinned commits (github.com)
+        run: for t in CS-01 CS-02 CS-03 CS-04; do .venv/bin/tracecontract snapshot tasks/$t || exit 1; done
+      - name: make check
+        run: make check
+
+  docker:
+    name: Docker tests (sandboxed grading)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v6
+      - name: Install, as the README's quick start does
+        run: |
+          uv venv --python 3.13 .venv
+          uv pip install --python .venv/bin/python -c constraints.txt -e ".[dev,data]"
+      - name: Build the four base snapshots from their pinned commits (github.com)
+        run: for t in CS-01 CS-02 CS-03 CS-04; do .venv/bin/tracecontract snapshot tasks/$t || exit 1; done
+      - name: The Docker tests, which build the sandbox images (Docker Hub and PyPI)
+        run: .venv/bin/python -m pytest -q -m docker -p no:cacheprovider
+
+  paper:
+    name: Release PDF and figures (TeX Live 2023 of Ubuntu 24.04)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Install the TeX Live packages that docs/reproduce.md names
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends texlive-base texlive-binaries texlive-latex-base \
+            texlive-latex-recommended texlive-latex-extra texlive-pictures texlive-bibtex-extra \
+            texlive-fonts-recommended lmodern biber latexmk poppler-utils
+      - name: Rebuild the release PDF from the committed paper/, and regenerate the figures byte for byte
+        run: python3 scripts/check_all.py --only figures --only tree-generated --only pdf

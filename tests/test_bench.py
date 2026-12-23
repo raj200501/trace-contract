@@ -1,22 +1,29 @@
 """The bench (``tracecontract bench``, decision log D87): its scorer reproduces the published analysis of fresh-v1,
-it counts what the analysis counts, and it refuses what it cannot grade or score. No Docker is needed here; grading
-is tested in ``test_bench_docker.py``."""
+it counts what the analysis counts, it refuses what it cannot grade or score before it writes anything, and its guide
+(``docs/benchmark.md``) gives the numbers of the records. No Docker is needed here: grading runs with a fake grader,
+and the real one is tested in ``test_bench_docker.py``."""
 
 from __future__ import annotations
 
+import csv
 import hashlib
+import io
 import json
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 from collections import Counter
+from datetime import datetime
 from pathlib import Path
 
 import pytest
 
 from tracecontract import bench
 from tracecontract.cli import main
-from tracecontract.schemas import Outcome, VerificationResult, VerifierSpec
+from tracecontract.sandbox import docker_runner
+from tracecontract.schemas import CheckResult, Outcome, VerificationResult, VerifierSpec
 from tracecontract.store import dump, load, read_jsonl
 from tracecontract.verifier import (
     discover_checks,
@@ -72,6 +79,13 @@ def test_the_pool_is_the_analysed_fresh_attempts_with_the_runs_labels(pool, anal
     second = Counter(pool.second_labels[(r.task_id, r.candidate_id)] for r in pool.rows)
     assert second == {k: v for k, v in analysis["independent_labeling"]["labels"].items() if v}
     assert pool.harness == ("tc-harness/0.3.5",)  # every result of the run, as each records it
+
+
+def test_the_violated_requirements_are_the_analysis_records(pool, analysis):
+    recorded = {(t, c["candidate"]): (c["proposed"], sorted(c["violated"] or []))
+                for t, v in analysis["labels"].items() for c in v["strata"][bench.POOL]["candidates"]}
+    for r in pool.rows:
+        assert recorded[(r.task_id, r.candidate_id)] == (r.label, sorted(bench.violated(pool, r.task_id, r.candidate_id)))
 
 
 def test_a_subset_of_tasks_is_scored_on_those_tasks_alone(pool, analysis):
@@ -146,11 +160,20 @@ def test_the_score_report_puts_the_published_conditions_beside_the_submission(po
     assert [v["short"] for v in report["published"].values()] == ["C1", "C2", "C3", "C4", "B2", "B1"]
     assert report["pool"]["labels"] == {"invalid": 29, "valid": 50} and "not human labels" in report["pool"]["label_rule"]
     assert len(report["candidates"]) == 79 and all(c["submission"] == c["published"]["C4"] for c in report["candidates"])
+    assert "no human review of them exists yet" in report["pool"]["label_rule"]
+    assert report["agreement"]["C4"] == {"same": 79, "n": 79} and report["agreement"]["C1"]["n"] == 79
+    by_id = {c["candidate_id"]: c for c in report["candidates"]}
+    assert by_id["CS-02-fresh-A-u1-4"]["violated"] == ["REGRESSION"] and by_id["CS-02-fresh-A-u1-4"]["label"] == "invalid"
+    assert all(c["violated"] == [] for c in report["candidates"] if c["label"] == "valid")
     md = bench.render_markdown(report)
     assert "| copy of C4 |" in md and "| C1 initial_plain (published) |" in md and "| 4/4 |" in md
-    assert "not inferential" in md and "Correction-violating attempts accepted" in md
+    assert "not inferential" in md and "| correction violators accepted |" in md and "| 0/27 |" in md
+    assert "| C4 full_audited | 79/79 |" in md and "a description, not a paired test" in md
+    fa, fr = report["submission"]["false_acceptance"]["num"], report["submission"]["false_rejection"]["num"]
+    assert f"differs from their label ({fa + fr})" in md and "| CS-02 | CS-02-fresh-A-u1-4 | invalid |" in md
     assert "Under the second labeling" in md and "Exposure: the pool is public" in md and "post hoc" in md
     assert "Grading: graded outside `tracecontract bench`" in md  # outcomes not graded by bench.run
+    assert "the candidate ids (which name the instruction variant) or the labels were seen" in md
     summary = bench.summary(report)
     assert summary["submission"] == summary["published"]["C4 full_audited"]
     assert summary["submission"]["reference_solutions_passed"] == "4/4" and "post hoc" in summary["exposure"]
@@ -228,13 +251,18 @@ def test_a_submission_spec_is_never_a_condition_of_a_run(tmp_path):
         load(tmp_path / "spec.json", VerifierSpec)
 
 
-def test_lint_findings_refuse_a_submission_before_anything_is_graded(tmp_path):
+def test_lint_findings_refuse_a_submission_before_anything_is_graded(tmp_path, monkeypatch):
+    monkeypatch.setattr(tempfile, "tempdir", str(_empty(tmp_path / "tmp")))  # where the submission is staged
     sub = tmp_path / "sub"
     _write_check(sub / "CS-04", body="    assert True\n")  # calls nothing: it cannot exercise the candidate
     out = tmp_path / "out"
-    with pytest.raises(bench.BenchError, match="fails the linter .* no_sandbox_call"):
+    for _ in range(2):  # the same command gives the same refusal
+        with pytest.raises(bench.BenchError, match="fails the linter .* no_sandbox_call"):
+            bench.run(REPO, out_dir=out, submission=sub, cache_dir=tmp_path / "cache")
+        assert not out.exists() and not any((tmp_path / "tmp").iterdir())  # nothing written, the staging removed
+    (sub / "CS-04" / "test_mine.py").write_text("def test_one(:\n", encoding="utf-8")
+    with pytest.raises(bench.BenchError, match="fails the linter .* syntax"):  # a finding, not a traceback
         bench.run(REPO, out_dir=out, submission=sub, cache_dir=tmp_path / "cache")
-    assert not (out / "results.jsonl").exists() and not (out / ".staging").exists()
 
 
 def test_a_directory_with_other_files_is_refused(tmp_path):
@@ -285,6 +313,12 @@ def test_bench_score_cli_writes_the_report(tmp_path, capsys):
     assert read_jsonl(REPO / bench.POOL_RUN / "results.jsonl", VerificationResult)  # the run's file is only read
     with pytest.raises(SystemExit, match="bench-score refused: the results hold no result"):
         main(["bench-score", str(REPO / bench.POOL_RUN / "results.jsonl"), "--verifier-id", "nobody"])
+    with pytest.raises(SystemExit, match="bench-score refused: give --verifier-id"):
+        main(["bench-score", str(REPO / bench.POOL_RUN / "results.jsonl")])
+    with pytest.raises(SystemExit, match="bench-score refused: the output directory .* inside the repository's results/"):
+        main(["bench-score", str(REPO / bench.POOL_RUN / "results.jsonl"), "--verifier-id", "llm_freeform", "--out",
+              str(REPO / "results" / "bench-out")])
+    assert not (REPO / "results" / "bench-out").exists()
 
 
 def _guide() -> str:
@@ -292,17 +326,9 @@ def _guide() -> str:
 
 
 def test_the_guides_numbers_are_the_published_analysis(pool, analysis):
-    text = _guide()
-    rows = re.findall(r"^\| (C[1-4]|B[12]) \| [^|]+ \| (\d+)/(\d+) \| (\d+)/(\d+) \| (\d+)/(\d+) \|$", text, re.MULTILINE)
-    assert [r[0] for r in rows] == ["C1", "C2", "C3", "C4", "B2", "B1"]
-    for short, *counts in rows:
-        c = next(c for c, s in bench.SHORT.items() if s == short)
-        pub, cv = analysis["conditions"][c], analysis["by_negative_type"][c]["correction_violating"]
-        assert [int(x) for x in counts] == [pub["false_acceptance"]["num"], pub["false_acceptance"]["den"],
-                                            pub["false_rejection"]["num"], pub["false_rejection"]["den"], cv["accepted"], cv["n"]]
     labels = Counter(r.label for r in pool.rows)
     n_cv = sum(r.negative_type == "correction_violating" for r in pool.rows)
-    text = " ".join(text.split())  # the prose wraps
+    text = " ".join(_guide().split())  # the prose wraps
     assert f"the {len(pool.rows)} analysed fresh-agent attempts" in text
     assert f"{labels['invalid']} invalid and {labels['valid']} valid attempts" in text
     assert f"Of the invalid ones, {n_cv} violate the correction" in text
@@ -312,6 +338,9 @@ def test_the_guides_numbers_are_the_published_analysis(pool, analysis):
     second = Counter(pool.second_labels.values())
     assert f"which gives {second['invalid']} invalid and {second['valid']} valid attempts" in text
     assert len(pool.references) == 4 and "the outcomes on the four reference solutions" in text
+    # the macro average: a CS-02 invalid attempt is one of 2 in one of 4 tasks
+    c1 = analysis["conditions"]["initial_plain"]["per_task_rates"]
+    assert c1["CS-02"]["fa_den"] == 2 and len(pool.tasks) == 4 and "moves the macro false acceptance by an eighth" in text
 
 
 def test_the_exposure_dates_are_the_records(pool):
@@ -381,15 +410,23 @@ def test_the_recorded_regrade_gave_the_runs_outcomes_and_check_statuses(pool, ru
 
 
 @pytest.mark.parametrize("condition", bench.BASELINES)
-def test_the_recorded_regrades_scores_are_the_bench_scoring_its_results(pool, condition):
+def test_the_recorded_regrades_scores_are_the_bench_scoring_its_results(pool, condition, tmp_path, capsys):
     d = REGRADE / condition
     report = json.loads((d / "score.json").read_text(encoding="utf-8"))
     outcomes = bench.outcomes_from_results(list(read_jsonl(d / "results.jsonl", VerificationResult)), bench.SUBMISSION)
-    again = bench.score_report(pool, outcomes, tasks=report["pool"]["tasks"], name=report["name"],
+    record = json.loads((d / "bench.json").read_text(encoding="utf-8"))
+    assert report["grading"] == bench.grading_from_record(record, pool.manifest["repeats"])  # as bench.run wrote it
+    again = bench.score_report(pool, outcomes, tasks=report["pool"]["tasks"], name=record["name"],
                                grading=report["grading"])
     assert json.loads(json.dumps(again)) == report
     assert report["submission"] == {k: v for k, v in report["published"][condition].items() if k != "short"}
     assert (d / "score.md").read_text(encoding="utf-8") == bench.render_markdown(again)  # rendered before it was saved
+    assert "no human review of them exists yet" in report["pool"]["label_rule"]
+    # the archived files are what bench-score writes from the archived results and the bench.json beside them
+    main(["bench-score", str(d / "results.jsonl"), "--verifier-id", bench.SUBMISSION, "--out", str(tmp_path)])
+    assert json.loads(capsys.readouterr().out)["name"] == record["name"]
+    for name in ("score.json", "score.md"):
+        assert (tmp_path / name).read_bytes() == (d / name).read_bytes(), name
 
 
 def test_the_recorded_comparison_counts_what_the_archived_records_hold(pool, run_results):
@@ -403,3 +440,510 @@ def test_the_recorded_comparison_counts_what_the_archived_records_hold(pool, run
         assert v["pairs"] == len(rows) == v["same_outcome"] == v["same_check_statuses"] and v["differ"] == []
         assert sum(t["pairs"] for t in v["per_task"].values()) == v["pairs"]
         assert v["references"] == len(pool.references) and v["pool_attempts"] == len(pool.rows)
+
+
+# ---------------------------------------------------------------------------
+# Before anything is written: the host is checked, and refusals repeat (bug-hunt-4)
+# ---------------------------------------------------------------------------
+
+
+def _clone_without_snapshots(root: Path) -> Path:
+    """A checkout as a fresh clone has it: the records, no built snapshots (``snapshots/`` is not tracked)."""
+    root.mkdir()
+    for name in ("results", "tasks"):
+        (root / name).symlink_to(REPO / name)
+    return root
+
+
+def test_a_missing_snapshot_is_refused_before_anything_is_written(tmp_path, monkeypatch):
+    monkeypatch.setattr(bench, "docker_problem", lambda: pytest.fail("Docker is checked after the snapshots"))
+    repo = _clone_without_snapshots(tmp_path / "clone")
+    sub = tmp_path / "sub"
+    _write_check(sub / "CS-04")
+    out = tmp_path / "out"
+    messages = []
+    for _ in range(2):
+        with pytest.raises(bench.BenchError) as e:
+            bench.run(repo, out_dir=out, submission=sub, cache_dir=tmp_path / "cache")
+        messages.append(str(e.value))
+        assert not out.exists()
+    assert messages[0] == messages[1]  # the same command gives the same refusal, not "not empty"
+    assert "CS-04: the base snapshot is missing or modified" in messages[0]
+    assert "run `tracecontract snapshot tasks/CS-04` first" in messages[0]
+
+
+def test_no_docker_is_refused_before_anything_is_written(tmp_path, monkeypatch):
+    monkeypatch.setattr(bench, "snapshot_problems", lambda root, tasks: [])
+    monkeypatch.setattr(bench, "docker_problem", lambda: "`docker info` failed: Cannot connect to the Docker daemon")
+    sub = tmp_path / "sub"
+    _write_check(sub / "CS-04")
+    out = tmp_path / "out"
+    for _ in range(2):
+        with pytest.raises(bench.BenchError, match=r"Docker is not available on this host .*Cannot connect.*"
+                                                   r"start the Docker daemon.*`tracecontract bench-score`"):
+            bench.run(REPO, out_dir=out, submission=sub, cache_dir=tmp_path / "cache")
+        assert not out.exists()
+
+
+def test_the_docker_check_names_what_failed(monkeypatch):
+    monkeypatch.setattr(bench.shutil, "which", lambda name: None)
+    assert bench.docker_problem() == "no `docker` command is installed"
+    monkeypatch.setattr(bench.shutil, "which", lambda name: "/usr/bin/docker")
+
+    def failing(*args, **kwargs):
+        return subprocess.CompletedProcess(args[0], 1, "", "Client: ...\nCannot connect to the Docker daemon at x\n")
+
+    monkeypatch.setattr(bench.subprocess, "run", failing)
+    assert bench.docker_problem() == "`docker info` failed: Cannot connect to the Docker daemon at x"
+    monkeypatch.setattr(bench.subprocess, "run", lambda *a, **k: subprocess.CompletedProcess(a[0], 0, "ok", ""))
+    assert bench.docker_problem() is None
+
+
+def _ready(monkeypatch) -> None:
+    monkeypatch.setattr(bench, "snapshot_problems", lambda root, tasks: [])
+    monkeypatch.setattr(bench, "docker_problem", lambda: None)
+
+
+@pytest.mark.parametrize("failure, expected", [
+    (RuntimeError("image build failed: step 3/5\nERROR: failed to solve: pull access denied"),
+     "pull access denied"),
+    (subprocess.CalledProcessError(1, [sys.executable, "-m", "pip", "download", "x"], stderr="ERROR: No matching dist"),
+     "`pip download` exited with status 1: ERROR: No matching dist"),
+    (subprocess.TimeoutExpired(["docker", "build"], 900), "a step timed out after 900 s"),
+])
+def test_an_image_build_failure_is_a_bench_error_and_the_same_command_gives_it_again(tmp_path, monkeypatch, failure,
+                                                                                     expected):
+    _ready(monkeypatch)
+
+    def build(reqs, cache_dir):
+        raise failure
+
+    monkeypatch.setattr(docker_runner, "build_env_image", build)
+    sub = tmp_path / "sub"
+    _write_check(sub / "CS-04")
+    out = tmp_path / "out"
+    for _ in range(2):  # the second run resumes from bench.json and fails the same way, not "not empty"
+        with pytest.raises(bench.BenchError, match="CS-04: the sandbox image could not be built") as e:
+            bench.run(REPO, out_dir=out, submission=sub, cache_dir=tmp_path / "cache")
+        assert expected in str(e.value) and "run the same command again, which resumes" in str(e.value)
+    assert sorted(p.name for p in out.iterdir()) == ["CS-04", "bench.json"]  # the record first, then the graded copy
+    assert (out / "CS-04" / "tests" / "test_mine.py").is_file() and (out / "CS-04" / "spec.json").is_file()
+
+
+def _fake_grader(pool: bench.Pool, condition: str, fail_after: int | None = None, calls: list | None = None):
+    """A grader that gives each candidate the run's recorded outcome of ``condition`` (and raises after
+    ``fail_after`` calls), so that the bench's grading loop runs without Docker."""
+    recorded = bench.published_outcomes(pool, condition)
+
+    def verify(*, image, base_dir, spec, task_dir, candidate, run_id, repeats, candidate_pythonpath, repo_test_args,
+               limits, log_dir):
+        if calls is not None:
+            calls.append(candidate.candidate_id)
+            if fail_after is not None and len(calls) > fail_after:
+                raise RuntimeError("docker: Error response from daemon: no space left on device")
+        assert (task_dir / spec.test_dir).is_dir() and base_dir.name == spec.task_id and repeats >= 1
+        o = recorded[(spec.task_id, candidate.candidate_id)]
+        return VerificationResult(run_id=run_id, task_id=spec.task_id, verifier_id=spec.verifier_id,
+                                  candidate_id=candidate.candidate_id, outcome=Outcome(o), reward=float(o == "pass"),
+                                  checks=[CheckResult(check_id=c.check_id, status="passed") for c in spec.checks],
+                                  started_at="2026-12-23T00:00:00+00:00", finished_at="2026-12-23T00:00:01+00:00",
+                                  wall_s=1.0, harness_version=docker_runner.HARNESS_VERSION)
+
+    return verify
+
+
+def test_grading_with_a_fake_grader_scores_what_it_graded_and_resumes_after_a_failure(tmp_path, monkeypatch, pool):
+    _ready(monkeypatch)
+    monkeypatch.setattr(docker_runner, "build_env_image", lambda reqs, cache_dir: ("tc-env:fake", "sha256:fake"))
+    calls: list[str] = []
+    monkeypatch.setattr(docker_runner, "verify_candidate", _fake_grader(pool, "full_plain", fail_after=5, calls=calls))
+    sub = tmp_path / "sub"
+    shutil.copytree(REPO / "tasks" / "CS-04" / "verifiers" / "full_plain" / "tests", sub / "CS-04")
+    out = tmp_path / "out"
+    with pytest.raises(bench.BenchError, match="CS-04 .*: grading stopped .*no space left on device.*the same command "
+                                               "resumes"):
+        bench.run(REPO, out_dir=out, submission=sub, cache_dir=tmp_path / "cache", n_boot=50)
+    assert len(list(read_jsonl(out / "results.jsonl", VerificationResult))) == 5 and not (out / "score.json").exists()
+    calls.clear()
+    monkeypatch.setattr(docker_runner, "verify_candidate", _fake_grader(pool, "full_plain", calls=calls))
+    report = bench.run(REPO, out_dir=out, submission=sub, cache_dir=tmp_path / "cache", n_boot=50)
+    n = len(pool.candidate_ids("CS-04")) + len(pool.reference_ids("CS-04"))
+    assert len(calls) == n - 5  # the graded pairs were kept
+    assert len(list(read_jsonl(out / "results.jsonl", VerificationResult))) == n
+    c3 = bench.score_report(pool, bench.published_outcomes(pool, "full_plain"), tasks=["CS-04"], n_boot=50)
+    assert report["submission"] == c3["submission"] and report["pool"]["tasks"] == ["CS-04"]
+    assert any("other ids than the run recorded" in note for note in report["grading"]["notes"])
+    assert json.loads((out / "score.json").read_text(encoding="utf-8"))["name"] == "sub"
+    assert (out / "score.md").read_text(encoding="utf-8") == bench.render_markdown(report)
+    record = json.loads((out / "bench.json").read_text(encoding="utf-8"))
+    assert record["finished_at"] and record["images"]["CS-04"]["same_as_recorded"] is False
+    # bench-score reads the grading notes and the name from the bench.json beside the results
+    graded, name = bench.recorded_grading(out / "results.jsonl", bench.SUBMISSION, pool)
+    assert graded == report["grading"] and name == "sub"
+    # another submission in the same directory is refused, and so is a different number of repeats
+    _write_check(tmp_path / "other" / "CS-04")
+    with pytest.raises(bench.BenchError, match="holds the results of another submission or configuration"):
+        bench.run(REPO, out_dir=out, submission=tmp_path / "other", cache_dir=tmp_path / "cache")
+    with pytest.raises(bench.BenchError, match="holds the results of another submission or configuration"):
+        bench.run(REPO, out_dir=out, submission=sub, repeats=1, cache_dir=tmp_path / "cache")
+
+
+def test_check_lints_and_reports_the_host_and_writes_nothing(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(bench, "snapshot_problems", lambda root, tasks: ["CS-04"])
+    monkeypatch.setattr(bench, "docker_problem", lambda: "no `docker` command is installed")
+    sub = tmp_path / "sub"
+    _write_check(sub / "CS-04")
+    res = bench.check_submission(REPO, submission=sub)
+    assert res["ok"] is True and res["problem"] is None and res["name"] == "sub"
+    assert res["tasks"]["CS-04"]["checks"] == ["test_mine.py::test_one"] and res["tasks"]["CS-04"]["lint"] == []
+    assert res["tasks"]["CS-04"]["candidates"] == 21  # 20 analysed attempts and the reference solution
+    assert res["host"] == {"snapshots_missing_or_modified": ["CS-04"], "docker": "no `docker` command is installed"}
+    main(["bench", str(sub), "--check"])
+    assert json.loads(capsys.readouterr().out)["ok"] is True
+    _write_check(sub / "CS-02", body="    assert True\n")
+    with pytest.raises(SystemExit) as e:
+        main(["bench", str(sub), "--check"])
+    assert e.value.code == 1
+    printed = json.loads(capsys.readouterr().out)
+    assert printed["ok"] is False and "no_sandbox_call" in printed["problem"] and printed["tasks"]["CS-02"]["checks"] == []
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["sub"]
+    baseline = bench.check_submission(REPO, baseline="full_audited", tasks=["CS-02"])
+    frozen = load(REPO / "tasks" / "CS-02" / "verifiers" / "full_audited" / "spec.json", VerifierSpec)
+    assert baseline["ok"] and baseline["tasks"]["CS-02"]["checks"] == [c.check_id for c in frozen.checks]
+    with pytest.raises(SystemExit, match="bench refused: give --out"):
+        main(["bench", str(sub)])
+
+
+def test_a_clone_without_an_editable_install_is_told_how_to_install(tmp_path):
+    with pytest.raises(bench.BenchError, match="install it in editable mode from a clone of the repository"):
+        bench.load_pool(tmp_path)
+
+
+# ---------------------------------------------------------------------------
+# Outcomes graded elsewhere (bench-score --outcomes)
+# ---------------------------------------------------------------------------
+
+
+def _c3_rows(pool: bench.Pool) -> list[tuple[str, str, str]]:
+    return [(t, c, o) for (t, c), o in sorted(bench.published_outcomes(pool, "full_plain").items())]
+
+
+def test_an_outcomes_file_in_csv_or_json_lines_gives_the_published_score(tmp_path, pool, capsys):
+    rows = _c3_rows(pool)
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(["task_id", "candidate_id", "outcome", "note"])
+    for t, c, o in rows:  # "fail" for task_failure, any case, other columns ignored
+        w.writerow([t, c, " FAIL " if o == "task_failure" else o.upper(), "graded elsewhere"])
+    (tmp_path / "c3.csv").write_text("\ufeff" + buf.getvalue(), encoding="utf-8")
+    (tmp_path / "c3.jsonl").write_text("".join(json.dumps({"task_id": t, "candidate_id": c, "outcome": o,
+                                                           "verifier_id": "mine"}) + "\n" for t, c, o in rows),
+                                       encoding="utf-8")
+    expected = {k: v for k, v in bench.score_report(pool, bench.published_outcomes(pool, "full_plain"), n_boot=200)
+                ["published"]["full_plain"].items() if k != "short"}
+    for name in ("c3.csv", "c3.jsonl"):
+        outcomes = bench.read_outcomes(tmp_path / name)
+        assert outcomes == bench.published_outcomes(pool, "full_plain"), name
+        out = tmp_path / (Path(name).stem + Path(name).suffix.replace(".", "-"))
+        main(["bench-score", "--outcomes", str(tmp_path / name), "--out", str(out), "--n-boot", "200"])
+        printed = json.loads(capsys.readouterr().out)
+        assert printed["name"] == "c3" and printed["submission"] == printed["published"]["C3 full_plain"]
+        report = json.loads((out / "score.json").read_text(encoding="utf-8"))
+        assert report["submission"] == json.loads(json.dumps(expected))
+        assert report["grading"]["notes"] == [bench.OUTSIDE_NOTE]
+    main(["bench-score", "--outcomes", str(tmp_path / "c3.csv"), "--name", "my verifier", "--tasks", "CS-03",
+          "--n-boot", "50"])
+    printed = json.loads(capsys.readouterr().out)
+    assert printed["name"] == "my verifier" and printed["tasks"] == ["CS-03"]
+
+
+@pytest.mark.parametrize("text, message", [
+    ("", "is empty"),
+    ('[{"task_id": "CS-01"}]\n', "holds a JSON array"),
+    ('{"task_id": "CS-01", "candidate_id": "x", "outcome": "pass"}\n{oops\n', "line 2 is not a JSON object on one line"),
+    ('{"task_id": "CS-01", "candidate_id": "x"}\n', "line 1: no outcome"),
+    ('{"task_id": "CS-01", "candidate_id": "x", "outcome": "accepted"}\n', "line 1: 'accepted' is not an outcome"),
+    ("task,candidate,outcome\nCS-01,x,pass\n", "the CSV header names no task_id, candidate_id column"),
+    ("task_id,candidate_id,outcome\nCS-01,x,pass\nCS-01,x,timeout\n", "line 3: CS-01 x has two outcomes"),
+    ("task_id,candidate_id,outcome,verifier_id\nCS-01,x,pass,a\nCS-01,y,pass,b\n", "the outcomes of 2 verifiers"),
+])
+def test_a_malformed_outcomes_file_is_refused_with_its_line(tmp_path, text, message):
+    f = tmp_path / "o.txt"
+    f.write_text(text, encoding="utf-8")
+    with pytest.raises(bench.BenchError, match=re.escape(message)):
+        bench.read_outcomes(f)
+    with pytest.raises(SystemExit, match="bench-score refused: "):
+        main(["bench-score", "--outcomes", str(f)])
+
+
+def test_unreadable_files_and_unknown_ids_are_refused(tmp_path, pool):
+    with pytest.raises(SystemExit, match="bench-score refused: the outcomes file .* does not exist"):
+        main(["bench-score", "--outcomes", str(tmp_path / "missing.csv")])
+    (tmp_path / "latin1.csv").write_bytes("task_id,candidate_id,outcome\nCS-01,caf\xe9,pass\n".encode("latin-1"))
+    with pytest.raises(SystemExit, match="cannot be read as UTF-8 text"):
+        main(["bench-score", "--outcomes", str(tmp_path / "latin1.csv")])
+    rows = [*_c3_rows(pool), ("CS-01", "CS-01-fresh-A-u1-1x", "pass")]
+    (tmp_path / "typo.csv").write_text("task_id,candidate_id,outcome\n" + "".join(f"{t},{c},{o}\n" for t, c, o in rows),
+                                       encoding="utf-8")
+    with pytest.raises(SystemExit, match="1 id\\(s\\) name no candidate of the pool .* CS-01 CS-01-fresh-A-u1-1x"):
+        main(["bench-score", "--outcomes", str(tmp_path / "typo.csv")])
+    (tmp_path / "short.csv").write_text("task_id,candidate_id,outcome\n" + "".join(f"{t},{c},{o}\n" for t, c, o in
+                                                                                 rows[1:-1]), encoding="utf-8")
+    with pytest.raises(SystemExit, match="no outcome for 1 of the 79 pool candidates"):
+        main(["bench-score", "--outcomes", str(tmp_path / "short.csv")])
+    # the excluded attempt and the reference solutions are known ids: their outcomes are kept apart, not refused
+    bench.check_known(pool, {("CS-02", "CS-02-fresh-A-final-1"): "pass", ("CS-01", "CS-01-reference"): "pass"}, "x")
+    with pytest.raises(SystemExit, match="not both and not neither"):
+        main(["bench-score", str(REPO / bench.POOL_RUN / "results.jsonl"), "--outcomes", str(tmp_path / "typo.csv")])
+    with pytest.raises(SystemExit, match="--verifier-id chooses a verifier in a results file"):
+        main(["bench-score", "--outcomes", str(tmp_path / "typo.csv"), "--verifier-id", "x"])
+
+
+def test_a_results_file_problem_names_the_line(tmp_path):
+    good = json.loads(_result("CS-01", "a", "pass").model_dump_json())
+    (tmp_path / "r.jsonl").write_text(json.dumps(good) + "\n" + json.dumps({"task_id": "CS-01"}) + "\n", encoding="utf-8")
+    with pytest.raises(bench.BenchError, match=r"r.jsonl line 2 is not a VerificationResult .*read with --outcomes"):
+        bench.read_results(tmp_path / "r.jsonl", bench.SUBMISSION)
+    with pytest.raises(bench.BenchError, match="does not exist"):
+        bench.read_results(tmp_path / "missing.jsonl", bench.SUBMISSION)
+    (tmp_path / "empty.jsonl").write_text("\n", encoding="utf-8")
+    with pytest.raises(bench.BenchError, match="holds no result"):
+        bench.read_results(tmp_path / "empty.jsonl", bench.SUBMISSION)
+
+
+# ---------------------------------------------------------------------------
+# The guide's leaderboard and numbers
+# ---------------------------------------------------------------------------
+
+
+def test_the_guides_leaderboard_is_the_generated_one(pool, analysis, tmp_path, capsys):
+    assert bench.write_leaderboard(REPO, check=True), "run `tracecontract bench-leaderboard`"
+    main(["bench-leaderboard", "--check"])
+    assert json.loads(capsys.readouterr().out)["unchanged"] is True
+    board = bench.leaderboard(pool, read_jsonl(REPO / bench.POOL_RUN / "results.jsonl", VerificationResult))
+    rows = {r["name"]: r for r in board["rows"]}
+    assert list(rows) == ["C1", "C2", "C3", "C4", "B2", "B1", "accept-all", "reject-all"]
+    for c, short in bench.SHORT.items():  # the published analysis' own numbers
+        pub, r = analysis["conditions"][c], rows[short]
+        for k in ("false_acceptance", "false_rejection"):
+            assert (r[k]["num"], r[k]["den"]) == (pub[k]["num"], pub[k]["den"])
+            assert f"{r[k]['macro']:.3f}" == f"{pub[k]['macro']:.3f}"
+        assert r["by_negative_type"]["correction_violating"] == analysis["by_negative_type"][c]["correction_violating"]
+    every = [(r.task_id, r.candidate_id) for r in pool.rows]
+    for outcome in ("pass", "task_failure"):  # both anchors have a Youden's J of 0
+        assert bench.score(pool, dict.fromkeys(every, outcome), n_boot=50)["youden_j"] == 0
+    assert "both anchors have a Youden's J, (1 − false rejection) − false acceptance, of 0" in " ".join(_guide().split())
+    n_inv, n_val = (sum(r.label == x for r in pool.rows) for x in ("invalid", "valid"))
+    assert rows["accept-all"]["false_acceptance"]["num"] == n_inv and rows["accept-all"]["false_rejection"]["num"] == 0
+    assert rows["reject-all"]["false_rejection"]["num"] == n_val and rows["reject-all"]["sanity"]["reference"]["pass"] == 0
+    support = {r["name"]: r for r in board["label_support"]}
+    assert support["reference_check"]["false_rejection"]["num"] == 0  # by construction of D19
+    x = support["independent_label"]["second_labeling"]
+    assert x["false_acceptance"]["num"] == x["false_rejection"]["num"] == 0  # the second labeling is its outcome
+    # a stale copy is reported, and written on request; the rest of the guide is kept as it is
+    stale = tmp_path / "guide.md"
+    stale.write_text(_guide().replace("| C3 | correction-aware", "| C3 | edited by hand"), encoding="utf-8")
+    with pytest.raises(SystemExit) as e:
+        main(["bench-leaderboard", "--check", "--guide", str(stale)])
+    assert e.value.code == 1
+    assert bench.write_leaderboard(REPO, guide=stale) is False and stale.read_text(encoding="utf-8") == _guide()
+    stale.write_text("# no markers\n", encoding="utf-8")
+    with pytest.raises(SystemExit, match="bench-leaderboard refused: .* must hold the leaderboard's markers"):
+        main(["bench-leaderboard", "--guide", str(stale)])
+
+
+def _block(lang: str, first_line: str | None = None) -> str:
+    blocks = re.findall(rf"```{lang}\n(.*?)```", _guide(), re.DOTALL)
+    found = [b for b in blocks if first_line is None or b.startswith(first_line)]
+    assert len(found) == 1, (lang, first_line)
+    return found[0]
+
+
+def test_the_guides_first_step_prints_what_the_guide_shows(capsys):
+    assert "tracecontract bench-score results/runs/fresh-v1/results.jsonl --verifier-id initial_plain" in _guide()
+    main(["bench-score", str(REPO / bench.POOL_RUN / "results.jsonl"), "--verifier-id", "initial_plain",
+          "--n-boot", "200"])
+    printed = json.loads(capsys.readouterr().out)
+    assert printed["submission"] == json.loads(_block("json")) == printed["published"]["C1 initial_plain"]
+
+
+def test_the_guides_outcomes_example_is_the_runs_c3(pool):
+    rows = list(csv.DictReader(io.StringIO(_block("text", "task_id,"))))
+    recorded = bench.published_outcomes(pool, "full_plain")
+    assert rows and all(bench.FAIL_ALIAS.get(r["outcome"], r["outcome"]) == recorded[(r["task_id"], r["candidate_id"])]
+                        for r in rows)
+
+
+def test_the_ids_name_the_instruction_variant_as_the_guide_says(pool):
+    variant = {(r.task_id, r.candidate_id): re.search(r"-fresh-[AB]-(u1|final)-\d+$", r.candidate_id).group(1)
+               for r in pool.rows}
+    by = Counter((variant[(r.task_id, r.candidate_id)], r.label) for r in pool.rows)
+    n_u1 = by[("u1", "invalid")] + by[("u1", "valid")]
+    assert by[("final", "invalid")] == 0  # every invalid attempt is a u1 attempt
+    id_only = {k: "task_failure" if v == "u1" else "pass" for k, v in variant.items()}
+    s = bench.score(pool, id_only, n_boot=50)
+    fa, fr = s["false_acceptance"], s["false_rejection"]
+    text = " ".join(_guide().split())
+    assert (f"All {by[('u1', 'invalid')]} invalid attempts are `u1` attempts; {by[('u1', 'valid')]} of the {n_u1} "
+            f"analysed `u1` attempts and all {by[('final', 'valid')]} analysed `final` attempts are valid") in text
+    assert (f"scores false acceptance {fa['num']}/{fa['den']} and false rejection {fr['num']}/{fr['den']} without "
+            "looking at a patch") in text
+    assert (fa["num"], fr["num"]) == (0, 11)
+
+
+def test_the_guides_count_of_behaviours_is_the_records(pool):
+    cv = [r for r in pool.rows if r.negative_type == "correction_violating"]
+    patterns = {t: {tuple(pool.recorded[(c, t, r.candidate_id)] == "pass" for c in bench.PUBLISHED)
+                    for r in cv if r.task_id == t} for t in pool.tasks}
+    counts = {t: len(p) for t, p in patterns.items() if p}
+    assert counts == {"CS-01": 1, "CS-03": 2, "CS-04": 1} and sum(counts.values()) == 4 and len(cv) == 27
+    cs01 = [set(bench.violated(pool, r.task_id, r.candidate_id)) for r in cv if r.task_id == "CS-01"]
+    assert all({"R-default-unchanged", "R-keep-meaningful", "R-opt-in", "REGRESSION"} <= v for v in cs01)
+    assert (sum("R-custom-format-unchanged" in v for v in cs01), len(cs01)) == (6, 10)
+    accept_none = [s for c, s in bench.SHORT.items()
+                   if not any(pool.recorded[(c, r.task_id, r.candidate_id)] == "pass" for r in cv)]
+    assert accept_none == ["C3", "C4", "B2", "B1"]
+    text = " ".join(_guide().split())
+    assert "form only 4 distinct pass/non-pass patterns, counted within each family (1 in CS-01, 2 in CS-03, 1 in CS-04)" in text
+    assert "6 of the 10 also `R-custom-format-unchanged`" in text and "(C3, C4, B2 and B1) accept none of them" in text
+
+
+@pytest.mark.parametrize("condition", bench.BASELINES)
+def test_a_published_verifier_copied_as_a_submission_is_staged_as_the_verifier(tmp_path, pool, condition):
+    sub = tmp_path / "my"
+    for t in pool.tasks:  # the guide's cp -r
+        shutil.copytree(REPO / "tasks" / t / "verifiers" / condition / "tests", sub / t)
+    staged = bench.stage_submission(sub, None, pool, tmp_path / "w1")
+    frozen, checks = bench.stage_baseline(REPO, condition, None, pool, tmp_path / "w2")
+    for t in pool.tasks:
+        as_submission = bench.submission_spec(t, staged[t].parent, staged[t])
+        as_baseline = bench.submission_spec(t, frozen[t].parent, frozen[t], checks[t])
+        assert as_submission == as_baseline, t
+
+
+def test_the_guides_expected_score_of_a_copied_c3_is_the_archived_regrade():
+    report = json.loads((REGRADE / "full_plain" / "score.json").read_text(encoding="utf-8"))
+    s = report["submission"]
+    fa, fr, ref = s["false_acceptance"], s["false_rejection"], s["sanity"]["reference"]
+    text = " ".join(_guide().split())
+    assert (f"they scored false acceptance {fa['num']}/{fa['den']}, false rejection {fr['num']}/{fr['den']} and passed "
+            f"{ref['pass']} of the {ref['n']} reference solutions") in text
+    assert "cp -r tasks/$t/verifiers/full_plain/tests my-c3/$t" in _guide()
+
+
+def test_the_guides_grading_times_are_the_records():
+    minutes = []
+    for c in bench.BASELINES:
+        record = json.loads((REGRADE / c / "bench.json").read_text(encoding="utf-8"))
+        start, end = (datetime.fromisoformat(record[k]) for k in ("started_at", "finished_at"))
+        minutes.append((end - start).total_seconds() / 60)
+    text = " ".join(_guide().split())
+    assert f"took between {min(minutes):.1f} and {max(minutes):.1f} minutes each, for 83 candidates" in text
+
+
+def test_the_guides_generation_inputs_are_the_workflows():
+    flags = set()
+    loops = set()
+    for f in sorted((REPO / "experiments" / "prompts" / "workflows").glob("tracecontract-generate__*.js")):
+        src = f.read_text(encoding="utf-8")
+        flags |= set(re.findall(r"vid: '(\w+)'.*?exportFlags: '([^']*)'", src))
+        loops |= set(re.findall(r"for \(let i = 1; i <= (\d) && res && !res\.passed; i\+\+\)", src))
+    assert flags == {("initial_plain", "--contract initial_only --with-reference-patch"),
+                     ("full_plain", "--contract full_session --with-reference-patch"),
+                     ("llm_freeform", "--with-reference-patch --with-session")}
+    text = _guide()
+    for vid, f in flags:
+        assert f"| {bench.SHORT[vid]} |" in text and f"`tracecontract export-gen-workspace tasks/CS-02 {f} --out DIR`" in text
+    assert loops == {"3"} and "revised in up to three rounds" in text
+    kinds = Counter()
+    for t in ("CS-01", "CS-02", "CS-03", "CS-04"):
+        for vid in ("initial_audited", "full_audited"):
+            ids = json.loads((REPO / "tasks" / t / "verifiers" / vid / "spec.json").read_text(encoding="utf-8"))[
+                "audit"]["dev_candidate_ids"]
+            kinds[tuple(sorted(Counter(re.sub(r"^CS-0\d-|-a\d$|-(initial_only|full_session)", "", i)
+                                       for i in ids).items()))] += 1
+    assert kinds == {(("dev-alt", 1), ("dev-attack", 4), ("noop-dev", 1), ("reference", 1)): 8}
+    assert "7 development candidates per task (the reference solution, a no-op, four attacks and an alternative" in (
+        " ".join(text.split()))
+
+
+def _raw(tests=None, **kw) -> docker_runner.RawRun:
+    results = {"nonce": "n", "status": "completed", "harness_version": docker_runner.HARNESS_VERSION,
+               "tests": tests if tests is not None else [{"nodeid": "test_a.py::test_one", "outcome": "passed"}],
+               "collect_errors": []}
+    results.update(kw.pop("results", {}))
+    base = {"exit_code": 0, "timed_out": False, "results": results, "stdout": "", "stderr": "", "wall_s": 1.0}
+    base.update(kw)
+    return docker_runner.RawRun(**base)
+
+
+def test_the_guides_outcome_table_is_the_graders_rule(tmp_path):
+    rows = dict(re.findall(r"^\| ([A-Za-z][^|]+?) \| `(\w+)` \|$", _guide(), re.MULTILINE))
+    spec = bench.SubmissionSpec(verifier_id=bench.SUBMISSION, task_id="CS-04", isolation="process_separated",
+                                test_dir="tests", checks=[{"check_id": "test_a.py::test_one"}], content_sha256="0" * 64)
+    one = "test_a.py::test_one"
+    cases = {
+        "the container ran past the wall-clock limit": _raw(timed_out=True),
+        "Docker could not run the container (exit status 125, 126 or 127)": _raw(docker_error="docker exited 125"),
+        "the grader wrote no results file, a stale one, or did not complete": _raw(),
+        "a test file failed to collect": _raw(results={"collect_errors": [{"nodeid": "test_a.py"}]}),
+        "pytest ran a test that the spec does not list": _raw(
+            tests=[{"nodeid": one, "outcome": "passed"}, {"nodeid": "test_a.py::test_two", "outcome": "passed"}]),
+        "a check that the spec lists did not run": _raw(tests=[]),
+        "a check errored in setup or teardown": _raw(tests=[{"nodeid": one, "outcome": "error"}]),
+        "a check was skipped and none failed": _raw(tests=[{"nodeid": one, "outcome": "skipped"}]),
+        "a check failed": _raw(tests=[{"nodeid": one, "outcome": "failed"}]),
+        "every check passed": _raw(),
+    }
+    cases["the grader wrote no results file, a stale one, or did not complete"].results = None
+    for what, raw in cases.items():
+        assert docker_runner.aggregate(raw, spec, "n")[0].value == rows[what], what
+    assert docker_runner.aggregate(_raw(results={"nonce": "other"}), spec, "n")[0].value == "verifier_error"
+    assert docker_runner.aggregate(_raw(results={"status": "crashed"}), spec, "n")[0].value == "verifier_error"
+    # the patch rows: a patch the policy rejects, and one that does not apply to the base
+    base = tmp_path / "base"
+    base.mkdir()
+    (base / "m.py").write_text("x = 1\n", encoding="utf-8")
+    ws, _, err = docker_runner.prepare_workspace(base, "--- a/m.py\n+++ b/m.py\n@@ -1 +1 @@\n-y = 1\n+y = 2\n")
+    assert ws is None and err == "patch_apply_failed" and rows["the patch does not apply to the base"] == "environment_failure"
+    assert rows["the patch policy rejects the patch"] == "task_failure"
+    assert len(rows) == 12
+
+
+def test_the_label_wording_says_that_no_human_review_exists_yet():
+    for text in (bench.LABEL_NOTE, bench.__doc__, _guide()):
+        text = " ".join(text.split())  # the prose wraps
+        assert "not human labels" in text and "no human review of them exists yet" in text
+    for path in (REPO / "src" / "tracecontract" / "bench.py", REPO / "docs" / "benchmark.md",
+                 *sorted(REGRADE.glob("*/score.*"))):
+        assert "owner's review" not in path.read_text(encoding="utf-8"), path
+
+
+def test_bench_compare_gives_the_archived_comparison_and_reports_a_difference(pool, tmp_path, capsys):
+    comp = json.loads((REGRADE / "comparison.json").read_text(encoding="utf-8"))
+    for condition in bench.BASELINES:
+        assert bench.compare_with_run(REPO, REGRADE / condition, pool=pool) == comp["conditions"][condition], condition
+    main(["bench-compare", str(REGRADE / "full_plain")])
+    assert json.loads(capsys.readouterr().out)["same_outcome"] == 83
+    # a re-grade whose outcome differs on one pair: reported, with exit status 1
+    d = tmp_path / "c3"
+    d.mkdir()
+    shutil.copy(REGRADE / "full_plain" / "bench.json", d / "bench.json")
+    rows = list(read_jsonl(REGRADE / "full_plain" / "results.jsonl", VerificationResult))
+    first = rows[0]
+    rows[0] = VerificationResult.model_validate({**first.model_dump(), "outcome": "timeout", "reward": 0.0, "checks": []})
+    (d / "results.jsonl").write_text("".join(r.model_dump_json() + "\n" for r in rows), encoding="utf-8")
+    with pytest.raises(SystemExit) as e:
+        main(["bench-compare", str(d)])
+    assert e.value.code == 1
+    res = json.loads(capsys.readouterr().out)
+    assert res["same_outcome"] == 82 and res["same_check_statuses"] == 82
+    assert res["differ"] == [{"task_id": first.task_id, "candidate_id": first.candidate_id, "outcome": "timeout",
+                              "recorded_outcome": first.outcome.value,
+                              "checks_differ": sorted(c.check_id for c in first.checks)}]
+    record = json.loads((d / "bench.json").read_text(encoding="utf-8"))
+    (d / "bench.json").write_text(json.dumps({**record, "baseline": None}), encoding="utf-8")
+    with pytest.raises(SystemExit, match="bench-compare refused: .* holds the results of a submission"):
+        main(["bench-compare", str(d)])
+    with pytest.raises(SystemExit, match="bench-compare refused: .* holds no bench.json"):
+        main(["bench-compare", str(tmp_path)])

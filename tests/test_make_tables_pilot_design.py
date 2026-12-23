@@ -147,6 +147,7 @@ def design(tmp_path_factory) -> dict:
             "ledger": (paper / "evidence_ledger_design.md").read_text()}
 
 
+@pytest.mark.requires_history
 def test_design_writes_its_numbers_and_the_amendments_table_only(design):
     assert sorted(p.name for p in design["out"].iterdir()) == ["amendments_table.tex", "numbers.tex"]
     assert sorted(p.name for p in (design["paper"] / "generated").iterdir()) == ["design", "results_summary.tex"]
@@ -158,6 +159,7 @@ def test_design_writes_its_numbers_and_the_amendments_table_only(design):
         assert design["n"][c["key"]] == (mt._int(int(c["value"])) if re.fullmatch(r"\d{4,}", str(c["value"])) else str(c["value"]))
 
 
+@pytest.mark.requires_history
 def test_design_values_are_the_plan_s(design):
     n = design["n"]
     expected = {"design.k": "5", "design.attempt.minutes": "35", "design.tests.min": "6", "design.tests.max": "14",
@@ -180,6 +182,7 @@ def test_design_values_are_the_plan_s(design):
     assert len([k for k in n if k.startswith("rw.")]) <= 3  # at most three numbers of related work
 
 
+@pytest.mark.requires_history
 def test_every_protocol_version_s_hash_is_recomputed_and_logged(design):
     n, log = design["n"], (ROOT / "docs" / "decision_log.md").read_text()
     cur = (ROOT / "experiments" / "protocol.md").read_bytes()
@@ -199,6 +202,7 @@ def test_every_protocol_version_s_hash_is_recomputed_and_logged(design):
         assert n[f"protocol.v{v['version']}.hash"] == sha[:8]
 
 
+@pytest.mark.requires_history
 @pytest.mark.parametrize("change, message", [
     ({"key": "design.k", "value": 6}, "does not state the value"),  # the quote does not hold the new value
     ({"key": "design.k", "checks": [{"source": "experiments/protocol.md", "quote": "k = 6 per family"}]}, "does not occur"),
@@ -218,6 +222,7 @@ def test_a_constant_that_disagrees_with_its_source_is_refused(tmp_path, change, 
     assert not (tmp_path / "paper" / "evidence_ledger_design.md").exists()
 
 
+@pytest.mark.requires_history
 def test_a_protocol_version_the_decision_log_does_not_record_is_refused(tmp_path, monkeypatch):
     doc = json.loads(mt.DESIGN.read_text())
     doc["protocol"]["versions"][6]["before_section"] = 17  # a prefix whose hash D48 does not hold
@@ -236,6 +241,7 @@ def test_without_the_repository_s_history_the_mode_fails_closed(tmp_path, monkey
         _generate(tmp_path, ["--design"])
 
 
+@pytest.mark.requires_history
 def test_the_amendments_table_holds_no_number_of_its_own_and_every_macro_is_generated(design):
     tex = (design["out"] / "amendments_table.tex").read_text()
     assert "\\label{tab:amendments}" in tex and "\\begin{longtable}" in tex
@@ -249,6 +255,7 @@ def test_the_amendments_table_holds_no_number_of_its_own_and_every_macro_is_gene
     assert [str(f) for f in cn.findings("\n".join(body), "amendments", numbers) if f.kind == "missing key"] == []
 
 
+@pytest.mark.requires_history
 def test_the_design_ledger_quotes_no_agent_product_name(design):
     names = mt._agent_names(json.loads((ROOT / mt.NATURAL_INPUTS["M0"]).read_text()))
     mt._check_private(design["ledger"], "evidence_ledger_design.md", digit_runs=False, names=names)

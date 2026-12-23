@@ -126,8 +126,14 @@ def first_sample_s11() -> list[str]:
 
 
 def card_status_row() -> str:
-    lines = CARD.read_text(encoding="utf-8").splitlines()
-    return next(line for line in lines if line.startswith("| Natural: PR review"))
+    """The data card's status of the natural PR-review population, with white space collapsed: its row of the table
+    of populations, and the paragraphs "Status." and "Screening records." of its section, which hold the row's detail
+    since 2026-12-23 (each cell of the table is one clause)."""
+    text = CARD.read_text(encoding="utf-8")
+    row = next(line for line in text.splitlines() if line.startswith("| Natural: PR review"))
+    body = section(text, "## Natural PR-review tasks (`natural-pr-v1`)").split("\n\n")
+    paragraphs = [next(p for p in body if p.startswith(lead)) for lead in ("**Status.**", "**Screening records.**")]
+    return flat("\n".join([row, *paragraphs]))
 
 
 def stage_rows(rec: dict[str, Any]) -> list[dict[str, Any]]:

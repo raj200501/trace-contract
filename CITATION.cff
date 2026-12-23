@@ -18,7 +18,7 @@ authors:
     affiliation: Cornell University
     email: rsk239@cornell.edu
 version: 0.1.0
-date-released: 2026-12-22
+date-released: 2026-12-23
 license: MIT
 repository-code: "https://github.com/raj200501/trace-contract"
 keywords:
@@ -27,3 +27,14 @@ keywords:
   - verifiers
   - reward fidelity
   - benchmarks
+preferred-citation:
+  type: unpublished
+  title: "When the First Request Is Not the Task: Verifiers of Session-Derived Coding Tasks and the Corrections They Miss"
+  authors:
+    - family-names: Kashikar
+      given-names: Raj
+      affiliation: Cornell University
+  year: 2026
+  month: 12
+  url: "https://github.com/raj200501/trace-contract"
+  notes: "Preprint, not peer reviewed; an automated study with model-proposed labels"

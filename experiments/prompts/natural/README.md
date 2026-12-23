@@ -32,9 +32,8 @@ The format (`natural-template/1`) is described in `scripts/check_natural_prompts
 * `{{x}}...{{/}}` marks a deviation of letter x; an empty marker marks removed source text. Markers are removed when the
   prompt is rendered.
 
-Deviation (i), the owner-context line that six held-out templates leave out, is a builder decision pending the owner's
-review (decision log D64, decision 17). If the owner restores the line, the six templates become new versions, hashed
-in a new entry before their next use.
+Deviation (i), the owner-context line that six held-out templates leave out, is a builder decision (decision log D64,
+decision 17) that D84 adopted as recorded, without a review by a person.
 
 Checks, from the repository root (the script imports the package, so it runs with the repository's virtual
 environment):

@@ -1,13 +1,16 @@
 """Scan what a push would publish for credentials, session-local paths and e-mail addresses.
 
-Usage: python scripts/scan_tracked_files.py [--private-markers <file.json>] [--all-history] [--aidev-logins <dir>]
+Usage: python scripts/scan_tracked_files.py [--private-markers <file.json>] [--all-history | --since <rev>]
+                                             [--aidev-logins <dir>]
                                              [--natural-texts <dir> [--screening-texts <file.jsonl> ...]]
 
 Scans (1) the working tree: tracked files plus untracked files that are not git-ignored
 (what the next commit could add), and (2) every file version in the commits that a push
 would send: the commits in ``@{upstream}..HEAD`` (all commits if the branch has no
-upstream), or in the whole history with ``--all-history`` (audit mode). A file removed
-in a later commit is still published by a push of the commit that added it. It also scans
+upstream), in ``<rev>..HEAD`` with ``--since <rev>`` (scripts/check_all.py passes the release
+commit, whose history was scanned before its publication), or in the whole history with
+``--all-history`` (audit mode). A file removed in a later commit is still published by a push
+of the commit that added it. It also scans
 what a push publishes besides file contents: the file paths, the commit messages, author
 and committer fields of the same commits, and the names and messages of tags and of the
 current branch (decision log D46).
@@ -108,6 +111,7 @@ before each push (decision log D44).
 
 from __future__ import annotations
 
+import argparse
 import functools
 import hashlib
 import io
@@ -525,8 +529,8 @@ def working_tree() -> list[tuple[str, bytes]]:
     return files
 
 
-def pushed_blobs(all_history: bool) -> list[tuple[str, bytes]]:
-    rng = _push_range(all_history)
+def pushed_blobs(all_history: bool, since: str | None = None) -> list[tuple[str, bytes]]:
+    rng = _push_range(all_history, since)
     seen, out = set(), []
     for line in _git("rev-list", "--objects", *rng).decode().splitlines():
         parts = line.split(" ", 1)
@@ -540,18 +544,21 @@ def pushed_blobs(all_history: bool) -> list[tuple[str, bytes]]:
     return out
 
 
-def _push_range(all_history: bool) -> list[str]:
+def _push_range(all_history: bool, since: str | None = None) -> list[str]:
     if all_history:
         return ["--all"]
+    if since is not None:
+        return [f"{since}..HEAD"]
     up = subprocess.run(["git", "rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{upstream}"], cwd=R,
                         capture_output=True, text=True, check=False)
     return [f"{up.stdout.strip()}..HEAD"] if up.returncode == 0 and up.stdout.strip() else ["HEAD"]
 
 
-def pushed_metadata(all_history: bool) -> list[tuple[str, str]]:
+def pushed_metadata(all_history: bool, since: str | None = None) -> list[tuple[str, str]]:
     """Commit messages and author/committer fields of the pushed commits, tag names and messages, the branch name."""
     out = []
-    log = _git("log", "--format=%H%x00%an <%ae>%n%cn <%ce>%n%B%x01", *_push_range(all_history)).decode("utf-8", errors="replace")
+    log = _git("log", "--format=%H%x00%an <%ae>%n%cn <%ce>%n%B%x01",
+               *_push_range(all_history, since)).decode("utf-8", errors="replace")
     for rec in log.split("\x01"):
         if "\x00" in rec:
             sha, text = rec.strip().split("\x00", 1)
@@ -568,32 +575,34 @@ def load_private(path: str | Path) -> list[re.Pattern]:
     return [re.compile(x, re.IGNORECASE) for x in json.loads(Path(path).read_text(encoding="utf-8")).get("forbidden", [])]
 
 
-def _option(args: tuple[str, ...], name: str) -> str:
-    i = args.index(name)
-    if i + 1 >= len(args) or args[i + 1].startswith("--"):
-        raise SystemExit(f"scan_tracked_files: {name} needs a value")
-    return args[i + 1]
-
-
-def _options(args: tuple[str, ...], name: str) -> list[str]:
-    """The values of every occurrence of a repeatable option."""
-    out = []
-    for i, a in enumerate(args):
-        if a == name:
-            if i + 1 >= len(args) or args[i + 1].startswith("--"):
-                raise SystemExit(f"scan_tracked_files: {name} needs a value")
-            out.append(args[i + 1])
-    return out
+def parser() -> argparse.ArgumentParser:
+    """The command line. Unknown options, options abbreviated or misspelled, and options without their value are usage
+    errors (exit status 2), so that a mistyped option of the full scan never leaves a narrower scan that passes."""
+    ap = argparse.ArgumentParser(prog="scan_tracked_files.py", description=__doc__.split("\n\n")[0],
+                                 allow_abbrev=False)
+    ap.add_argument("--private-markers", metavar="FILE",
+                    help='a JSON file {"forbidden": [regex, ...]} kept outside the repository')
+    scope = ap.add_mutually_exclusive_group()
+    scope.add_argument("--all-history", action="store_true",
+                       help="scan every commit of every branch, not only the commits a push would send (audit mode)")
+    scope.add_argument("--since", metavar="REV",
+                       help="scan the commits in REV..HEAD instead of the commits a push would send")
+    ap.add_argument("--aidev-logins", metavar="DIR",
+                    help="the directory of the AIDev parquet files: add the logins of the first S9 sample's PRs")
+    ap.add_argument("--natural-texts", metavar="DIR", help="the natural tasks (data/natural/tasks): add their checks")
+    ap.add_argument("--screening-texts", metavar="FILE", action="append", default=[],
+                    help="a JSONL file of sampled comment texts (repeatable; needs --natural-texts)")
+    return ap
 
 
 def scan_repository(private: list[re.Pattern], logins: list[tuple[str, re.Pattern]], natural: NaturalMaterial | None,
-                    *, aidev: bool, all_history: bool) -> int:
+                    *, aidev: bool, all_history: bool, since: str | None = None) -> int:
     """Report and count the findings in the working tree, the file versions a push would send (the whole history with
-    ``all_history``) and the push metadata (see the module docstring)."""
+    ``all_history``, the commits in ``since..HEAD`` with ``since``) and the push metadata (see the module docstring)."""
     hits = 0
-    for where, data in working_tree() + pushed_blobs(all_history):
+    for where, data in working_tree() + pushed_blobs(all_history, since):
         hits += scan_file(where, data, private, logins, natural, aidev=aidev)
-    for where, text in pushed_metadata(all_history):
+    for where, text in pushed_metadata(all_history, since):
         hits += scan_text(text, where, private, logins, hash_emails=natural is not None)
         if natural is not None:
             hits += scan_natural(text, where, None, natural)
@@ -617,23 +626,27 @@ def natural_summary(natural: NaturalMaterial) -> str:
 
 
 def main(*args: str) -> int:
-    private: list[re.Pattern] = []
-    if "--private-markers" in args:
-        private = load_private(_option(args, "--private-markers"))
-    screening = _options(args, "--screening-texts")
-    if screening and "--natural-texts" not in args:
+    a = parser().parse_args(list(args))
+    private: list[re.Pattern] = load_private(a.private_markers) if a.private_markers is not None else []
+    screening = a.screening_texts
+    if screening and a.natural_texts is None:
         raise SystemExit("scan_tracked_files: --screening-texts needs --natural-texts")
-    aidev = "--aidev-logins" in args
-    logins = login_patterns(aidev_logins(_option(args, "--aidev-logins"))) if aidev else []
+    aidev = a.aidev_logins is not None
+    logins = login_patterns(aidev_logins(a.aidev_logins)) if aidev else []
     natural = None
-    if "--natural-texts" in args:
+    if a.natural_texts is not None:
         try:
-            natural = natural_material(_option(args, "--natural-texts"), screening)
+            natural = natural_material(a.natural_texts, screening)
         except (FileNotFoundError, ValueError) as exc:  # fail closed: nothing is scanned against less than the tasks hold
             raise SystemExit(f"scan_tracked_files: {exc}") from None
-    hits = scan_repository(private, logins, natural, aidev=aidev, all_history="--all-history" in args)
-    scope = "the working tree and " + ("the whole history" if "--all-history" in args else "the commits a push would send") \
-        + " (contents, paths, commit messages and author fields, tags)"
+    if a.since is not None and subprocess.run(["git", "cat-file", "-e", f"{a.since}^{{commit}}"], cwd=R,
+                                              capture_output=True, check=False).returncode != 0:
+        raise SystemExit(f"scan_tracked_files: --since {a.since}: not a commit of this clone "
+                         "(a shallow clone needs git fetch --unshallow)")
+    hits = scan_repository(private, logins, natural, aidev=aidev, all_history=a.all_history, since=a.since)
+    commits = "the whole history" if a.all_history else \
+        f"the commits since {a.since}" if a.since is not None else "the commits a push would send"
+    scope = f"the working tree and {commits} (contents, paths, commit messages and author fields, tags)"
     extra = (f"; {len(logins)} AIDev login(s) and name(s) connected to the sampled PRs, @handles in "
              f"{' and '.join(HANDLE_SCOPES)}") if aidev and natural is None else ""
     if aidev and natural is not None:

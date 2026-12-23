@@ -148,27 +148,39 @@ def filter_patch(patch: str, protected: tuple[str, ...] = DEFAULT_PROTECTED) -> 
 
 
 def apply_patch(base_dir: Path, patch: str, dest: Path | None = None) -> tuple[Path, str]:
-    """Copy ``base_dir`` and apply ``patch`` with ``git apply``. Returns (dir, log)."""
+    """Copy ``base_dir`` and apply ``patch`` with ``git apply``. Returns (dir, log).
+
+    Without ``dest`` the copy goes to a new temporary directory, which is removed again when the patch is refused."""
+    made = dest is None
     if dest is None:
         dest = Path(tempfile.mkdtemp(prefix="tc_ws_"))
         shutil.rmtree(dest)
     shutil.copytree(base_dir, dest, symlinks=True)
     if not patch.strip():
         return dest, "empty patch (no-op)"
-    with tempfile.NamedTemporaryFile("w", suffix=".diff", delete=False, encoding="utf-8") as fh:
-        fh.write(patch)
-        pfile = fh.name
-    cmd = ["git", "apply", "--whitespace=nowarn", "--verbose", pfile]
-    proc = subprocess.run(cmd, cwd=dest, capture_output=True, text=True)
-    Path(pfile).unlink(missing_ok=True)
-    if proc.returncode != 0:
-        raise PatchApplyError(proc.stderr.strip() or proc.stdout.strip())
-    # Defence in depth: no symlinks may point outside the workspace.
-    for p in dest.rglob("*"):
-        if p.is_symlink():
-            target = (p.parent / p.readlink()).resolve()
-            if not str(target).startswith(str(dest.resolve())):
-                raise PatchApplyError(f"symlink escapes workspace: {p.relative_to(dest)}")
+    try:
+        with tempfile.NamedTemporaryFile("w", suffix=".diff", delete=False, encoding="utf-8") as fh:
+            fh.write(patch)
+            pfile = fh.name
+        try:
+            cmd = ["git", "apply", "--whitespace=nowarn", "--verbose", pfile]
+            proc = subprocess.run(cmd, cwd=dest, capture_output=True, text=True, check=False)
+        finally:
+            Path(pfile).unlink(missing_ok=True)
+        if proc.returncode != 0:
+            raise PatchApplyError(proc.stderr.strip() or proc.stdout.strip())
+        # Defence in depth: no symlinks may point outside the workspace (a sibling whose name extends the
+        # workspace's is outside it too, hence a path comparison and not a string prefix).
+        root = dest.resolve()
+        for p in dest.rglob("*"):
+            if p.is_symlink():
+                target = (p.parent / p.readlink()).resolve()
+                if not target.is_relative_to(root):
+                    raise PatchApplyError(f"symlink escapes workspace: {p.relative_to(dest)}")
+    except BaseException:
+        if made:
+            shutil.rmtree(dest, ignore_errors=True)
+        raise
     return dest, (proc.stdout + proc.stderr).strip()
 
 

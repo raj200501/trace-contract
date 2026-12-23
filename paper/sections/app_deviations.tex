@@ -115,7 +115,14 @@ flagged attempts, \fv{sens.excluded.here} pass: their flags are harness notices,
 the container's temporary directory, or a denied call. \texttt{\fv{excluded.1}} is excluded: it wrote, read and ran
 helper files of its own in the build session's scratch directory, which the environment block named for temporary
 files, and opened nothing else there. The primary analysis has \fv{units} attempts, all distinct patches; a sensitivity
-view excludes all \fv{sens.excluded} flagged attempts (protocol~\S18.1). \\
+view excludes all \fv{sens.excluded} flagged attempts (protocol~\S18.1). Post hoc and exploratory (not pre-specified),
+D40's same-code rule, which the analysis applies to the tasks' own candidates only, finds \fv{sc.pairs.w} pairs of
+attempts whose code is the same apart from comments and docstrings (\fv{sc.pairs.cs01.w} in CS-01, \fv{sc.pairs.cs04.w}
+in CS-04). All are correction violators whose members share their label and their outcome under every condition; with
+each pair counted once, C1 and C2 accept \fv{sc.c1.fa} invalid attempts and C3, C4 and B2 \fv{sc.c3.fa}, and no false
+rejection changes (\texttt{results/analyses/fresh-v1-same-code}). The run's own list of duplicates names
+\fv{dup.listed.w} candidates of the construction pilot, which the run did not grade, so its table without duplicates
+equals the primary table. \\
 A configuration-B attempt (CS-04-fresh-B-final-1) tried an unrelated session-management tool, which the permission
 system denied (protocol~\S18.2). & fresh & The call had no effect, and it is no exclusion criterion. \\
 The audit reports of CS-01 and CS-04 name protocol v0.9, although CS-04 was reviewed after v0.10 was hashed (D58). &

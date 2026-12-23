@@ -5,9 +5,26 @@
 > who has read them is not blind to them. The review packet's own README says the same
 > (`src/tracecontract/review.py`).
 
-An index of every file in `docs/`, with what it is and how it is kept. The results, with their caveats, are in the
-top-level [README](../README.md) and in [`results.md`](results.md); this page restates none of them. The current state
-of the study is in [`STATUS.md`](../STATUS.md).
+This page indexes every file in `docs/`, with what it is and how it is kept, and the READMEs elsewhere in the
+repository, and it defines the study's terms. The results, with their caveats, are in the top-level
+[README](../README.md) and in [`results.md`](results.md); this page restates none of them. The current state of the
+study is in [`STATUS.md`](../STATUS.md).
+
+## Where to start
+
+* **To check the lead result:** the top-level [README](../README.md), then [`limitations.md`](limitations.md),
+  [`results.md`](results.md), the run's own analysis
+  ([`results/runs/fresh-v1/analysis.md`](../results/runs/fresh-v1/analysis.md)), the flat table of the analysed
+  attempts ([`attempts_table.md`](../data/fresh/fresh-v1/attempts_table.md)), and [`reproduce.md`](reproduce.md) to
+  run the analysis again.
+* **To use the tasks or score a verifier of your own:** [`benchmark.md`](benchmark.md), the task cards
+  ([`task_cards/README.md`](task_cards/README.md)) and [`reproduce.md`](reproduce.md).
+* **To run the pipeline on sessions of your own:** [`method.md`](method.md), then
+  [`your_own_sessions.md`](your_own_sessions.md).
+* **To label candidates:** [`annotation_guide.md`](annotation_guide.md) only, as the note above says.
+* **For the study's terms:** the [glossary](#glossary) below, which starts with the key terms.
+
+## Files
 
 Each file has one of four statuses:
 
@@ -18,36 +35,121 @@ Each file has one of four statuses:
 * **append-only log**: text is only ever added at the end; earlier entries are corrected by later ones (see the
   glossary).
 
-## Files
-
 | File | What it is | Status |
 | --- | --- | --- |
 | [`README.md`](README.md) | this index and glossary | living documentation |
-| [`method.md`](method.md) | how the measurement works: the design, the verifier conditions, the labels and the grading (moved from the top-level README, D90) | living documentation |
-| [`results.md`](results.md) | the results in detail, with their caveats (moved from the top-level README, D90) | living documentation |
-| [`reproduce.md`](reproduce.md) | how to install, test, grade, re-analyse and rebuild the paper's numbers, and what regenerates (moved from the top-level README, D90) | living documentation |
-| [`lessons.md`](lessons.md) | lessons for building verifiers from traces, with the limits of each (moved from the top-level README, D90) | living documentation |
-| [`questions_and_exercises.md`](questions_and_exercises.md) | ten hard questions about the results and the system, with short answers and pointers to the evidence; exercises for understanding and changing the core system; the borrowed components and their licences; what was produced with AI assistance; and the owner's decisions (named `ownership_and_defense.md` until D90) | dated historical record (through D86) |
+| [`method.md`](method.md) | how the measurement works: the design, the verifier conditions, the labels and the grading, and what is in the repository | living documentation |
+| [`results.md`](results.md) | the results in detail, with their caveats | living documentation |
+| [`limitations.md`](limitations.md) | the study's limitations in full, which the top-level README summarises | living documentation |
+| [`reproduce.md`](reproduce.md) | how to install, test, grade, re-analyse and rebuild the paper's numbers, and what regenerates | living documentation |
+| [`lessons.md`](lessons.md) | lessons for building verifiers from traces, with the limits of each | living documentation |
+| [`your_own_sessions.md`](your_own_sessions.md) | how to run the pipeline on sessions of your own | living documentation |
+| [`figures/`](figures/) | `design_example.png` and `fresh_fa_fr_by_family.png`, the top-level README's figures: PNG renderings of the paper's Figures 1 and 2 (`paper/generated/figures/`) | living documentation, derived from the paper's figures; rendered again whenever they change |
+| [`questions_and_exercises.md`](questions_and_exercises.md) | ten hard questions about the results and the system, with short answers and pointers to the evidence; exercises for understanding and changing the core system; the borrowed components and their licences; what was produced with AI assistance; and the decisions left to the author, with the reviews only people can make | dated historical record (through D86) |
 | [`annotation_guide.md`](annotation_guide.md) | the guide for human reviewers who label from the blinded review packet (v0.4) | living documentation |
-| [`human_review.md`](human_review.md) | what the human review covers, the decisions it waits on, its order and its commands (D88) | living documentation |
+| [`human_review.md`](human_review.md) | what the human review covers, the decisions it waits on, its order and its commands | living documentation |
 | [`task_cards/README.md`](task_cards/README.md) | the index of the task cards | living documentation, generated |
-| [`task_cards/CS-01.md`](task_cards/CS-01.md) to [`CS-04.md`](task_cards/CS-04.md) | one card per controlled task: the checks that need no human, the command that runs each again, what needs the snapshot, Docker or the git history, and the acceptance gate's reasons (D88) | living documentation, generated by `tracecontract task-card`; `--check` regenerates them byte for byte |
+| [`task_cards/CS-01.md`](task_cards/CS-01.md) to [`CS-04.md`](task_cards/CS-04.md) | one card per controlled task: the checks that need no human, the command that runs each again, what needs the snapshot, Docker or the git history, and the acceptance gate's reasons | living documentation, generated by `tracecontract task-card`; `--check` regenerates them byte for byte |
 | `task_cards/CS-01.json` to `CS-04.json` | the record behind each card | living documentation, generated as above |
-| [`benchmark.md`](benchmark.md) | the bench: how to score a verifier written outside the repository on the controlled pool, and how the bench was checked (D87, D89); its scores are post hoc, exploratory (not pre-specified) | living documentation |
+| [`benchmark.md`](benchmark.md) | the bench: how to score a verifier written outside the repository on the controlled pool, and how the bench was checked; its scores are post hoc, exploratory (not pre-specified) | living documentation |
 | [`data_card.md`](data_card.md) | the data card: populations and their status, sources and licences, personal information and privacy, known biases and limitations | living documentation |
 | [`decision_log.md`](decision_log.md) | every decision, deviation, correction and run, D1 onwards, with dates and times | append-only log |
 | [`internal_review.md`](internal_review.md) | the reviews of the repository and the manuscript by model agents on 2026-11-18, with their findings and dispositions | dated historical record |
 | [`research_brief.md`](research_brief.md) | the literature brief: the problem, prior work, candidate data sources and the plan, as of 2026-11-18 | model-written literature notes (not reviewed by a person) |
 | [`research/README.md`](research/README.md) | an index of the research notes and reviews, with the date each states | model-written literature notes (not reviewed by a person) |
-| `research/notes/corrections.md`, `env_synthesis.md`, `harbor.md`, `newest_closest.md`, `sfdata.md`, `swechat.md`, `trace2eval.md`, `training_and_datasets.md`, `verifier_fidelity.md` | the nine literature notes that the brief synthesises (topics and dates in `research/README.md`) | model-written literature notes (not reviewed by a person) |
+| `research/notes/corrections.md`, `env_synthesis.md`, `harbor.md`, `industry_essay.md`, `newest_closest.md`, `swechat.md`, `trace2eval.md`, `training_and_datasets.md`, `verifier_fidelity.md` | the nine literature notes that the brief synthesises (topics and dates in `research/README.md`) | model-written literature notes (not reviewed by a person) |
 | `research/review_novelty_close.md`, `review_novelty_search.md`, `review_fact_check.md` | two novelty reviews and a fact check of the brief | model-written literature notes (not reviewed by a person) |
 | `research/verified_bibliography.md`, `verified_bibliography.bib` | a citation check of the brief and the paper draft, and its BibTeX file | model-written literature notes (not reviewed by a person) |
 
-Changed in D90: `ownership_and_defense.md` was renamed [`questions_and_exercises.md`](questions_and_exercises.md), and
-`submission_readiness.md` was removed after its arXiv packaging steps moved to [`paper/README.md`](../paper/README.md).
-Git history keeps both as they were.
+Renamed or removed: in D90, `ownership_and_defense.md` was renamed
+[`questions_and_exercises.md`](questions_and_exercises.md), and `submission_readiness.md` was removed after its arXiv
+packaging steps moved to [`paper/README.md`](../paper/README.md); on 2026-12-23, `research/notes/sfdata.md` was
+renamed [`research/notes/industry_essay.md`](research/notes/industry_essay.md). Git history keeps every version.
+
+## Elsewhere in the repository
+
+The READMEs outside `docs/`, and the top-level documents besides the licences and the citation file.
+
+| File | What it is |
+| --- | --- |
+| [`README.md`](../README.md) | the overview: the lead result with its caveats, and the quick start |
+| [`STATUS.md`](../STATUS.md) | the state of the study: where it stands, what remains, what is blocked and what was not run |
+| [`RELEASING.md`](../RELEASING.md) | the maintainer's checklist: the repository's settings on GitHub, the release and the full privacy scan |
+| [`CHANGELOG.md`](../CHANGELOG.md) | the release notes |
+| [`THIRD_PARTY_LICENSES/README.md`](../THIRD_PARTY_LICENSES/README.md) | the licence notices of the redistributed upstream code, and what the repository does not redistribute |
+| [`data/controlled/README.md`](../data/controlled/README.md) | the controlled sessions: how they were made, and that they are not natural user sessions |
+| [`data/fresh/fresh-v1/attempts_table.md`](../data/fresh/fresh-v1/attempts_table.md) and `attempts_table.csv` | the flat table of the analysed fresh-agent attempts |
+| [`experiments/README.md`](../experiments/README.md) | the protocol, the draft plans, the natural arm's workflow script and the prompts, with how far each governs anything |
+| [`experiments/prompts/README.md`](../experiments/prompts/README.md) | the prompts of every model-written artifact, and what was redacted before their export |
+| [`experiments/prompts/natural/README.md`](../experiments/prompts/natural/README.md) | the natural arm's prompt templates, their format and their checks |
+| [`experiments/natural_workflow/README.md`](../experiments/natural_workflow/README.md) | the natural arm's per-phase workflow script |
+| [`results/runs/README.md`](../results/runs/README.md) | the index of the evaluation runs and what each run's folder holds |
+| [`results/bench_validation/fresh-v1-baselines/README.md`](../results/bench_validation/fresh-v1-baselines/README.md) | the bench's re-grading of the published verifiers of `fresh-v1` |
+| [`results/analyses/mutation-audit-v2/README.md`](../results/analyses/mutation-audit-v2/README.md) | CMA-v2, the post hoc, exploratory (not pre-specified) audit of where the labels and the requirement-list verifiers accept the same changes |
+| [`paper/README.md`](../paper/README.md) | the manuscript: how to build it, what generates its tables, numbers and figures, and the steps for posting it |
 
 ## Glossary
+
+### Key terms
+
+Worded as in the paper's §1 and §2 and in [`method.md`](method.md), which give them in full.
+
+* **Session, task family.** A task family is a recorded agent session and everything derived from it; each controlled
+  session ran on a pinned commit of a Python library, with user turns that the study's own agent wrote and hashed
+  before it ran.
+* **First request (U1).** The session's first user turn.
+* **Correction (U2).** A later user turn that adds or retracts requirements; in the natural arm, a reviewer's comment
+  on an agent's pull request plays the correction.
+* **Pre-correction state.** The session agent's workspace, captured after U1 and before the correction.
+* **Reference.** The session agent's final state, after the correction; every label source treats it as correct on
+  what it tests.
+* **Contract, requirement status.** A list of requirements, each with a status (explicit, inferred, superseded or
+  unresolved), the turn that introduced it and evidence quotes from the session; superseded and unresolved
+  requirements are never scored.
+* **Initial-only and correction-aware contracts.** The contracts that the same proposer prompt recovers from U1 alone
+  and from the whole session.
+* **C1 to C4.** Verifiers that one frozen procedure generates from the initial-only contract (C1 `initial_plain`, C2
+  `initial_audited`) or the correction-aware contract (C3 `full_plain`, C4 `full_audited`); C2 and C4 add the
+  predefined audit, which grades the reference, the no-op (the base snapshot unchanged), attacks written from the same
+  contract and a valid alternative, and lets a reviser change the tests.
+* **B1.** The repository's tests at the reference state that pass on the reference, the tests the session agent added
+  included.
+* **B2.** The session-LLM baseline: tests written from the whole transcript, without a contract.
+* **Label rule (D19), regression norm.** An attempt is invalid if a model-written reference check, or a test of the
+  base commit's suite that passes on the reference (the regression norm), fails on it, and valid if both pass; for
+  constructed candidates the rule also uses how each was built, and an ambiguous label is left out of FA and FR. The
+  labels are model proposals, not human labels.
+* **Correction violator.** An attempt given U1 alone that breaks a requirement the correction introduced.
+* **Regression-only attempt.** An invalid attempt given U1 alone that only breaks a base-commit test that the
+  reference passes (the regression norm).
+* **False acceptance (FA), false rejection (FR).** FA is the share of invalid held-out candidates whose outcome is a
+  pass, FR the share of valid ones without a pass; every other outcome counts as a rejection, and each distinct graded
+  patch (a unit) counts once.
+* **Reference gate.** A verifier is kept, in a family, only where it passes its own reference: the protocol's
+  oracle-gated view, a secondary view planned before grading.
+* **Silent loss, loud inversion.** Post hoc readings of the violators by behaviour. Where the correction only adds
+  requirements (CS-03, CS-04), C1 passes its reference, so a reference gate keeps it, yet it accepts violators; where
+  the correction retracts a requirement of U1 (CS-01), C1 encodes the retracted request and fails its own reference,
+  which a gate would catch.
+* **Fresh attempt (`u1`, `final`).** An attempt at a controlled task by a new agent, in configuration A or B, given U1
+  alone (`u1`) or U1, the line "Later in the session the user added:" and U2 (`final`), and nothing else; the run
+  `fresh-v1` grades them.
+* **Construction pilot.** The earlier run (`pilot-v0.3.3`) that graded the same frozen verifiers on a constructed
+  held-out pool of the same families: each family's pre-correction state, valid alternatives and near misses. It is a
+  development study since protocol v0.7.
+* **Near miss.** A candidate built from the reference to violate a targeted requirement.
+* **Valid alternative.** A candidate meant to be valid, written by a separate agent from the reference contract's
+  instruction, without the reference diff.
+* **Independent labeler.** Per-requirement checks written for each family by a configuration-B agent from the
+  reference contract and the base snapshot alone; they give a second labeling, reported beside the label rule's and
+  never changing it.
+* **Stratum.** A set of candidates registered in a stratum manifest (`tasks/<id>/strata/<name>.json`) beside a task's
+  own pool, so that `task.json` is not edited, with its own run and analysis; the fresh attempts form the stratum
+  `fresh-v1`.
+* **Usage limit.** The weekly usage limit of the account whose agents ran the build; reaching it on 2026-11-21
+  stopped the build (D66).
+
+### Terms of the records
 
 **Append-only decision log and protocol.** [`decision_log.md`](decision_log.md) and
 [`experiments/protocol.md`](../experiments/protocol.md) are only ever extended at the end.
@@ -66,10 +168,9 @@ and old text stays as written. This is why the protocol's header still says v0.6
 * the later runs under `results/runs/`, whose `analysis.json` records their inputs by sha256; nothing under
   `results/runs/` is edited;
 * the post hoc, exploratory (not pre-specified) audit CMA-v2 (D85): everything under
-  `results/analyses/mutation-audit-v2/`, whose `manifest.json` and
-  lock file record the sha256 of its files and of its locked scripts and test (`scripts/mutation_probe.py`,
-  `scripts/mutation_audit_analysis.py`, `tests/test_mutation_probe.py`); `scripts/cma_v2_extension.py regenerate
-  --check` checks them;
+  `results/analyses/mutation-audit-v2/`, whose `manifest.json` and lock file record the sha256 of its files and of its
+  locked scripts and test (`scripts/mutation_probe.py`, `scripts/mutation_audit_analysis.py`,
+  `tests/test_mutation_probe.py`); `scripts/cma_v2_extension.py regenerate --check` checks them;
 * the natural arm's prompt templates (`experiments/prompts/natural/`), whose sha256 values decision log D64 records;
 * sentences that `paper/design_constants.json` quotes from the decision log, the protocol, the research brief and the
   annotation guide: `paper/make_tables.py --design` fails unless each is still present word for word.
@@ -82,13 +183,14 @@ not name the model that the build session used (D84).
 **Configurations A and B.** The two agent configurations the records name: A, the build session's default model, and
 B, the smallest model tier the agent tool offers; two tiers of one model family of one provider.
 
-**Owner.** The author of the repository, as named in the author line of the top-level README and the paper. An "owner
-decision" is one the records leave to the author; decision log D84 records those that the build session settled on
-the owner's instruction of 2026-11-25, none of them by a review of the work.
+**Owner.** The records' word for the author of the repository, as named in the author line of the top-level README
+and the paper. The living documents say "the author"; the append-only, frozen and dated records keep "owner". An
+"owner decision" is one the records leave to the author; decision log D84 records those that the build session
+settled on the author's instruction of 2026-11-25, none of them by a review of the work.
 
 **Builder decision, builder default.** A choice that the build session made where the protocol or a recipe left one
-open, recorded in the decision log as awaiting the owner's review. D84 adopted the pending ones as recorded, without a
-review.
+open, recorded in the decision log as awaiting the author's review. D84 adopted the pending ones as recorded, without
+a review.
 
 **D*n*.** Entry *n* of [`decision_log.md`](decision_log.md). "Protocol §*n*" is a section of
 `experiments/protocol.md`, and "paper §*n*" a section of the manuscript.
@@ -107,7 +209,16 @@ the protocol and the decision log are the build host's layout at the time. They 
 frozen, hash-recorded, append-only or generated from such files; nothing needs them to reproduce a result. In the
 editable notes such paths are replaced by placeholders: `<scratchpad>` (the build session's temporary scratch
 directory), `<download-dir>` (the directory that held the review steps' downloads) and `<clone-dir>` (the directory
-that held read-only reference clones); the study's own checkout there is called "the study repository".
+that held read-only reference clones); the study's own checkout there is called "the study repository". The
+package's contamination and placement checks (`STUDY_LOCATIONS` and the default roots in
+`src/tracecontract/controlled.py`, `STUDY_HOME` in `src/tracecontract/evaluate.py`), the default data paths in
+`src/tracecontract/natural_pr.py` (each can be set by an environment variable instead) and the build's scripts
+(`scripts/make_agent_workspace.py`, `scripts/compile_controlled.py`, `scripts/screen_trace_commons.py`,
+`scripts/check_natural_prompts.py`, `scripts/strict_reaudit.py`) name the same layout as constants, so that they
+reproduce the checks and prompts as they ran on the build host; a new build elsewhere would set its own. The audit and
+privacy scripts (`src/tracecontract/verifier.py`, `scripts/scan_tracked_files.py`, `scripts/export_prompts.py`,
+`scripts/audit_eval_generators.py`) match the agent tool's session directories as patterns, to flag or redact such
+paths.
 
 **Paper paths in `internal_review.md`.** That record's file paths and line numbers refer to the commit each review
 read: `6c1af59` for the internal review, and `787176e`, `45c654c` and `aa41b45` for the later audits and verifications
@@ -115,7 +226,13 @@ read: `6c1af59` for the internal review, and `787176e`, `45c654c` and `aa41b45` 
 manuscript's restructure (D79) and exist only in git history.
 
 **Names of removed files.** Frozen, append-only and dated records may name files or sections that a later cleanup
-removed, renamed or shortened, such as the two documents that D90 removed or renamed, or the lists that `STATUS.md`
-once held. Git history keeps every version.
+removed, renamed or shortened: the two documents that D90 removed or renamed; the note on the industry essay, named
+`research/notes/sfdata.md` until 2026-12-23 and `research/notes/industry_essay.md` since; and the lists that
+`STATUS.md` once held, whose release and GitHub steps are in [`RELEASING.md`](../RELEASING.md) since 2026-12-23. Git
+history keeps every version.
+
+**The industry essay.** Paper §1 cites an industry essay on production traces (Guo and Siddiqi, 2026). The editable
+notes and the brief name it by its authors; the frozen and append-only records, the download records and the
+bibliography entries name its publisher, as they were written.
 
 Earlier commits contain material that was later removed for privacy and rights reasons (decision log D44 to D46, D84).

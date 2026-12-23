@@ -75,7 +75,7 @@ import statistics
 import subprocess
 import sys
 import tempfile
-from collections import Counter
+from collections import Counter, defaultdict
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -635,6 +635,105 @@ def fresh_inputs(run: Path) -> dict:
             "attempt": attempt, "up": up, "up_src": up_src, "run_id": m["run_id"], "src": src,
             "ssrc": rel(run / "analysis_sensitivity.json"), "msrc": rel(run / "manifest.json"),
             "rsrc": rel(run / "results.jsonl")}
+
+
+SAME_CODE_STANDING = "post hoc, exploratory (not pre-specified)"
+
+
+def fresh_posthoc_numbers(F: dict, led: SectionLedger, nums: Numbers) -> None:
+    """Post hoc, exploratory numbers of the run, after the planned ones: the correction violators' acceptance by agent
+    configuration, and the same-code view of the attempts (``scripts/same_code_view.py``; decision D40's rule applied
+    to the fresh attempts), which must have been built from this run's own records."""
+    a, fams, src = F["a"], F["fams"], F["src"]
+    units = _units(a, fams)
+    viol = sorted(k for k, u in units.items() if u["negative_type"] == "correction_violating")
+    if any(F["attempt"][k[1]]["variant"] != "u1" for k in viol):
+        raise ValueError(f"{src}: a correction violator was given the correction; the text says none saw it")
+    by_cfg: dict[str, list[tuple[str, str]]] = defaultdict(list)
+    for k in viol:
+        by_cfg[F["attempt"][k[1]]["configuration"]].append(k)
+    how = (f"{src} per_task.<task>.<condition>[] (negative_type correction_violating; outcome) joined with "
+           + ", ".join(F["att_src"][t] for t in fams) + " attempts[].configuration")
+    for cfg in sorted(by_cfg):
+        ck = cfg.lower().replace("-", "")  # config-A -> configa
+        ks = by_cfg[cfg]
+        nums.put_count(f"cv.{ck}.n", len(ks), how, f"correction violators of {cfg}")
+        for c in ORDER:
+            acc = sum(units[k]["outcome"][c] == "pass" for k in ks)
+            nums.put(f"cv.{SHORT[c].lower()}.{ck}", f"{acc}/{len(ks)}", how, f"{SHORT[c]} accepts, of {cfg}'s violators")
+        led.add("fresh_posthoc", f"{cfg}: correction violators; accepted by " + ", ".join(SHORT[c] for c in ORDER),
+                f"{len(ks)}; " + ", ".join(str(sum(units[k]['outcome'][c] == 'pass' for k in ks)) for c in ORDER), how)
+    if sum(len(v) for v in by_cfg.values()) != len(viol):
+        raise ValueError(f"{src}: a correction violator has no attempt configuration")
+
+    p = ROOT / "results" / "analyses" / f"{F['run_id']}-same-code" / "analysis.json"
+    if not p.exists():
+        return
+    v, vsrc = json.loads(p.read_text()), rel(p)
+    if v.get("standing") != SAME_CODE_STANDING:
+        raise ValueError(f"{vsrc}: standing {v.get('standing')!r}; the text calls the same-code view post hoc and exploratory")
+    for key in (F["src"], F["msrc"], F["rsrc"]):
+        if v["inputs"].get(key) != hashlib.sha256((ROOT / key).read_bytes()).hexdigest():
+            raise ValueError(f"{vsrc}: built from another {key} than the one read here (inputs.{key})")
+    rec = v["views"]["recorded"]["conditions"]
+    for c in ORDER:
+        for key in ("false_acceptance", "false_rejection"):
+            x, y = rec[c][key], a["conditions"][c][key]
+            if (x["num"], x["den"]) != (y["num"], y["den"]):
+                raise ValueError(f"{vsrc}: views.recorded.conditions.{c}.{key} differs from {src} conditions.{c}.{key}")
+    led.add("inputs", f"{vsrc} sha256", hashlib.sha256(p.read_bytes()).hexdigest(), vsrc)
+    groups = v["same_code_groups"]
+    if {len(g["members"]) for g in groups} - {2}:
+        raise ValueError(f"{vsrc}: a same-code group of other than two attempts; the text calls them pairs")
+    if not all(g["labels_agree"] and g["independent_labels_agree"] and g["outcomes_agree_under_every_condition"]
+               for g in groups):
+        raise ValueError(f"{vsrc}: the members of a same-code pair differ in label or outcome; the text says they do not")
+    gsrc = f"{vsrc} same_code_groups"
+    nums.put_count("sc.pairs", len(groups), f"{gsrc} (count; each of two attempts)", "same-code pairs of attempts")
+    for t in fams:
+        nums.put_count(f"sc.pairs.{_fk(t)}", sum(g["task_id"] == t for g in groups), f"{gsrc}[].task_id (count of {t})")
+    kinds = {m["kind"] for g in groups for m in g["members"]}
+    nums.put("sc.kinds", ", ".join(sorted(str(k).replace("_", " ") for k in kinds)), f"{gsrc}[].members[].kind (distinct)")
+    for g in groups:
+        led.add("fresh_same_code", f"{g['task_id']} pair: members; D19 label (kind); outcomes agree under every condition",
+                f"{', '.join(m['candidate_id'] for m in g['members'])}; "
+                f"{', '.join(sorted({str(m['d19_label']) + ' (' + str(m['kind']) + ')' for m in g['members']}))}; "
+                f"{g['outcomes_agree_under_every_condition']}", gsrc)
+    t = v["attempts"]["total"]
+    nums.put("sc.units", t["distinct_code"], f"{vsrc} attempts.total.distinct_code", "distinct code among the analysed attempts")
+    sc = v["views"]["same_code"]["conditions"]
+    dens = {(sc[c]["false_acceptance"]["den"], sc[c]["false_rejection"]["den"]) for c in ORDER}
+    if len(dens) != 1:
+        raise ValueError(f"{vsrc}: the conditions of the same-code view have different denominators: {dens}")
+    inv, val = dens.pop()
+    nums.put("sc.invalid", inv, f"{vsrc} views.same_code.conditions.<every condition>.false_acceptance.den")
+    nums.put("sc.valid", val, f"{vsrc} views.same_code.conditions.<every condition>.false_rejection.den")
+    for c in ORDER:
+        sh, d = SHORT[c].lower(), sc[c]
+        where = f"{vsrc} views.same_code.conditions.{c}"
+        nums.put(f"sc.{sh}.fa", _frac(d["false_acceptance"]["num"], inv), f"{where}.false_acceptance")
+        nums.put(f"sc.{sh}.fr", _frac(d["false_rejection"]["num"], val), f"{where}.false_rejection")
+        cv = d["kinds"]["correction_violator"]
+        nums.put(f"sc.cv.{sh}", _frac(cv["accepted"], cv["n"]), f"{where}.kinds.correction_violator")
+    nums.put("sc.cv.n", v["correction_violators"]["distinct_code"], f"{vsrc} correction_violators.distinct_code",
+             "distinct code among the correction violators")
+    out_ = v["same_code_outside_run"]
+    nums.put_count("sc.outside", len({d["attempt"] for d in out_}), f"{vsrc} same_code_outside_run[].attempt (distinct)",
+                   "attempts with the same code as a task's own candidate")
+    cands = sorted({d["candidate"] for d in out_})
+    if len(cands) == 1:
+        nums.put("sc.outside.candidate", tex(cands[0]), f"{vsrc} same_code_outside_run[].candidate (one value)")
+    if any(d["graded_in_run"] for d in out_):
+        raise ValueError(f"{vsrc}: an attempt shares code with a candidate the run graded; the text says the run graded none")
+    nums.put_count("sc.dev", len({d["attempt"] for d in out_ if d["split"] == "dev"}),
+                   f"{vsrc} same_code_outside_run[] (split dev; distinct attempts)",
+                   "attempts with a development candidate's code")
+    fd = v["frozen_duplicates_section"]
+    if not fd["without_duplicates_equals_primary"] or fd["n_graded_in_run"] or fd["names_fresh_attempt"]:
+        raise ValueError(f"{vsrc}: frozen_duplicates_section; the text says the run's duplicates are candidates it never graded")
+    nums.put_count("dup.listed", fd["n_listed"], f"{vsrc} frozen_duplicates_section.n_listed (= {src} duplicates, count)",
+                   "candidates the run's analysis lists as duplicates")
+    nums.put_count("dup.graded", fd["n_graded_in_run"], f"{vsrc} frozen_duplicates_section.n_graded_in_run")
 
 
 def _units(view: dict, fams: list[str]) -> dict[tuple[str, str], dict]:
@@ -3869,6 +3968,196 @@ def common_mode_tables(C: dict, led: SectionLedger, nums: Numbers, out: Path) ->
         "\\shortstack{Rejected by a\\\\list verifier} & \\shortstack{Rejected\\\\by B2} & \\shortstack{Rejected\\\\by B1a} & "
         "\\shortstack{Rejected\\\\by none}", trows, size="\\footnotesize"))
 
+    # The preservation-norm sensitivity of the lead table, and B1's false rejections by what the failing checks test.
+    common_mode_pn(C, led, nums, out, marker)
+
+
+# The run that CMA-v2's Phase 0 reads (its plan, section 0.3): read, never written, for the attempt-level checks of the
+# preservation-norm sensitivity and for the split of B1's false rejections by what the failing checks test.
+CM_FRESH = "results/runs/fresh-v1"
+CM_PN_SOURCES = ("C1", "C2", "C3", "C4", "B2", "B1")  # the lead table's conditions, in its order
+
+
+def common_mode_pn(C: dict, led: SectionLedger, nums: Numbers, out: Path, marker) -> None:
+    """CMA-v2's preservation-norm sensitivity of the lead table (P0-3, fixed in its plan, which titles it "sensitivity,
+    not a relabelling"), beside the run's own counts under rule D19; and the split of B1's false rejections by the
+    mappers' class of the failing checks the session agent added (post hoc, exploratory).
+
+    Every cell is read from the published analysis. The attempts that PN relabels are recomputed from the run's records
+    with the plan's rule (an attempt D19 labels valid that fails a B1a check whose ``base_held`` is true) and must
+    reproduce the published D19, PN and PNm cells of every family; the correction violators' column is computed on the
+    run's units under both labelings."""
+    src, fams = C["src"], C["fams"]
+    sa = src["analysis"]
+    p0 = C["analysis"]["phase0"]
+    lt = p0["lead_table_sensitivity"]
+    if not lt["title"].startswith("sensitivity, not a relabelling"):
+        raise ValueError(f"{sa} phase0.lead_table_sensitivity.title is {lt['title']!r}; the appendix calls it a sensitivity")
+    cells = lt["cells"]
+    run = ROOT / CM_FRESH
+    A = json.loads((run / "analysis.json").read_text())
+    fsrc, rsrc = rel(run / "analysis.json"), rel(run / "results.jsonl")
+    if sorted(A["per_task"]) != fams or A["distinct_patches"]["groups"]:
+        raise ValueError(f"{fsrc}: families {sorted(A['per_task'])} or same-patch groups; Phase 0 reads {fams}, one attempt "
+                         "per unit")
+    stratum = sorted({k for t in A["meta"]["strata"].values() for k in t})
+    if len(stratum) != 1:
+        raise ValueError(f"{fsrc}: one candidate stratum expected, found {stratum}")
+    ups = {t: ROOT / "tasks" / t / "verifiers" / "repo_tests" / "upstream_check_ids.json" for t in fams}
+    atts = {t: ROOT / "data" / "fresh" / stratum[0] / f"attempts_{t}.json" for t in fams}
+    for q in (run / "analysis.json", run / "results.jsonl", *ups.values(), *atts.values()):
+        led.add("inputs", f"{rel(q)} sha256", hashlib.sha256(q.read_bytes()).hexdigest(), rel(q))
+    up = {t: set(json.loads(q.read_text())["upstream_check_ids"]) for t, q in ups.items()}
+    variant = {x["id"]: x["variant"] for t in fams for x in json.loads(atts[t].read_text())["attempts"]}
+    units = _units(A, fams)
+    b1 = {}
+    for line in (run / "results.jsonl").read_text().splitlines():
+        if line.strip():
+            r = json.loads(line)
+            if r["verifier_id"] == "repo_tests":
+                b1[(r["task_id"], r["candidate_id"])] = r
+    ct = {(r["task"], r["check"]): r for r in p0["check_table"] if r["source"] == "B1a"}
+    added: dict[tuple[str, str], list[str]] = {}
+    for k, u in units.items():
+        r = b1[k]
+        if r["outcome"] != u["outcome"]["repo_tests"]:
+            raise ValueError(f"{rsrc}: {k[1]} repo_tests outcome {r['outcome']} differs from {fsrc} per_task")
+        bad = [ch["check_id"] for ch in r["checks"] if ch["status"] != "passed"]
+        added[k] = [x for x in bad if x not in up[k[0]]]
+        unclassed = [x for x in added[k] if (k[0], x) not in ct]
+        if unclassed:
+            raise ValueError(f"{rsrc}: {k[1]} fails agent-added checks that {sa} phase0.check_table does not class: {unclassed}")
+    d19 = {k: u["label"] for k, u in units.items()}
+    relab = sorted(k for k, u in units.items() if u["label"] == "valid" and any(ct[(k[0], x)]["base_held"] for x in added[k]))
+    pn = {k: "invalid" if k in relab else lab for k, lab in d19.items()}
+    cond = {SHORT[c]: c for c in ORDER}
+
+    def count(labels: dict, c: str, ks) -> tuple[int, int, int, int]:
+        ks = list(ks)
+        inv = [k for k in ks if labels[k] == "invalid"]
+        val = [k for k in ks if labels[k] == "valid"]
+        return (sum(units[k]["outcome"][c] == "pass" for k in inv), len(inv),
+                sum(units[k]["outcome"][c] != "pass" for k in val), len(val))
+
+    for s in CM_PN_SOURCES:
+        c = cond[s]
+        for name, labels in (("D19", d19), ("PN", pn)):
+            pub = cells[f"{s}|{name}"]
+            for t in [*fams, "pooled_all"]:
+                ks = [k for k in units if t == "pooled_all" or k[0] == t]
+                x = pub[t]
+                if (x["fa"]["num"], x["fa"]["den"], x["fr"]["num"], x["fr"]["den"]) != count(labels, c, ks):
+                    raise ValueError(f"{sa} phase0.lead_table_sensitivity.cells.{s}|{name}.{t} differs from the counts "
+                                     f"recomputed from {fsrc} and {rsrc} with the plan's rule")
+        if cells[f"{s}|PNm"] != cells[f"{s}|PN"]:
+            raise ValueError(f"{sa}: the PNm cells of {s} differ from the PN cells; the appendix says they are the same")
+        x, y = cells[f"{s}|D19"]["pooled_all"], A["conditions"][c]
+        ya, yr = y["false_acceptance"], y["false_rejection"]
+        if (x["fa"]["num"], x["fa"]["den"], x["fr"]["num"], x["fr"]["den"]) != (ya["num"], ya["den"], yr["num"], yr["den"]):
+            raise ValueError(f"{sa}: the D19 cells of {s} differ from {fsrc} conditions.{c}")
+    viol = sorted(k for k, u in units.items() if u["negative_type"] == "correction_violating")
+    if any(pn[k] != "invalid" for k in viol) or set(viol) & set(relab):
+        raise ValueError(f"{fsrc}: a correction violator is valid under PN, or PN relabels one")
+    where = f"{sa} phase0.lead_table_sensitivity.cells"
+    how = (f"recomputed from {fsrc} per_task, {rsrc} (repo_tests rows: checks[].check_id, .status) and "
+           f"tasks/<task>/verifiers/repo_tests/upstream_check_ids.json, with {sa} phase0.check_table (source B1a) base_held "
+           "(plan P0-3: invalid if D19 invalid, or a failing B1a check is base-held); equal to the published cells")
+    nums.put_count("pn.relabelled", len(relab), how, "attempts D19 labels valid that PN labels invalid")
+    for t in fams:
+        nums.put_count(f"pn.relabelled.{_fk(t)}", sum(k[0] == t for k in relab), how)
+    nums.put_count("pn.relabelled.final", sum(variant[k[1]] == "final" for k in relab),
+                   how + "; variant from " + ", ".join(rel(q) for q in atts.values()) + " attempts[].variant")
+    final = [k for k in units if variant[k[1]] == "final"]
+    nums.put("pn.final", f"{sum(pn[k] == 'valid' for k in final)}/{len(final)}", how + "; attempts[].variant = final",
+             "attempts given the correction that PN labels valid")
+    for s in CM_PN_SOURCES:
+        acc = sum(units[k]["outcome"][cond[s]] == "pass" for k in relab)
+        nums.put_count(f"pn.acc.{s.lower()}", acc, how + f"; outcome under {cond[s]}", f"relabelled attempts {s} accepts")
+    led.add("common_mode_pn", "relabelled attempts accepted by " + ", ".join(CM_PN_SOURCES),
+            "; ".join(str(sum(units[k]["outcome"][cond[s]] == "pass" for k in relab)) for s in CM_PN_SOURCES),
+            f"{fsrc} per_task (outcome of each attempt PN relabels: " + ", ".join(k[1] for k in relab) + ")")
+    pooled = cells["C1|PN"]["pooled_all"]
+    nums.put("pn.invalid", pooled["fa"]["den"], f"{where}.C1|PN.pooled_all.fa.den", "attempts PN labels invalid")
+    nums.put("pn.valid", pooled["fr"]["den"], f"{where}.C1|PN.pooled_all.fr.den", "attempts PN labels valid")
+    tab = "common_mode_pn"
+    trows = []
+    for s in CM_PN_SOURCES:
+        c = cond[s]
+        d, q = cells[f"{s}|D19"]["pooled_all"], cells[f"{s}|PN"]["pooled_all"]
+        cv = {name: f"{sum(units[k]['outcome'][c] == 'pass' for k in viol if labels[k] == 'invalid')}/"
+                    f"{sum(labels[k] == 'invalid' for k in viol)}" for name, labels in (("D19", d19), ("PN", pn))}
+        bn = A["by_negative_type"][c]["correction_violating"]
+        if cv["D19"] != f"{bn['accepted']}/{bn['n']}":
+            raise ValueError(f"{fsrc}: by_negative_type.{c}.correction_violating differs from the per_task count")
+        row = [f"{d['fa']['num']}/{d['fa']['den']}", f"{q['fa']['num']}/{q['fa']['den']}", f"{d['fr']['num']}/{d['fr']['den']}",
+               f"{q['fr']['num']}/{q['fr']['den']}", cv["D19"], cv["PN"]]
+        trows.append(f"{tex(COND_TEX[c])} & " + " & ".join(row) + " \\\\")
+        led.add(tab, f"{s}: FA D19; FA PN; FR D19; FR PN; correction violators accepted D19; PN", "; ".join(row),
+                f"{where}.{s}|D19, .{s}|PN pooled_all (fa, fr); correction violators: {fsrc} per_task (negative_type "
+                f"correction_violating; outcome under {c}) under each labeling")
+        for m in ("fa", "fr"):
+            nums.put(f"pn.{s.lower()}.{m}", f"{q[m]['num']}/{q[m]['den']}", f"{where}.{s}|PN.pooled_all.{m}.num, .den")
+        nums.put(f"pn.cv.{s.lower()}", cv["PN"], f"{fsrc} per_task (correction violators, outcome pass, PN invalid)")
+    per = ", ".join(f"{t} {sum(k[0] == t for k in relab)}" for t in fams if any(k[0] == t for k in relab))
+    n = 2  # the columns of each group: D19 and PN
+    (out / f"{tab}.tex").write_text(table(
+        "The preservation-norm sensitivity of the lead table, post hoc and exploratory (not pre-specified): CMA-v2's "
+        "P0-3, fixed in its plan, which titles it a sensitivity, not a relabelling. PN keeps every label of rule D19 and "
+        "also labels invalid "
+        "each attempt that D19 labels valid and that fails a check of the session agent's tests passing on both the base "
+        f"and the reference: {len(relab)} attempts ({per}). FA: accepted/invalid; FR: rejected/valid; correction violators: "
+        "accepted/violators; all cells pooled. PNm, which also requires both mappers to class the check as preserving "
+        "behaviour, gives the same counts. Whether those behaviours are requirements is the author's adjudication, which "
+        "is open. " + marker(tab), "tab:cm-pn", "l" + "r" * 6,
+        f" & \\multicolumn{{{n}}}{{c}}{{False acceptance}} & \\multicolumn{{{n}}}{{c}}{{False rejection}} & "
+        f"\\multicolumn{{{n}}}{{c}}{{Correction violators}} \\\\\\cmidrule(lr){{2-3}}\\cmidrule(lr){{4-5}}\\cmidrule(lr){{6-7}} "
+        "Condition & D19 & PN & D19 & PN & D19 & PN", trows, size="\\footnotesize"))
+
+    # B1's false rejections under D19, by the class the two blind mappers give the failing agent-added checks.
+    fr = sorted(k for k, u in units.items() if u["label"] == "valid" and u["outcome"]["repo_tests"] != "pass")
+    if len(fr) != A["conditions"]["repo_tests"]["false_rejection"]["num"]:
+        raise ValueError(f"{fsrc}: conditions.repo_tests.false_rejection.num differs from the per_task count")
+    kind: dict[tuple[str, str], str] = {}
+    reqs: set[str] = set()
+    for k in fr:
+        if not added[k] or any(x in up[k[0]] for x in (ch["check_id"] for ch in b1[k]["checks"] if ch["status"] != "passed")):
+            raise ValueError(f"{rsrc}: {k[1]} is a B1 false rejection without a failing agent-added check, or with a failing "
+                             "base-commit check; the split covers agent-added checks only")
+        rs = [ct[(k[0], x)] for x in added[k]]
+        bh = [r for r in rs if r["base_held"]]
+        ex = [r for r in rs if r["agreed"] == "explicit"]
+        if bh and ex:
+            raise ValueError(f"{rsrc}: {k[1]} fails both a base-held and an explicit check; the split has no such row")
+        if bh:
+            if any(r["agreed"] != "preservation" for r in bh):
+                raise ValueError(f"{sa}: a base-held check that {k[1]} fails is not classed preservation by both mappers")
+            kind[k] = "pres"
+        elif ex:
+            kind[k] = "expl"
+            reqs |= {q for r in ex for q in r["requirements"]}
+        elif all(r["agreed"] == "unconstrained" for r in rs):
+            kind[k] = "unc"
+        else:
+            raise ValueError(f"{sa}: {k[1]} fails agent-added checks of classes {sorted({r['agreed'] for r in rs})}; the "
+                             "split names three")
+    if sorted(k for k in fr if kind[k] == "pres") != relab:
+        raise ValueError("the B1 false rejections through a base-held check are not the attempts PN relabels")
+    how = (f"computed from {fsrc} per_task (label valid; repo_tests outcome not pass), {rsrc} (repo_tests: failing checks "
+           f"outside tasks/<task>/verifiers/repo_tests/upstream_check_ids.json) and {sa} phase0.check_table (source B1a: "
+           "agreed, base_held)")
+    nums.put_count("b1fr.n", len(fr), how)
+    for key, what in (("unc", "every failing agent-added check classed unconstrained by both mappers"),
+                      ("pres", "a failing agent-added check that is base-held and classed preservation by both mappers"),
+                      ("expl", "a failing agent-added check classed explicit by both mappers")):
+        ks = [k for k in fr if kind[k] == key]
+        nums.put_count(f"b1fr.{key}", len(ks), how, what)
+        for t in fams:
+            nums.put_count(f"b1fr.{key}.{_fk(t)}", sum(k[0] == t for k in ks), how)
+        led.add("b1_false_rejections", f"{what}: attempts", ", ".join(k[1] for k in ks) or "none", how)
+    if len(reqs) != 1:
+        raise ValueError(f"{sa}: the explicit checks B1's false rejections fail map to {sorted(reqs)}; the text names one")
+    nums.put("b1fr.expl.req", tex(reqs.pop()), f"{sa} phase0.check_table.<explicit checks failed>.requirements")
+
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
     """Parse and check the arguments; nothing is read beyond the directories' listings, and nothing is written."""
@@ -4037,6 +4326,7 @@ def main(argv: list[str]) -> None:
             fresh_tables(F, fled, fnums, fout)
             if a.regrade:
                 regrade_table(Path(a.regrade), fled, fnums, fout)
+            fresh_posthoc_numbers(F, fled, fnums)
             (fout / "numbers.tex").write_text(fnums.tex(cmd))
             (tmp / "evidence_ledger_fresh.md").write_text(fled.text())
             subs.append(("fresh", fout, len(fled)))
@@ -4112,7 +4402,7 @@ def main(argv: list[str]) -> None:
         if a.common_mode:
             cmd = _cmd(["--common-mode", rel(Path(a.common_mode).resolve())])
             cled = SectionLedger("Evidence ledger (CMA-v2: the post hoc audit of the labels' blind spots)",
-                                 f"Every number in `paper/generated/{CM_DIR}/*.tex` (three tables and the number macros of "
+                                 f"Every number in `paper/generated/{CM_DIR}/*.tex` (four tables and the number macros of "
                                  "`numbers.tex`, used in the text as `\\cmv{key}`), with the file and field it is read from "
                                  f"or computed from. Generated by `{cmd}`; nothing is entered by hand. CMA-v2 is post hoc and "
                                  "exploratory (not pre-specified; decision log D85). All labels are model proposals (D19 and "

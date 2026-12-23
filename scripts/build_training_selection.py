@@ -736,6 +736,15 @@ def render_markdown(sel: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _recorded_code_hashes(out_dir: Path) -> dict[str, str] | None:
+    """The code hashes in the committed manifest under ``out_dir`` (``None`` when there is none to read)."""
+    try:
+        recorded = json.loads((out_dir / MANIFEST).read_text(encoding="utf-8"))["code_revision"]["selection_files_sha256"]
+    except (OSError, UnicodeDecodeError, ValueError, KeyError, TypeError):
+        return None
+    return recorded if isinstance(recorded, dict) else None
+
+
 def outputs(sel: dict) -> dict[str, bytes]:
     """The output files' bytes: the manifest as the repository writes JSON (store.write_json) and the table."""
     return {MANIFEST: (json.dumps(sel, indent=2, sort_keys=True) + "\n").encode("utf-8"),
@@ -798,6 +807,16 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     files = outputs(sel)
     if a.check:
+        recorded = _recorded_code_hashes(out_dir)
+        fresh = sel["code_revision"]["selection_files_sha256"]
+        if recorded is not None and set(recorded) == set(fresh) and recorded != fresh:
+            # The code that wrote the selection may change afterwards, as scripts/verify_frozen_inputs.py allows for
+            # the analysis and tests/test_build_training_selection.py allows here: report each changed file, then
+            # compare everything else byte for byte under the recorded hashes. A different set of files still differs.
+            for name in sorted(n for n in fresh if fresh[n] != recorded[n]):
+                print(f"build_training_selection: info: {name} changed since the selection was written", file=sys.stderr)
+            sel = {**sel, "code_revision": {**sel["code_revision"], "selection_files_sha256": dict(recorded)}}
+            files = outputs(sel)
         differ = [name for name, data in sorted(files.items())
                   if not (out_dir / name).is_file() or (out_dir / name).read_bytes() != data]
         if differ:

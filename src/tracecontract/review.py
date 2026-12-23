@@ -351,6 +351,19 @@ not open that folder yourself.
 """
 
 
+def _read_object(path: Path, what: str) -> dict:
+    """The JSON object in ``path``; :class:`ValueError` naming the file when it cannot be read or holds no object."""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError) as exc:
+        raise ValueError(f"{path}: cannot read {what}: {exc}") from None
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"{path}: {what} is not JSON ({exc})") from None
+    if not isinstance(data, dict):
+        raise ValueError(f"{path}: {what} must be a JSON object, not {type(data).__name__}")
+    return data
+
+
 def merge_labels(label_files: list[Path], key_path: Path, tasks_root: Path, *, min_reviewers: int = 2,
                  dry_run: bool = False) -> dict:
     """Validate reviewers' files and append their decisions to the task records as human decisions.
@@ -366,7 +379,9 @@ def merge_labels(label_files: list[Path], key_path: Path, tasks_root: Path, *, m
     stratum and reviewer, by the attempt's configuration and instruction variant (``config-A/u1``; the origin for a
     candidate without an attempt record) under ``stratum_origin_guesses``, a key that only a packet with strata has.
     """
-    key = json.loads(key_path.read_text(encoding="utf-8"))
+    key = _read_object(key_path, "the packet's key")
+    if not isinstance(key.get("tasks"), dict):
+        raise ValueError(f"{key_path}: the packet's key has no 'tasks' object")
     tag = f"[blinded packet {_key_tag(key_path)}]"
     in_strata: dict[str, dict[str, dict]] = key.get("stratum_candidates", {})  # {task: {candidate id: stratum, file, sha}}
     listed: dict[tuple[str, str], dict[str, tuple[str, Candidate]]] = {}  # (task, stratum): {candidate id: (file, candidate)}
@@ -397,8 +412,14 @@ def merge_labels(label_files: list[Path], key_path: Path, tasks_root: Path, *, m
     for f in label_files:
         if f.name == TEMPLATE:
             raise ValueError(f"{f}: this is the empty template; pass the reviewers' labels_<id>.json files")
-        d = json.loads(f.read_text(encoding="utf-8"))
-        t, rev = d.get("task_id"), (d.get("reviewer") or "").strip()
+        d = _read_object(f, "a reviewer's labels file")
+        t, rev = d.get("task_id"), d.get("reviewer") or ""
+        if not isinstance(t, str) or not isinstance(rev, str):
+            raise ValueError(f"{f}: task_id and reviewer must be text")
+        rev = rev.strip()
+        for field in ("labels", "contract_reviews"):
+            if not isinstance(d.get(field, {}), dict):
+                raise ValueError(f"{f}: {field} must be an object keyed by id")
         if t not in key["tasks"]:
             raise ValueError(f"{f}: unknown task {t!r}")
         if not REVIEWER_ID.match(rev):

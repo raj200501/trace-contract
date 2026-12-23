@@ -1,14 +1,16 @@
 # Fact check of `docs/research_brief.md`: 30 load-bearing statements
 
-- **Scope.** The 30 factual statements that carry the novelty argument in the brief: every number cited for the closest works (SessionFarmer coverage and FPR/FNR, PersonaCodeBench 20.5%, AfterVibe 58.0%, ARE-bench ~69% vs 28.4–40.0%, CodeAssistBench 65.7%, SWE-Together 48/5,851 and 109 tasks, SWE-chat pushback rates, TiGanEval 56%), every verbatim quote attributed to SF Data's public pages and to the closest papers, and the date/version claims for the closest works.
+- **Scope.** The 30 factual statements that carry the novelty argument in the brief: every number cited for the closest works (SessionFarmer coverage and FPR/FNR, PersonaCodeBench 20.5%, AfterVibe 58.0%, ARE-bench ~69% vs 28.4–40.0%, CodeAssistBench 65.7%, SWE-Together 48/5,851 and 109 tasks, SWE-chat pushback rates, TiGanEval 56%), every verbatim quote attributed to the essay's site and to the closest papers, and the date/version claims for the closest works.
 - **Date of checks.** 2026-11-18 (UTC). The brief's access date is 2026-11-13; where a source changed in between, this is said.
+- **Revision of 2026-12-23.** The text names the industry essay of the brief's §1 and its site instead of their
+  publisher; the sources list keeps the site's URLs. Git history keeps the earlier wording.
 - **Method.** Every source was fetched fresh. The research notes were not used as evidence.
   - arXiv metadata comes from the abs page's `citation_*` meta tags and the submission history. Full text comes from the arXiv HTML of the version named.
   - Quotes were checked by exact string match against the extracted page text. Whitespace was normalised only where HTML wraps lines; apostrophes and diacritics were kept as published.
   - Numbers were read from the tables. SWE-chat Figure 8 was rendered from its SVG and read from the printed values.
   - Other sources: HF API and dataset pages, PyPI JSON, GitHub through WebFetch and `raw.githubusercontent.com` (the session proxy blocks `github.com` for curl), and the ICML virtual page.
 - **Downloads.** `<download-dir>/fact_check/` (untrusted copies, not committed).
-- **Verdict counts.** 26 ok; 2 factual errors (medium); 1 citation error (low); 1 overclaim (low). No checked number was wrong. Every SF Data quote matches exactly.
+- **Verdict counts.** 26 ok; 2 factual errors (medium); 1 citation error (low); 1 overclaim (low). No checked number was wrong. Every quote from the essay's site matches exactly.
 
 ## Corrections needed
 
@@ -47,7 +49,7 @@ Note added in the privacy and rights revision (2026-11-18, after this check): th
 
 | # | Brief location | Statement checked | Verdict | Primary-source evidence (fetched 2026-11-18) |
 |---|---|---|---|---|
-| 1 | L11, L32, L119, L749 | SF Data essay identity: title "Production traces and the future of data"; byline Brandon Guo, Faiz Siddiqi; `<time datetime="2026-10-01">`; four section names; sitemap lists only two URLs; sha256 `9c4e7748…` | ok | Byline and `<time datetime="2026-10-01">October 1, 2026</time>` present verbatim; the four sections are present; `sitemap.xml` lists exactly `/` and `/blog/production-traces/`; sha256 `9c4e77480e2a…` is unchanged. Only change: HTTP `last-modified` is now Mon, 16 Nov 2026 15:58:22 GMT (deploy time; content byte-identical) |
+| 1 | L11, L32, L119, L749 | The essay's identity: title "Production traces and the future of data"; byline Brandon Guo, Faiz Siddiqi; `<time datetime="2026-10-01">`; four section names; sitemap lists only two URLs; sha256 `9c4e7748…` | ok | Byline and `<time datetime="2026-10-01">October 1, 2026</time>` present verbatim; the four sections are present; `sitemap.xml` lists exactly `/` and `/blog/production-traces/`; sha256 `9c4e77480e2a…` is unchanged. Only change: HTTP `last-modified` is now Mon, 16 Nov 2026 15:58:22 GMT (deploy time; content byte-identical) |
 | 2 | L42–43, L31 | V1 and V2 (homepage statements, since removed) | ok | Matched the page on the check date; removed from the notes in the privacy and rights revision of 2026-11-18 |
 | 3 | L11, L49 | V8 "Preserving the initial prompt alone may produce a task that rewards precisely the behavior the user rejected." | ok | Exact match. The sentence is in "Turning traces into training data", in the paragraph on making sessions into reproducible tasks (the second problem) |
 | 4 | L44–48, L50–55 | V3–V7 and V9–V14 (13 sentence strings) with their section attributions | ok | All 13 strings match exactly, including the curly apostrophes in V7 and V14 and "naïve" in V10. Sections: V3–V4 "Why production traces matter"; V5–V12 "Turning traces into training data"; V13 "Building a market for production traces"; V14 "The future of data" |
@@ -121,7 +123,7 @@ Row 30 details:
 
 ## Sources (all accessed 2026-11-18)
 
-- **SF Data:**
+- **The essay's site:**
   - https://www.sfdata.com/
   - https://www.sfdata.com/blog/production-traces/
   - https://www.sfdata.com/sitemap.xml

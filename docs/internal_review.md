@@ -7,6 +7,9 @@
 > Method), not to the present tree. Several paper files named here were retired in the manuscript's restructure (D79);
 > in D90 `docs/ownership_and_defense.md` was renamed `docs/questions_and_exercises.md` and `docs/submission_readiness.md`
 > was removed, and git history keeps both as they were.
+> On 2026-12-23, `privacy:P1`, `DIFF-19` and the first item of the final verification's critic lost their last
+> pointers, by commit or blob, to where removed material can be read, and `docs/research/notes/sfdata.md` was renamed
+> `docs/research/notes/industry_essay.md`; the history itself is kept (D93).
 > The terms are defined in the glossary of [`docs/README.md`](README.md).
 
 Three adversarial reviews of the repository and the manuscript, and two verifications of the
@@ -75,7 +78,7 @@ Docker proofs reproduced.
 * `integrity:M2`: The near-miss template in the exported workflow scripts still tells generators to run the repository tests; a new batch should change it.
 * `integrity:M4`: There is still no tool-output scan and no private per-agent scratch directory for future runs.
 * `integrity:M5`: `frozen_at` is null in all 28 specs; the freeze order rests on git commit times.
-* `privacy:P1`: Earlier commits, already pushed, still hold material removed from the working tree (see `privacy:P1` below). D84 keeps the history as it is, adds no competing-interests statement (if one applies, the author adds it) and keeps the co-author and session lines of the commit messages.
+* `privacy:P1`: Earlier commits, already pushed, still hold material removed from the working tree (see `privacy:P1` below). D84 keeps the history as it is and keeps the co-author and session lines of the commit messages.
 * `privacy:P6`: Deleting the third-party session data and other downloads kept outside the repository was an owner decision; D84 keeps them.
 * `privacy:P7`: Earlier commits, already pushed, still hold the long-quote versions (owner decision on history; see P1).
 * `reproducibility:R1`: The verifier specs' generation fields are still unfilled and not linked to the exported prompts. Agent transcripts and the D17 proposals.json are not published, so third parties cannot re-check the generator audits or the CS-01 contract rebuild; the paper now says so.
@@ -127,7 +130,7 @@ Docker proofs reproduced.
 | `integrity:M4` | low | Generator audits check tool inputs only; shared scratchpad; incomplete audit records | not verified (skeptic stage stopped) | partly fixed |
 | `integrity:M5` | low | Freeze hash omitted the scored check list; specs record no freeze time | not verified (skeptic stage stopped) | fixed |
 | `integrity:M6` | low | Near-miss prompt changed between batches despite stated unchanged recipe | not verified (skeptic stage stopped) | fixed and disclosed |
-| `privacy:P1` | high | Owner's personal context in tracked research notes and brief | 1 of 2 finished refuted; third not finished | partly fixed |
+| `privacy:P1` | high | Privacy and rights material in tracked research notes and brief | 1 of 2 finished refuted; third not finished | partly fixed |
 | `privacy:P2` | high | Redistributed upstream MIT code lacked copyright and permission notices | 0 of 2 refuted | fixed |
 | `privacy:P3` | medium | Claim of no third-party personal data in controlled sessions | 0 of 2 refuted | fixed |
 | `privacy:P4` | medium | Sanitised transcripts kept harness messages and opaque API fields | 2 of 2 refuted | fixed |
@@ -477,13 +480,13 @@ Docker proofs reproduced.
 * **Evidence:** `docs/decision_log.md:572`; `paper/sections/protocol.tex:22`; `experiments/prompts/agent_prompts.jsonl`; `experiments/prompts/workflows/tracecontract-heldout__wf_2c429631-ebb.js:1`; `experiments/prompts/workflows/tracecontract-heldout__wf_2c429631-ebb.js:53-55`; `experiments/protocol.md:196`; `docs/decision_log.md:452`
 * **Builder note:** Checker corrections accepted. Follow-up (D40-D42): D41 lists the prompt differences and corrects D33; the export marks the stopped attempts and gives each run's start and finish.
 
-### `privacy:P1` (high): Owner's personal context in tracked research notes and brief
+### `privacy:P1` (high): Privacy and rights material in tracked research notes and brief
 
-* **Finding:** At 6c1af59, tracked research notes and the brief held personal context of the repository owner. The paper had no competing-interests statement.
+* **Finding:** Tracked research notes and the brief held material that the privacy and rights revision of 2026-11-18 removed.
 * **Skeptics:** 1 of 2 finished refuted; third not finished
 * **Disposition:** partly fixed. The material was removed from the research note and the brief, which now rely on the public essay and use the homepage and sitemap only to check that no other essay exists. The exported research prompt was redacted, and the owner-specific redaction rules were moved out of the repository. A grep of tracked files at HEAD finds no remaining markers.
-* **Evidence:** `docs/research/notes/sfdata.md`; `docs/research_brief.md`; `scripts/export_prompts.py`; `STATUS.md`; `paper/main.tex` (as of the commits the reviews read)
-* **Remaining:** Git history, already pushed, still holds material removed from the working tree: earlier versions of the research notes, of the exported prompts and of one line of the ethics section; redaction rules and hashes now withheld; and the build session's id, mostly as part of its scratchpad path. Rewriting it needs a force-push and cannot recall copies already fetched; D84 keeps the history as it is, adds no competing-interests statement (if one applies, the author adds it) and keeps the co-author and session lines of the commit messages.
+* **Evidence:** the research notes, the brief, `scripts/export_prompts.py`, `STATUS.md` and `paper/main.tex` (as of the commits the reviews read)
+* **Remaining:** Git history, already pushed, still holds material removed from the working tree: earlier versions of the research notes, of the exported prompts and of one line of the ethics section; redaction rules and hashes now withheld; and the build session's id, mostly as part of its scratchpad path. Rewriting it needs a force-push and cannot recall copies already fetched; D84 keeps the history as it is and keeps the co-author and session lines of the commit messages.
 * **Builder note:** Checker correction accepted: the remote was already at 787176e, so this material is pushed. Decision log D84 keeps the history as it is.
 
 ### `privacy:P2` (high): Redistributed upstream MIT code lacked copyright and permission notices
@@ -834,7 +837,7 @@ Verified: the second agent's verdict (yes = the finding is real). Disposition: w
 | `DIFF-16` | diff and privacy | low | `experiments/protocol.md:3` | The final claims audit had not finished when v0.5 was hashed. | yes | fixed: D44 and protocol v0.6 section 14 record the timing |
 | `DIFF-17` | diff and privacy | low | `paper/sections/introduction.tex:25` | The fix narrowed 'every number' to 'every table', but three paper tables are not generated from runs. | yes | fixed: introduction names the recorded files |
 | `DIFF-18` | diff and privacy | low | `scripts/scan_tracked_files.py:38` | The new scan script puts the upstream author's e-mail address into a tracked file as an allowlist key. | no | not a defect (verifier); the allowlist entry gives its reason |
-| `DIFF-19` | diff and privacy | low | `docs/internal_review.md:55` | The new public review document points by commit to where the owner's removed personal context can still be read in pushed history, and describes what each commit holds; line 463 repeats this, as does STATUS.md:150-160. | no | not a defect (verifier); the public list of history items stays as disclosure; shortened for release v0.1.0 to the kinds of material, without commit pointers (D86); D84 keeps the history as it is, and D90 removed the remaining commit pointers from `privacy:P1` |
+| `DIFF-19` | diff and privacy | low | `docs/internal_review.md:55` | The new public review document described by commit where removed material can still be read in pushed history (pointers removed in D90 and on 2026-12-23); line 463 repeats this, as does STATUS.md:150-160. | no | not a defect (verifier); the public list of history items stays as disclosure; shortened for release v0.1.0 to the kinds of material, without commit pointers (D86); D84 keeps the history as it is, and D90 removed the remaining commit pointers from `privacy:P1` |
 
 ### Completeness critic of the verification
 
@@ -899,7 +902,7 @@ Verified: the second agent's verdict (yes = the finding is real). Disposition: w
 
 Areas the critic found that no lens had checked, its findings, and what the builder did.
 
-1. **Pushed-history disclosure.** `STATUS.md:180`: [medium, privacy disclosure] Quote (STATUS.md:180-182): "redaction rules in `scripts/export_prompts.py` that spell out the owner's context, one of them built from part of the build session's id (commits `c830977` to `74f6c73`)".; `docs/decision_log.md:968`: [low] Quote: "whole history: 99 findings, all in already-disclosed history (STATUS lists the commits)." The count reproduces, but 4 of the 99 match no item in STATUS.md:178-189: - paper/sections/ethics.tex line 8, in three versions: blobs 2918ebd848, 7c7d45448b and eb0b6ae81b, in commits 3d3024a to…; `STATUS.md:175`: [low] The list introduces itself as the material "that has since been removed from the working tree".
+1. **Pushed-history disclosure.** `STATUS.md:180`: [medium, privacy disclosure] [a passage of an earlier STATUS.md naming the commits that hold the removed redaction rules; omitted on 2026-12-23]; `docs/decision_log.md:968`: [low] Quote: "whole history: 99 findings, all in already-disclosed history (STATUS lists the commits)." The count reproduces, but 4 of the 99 match no item in STATUS.md:178-189: [the blobs and commits of three earlier versions of one line of the ethics section; omitted on 2026-12-23]; `STATUS.md:175`: [low] The list introduces itself as the material "that has since been removed from the working tree".
    **Disposition:** fixed: STATUS, the data card and privacy:P1 give the corrected ranges and the owner-message note; D46 breaks down the 99 history findings
 2. **Privacy of what the range published beyond the files at HEAD: commit metadata, the new prompt exports and the new result files** `scripts/scan_tracked_files.py:1`: [low, privacy] Docstring: "Scan what a push would publish for credentials, session-local paths and e-mail addresses." The scan reads only file blobs: working_tree(), and pushed_blobs() via git rev-list --objects and git cat-file blob.
    **Disposition:** fixed: the scan covers commit messages and author fields; the data card and STATUS name the commit trailer as an owner decision

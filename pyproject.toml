@@ -23,6 +23,8 @@ dev = [
 
 [project.urls]
 Repository = "https://github.com/raj200501/trace-contract"
+Documentation = "https://github.com/raj200501/trace-contract/blob/main/docs/README.md"
+Changelog = "https://github.com/raj200501/trace-contract/blob/main/CHANGELOG.md"
 
 [project.scripts]
 tracecontract = "tracecontract.cli:main"

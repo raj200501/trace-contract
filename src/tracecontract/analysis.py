@@ -2446,14 +2446,19 @@ def _sha(path: Path) -> str:
 
 
 def _git_revision(cwd: Path) -> str | None:
-    """HEAD, with ``+dirty`` when tracked files differ from it (as in evaluate.code_revision)."""
+    """HEAD, with ``+dirty`` when tracked files differ from it (as in evaluate.code_revision), or when ``git status``
+    fails and so cannot show that they do not (as in bench); ``None`` outside a repository or before its first commit,
+    where ``git rev-parse HEAD`` fails (and prints ``HEAD``)."""
     try:
-        rev = subprocess.run(["git", "rev-parse", "HEAD"], cwd=cwd, capture_output=True, text=True).stdout.strip() or None
-        dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=cwd,
-                               capture_output=True, text=True).stdout.strip()
+        head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=cwd, capture_output=True, text=True, check=False)
+        status = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=cwd,
+                                capture_output=True, text=True, check=False)
     except OSError:
         return None
-    return None if rev is None else rev + ("+dirty" if dirty else "")
+    rev = head.stdout.strip() if head.returncode == 0 else ""
+    if not rev:
+        return None
+    return rev + ("+dirty" if status.returncode != 0 or status.stdout.strip() else "")
 
 
 def _input_hashes(run_dir: Path, task_dirs: list[Path], stratum_files: list[tuple[Path, str]] | None = None,
@@ -2573,9 +2578,22 @@ def _duplicates(tasks_root: Path, task_ids: list[str], stratum_cands: dict[str, 
     return dup
 
 
+def _b1_upstream_outcome(res: VerificationResult, upstream: set[str]) -> str:
+    """B1's outcome restricted to the upstream checks: pass only if every upstream check is recorded as passed.
+
+    An outcome other than pass and task_failure (an infrastructure outcome, or repeats that disagree) stays as it is. A
+    result without check statuses (a timeout, or a patch rejected before grading) or without an upstream check is a
+    task failure, never a vacuous pass."""
+    if res.outcome.value not in ("pass", "task_failure"):
+        return res.outcome.value
+    status = {ch.check_id: ch.status for ch in res.checks}
+    return "pass" if all(status.get(i) == "passed" for i in upstream) else "task_failure"
+
+
 def _b1_upstream_rows(run_dir: Path, tasks_root: Path, rows: list[Row], primary: list[Row]) -> tuple[dict[str, set], list[Row]]:
     """B1 restricted to the checks in the base commit's own tests (``upstream_check_ids.json``; post hoc, item 4): the
-    upstream check ids by task, and a row per B1 result (condition ``repo_tests_upstream``) with the primary label."""
+    upstream check ids by task, and a row per B1 result (condition ``repo_tests_upstream``) with the primary label and
+    the outcome of :func:`_b1_upstream_outcome`."""
     up: dict[str, set] = {}
     for t in sorted({r.task_id for r in rows}):
         f = tasks_root / t / "verifiers" / "repo_tests" / "upstream_check_ids.json"
@@ -2588,10 +2606,9 @@ def _b1_upstream_rows(run_dir: Path, tasks_root: Path, rows: list[Row], primary:
             key = (res.task_id, res.candidate_id)
             if res.verifier_id != "repo_tests" or key not in label_of or res.task_id not in up:
                 continue
-            ok = all(ch.status == "passed" for ch in res.checks if ch.check_id in up[res.task_id])
             r0 = label_of[key]
             b1.append(Row(task_id=r0.task_id, family_id=r0.family_id, candidate_id=r0.candidate_id, condition="repo_tests_upstream",
-                          outcome="pass" if ok else "task_failure", label=r0.label, origin=r0.origin,
+                          outcome=_b1_upstream_outcome(res, up[res.task_id]), label=r0.label, origin=r0.origin,
                           population=r0.population, stratum=r0.stratum))
     return up, b1
 

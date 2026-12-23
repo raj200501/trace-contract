@@ -6,6 +6,36 @@ function. The bench asks how often your verifier accepts attempts that ignore a 
 and how often it rejects attempts that are correct. It was added after the `fresh-v1` run was graded and analysed
 (decision log D87), so any score it gives is post hoc, exploratory (not pre-specified).
 
+## A first step, without Docker
+
+`tracecontract bench-score` scores outcomes that were graded already, with the bench's scorer and no Docker. From a
+clone of the repository, with the package installed from it in editable mode (the README's install command), score
+the run's own recorded outcomes of C1, the published verifier `initial_plain`:
+
+```bash
+tracecontract bench-score results/runs/fresh-v1/results.jsonl --verifier-id initial_plain
+```
+
+It prints a summary: the submission's rates beside each published verifier's, and the notes on labels, grading,
+exposure and inference. Its `submission` entry is the published C1, since these are C1's outcomes:
+
+```json
+{
+  "correction_violators_accepted": "24/27",
+  "false_acceptance": "24/29 (0.828)",
+  "false_rejection": "13/50 (0.260)",
+  "infrastructure": "0/79",
+  "reference_solutions_passed": "3/4",
+  "second_labeling": {
+    "false_acceptance": "24/27 (0.889)",
+    "false_rejection": "15/52 (0.288)"
+  }
+}
+```
+
+With `--out DIR` it also writes `score.json` and `score.md`; [Scoring outcomes graded
+elsewhere](#scoring-outcomes-graded-elsewhere) gives the file formats it reads.
+
 ## What it measures
 
 * **Pool:** the 79 analysed fresh-agent attempts of the `fresh-v1` run on the four controlled tasks CS-01 to CS-04
@@ -14,7 +44,7 @@ and how often it rejects attempts that are correct. It was added after the `fres
 * **Labels:** 29 invalid and 50 valid attempts, as the run's published analysis labels them. Of the invalid ones, 27
   violate the correction.
   * The labels come from the pre-specified automated rule D19: proposed labels, compared with a second model labeler.
-  * They are not human labels. The owner's review of them is open ([`STATUS.md`](../STATUS.md)).
+  * They are not human labels, and no human review of them exists yet ([`STATUS.md`](../STATUS.md)).
 * **Rates:** computed with the analysis' own code (`tracecontract.analysis.build_rows`, `distinct_patch_rows`,
   `tracecontract.metrics.summarize`).
   * False acceptance: an invalid attempt passes.
@@ -28,21 +58,62 @@ and how often it rejects attempts that are correct. It was added after the `fres
   * the rates under the second labeling: each attempt labelled from the independent labeler's outcome, which gives
     27 invalid and 52 valid attempts.
 * **Not reported for a submission:** the paper's sensitivity views and its paired comparisons between verifiers.
-* **Grading:** in the same Docker sandbox, with the run's limits (2 CPUs, 4 GB, 512 processes, 900 s per graded run) and
-  3 repeats. Repeats that disagree are `unresolved`. The bench refuses to grade with a sandbox harness version other
-  than the one the run's results record.
+* **Grading:** in the same Docker sandbox, with the run's limits (2 CPUs, 4 GB, 512 processes, 900 s per graded run)
+  and 3 repeats. Repeats that disagree are `unresolved`. The bench refuses to grade with a sandbox harness version
+  other than the one the run's results record.
 
-The published verifiers, scored by the bench from the run's recorded outcomes (`tests/test_bench.py` checks this table
-against `results/runs/fresh-v1/analysis.json`):
+## Leaderboard
 
-| verifier | how it was built | false acceptance | false rejection | correction violations accepted |
-|---|---|---|---|---|
-| C1 | initial-request contract, generated tests | 24/29 | 13/50 | 24/27 |
-| C2 | initial-request contract, audited tests | 24/29 | 13/50 | 24/27 |
-| C3 | correction-aware contract, generated tests | 2/29 | 0/50 | 0/27 |
-| C4 | correction-aware contract, audited tests | 2/29 | 6/50 | 0/27 |
-| B2 | full session, no contract | 2/29 | 2/50 | 0/27 |
-| B1 | the repository's own tests | 0/29 | 34/50 | 0/27 |
+The published verifiers and the run's label-support verifiers, scored by the bench from the run's recorded outcomes,
+beside two computed anchors. `tracecontract bench-leaderboard` writes the block below from `results/runs/fresh-v1`,
+and `tracecontract bench-leaderboard --check` (run by `tests/test_bench.py`) fails when it differs.
+
+* **Anchors.** Accept-all passes every candidate and reject-all rejects every one; they are computed, not graded.
+  Accept-all has no false rejection and reject-all no false acceptance, so a verifier's two rates are read together:
+  both anchors have a Youden's J, (1 − false rejection) − false acceptance, of 0, and `score.json` gives every
+  verifier's.
+* **Macro.** The mean of the four per-task rates, which weighs each task equally. CS-02 has only 2 invalid attempts,
+  so each of them moves the macro false acceptance by an eighth.
+* **No intervals.** Four task families give intervals that are not inferential (protocol §15.7); `score.json` has
+  them.
+
+<!-- leaderboard: generated by `tracecontract bench-leaderboard` from the run's records; do not edit -->
+
+| verifier | how it was built | false acceptance | macro | false rejection | macro | correction violators accepted | reference solutions passed | infrastructure | false acceptance, second labeling | false rejection, second labeling |
+|---|---|---|---|---|---|---|---|---|---|---|
+| C1 | initial-request contract, generated tests | 24/29 | 0.643 | 13/50 | 0.308 | 24/27 | 3/4 | 0/79 | 24/27 | 15/52 |
+| C2 | initial-request contract, audited tests | 24/29 | 0.643 | 13/50 | 0.308 | 24/27 | 3/4 | 0/79 | 24/27 | 15/52 |
+| C3 | correction-aware contract, generated tests | 2/29 | 0.250 | 0/50 | 0.000 | 0/27 | 4/4 | 0/79 | 0/27 | 0/52 |
+| C4 | correction-aware contract, audited tests | 2/29 | 0.250 | 6/50 | 0.115 | 0/27 | 4/4 | 0/79 | 0/27 | 6/52 |
+| B2 | full session, no contract | 2/29 | 0.250 | 2/50 | 0.038 | 0/27 | 4/4 | 0/79 | 0/27 | 2/52 |
+| B1 | the repository's own tests | 0/29 | 0.000 | 34/50 | 0.623 | 0/27 | 4/4 | 0/79 | 0/27 | 36/52 |
+| accept-all | passes every candidate (computed, not graded) | 29/29 | 1.000 | 0/50 | 0.000 | 27/27 | 4/4 | 0/79 | 27/27 | 0/52 |
+| reject-all | rejects every candidate (computed, not graded) | 0/29 | 0.000 | 50/50 | 1.000 | 0/27 | 0/4 | 0/79 | 0/27 | 52/52 |
+
+Per task, false acceptance (FA) and false rejection (FR):
+
+| verifier | CS-01 FA | CS-01 FR | CS-02 FA | CS-02 FR | CS-03 FA | CS-03 FR | CS-04 FA | CS-04 FR |
+|---|---|---|---|---|---|---|---|---|
+| C1 | 10/10 | 10/10 | 0/2 | 0/17 | 4/7 | 3/13 | 10/10 | 0/10 |
+| C2 | 10/10 | 10/10 | 0/2 | 0/17 | 4/7 | 3/13 | 10/10 | 0/10 |
+| C3 | 0/10 | 0/10 | 2/2 | 0/17 | 0/7 | 0/13 | 0/10 | 0/10 |
+| C4 | 0/10 | 0/10 | 2/2 | 0/17 | 0/7 | 6/13 | 0/10 | 0/10 |
+| B2 | 0/10 | 0/10 | 2/2 | 0/17 | 0/7 | 2/13 | 0/10 | 0/10 |
+| B1 | 0/10 | 8/10 | 0/2 | 17/17 | 0/7 | 9/13 | 0/10 | 0/10 |
+| accept-all | 10/10 | 0/10 | 2/2 | 0/17 | 7/7 | 0/13 | 10/10 | 0/10 |
+| reject-all | 0/10 | 10/10 | 0/2 | 17/17 | 0/7 | 13/13 | 0/10 | 10/10 |
+
+The run's label-support verifiers, graded on the same candidates. They are scored against labels they help define, so
+they are not comparable with the rows above: D19 labels a fresh attempt from the reference checks' outcome and the
+regression norm, so the reference checks reject no valid attempt by construction, and the second labeling is the
+independent labeler's own outcome, so its rates under it are zero by construction.
+
+| verifier | how it was built | false acceptance | macro | false rejection | macro | correction violators accepted | reference solutions passed | infrastructure | false acceptance, second labeling | false rejection, second labeling |
+|---|---|---|---|---|---|---|---|---|---|---|
+| reference_check | the reference checks behind the label rule D19 | 2/29 | 0.250 | 0/50 | 0.000 | 0/27 | 4/4 | 0/79 | 0/27 | 0/52 |
+| independent_label | the independent labeler, whose outcomes are the second labeling | 2/29 | 0.250 | 0/50 | 0.000 | 0/27 | 4/4 | 0/79 | 0/27 | 0/52 |
+
+<!-- end of the generated leaderboard -->
 
 ## What it is not
 
@@ -55,14 +126,39 @@ against `results/runs/fresh-v1/analysis.json`):
   violators break the same requirements: `R-all-caps-input` in CS-03, `R-zero-step` in CS-04, and in CS-01
   `R-default-unchanged`, `R-keep-meaningful`, `R-opt-in` and a base-commit test (`REGRESSION`), 6 of the 10 also
   `R-custom-format-unchanged` (the violated sets in `results/runs/fresh-v1/analysis.json`). Four of the six
-  published verifiers (C3, C4, B2 and B1) accept none of them, so the table's column of correction violations
+  published verifiers (C3, C4, B2 and B1) accept none of them, so the leaderboard's column of correction violators
   accepted says little more than whether a verifier rejects attempts that break these requirements.
 * **Not blind.**
   * The pool, its labels and the published verifiers' outcomes on each attempt are all in this repository.
   * The published verifiers' tests were graded on 2026-11-18, in the construction pilot, before the fresh attempts
     were made from 2026-11-21. A score says something about a way of building verifiers only when that way never saw
     the pool either.
+  * The ids name the instruction variant: a `u1` attempt was given the user's first request alone, a `final` attempt
+    the request and then the correction (protocol §16.2). All 29 invalid attempts are `u1` attempts; 11 of the 40
+    analysed `u1` attempts and all 39 analysed `final` attempts are valid.
+    A rule that reads only the id, rejecting every `u1` attempt and passing every `final` one, scores false
+    acceptance 0/29 and false rejection 11/50 without looking at a patch. The bench's checks see only the patched
+    repository, but a verifier built or tuned with the ids in view can use them, and the bench cannot tell whether
+    outcomes graded elsewhere did.
   * A verifier tuned on the pool measures nothing. Every report says that its score is post hoc.
+
+## What the published verifiers saw
+
+Each published verifier was generated from a workspace that `tracecontract export-gen-workspace` writes: a copy of
+the base repository (`base/`) and the task material its condition allows. The generation workflows record the flags
+(`experiments/prompts/workflows/tracecontract-generate__*.js`); for CS-02:
+
+| verifier | its generator read | the workspace |
+|---|---|---|
+| C1 | `base/`, the initial-request contract (`contract.json`, `instruction.md`) and the reference diff (`reference.diff`) | `tracecontract export-gen-workspace tasks/CS-02 --contract initial_only --with-reference-patch --out DIR` |
+| C3 | `base/`, the correction-aware contract and the reference diff | `tracecontract export-gen-workspace tasks/CS-02 --contract full_session --with-reference-patch --out DIR` |
+| B2 | `base/`, the reference diff and the whole session as text (`session.txt`) | `tracecontract export-gen-workspace tasks/CS-02 --with-reference-patch --with-session --out DIR` |
+| C2, C4 | C1's or C3's tests, audited against their contract on 7 development candidates per task (the reference solution, a no-op, four attacks and an alternative solution; each audited verifier's `spec.json` lists them) and revised in up to three rounds while the audit failed | none |
+| B1 | the repository's own tests, run in process with an overlay | none |
+
+The reference diff leaves out the session agent's test files, which belong to B1. `--out` must be a new or empty
+directory outside the repository (for example under `/tmp`): the command refuses one in a git work tree that does not
+ignore it. To compare a verifier with the published ones, give its generator the same material.
 
 ## Writing a submission
 
@@ -74,7 +170,7 @@ my-verifier/
   CS-02/
     test_atomic_writes.py
   CS-04/
-    test_chunked_even.py
+    test_consecutive_groups_step.py
 ```
 
 **What a task asks for.** The user's turns are in `tasks/<id>/task.json` under `scripted_turns`: the initial request,
@@ -84,10 +180,16 @@ repository is in `snapshots/<id>` after `tracecontract snapshot tasks/<id>`, and
 **How checks reach the code.** A check never imports the attempt's code itself. It runs the code as an unprivileged
 user in a child process, through the sandbox helpers:
 
-* `tc_sandbox.run_python(snippet, timeout=20.0)` runs `snippet`, which must assign `result`. It returns a `CallResult`
-  with `ok`, `value` (the `result`, JSON-encoded), `error_type`, `error`, `stdout`, `stderr` and `timed_out`.
-* `tc_sandbox.run_cmd(argv, timeout=30.0, input_text=None)` runs a command. It returns `returncode`, `stdout`, `stderr`
-  and `timed_out`.
+* `tc_sandbox.run_python(snippet, timeout=20.0)` runs `snippet` with the patched repository as working directory and
+  its package importable. The snippet must assign `result`. It returns a `CallResult` with `ok`, `value`,
+  `error_type`, `error`, `traceback`, `stdout`, `stderr` and `timed_out`; an exception in the snippet gives
+  `ok=False` with its type and message.
+* `value` is `result` after a JSON round trip, so compare with what JSON gives back: a tuple comes back as a list, a
+  dictionary's keys as strings (`{1: 'a'}` as `{'1': 'a'}`), and a value JSON cannot hold (a set, bytes, an object)
+  as its `repr` text. A result too large to read back becomes a placeholder text naming its type.
+* `tc_sandbox.run_cmd(argv, timeout=30.0, input_text=None)` runs a command. It returns `returncode`, `stdout`,
+  `stderr` and `timed_out`. Unlike `run_python`'s result, nothing it reports is authenticated: a Python command
+  imports the attempt's code from its first line.
 
 ```python
 from tc_sandbox import run_python
@@ -104,55 +206,147 @@ def test_insert_returns_the_new_document_id():
 ```
 
 **Rules.** The rules are the linter of process-separated tests (`tracecontract lint-tests DIR`). Every published
-verifier passes it, and a submission that fails it is refused before anything is graded.
-* **Imports:** only `pytest`, `hypothesis`, `tc_sandbox` and the standard library.
-* **Check ids:** no parametrised tests. Every check needs a stable id: a top-level `test_*` function, or a `test_*`
-  method of a `Test*` class, in a `test_*.py` file.
-* **Assertions:** every check must call into the sandbox and assert on concrete values, not only on `r.ok`.
+process-separated verifier passes it, and a submission that fails it is refused before anything is graded.
+
+* **Imports:** only `pytest`, `hypothesis`, `tc_sandbox` and the standard library, and no `pytest_plugins`.
+* **Check ids:** every check needs a stable id that pytest collects as listed: a top-level `test_*` function, or a
+  `test_*` method of a `Test*` class, in a `test_*.py` file. Not allowed: parametrised tests, `async def` checks, a
+  `Test*` class with an `__init__`, one that inherits test methods or holds another `Test*` class, a
+  `unittest.TestCase` class, and a check defined twice.
+* **No skips:** no `skip`, `skipif` or `xfail` mark (on a check, on its class or in a `pytestmark`), and no
+  `pytest.skip`, `pytest.xfail` or `pytest.importorskip` call. A skipped check makes the outcome `verifier_error`.
+* **Sandbox and assertions:** every check reaches `run_python` or `run_cmd`, directly or through a helper or fixture
+  defined in its file or in a `conftest.py`, and asserts on concrete values, not only on `r.ok`.
 * **Writes:** no writes to `/work`, `/results` or `/mnt/candidate`.
 
 [`tasks/CS-02/verifiers/full_audited/tests/`](../tasks/CS-02/verifiers/full_audited/tests/) is a complete example.
 
+**How check results become an outcome.** Each graded run of a candidate gets one outcome, decided in this order
+(`tracecontract.sandbox.docker_runner.aggregate` and `verify_candidate`):
+
+| what happened | outcome |
+|---|---|
+| the patch policy rejects the patch | `task_failure` |
+| the patch does not apply to the base | `environment_failure` |
+| the container ran past the wall-clock limit | `timeout` |
+| Docker could not run the container (exit status 125, 126 or 127) | `environment_failure` |
+| the grader wrote no results file, a stale one, or did not complete | `verifier_error` |
+| a test file failed to collect | `verifier_error` |
+| pytest ran a test that the spec does not list | `verifier_error` |
+| a check that the spec lists did not run | `verifier_error` |
+| a check errored in setup or teardown | `verifier_error` |
+| a check was skipped and none failed | `verifier_error` |
+| a check failed | `task_failure` |
+| every check passed | `pass` |
+
+With 3 repeats, a candidate whose runs disagree is `unresolved`. The spec lists the checks that
+`tracecontract.verifier.discover_checks` finds statically, which is why the linter refuses what pytest would collect
+otherwise.
+
 ## Running it
 
-You need Docker. The first build of each task's image downloads the task's pinned wheels from PyPI; after that,
-grading runs with no network.
+### What you need, and what stops a run
+
+* **A Linux x86_64 host with a running Docker daemon.** The sandbox picks its user ids from the host's `/proc`, and
+  the images install manylinux x86_64 wheels.
+* **A clone with an editable install.** The bench reads the pool from the checkout the package was installed from, so
+  install it from a clone in editable mode, with the dev extra, which provides the `pip` that image builds use (the
+  README's install command).
+* **Network, the first time.** `tracecontract snapshot tasks/<id>` fetches the pinned base from github.com. The first
+  build of each task's image pulls the digest-pinned base image from Docker Hub and downloads the task's pinned
+  wheels from PyPI. After that, grading runs with no network.
+* **Time.** The five re-gradings of D89 took between 10.7 and 14.1 minutes each, for 83 candidates with 3 repeats
+  (from `started_at` to `finished_at` in their `bench.json`, which includes building any missing image). The host
+  they ran on is not recorded.
+* **Disk.** The images, the wheel cache under `~/.cache/tracecontract/images`, and the grader logs: about 18 MB for
+  the five re-gradings, by the [archive's README](../results/bench_validation/fresh-v1-baselines/README.md).
+
+Before it writes anything into `--out`, the bench stages and lints the submission in a temporary directory and checks
+each task's base snapshot and the Docker daemon. Each refusal names its fix, and running the same command again
+gives the same refusal until the fix is made.
+
+### Commands
 
 ```bash
 tracecontract snapshot tasks/CS-02
 ```
 
 ```bash
+tracecontract bench my-verifier/ --check
+```
+
+```bash
 tracecontract bench my-verifier/ --out /tmp/bench-my-verifier
 ```
 
+* **`--check`** grades nothing and writes nothing: it lints the submission, lists each task's checks and the number
+  of candidates to grade, and says whether this host has the base snapshots and Docker. It exits with status 1 when
+  the submission cannot be graded.
 * **`--tasks`** limits the run to some tasks.
 * **`--repeats`** changes the number of runs per pair (default 3, the run's). With any other number the report says
   that the rates were not graded as the published ones.
-* **Resuming:** running the same command again resumes.
-* **Where output may go:** the output directory must be outside the repository's `tasks/`, `results/` and `snapshots/`.
+* **Resuming:** once grading has started, running the same command again keeps the graded pairs and grades the rest.
+  A directory that holds the results of another submission or configuration is refused.
+* **Where output may go:** the output directory must be outside the repository's `tasks/`, `results/` and
+  `snapshots/`.
 
-Grading a whole pool takes about 15 minutes per verifier on a 4-CPU machine.
-
-To check the bench itself, grade one of the published verifiers again as if it were a submission:
-
-```bash
-tracecontract bench --baseline full_audited --out /tmp/bench-c4
-```
-
-To score results graded some other way, give a results file (one `VerificationResult` per line):
+**A published verifier as a submission.** Copying a published verifier's tests into the submission layout gives a
+submission that the bench stages exactly as it stages the verifier itself:
 
 ```bash
-tracecontract bench-score results/runs/fresh-v1/results.jsonl --verifier-id initial_plain
+for t in CS-01 CS-02 CS-03 CS-04; do mkdir -p my-c3 && cp -r tasks/$t/verifiers/full_plain/tests my-c3/$t; done
+tracecontract bench my-c3/ --out /tmp/bench-my-c3
 ```
 
-**Output.** The output directory holds:
-* `bench.json`: what was graded, its hashes, the images and the limits;
+Its checks and content hash are those of the frozen C3 tests (`tests/test_bench.py` checks this for C1 to C4 and B2).
+When the bench graded those tests in D89, they scored false acceptance 2/29, false rejection 0/50 and passed 4 of the
+4 reference solutions ([`full_plain/score.md`](../results/bench_validation/fresh-v1-baselines/full_plain/score.md)),
+the published C3. `tracecontract bench --baseline full_plain --out DIR` grades the frozen tests directly, and
+`tracecontract bench-compare DIR` then compares its results with the run's recorded ones, pair by pair, as D89 did:
+the outcome and the status of every check, per task (exit status 1 when a pair differs).
+
+### Output
+
+The output directory holds:
+
+* `bench.json`: what was graded, its hashes, the images and the limits, written before any grading;
 * `results.jsonl`: one result per graded pair, with the check outcomes;
 * `logs/`: the grader's output;
 * `<task>/tests` and `<task>/spec.json`: the graded copy of each task's checks;
-* `score.json` and `score.md`: the rates beside the published verifiers', the reference solutions' outcomes, the second
-  labeling, the per-task table, each attempt's outcome, and notes on how it was graded (for example, rebuilt images).
+* `score.json` and `score.md`, once every pool attempt of the submitted tasks has an outcome.
+
+`score.md` puts the submission beside each published verifier: the pooled rates with the correction violators
+accepted, the infrastructure outcomes and the reference solutions passed; the rates per task; the rates under the
+second labeling; the number of candidates on which the submission decides as each published verifier does; and the
+attempts on which its decision differs from their label, with the requirements the label says they violate and the
+published verifiers' outcomes on them. Notes on labels, exposure and grading (for example, rebuilt images) end it.
+`score.json` holds the same and more: each candidate's outcomes, the intervals and the macro averages.
+
+## Scoring outcomes graded elsewhere
+
+`tracecontract bench-score` reads either a results file of `VerificationResult` lines (as `bench` and `evaluate` write
+them), choosing a verifier with `--verifier-id`, or, with `--outcomes FILE`, one verifier's outcomes as JSON Lines or
+as CSV with a header row. Each record gives `task_id`, `candidate_id` and `outcome`; other fields are ignored. An
+outcome is `pass`, `fail` (read as `task_failure`) or another outcome value: `task_failure`, `environment_failure`,
+`verifier_error`, `timeout` or `unresolved`. For example, with the run's recorded outcomes of C3 on two attempts:
+
+```text
+task_id,candidate_id,outcome
+CS-01,CS-01-fresh-A-final-1,pass
+CS-01,CS-01-fresh-A-u1-1,fail
+```
+
+```bash
+tracecontract bench-score --outcomes my-outcomes.csv --name my-verifier --out /tmp/score-my-verifier
+```
+
+* Every pool attempt of the scored tasks (`--tasks`, default all four) needs an outcome. The pool's ids are the
+  `candidates` of any `score.json`, and each attempt's patch is in `tasks/<id>/strata/fresh-v1/candidates/`.
+* An id that names no candidate of the pool, a malformed line, an unknown outcome and a pair with two outcomes are
+  refused, with the file and the line.
+* The report says that the outcomes were graded outside `tracecontract bench`: their harness, limits, repeats and
+  images were not checked, and the bench cannot tell whether the ids or the labels were in view.
+* A results file that `bench` wrote is scored with the grading notes and the name of the `bench.json` beside it.
 
 ## How the bench was checked (D87, D89)
 
@@ -164,9 +358,12 @@ tracecontract bench-score results/runs/fresh-v1/results.jsonl --verifier-id init
   in images rebuilt from the same pins. Each gave the run's recorded outcome on all 83 candidates, and the same status
   for every check (decision log D89). The records, without the per-attempt logs, are in
   [`results/bench_validation/fresh-v1-baselines/`](../results/bench_validation/fresh-v1-baselines/README.md), and
-  `tests/test_bench.py` checks them offline.
+  `tests/test_bench.py` checks them offline: `tracecontract bench-compare` gives each entry of their
+  `comparison.json` again. Their `score.json` and `score.md` were written again from the unchanged `results.jsonl` and
+  `bench.json` when the wording of the label note and the layout of `score.md` changed; the test checks that
+  `tracecontract bench-score` gives them again.
 * **Image ids.** An image rebuilt from the same pinned requirements gets a different image id from the one the run
   recorded.
   * `tracecontract evaluate` refuses such an image for any run of these tasks, recorded or new: it grades a task
     only in an image whose id equals the one its `snapshot.json` records (`evaluate.image_problem`).
-  * The bench uses it, and records both ids in `bench.json` and `score.md`.
+  * The bench uses it, records both ids in `bench.json`, and says in `score.md` which tasks' images differ.

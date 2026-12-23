@@ -56,12 +56,18 @@ EXTERNAL_DATA = STUDY_HOME / "ext"  # third-party data (decision log D47)
 
 
 def code_revision(repo_root: Path) -> str:
+    """HEAD, with ``+dirty`` when tracked files differ from it or when ``git status`` fails and so cannot show that they
+    do not; ``unknown`` when there is no HEAD to read (no git, no repository, or no commit yet)."""
     try:
-        rev = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo_root, capture_output=True, text=True, check=True).stdout.strip()
-        dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=repo_root, capture_output=True, text=True).stdout.strip()
-        return rev + ("+dirty" if dirty else "")
-    except subprocess.CalledProcessError:
+        head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo_root, capture_output=True, text=True, check=False)
+        status = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=repo_root,
+                                capture_output=True, text=True, check=False)
+    except OSError:
         return "unknown"
+    rev = head.stdout.strip() if head.returncode == 0 else ""
+    if not rev:
+        return "unknown"
+    return rev + ("+dirty" if status.returncode != 0 or status.stdout.strip() else "")
 
 
 EXTRA_VERIFIERS = "verifiers_extra.json"
@@ -367,6 +373,8 @@ def run_matrix(task_dirs: list[Path], *, run_id: str, out_root: Path, cache_dir:
     ``snapshot_root`` is one directory for every task, or one per task id. Every refusal (:class:`TaskRefused`,
     :class:`~tracecontract.strata.StratumError`, :class:`RunRefused`) comes before anything is written.
     """
+    if repeats < 1:  # before anything is built or written: no pair can be graded zero times
+        raise RunRefused(f"repeats must be at least 1, not {repeats}")
     root = repo_root or Path.cwd()
     gates = gate_tasks(task_dirs, repo_root=root, pilot=pilot)  # before anything is written
     out = out_root / run_id

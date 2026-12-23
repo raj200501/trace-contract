@@ -12,7 +12,8 @@ export const meta = {
 // prompts verbatim (sent only when the script's own sha256 of the text equals the renderer's), and coordinators register
 // the runs; the loops of P3 and P5 run inside their phase. The builder commits scripts/record_phase_end.py's line after
 // each phase, before the family's next phase. Launch with the Workflow tool: args {task, phase, transcripts,
-// config_b_model}. Not yet run: the build stopped at a usage limit before the first natural agent (D66).
+// config_b_model}. First run after the usage limit of D66: phases P1 to P4 of the first sample's six accepted families
+// ran with it (D67, D68, D70), and so did the later phases.
 // SHA-256 of a string's UTF-8 bytes, in plain JavaScript (no Node or Web APIs), for the workflow scripts.
 const SHA_K = [
   0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
