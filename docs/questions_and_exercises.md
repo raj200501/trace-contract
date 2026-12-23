@@ -1,26 +1,8 @@
 # Hard questions, exercises, and what the repository borrows
 
-This document was `docs/ownership_and_defense.md` until the public-release cleanup (decision log D90), which gave it
-this title, name and §1 heading and changed five passages: the pointers to the removed `docs/submission_readiness.md`
-(§4 items 5 and 23 now point to `paper/README.md`), §4 item 17 on the git history, §4 item 20 on the default branch,
-and a pointer to a section of `STATUS.md` that D90 removed (§5). It describes the repository through D86 (2026-12-10),
-as the next paragraph says; the bench (D87), the task cards (D88), the bench's re-grading of the published verifiers
-(D89) and the cleanup (D90) are in the decision log. On 2026-12-23 (D97, D99) more passages changed: §4's opening
-keeps only the request to settle the open decisions, item 5 keeps only its decision, item 13 only its step, item 20
-no longer names the former working branch, §5's answer on the audit says what its added checks test, and the
-citations of `STATUS.md` for facts that D90 and the revision of 2026-12-23 removed from it now point to where those
-facts are; git history keeps the earlier wording.
-
-Updated at commit `2daa725` (decision log through D81). The commands it reports were run for this update on 2026-11-23
-and 2026-11-24 (UTC). Its passages on the review packet's candidate strata (§4 items 1 and 2, Q2, E1 and E11), on
-`constraints.txt` (§2.3) and on the threat 'No optimisation pressure' (Q8) describe the changes that D82 records; their
-commands ran on 2026-11-24 with those changes applied. Some passages were corrected afterwards, after read-only reviews
-of commit `f3ae845` by model agents (D83); each cites the record it rests on. §2.3 and §4 also record the decisions
-that the build session took on the owner's instruction of 2026-11-25 (D84), and §1 and E2 the manuscript after D84
-set its author line; §1 also records the post hoc audit of D85 (2026-12-09), its Appendix J and the manuscript's
-length after it, and §4 item 20 and the exercises E1 and E2 the release v0.1.0 (D86). The previous
-version (last committed in `4aecca0` on 2026-11-21; its licences read on 2026-11-18) predates the fresh-agent run, the
-natural arm's construction and run, the manuscript's restructure and D79 to D81.
+A dated record: it describes the repository through D86 (2026-12-10), and it was named `docs/ownership_and_defense.md`
+until D90. Its later revisions, which changed some passages and pointers, are in the decision log (D90, D97, D99,
+D101), and git history keeps every earlier wording.
 
 > **Reviewers who label candidates must not open this document before their labels are merged.** It states label
 > proposals and verifier outcomes, and someone who has read it is not blind to them. The review packet's README tells
@@ -28,18 +10,28 @@ natural arm's construction and run, the manuscript's restructure and D79 to D81.
 > `docs/annotation_guide.md` v0.4).
 
 This document separates what the repository borrows, what was produced with AI assistance, what the owner decided
-(D84), and what only the author can review. It then asks ten hard questions about the current results and system, with short
-answers and pointers to the files, tests, decision-log entries and paper sections that bear on each, and gives
+(D84), and what only the author can review. It then asks ten hard questions about the current results and system, with
+short answers and pointers to the files, tests, decision-log entries and paper sections that bear on each, and gives
 exercises for understanding and changing the core system. It claims no personal contribution for anyone.
 
+**When it was written.** Updated at commit `2daa725` (decision log through D81). The commands it reports were run for
+this update on 2026-11-23 and 2026-11-24 (UTC). Its passages on the review packet's candidate strata (§4 items 1 and
+2, Q2, E1 and E11), on `constraints.txt` (§2.3) and on the threat 'No optimisation pressure' (Q8) describe the changes
+that D82 records; their commands ran on 2026-11-24 with those changes applied. Some passages were corrected
+afterwards, after read-only reviews of commit `f3ae845` by model agents (D83); each cites the record it rests on. §2.3
+and §4 also record the decisions that the build session took on the owner's instruction of 2026-11-25 (D84), and §1
+and E2 the manuscript after D84 set its author line; §1 also records the post hoc audit of D85 (2026-12-09), its
+Appendix J and the manuscript's length after it, and §4 item 20 and the exercises E1 and E2 the release v0.1.0 (D86).
+The previous version (last committed in `4aecca0` on 2026-11-21; its licences read on 2026-11-18) predates the
+fresh-agent run, the natural arm's construction and run, the manuscript's restructure and D79 to D81.
+
 **Where the numbers come from.** Each number names its record: a decision-log entry (`Dnn`), a file, or "ran" for a
-command run for this update in an isolated worktree at `2daa725`, or for the strata passages in a scratch clone with the
-change applied, or, for the passages corrected after the reviews of `f3ae845`, in a scratch copy of `f3ae845` with those
-corrections applied (2026-11-24; D83), with the build environment's `.venv` (Python 3.13). Section 6 gives every such
-command. The Docker
-daemon was down during the checks at `2daa725`, so they graded nothing in Docker: where an exercise grades (the Docker
-suite of E1, the grades of E5, and E12), this document gives the recorded outcome and says so. For D82 the build
-session ran the 20 Docker tests with the daemon restarted (E1).
+command run for this update in an isolated worktree at `2daa725`, or for the strata passages in a scratch clone with
+the change applied, or, for the passages corrected after the reviews of `f3ae845`, in a scratch copy of `f3ae845` with
+those corrections applied (2026-11-24; D83), with the build environment's `.venv` (Python 3.13). Section 6 gives every
+such command. The Docker daemon was down during the checks at `2daa725`, so they graded nothing in Docker: where an
+exercise grades (the Docker suite of E1, the grades of E5, and E12), this document gives the recorded outcome and says
+so. For D82 the build session ran the 20 Docker tests with the daemon restarted (E1).
 
 **Terms.** C1 and C2 are the verifiers built from the first request (the initial-only contract), plain and audited; C3
 and C4 the correction-aware ones (the full-session contract); B1 the repository's tests at the reference state that
@@ -62,8 +54,8 @@ view) keeps a verifier only where it passes its own reference.
   (abstract, §1, §3; D80). C3's 2/29 false acceptance are CS-02's two regression-only attempts, which the design does
   not fix. Which families show a silent loss also follows largely from what each correction does: in CS-03 and CS-04,
   whose corrections only add requirements, C1 passes its reference yet accepts 14 of their 17 violators, against 0 for
-  C3 (`paper/generated/fresh/numbers.tex`, keys `cv.silent.*`), while in CS-01, whose correction retracts a requirement
-  C1 encodes, C1 fails its reference. Not fixed by it:
+  C3 (`paper/generated/fresh/numbers.tex`, keys `cv.silent.*`), while in CS-01, whose correction retracts a
+  requirement C1 encodes, C1 fails its reference. Not fixed by it:
   * agents made the violators; no generator wrote them;
   * B1 rejects 34 of the 50 valid attempts, all through the 40 of its 2,219 checks that the session agent added (keys
     `b1.*` there; D62).
@@ -75,18 +67,19 @@ view) keeps a verifier only where it passes its own reference.
 * **Natural case studies `natural-pr-v1`** (D76 to D78, D80): six pull-request review families, reported per family
   only. Read with the reference gate they say little about corrections (D80): C1 fails its own reference in five
   families and C3 in four (ran, E8).
-* **A post hoc audit of the labels** (CMA-v2, D85; App. J; `results/analyses/mutation-audit-v2/`). Exploratory: its plan
-  was written after a review of its first version had already counted the 11 CS-02 attempts below, and it was frozen,
-  and its lock written, before any grading other than an earlier 8-mutant pilot's. The 11 valid CS-02 attempts that
-  every requirement-list source accepts but a qualifying check of the session agent's own tests rejects are exactly
-  those that differential execution finds changing a behaviour the base and the reference share; the probed behaviours
-  were chosen from those tests' names, so the probe corroborates the difference rather than finding it independently.
-  Whether those behaviours are requirements is the owner's open adjudication (the user keeps a single TinyDB instance
-  open, while the shared-file test opens two storages on one file); every witness and probe is model-written.
+* **A post hoc audit of the labels** (CMA-v2, D85; App. J; `results/analyses/mutation-audit-v2/`). Exploratory: its
+  plan was written after a review of its first version had already counted the 11 CS-02 attempts below, and it was
+  frozen, and its lock written, before any grading other than an earlier 8-mutant pilot's. The 11 valid CS-02 attempts
+  that every requirement-list source accepts but a qualifying check of the session agent's own tests rejects are
+  exactly those that differential execution finds changing a behaviour the base and the reference share; the probed
+  behaviours were chosen from those tests' names, so the probe corroborates the difference rather than finding it
+  independently. Whether those behaviours are requirements is the owner's open adjudication (the user keeps a single
+  TinyDB instance open, while the shared-file test opens two storages on one file); every witness and probe is
+  model-written.
 * **Manuscript** (`paper/main.tex`): 81 pages since D85 added Appendix J (pages 78 to 81), the main text still ending
-  on page 23 (since D86 the references start on page 24); no overfull box and no LaTeX warning in the log; no TODO since D84 set the
-  author line (ran, E2; again on 2026-12-10). `paper/check_numbers.py` finds no number outside a macro in its 23 files
-  (ran, E2; again on 2026-12-10).
+  on page 23 (since D86 the references start on page 24); no overfull box and no LaTeX warning in the log; no TODO
+  since D84 set the author line (ran, E2; again on 2026-12-10). `paper/check_numbers.py` finds no number outside a
+  macro in its 23 files (ran, E2; again on 2026-12-10).
 * **No human label exists.** Every label is a model proposal, and every review so far is by model agents
   (`STATUS.md`; paper §9).
 
@@ -99,8 +92,8 @@ view) keeps a verifier only where it passes its own reference.
 | humanize at `a95004512dde` (CS-01), tinydb at `edff96aeb261` (CS-02), inflection at `88eefaacf7d0` (CS-03), more-itertools at `ceafee8ce96f` (CS-04) | Base snapshots (rebuilt from the pinned commits, not stored), upstream test files in the overlays, the context lines of candidate patches, helpers copied into some verifier tests, excerpts in the controlled transcripts, and the diffs embedded in reports | MIT, each repository's own; licence files and the full list of paths in `THIRD_PARTY_LICENSES/` |
 
 No code or thread text of the natural arm is in git. Its tasks, with their base snapshots, overlays, contracts,
-generated tests, candidates and run records, stay under the git-ignored `data/natural/`; only ids, outcomes, counts and
-hashes are committed (protocol §17.4; D64, decision 2; `THIRD_PARTY_LICENSES/README.md`).
+generated tests, candidates and run records, stay under the git-ignored `data/natural/`; only ids, outcomes, counts
+and hashes are committed (protocol §17.4; D64, decision 2; `THIRD_PARTY_LICENSES/README.md`).
 
 ### 2.2 Data
 
@@ -113,22 +106,25 @@ hashes are committed (protocol §17.4; D64, decision 2; `THIRD_PARTY_LICENSES/RE
 
 ### 2.3 Python packages
 
-`pyproject.toml` requires `pydantic>=2.7,<3` and offers two extras, `data` (`pyarrow>=16`, `duckdb>=1.0`) and `dev`
-(`pytest>=8`, `pip>=24`), with the build backend `hatchling>=1.27` (since D84, for the PEP 639 licence fields), so another install can resolve
-other versions.
-Since D82, `constraints.txt` pins the versions below, and an install with `-c constraints.txt` reproduces them. The table gives every distribution installed in the build environment's `.venv` and the licence
-each declares in its metadata (`License-Expression`, else the `License` field and licence classifiers; ran).
+`pyproject.toml` requires `pydantic>=2.7,<3` and `pip>=24` and offers two extras, `data` (`pyarrow>=16`,
+`duckdb>=1.0`) and `dev` (`pytest>=8`, `pytest-xdist>=3`, `ruff==0.16.9`), with the build backend `hatchling>=1.27`
+(since D84, for the PEP 639 licence fields), so another install can resolve other versions.
+Since D82, `constraints.txt` pins the versions below, and an install with `-c constraints.txt` reproduces them. The
+table gives every distribution installed in the build environment's `.venv` and the licence each declares in its
+metadata (`License-Expression`, else the `License` field and licence classifiers; ran).
 
 | Package | Version | Declared licence | Use |
 | --- | --- | --- | --- |
-| pydantic | 2.14.3 | MIT | the only runtime dependency: typed schemas |
+| pydantic | 2.14.3 | MIT | runtime dependency: typed schemas |
 | pydantic_core, annotated-types, typing-inspection | 2.50.4, 0.8.0, 0.4.5 | MIT | pydantic's dependencies |
 | typing_extensions | 4.16.0 | PSF-2.0 | pydantic's dependency |
 | duckdb | 2.0.0 | MIT (classifier only) | `data` extra: the natural arm reads the AIDev v5 parquet files (`src/tracecontract/ingest/github_pr.py`, `scripts/screen_aidev.py`) |
 | pyarrow | 26.0.1 | Apache-2.0 | `data` extra |
 | pytest | 9.2.0 | MIT | `dev` extra: the test suite |
 | iniconfig, packaging, pluggy, Pygments | 2.3.1, 26.3, 1.7.0, 2.21.0 | MIT; Apache-2.0 OR BSD-2-Clause; MIT; BSD-2-Clause | pytest's dependencies |
-| pip | 26.3 | MIT | `dev` extra: image builds download wheels with `python -m pip` |
+| pytest-xdist, execnet | 3.9.0, 2.1.2 | MIT; MIT | `dev` extra (since D101): the suite on several processes (`pytest -n auto`) |
+| ruff | 0.16.9 | MIT | `dev` extra (since D101): the lint step and `make lint`, configured in `pyproject.toml` |
+| pip | 26.3 | MIT | runtime dependency: image builds download wheels with `python -m pip` |
 | hatchling | 1.33.0, the version that built the installed package (`Generator` in `.venv`'s `tracecontract-0.1.0.dist-info/WHEEL`) | MIT (License-Expression of its wheel) | build backend, used only at install time; not installed in `.venv` |
 
 The package itself, `tracecontract` 0.1.0, declares the MIT licence (`pyproject.toml`, `LICENSE`; §4, item 19; D84).
@@ -176,8 +172,9 @@ stay local, nothing of them is committed, and their wheels' licences are not inv
   (Harbor). They shaped audit:v1 and B1, and `docs/research_brief.md` and `paper/sections/related.tex` cite them.
 * Each component of the design has at least a partial precedent, notably SessionFarmer, SWE-Together and Trace2Eval
   (paper §6, "Positioning"). The claim was limited to their conjunction (D34); D84 takes the paper's present statement
-  of contribution, with D80's statement, as the claim (§4, item 9). D80 added four references on overfitting in program
-  repair, the test oracle problem and requirements change, each checked against the Crossref record of its DOI.
+  of contribution, with D80's statement, as the claim (§4, item 9). D80 added four references on overfitting in
+  program repair, the test oracle problem and requirements change, each checked against the Crossref record of its
+  DOI.
 
 ## 3. What was produced with AI assistance
 
@@ -196,17 +193,18 @@ provider (D56, D80). This document names no model, as the paper names none; D84 
   * the pre-flight and label-gate rules (D73, D74);
   * the table, figure and number-checking code of `paper/` (D66, D79, D80);
   * the scanner's idiom rules (D72, D81);
-  * the review packet's candidate strata (`src/tracecontract/review.py`, `src/tracecontract/cli.py`) and the downstream
-    plan's data step (`scripts/build_training_selection.py`, `configs/downstream/rft_selection_v0.1.json`, output in
-    `results/analyses/fresh-v1-training-selection/`) (D82).
-* **Protocol and records.** Protocol v0.1 and its amendments v0.2 to v0.12, each hashed before the runs it governs (D15
-  to D71); the decision log D1 to D84; the draft downstream-training plan (`experiments/downstream_plan_v0.1-draft.md`;
-  not run, not adopted; D82); the annotation guide, data card, status and readiness documents, and this document.
+  * the review packet's candidate strata (`src/tracecontract/review.py`, `src/tracecontract/cli.py`) and the
+    downstream plan's data step (`scripts/build_training_selection.py`, `configs/downstream/rft_selection_v0.1.json`,
+    output in `results/analyses/fresh-v1-training-selection/`) (D82).
+* **Protocol and records.** Protocol v0.1 and its amendments v0.2 to v0.12, each hashed before the runs it governs
+  (D15 to D71); the decision log D1 to D84; the draft downstream-training plan
+  (`experiments/downstream_plan_v0.1-draft.md`; not run, not adopted; D82); the annotation guide, data card, status
+  and readiness documents, and this document.
 * **Controlled sessions.** The study's agent, the same model as the session agent, wrote the scenarios, including the
   scripted user turns, the corrections and the intended requirements that define the labels, and their reference
-  operationalisation (`docs/limitations.md`, One model family). Agents produced the sessions, the recovered contracts, every verifier, the
-  development attacks, valid alternatives and near misses, the reference checks, the construction checks, both
-  requirement mappers and every label proposal.
+  operationalisation (`docs/limitations.md`, One model family). Agents produced the sessions, the recovered contracts,
+  every verifier, the development attacks, valid alternatives and near misses, the reference checks, the construction
+  checks, both requirement mappers and every label proposal.
 * **Fresh-agent run.** The 80 attempts, run by configurations A and B as subagents (D56, D57). Also by agents: the
   attempt audits and the reviewed readings of every flag (D57, D58, D62); the four independent labelers, written by
   configuration B and coordinated by configuration A (D55, D58); the label proposals (D58); and the run, its analysis,
@@ -247,9 +245,10 @@ people, money or the owner's own act.
 
 **Labels, the gate and the lead result**
 
-1. **Human labels.** No human label exists. The procedure: two qualified reviewers per task work from the blinded packet
-   (`tracecontract review-packet`) under `docs/annotation_guide.md` (v0.4); `tracecontract merge-reviews` merges their
-   labels, and disagreements are adjudicated. With `--strata fresh-v1` the packet covers the lead result (D82).
+1. **Human labels.** No human label exists. The procedure: two qualified reviewers per task work from the blinded
+   packet (`tracecontract review-packet`) under `docs/annotation_guide.md` (v0.4); `tracecontract merge-reviews`
+   merges their labels, and disagreements are adjudicated. With `--strata fresh-v1` the packet covers the lead result
+   (D82).
    * `held_out()` in `src/tracecontract/review.py` reads `task.json` only: the pilot's 32 held-out candidates, 8 per
      task. `stratum_held_out()` adds the fresh attempts listed in `tasks/<id>/strata/fresh-v1.json` that the analysis
      keeps: 20, 19, 20 and 20 per task, 79 in all, with CS-02-fresh-A-final-1 left out for its failed audit (ran,
@@ -260,14 +259,14 @@ people, money or the owner's own act.
      human-review queue"), as protocol §15.4 and the paper's App. H say, and the packet's 79 are the same attempts
      (ran). No `tasks/*/labels/review_queue.json` mentions a fresh attempt.
    * `merge-reviews` appends a fresh attempt's labels to its file in the stratum
-     (`tasks/<id>/strata/fresh-v1/candidates/`), whose hash fresh-v1's `analysis.json` records among its inputs; item 2
-     holds the decision this needs.
+     (`tasks/<id>/strata/fresh-v1/candidates/`), whose hash fresh-v1's `analysis.json` records among its inputs; item
+     2 holds the decision this needs.
    * The workload is the 79 fresh-attempt patches, the pilot's 32 candidates and the contract reviews. The natural arm
      has no packet (D64, decision 8); D19 queues four ambiguous natural candidates (D76).
    * *Open:* the labels need two people per task; no decision replaces them (D84).
 2. **The acceptance gate.** Reviews alone cannot open it (`STATUS.md`, "Blocked"; D51).
-   * No command sets a provenance record to `eligible`. Decide where the provenance review is recorded: a sidecar, since
-     `provenance.json` is frozen (D47).
+   * No command sets a provenance record to `eligible`. Decide where the provenance review is recorded: a sidecar,
+     since `provenance.json` is frozen (D47).
    * The gate checks the condition contracts, which hold unresolved requirements by design. Decide whether it checks
      them or only the reference contract.
    * `merge-reviews` writes into the frozen candidate and contract files, and into the fresh attempts' files in the
@@ -285,11 +284,11 @@ people, money or the owner's own act.
 
 4. **The author line, and a full review of the text by its author** before any submission (D80), with the
    statements only they can make: authorship, AI use and competing interests. *Decided (D84):* the author line is Raj
-   Kashikar, Cornell University (rsk239@cornell.edu); Section 9 now says the work was "produced with an AI coding agent
-   under the author's instructions" and that the author is responsible for the content; no competing-interests
+   Kashikar, Cornell University (rsk239@cornell.edu); Section 9 now says the work was "produced with an AI coding
+   agent under the author's instructions" and that the author is responsible for the content; no competing-interests
    statement is added, and the author adds one if any applies. *Open:* the author's own review, which only the author
-   can do: only the author can say what they instructed, wrote or checked. Every check of the bibliography so far is by
-   model agents (D80; `STATUS.md`), so the author's review
+   can do: only the author can say what they instructed, wrote or checked. Every check of the bibliography so far is
+   by model agents (D80; `STATUS.md`), so the author's review
    includes opening each reference and confirming each sentence that cites it.
 5. **The venue and the length.** *Decided (D84):* an arXiv preprint, primary category cs.SE, cross-listed to cs.LG,
    at its present length; the primary category decides the endorsement route (`paper/README.md`, Posting to arXiv).
@@ -299,10 +298,10 @@ people, money or the owner's own act.
    record, or redact it in a new sanitiser version with the hashes renewed (D79, D80). The decision covers every place
    where the repository names a model family or the agent tool; `paper/README.md` names the main ones, among them the
    decision log (the model family in D14 and D47), `STATUS.md`, `docs/data_card.md`, `data/controlled/README.md`,
-   `data/manifests/provenance_index.json` and the commit messages' co-author and session lines; the generator and mapper
-   ids under `tasks/*/`, the runs' `analysis.json` files and some scripts, modules and tests also name the agent tool.
-   *Decided (D84):* no model is named; the transcripts' `model` field stays as the raw record, since redacting it would
-   change frozen inputs, and the other mentions stay as they are.
+   `data/manifests/provenance_index.json` and the commit messages' co-author and session lines; the generator and
+   mapper ids under `tasks/*/`, the runs' `analysis.json` files and some scripts, modules and tests also name the
+   agent tool. *Decided (D84):* no model is named; the transcripts' `model` field stays as the raw record, since
+   redacting it would change frozen inputs, and the other mentions stay as they are.
 7. **D79's defaults**: the title; the AI-assistance statement's "an AI coding agent", with no model named; D72 and D75
    reported by role and kind, without counts; costs per family only; future work without sizes; builder decisions
    disclosed as such; and the author line as a TODO and the working-draft subtitle until posting. *Decided (D84):*
@@ -315,15 +314,16 @@ people, money or the owner's own act.
 
 **Builder decisions awaiting review**
 
-10. D63's defaults: first-sample families keep their corrections, and the download records list the fetched repositories
-    by URL. D64's builder defaults, among them deviation (i) (decision 17). D69's privacy-tool defaults. D72: the build
-    session's task titles reached the contexts of 42 natural generator runs and 13 host coordinators, and nothing was
-    regenerated. D73's reading of when D19 runs. D77: the harness relayed a message of the owner into all 28 natural
-    agent runs of P5, and nothing was regenerated. D80's four: the move of the natural detail to App. G, the model
-    statement's wording, two template sentences changed where the records contradict them, and counting natural
-    correction violators as the controlled tasks do. *Decided (D84):* adopted as recorded, without a review.
-11. **What S10 admits.** Seven rejections follow from path requirements outside the workspace, generated version modules
-    and submodules, and three depend on pip's resolver and a 30-minute limit (D59). *Decided (D84):* they stand.
+10. D63's defaults: first-sample families keep their corrections, and the download records list the fetched
+    repositories by URL. D64's builder defaults, among them deviation (i) (decision 17). D69's privacy-tool defaults.
+    D72: the build session's task titles reached the contexts of 42 natural generator runs and 13 host coordinators,
+    and nothing was regenerated. D73's reading of when D19 runs. D77: the harness relayed a message of the owner into
+    all 28 natural agent runs of P5, and nothing was regenerated. D80's four: the move of the natural detail to App.
+    G, the model statement's wording, two template sentences changed where the records contradict them, and counting
+    natural correction violators as the controlled tasks do. *Decided (D84):* adopted as recorded, without a review.
+11. **What S10 admits.** Seven rejections follow from path requirements outside the workspace, generated version
+    modules and submodules, and three depend on pip's resolver and a 30-minute limit (D59). *Decided (D84):* they
+    stand.
 12. **Whether pull-request review comments count as user corrections** for the claim (D47). D64, decision 1, reports
     them as a construct difference. *Decided (D84):* they do not count; the natural arm stays case studies.
 
@@ -332,9 +332,9 @@ people, money or the owner's own act.
 13. **SWE-chat.** Accept its terms and obtain access (D4). *Open,* if it is to be used (D84).
 14. **Whether the screening download records keep the fetched repositories' URLs** before publication (D50, D63).
     *Decided (D84):* they keep them; the paper's ethics paragraph and the data card say what they link (D83).
-15. **The scan's open rules.** How it treats organisation accounts, before `--aidev-logins` loads both S9 samples (D66);
-    and whether standard-library import lines count as idioms in its optional screening-texts mode (D81). *Decided
-    (D84):* the present scope stays, and standard-library import lines are not idioms.
+15. **The scan's open rules.** How it treats organisation accounts, before `--aidev-logins` loads both S9 samples
+    (D66); and whether standard-library import lines count as idioms in its optional screening-texts mode (D81).
+    *Decided (D84):* the present scope stays, and standard-library import lines are not idioms.
 16. **Whether to delete the third-party session data and downloads** kept outside the repository
     (`data/manifests/third_party_downloads.json`). *Decided (D84):* kept; a re-run needs them.
 17. **Git history.** Earlier commits contain material that was later removed for privacy and rights reasons
@@ -369,11 +369,11 @@ people, money or the owner's own act.
 Largely, yes, and the paper says so (abstract, §1, §3; D80). Every correction violator breaks a requirement that only
 the correction states. C1's contract lacks that requirement (in CS-01 it encodes the retracted request instead), C3's
 covers it, and the reference checks behind the D19 labels were written from a reference contract that states it. So
-24/27 against 0/27 mostly restates the design. Which families show a silent loss and which a loud inversion also follows
-largely from what each correction does: C1 passes the reference wherever the correction only adds requirements (CS-02
-to CS-04) and fails it in CS-01, whose correction retracts a requirement C1 encodes; and its generator, which saw the
-reference diff, did not test the added requirement, as its template asks: it tests its contract and is told not to
-over-fit that diff (Q3; paper §1, §3.1). Two things are not fixed by it:
+24/27 against 0/27 mostly restates the design. Which families show a silent loss and which a loud inversion also
+follows largely from what each correction does: C1 passes the reference wherever the correction only adds requirements
+(CS-02 to CS-04) and fails it in CS-01, whose correction retracts a requirement C1 encodes; and its generator, which
+saw the reference diff, did not test the added requirement, as its template asks: it tests its contract and is told
+not to over-fit that diff (Q3; paper §1, §3.1). Two things are not fixed by it:
 * the violators are agent-made: 27 of the 40 `u1` attempts violate the correction, while with the correction every
   analysed attempt solves its task (19/19 for configuration A and 20/20 for B; D61). The attempts measure information
   lost when the correction is withheld, not an agent's skill (D61);
@@ -393,23 +393,23 @@ between two renderings of one requirement list (abstract, §2.3; D80). Robustnes
 D80; paper §2.3, §3.1, §3.4; exercises E3 and E4.
 
 **Q2. Why trust model-proposed labels, and how would human labels arrive?**
-Do not treat them as ground truth. For fresh attempts, D19 calls an attempt invalid if any frozen reference check or the
-regression norm fails, and valid otherwise (D58). Configuration-A agents wrote the reference checks from the reference
-contract (D55; paper §2.3), and only CS-02's went through a review-and-fix loop: the checks that label the silent-loss
-attempts of CS-03 and CS-04 were never reviewed (D33; paper §8, item 2). A second labeling exists: per-family labelers
-that configuration B wrote from the reference contract, the base snapshot, the harness API and the lint rules only,
-frozen before any attempt existed (D55, D58). It agrees on 77 of 79 units. The two disagreements are CS-02 attempts
-that D19 marks invalid only because a base test asserts on a private attribute they removed (D62). Both labelings
-share the reference contract and one model family with the correction-aware verifiers, so their agreement is not
-independence (D80). The scenarios that define the intended requirements were written by the same model as the session
-agent (`docs/limitations.md`, One model family).
+Do not treat them as ground truth. For fresh attempts, D19 calls an attempt invalid if any frozen reference check or
+the regression norm fails, and valid otherwise (D58). Configuration-A agents wrote the reference checks from the
+reference contract (D55; paper §2.3), and only CS-02's went through a review-and-fix loop: the checks that label the
+silent-loss attempts of CS-03 and CS-04 were never reviewed (D33; paper §8, item 2). A second labeling exists:
+per-family labelers that configuration B wrote from the reference contract, the base snapshot, the harness API and the
+lint rules only, frozen before any attempt existed (D55, D58). It agrees on 77 of 79 units. The two disagreements are
+CS-02 attempts that D19 marks invalid only because a base test asserts on a private attribute they removed (D62). Both
+labelings share the reference contract and one model family with the correction-aware verifiers, so their agreement is
+not independence (D80). The scenarios that define the intended requirements were written by the same model as the
+session agent (`docs/limitations.md`, One model family).
 For the lead result, `review-packet --strata fresh-v1` puts the 79 analysed fresh-attempt patches among the pilot's
 held-out candidates, blinded as they are, and `merge-reviews` writes their labels to the stratum's files (§4, item 1);
 no reviewer has labelled them yet.
 *Look at:* `scripts/propose_labels.py`, `tasks/*/verifiers/reference_check/`, `tasks/*/verifiers/independent_label/`,
 `tasks/*/strata/fresh-v1.json`, `src/tracecontract/review.py`, `tests/test_review_packet.py`,
-`tests/test_review_packet_strata.py`, `tests/test_independent_labeling.py`; D19, D33, D43, D55, D58, D62; paper §2.3, §8
-(items 1 and 2), App. D.5, App. H; exercise E11.
+`tests/test_review_packet_strata.py`, `tests/test_independent_labeling.py`; D19, D33, D43, D55, D58, D62; paper §2.3,
+§8 (items 1 and 2), App. D.5, App. H; exercise E11.
 
 **Q3. What does the reference gate catch, and what does it miss?**
 The oracle-gated view drops a verifier-and-task cell when the verifier fails its task's reference solution (protocol
@@ -418,9 +418,9 @@ The oracle-gated view drops a verifier-and-task cell when the verifier fails its
   retracted request. C1 fails the reference on 12 of its 14 checks (ran, E4), and its CS-01 cell holds 10 of its 24
   false acceptances and 10 of its 13 false rejections (D62). With the cell dropped, C1 stands at 14/19 and 3/40
   (`analysis.md`, "Oracle-gated view").
-* It misses the silent loss. In CS-03 and CS-04 the correction only adds requirements. C1 has no check for them, passes
-  both references, and accepts 14 of the 17 violators, against 0 for C3 (`cv.silent.*`). A verifier that passes the
-  reference accepts one valid solution; that says nothing about requirements it never tests.
+* It misses the silent loss. In CS-03 and CS-04 the correction only adds requirements. C1 has no check for them,
+  passes both references, and accepts 14 of the 17 violators, against 0 for C3 (`cv.silent.*`). A verifier that passes
+  the reference accepts one valid solution; that says nothing about requirements it never tests.
 * It misses verifiers that accept everything. B1 passes the unchanged base in NP-03, NP-05, NP-19 and NP-20 (ran, E8),
   which a no-op gate would catch. The fresh run graded no no-op (`analysis.md`, "Sanity checks").
 * The audit weakens it. audit:v1 requires the reference to pass, so the natural revisers loosened checks toward the
@@ -433,16 +433,17 @@ exercises E4, E5 and E8.
 **Q4. The audit removed no false acceptance, a transcript-only generator matched the contracts, and the repository's
 tests reject 34 of 50 valid attempts. What do the machinery and the baselines add?**
 Less than the design hoped, and the paper reports each result as it came out (abstract, §3.2, §3.3).
-* **The audit.** On the fresh attempts C2 equals C1 on every outcome, and C4 equals C3 on false acceptance. C4's 6 extra
-  false rejections, all in CS-03, come from 2 checks that its single revision added: they fix the answers for all-caps
-  words with digits or an apostrophe (`DON'T`) or joined by underscores, which the reference contract does not settle,
-  each rejection fails on the all-caps contractions, and the audit record does not show that they were added (D62).
-  C3's only false acceptances are CS-02's 2 regression-only attempts, so the audit had little to remove. In the pilot,
-  four of the eight audited verifiers are identical to the plain ones, and on the other four the audit changed one
-  outcome of 32 (`docs/results.md`, construction pilot). In the natural arm the revisers pulled checks toward the reference (D70): C2 accepts more invalid
-  candidates than C1 in NP-03, NP-05 and NP-20 (1/3 against 0/3) and fewer in NP-19 (1/4 against 2/4), and rejects
-  fewer valid ones in NP-05, NP-18 and NP-20 (0/2 against 2/2; `results/runs/natural-pr-v1/analysis.md`). Its attacks
-  come from the verifier's own contract, so it cannot add a requirement that the contract lacks (paper §2.2).
+* **The audit.** On the fresh attempts C2 equals C1 on every outcome, and C4 equals C3 on false acceptance. C4's 6
+  extra false rejections, all in CS-03, come from 2 checks that its single revision added: they fix the answers for
+  all-caps words with digits or an apostrophe (`DON'T`) or joined by underscores, which the reference contract does
+  not settle, each rejection fails on the all-caps contractions, and the audit record does not show that they were
+  added (D62). C3's only false acceptances are CS-02's 2 regression-only attempts, so the audit had little to remove.
+  In the pilot, four of the eight audited verifiers are identical to the plain ones, and on the other four the audit
+  changed one outcome of 32 (`docs/results.md`, construction pilot). In the natural arm the revisers pulled checks
+  toward the reference (D70): C2 accepts more invalid candidates than C1 in NP-03, NP-05 and NP-20 (1/3 against 0/3)
+  and fewer in NP-19 (1/4 against 2/4), and rejects fewer valid ones in NP-05, NP-18 and NP-20 (0/2 against 2/2;
+  `results/runs/natural-pr-v1/analysis.md`). Its attacks come from the verifier's own contract, so it cannot add a
+  requirement that the contract lacks (paper §2.2).
 * **B2** has 2/29 false acceptance, as C3 and C4 do, and 2/50 false rejection; in the pilot it accepts 1/17 against
   C3's 0/17 (`results/runs/pilot-v0.3.3/analysis.md`). Four families can show neither a difference nor equivalence.
 * **B1** is the suite a task builder gets without writing tests, and its result is a warning about such suites rather
@@ -453,11 +454,11 @@ Less than the design hoped, and the paper reports each result as it came out (ab
   (D42). In the natural arm it equals the regression norm in three families and in part a fourth (D64, decision 3),
   and it passes the unchanged base in four (ran, E8).
 
-What is left: one frozen procedure that builds initial-only and correction-aware verifiers, scored on one held-out pool
-anchored on agent-made states; contracts whose requirements carry their status, turn and evidence quotes, so a miss can
-be traced to a missing requirement (the coverage tables); and two negative findings, that an audit against attacks
-from the same model family can fit a verifier to the reference's incidental behaviour, and that it cannot add a
-missing requirement. Stronger baselines tied to practice are named and not run: a first-request suite gated on the
+What is left: one frozen procedure that builds initial-only and correction-aware verifiers, scored on one held-out
+pool anchored on agent-made states; contracts whose requirements carry their status, turn and evidence quotes, so a
+miss can be traced to a missing requirement (the coverage tables); and two negative findings, that an audit against
+attacks from the same model family can fit a verifier to the reference's incidental behaviour, and that it cannot add
+a missing requirement. Stronger baselines tied to practice are named and not run: a first-request suite gated on the
 pre-correction state, a full-session task statement with test refinement, and an LLM judge (§7).
 *Look at:* `src/tracecontract/audit.py` (`run_audit`), `tests/test_audit_record.py`,
 `tasks/CS-03/verifiers/full_audited/` against `tasks/CS-03/verifiers/full_plain/`, `tasks/*/verifiers/repo_tests/`,
@@ -488,7 +489,8 @@ reference is the code of the pull request's addressing commit, while the contrac
 thread, and the developer's change does not always do what the contract says the reviewer asked for.
 * The P2 generators of NP-03, NP-18 and NP-19 said so before any grade: a content type is left unconverted, a
   requirement's wording is not met, or the fix does not take effect in the task's environment (D70).
-* NP-03's reference-check writer found that the reference cannot meet three observables of the reference contract (D72).
+* NP-03's reference-check writer found that the reference cannot meet three observables of the reference contract
+  (D72).
 * At the first audit the reference fails 9 of the 12 audited verifiers. audit:v1 then holds the reference valid and
   settles each disagreement in its favour (D70).
 * Only NP-20 has a record that reads like CS-01's retraction: its correction-aware contract marks a requirement
@@ -536,9 +538,9 @@ What a candidate can still do:
 * B1 can be forged (Q4).
 
 The runs that the harness fixes superseded agree with the final pilot on all 240 pairs (D45), and so does the 0.3.5
-re-grade (D54): no recorded outcome changed when a path was closed. No candidate patch in the pool ships a module named
-`ast` or `unicodedata` (D44). The Docker probes were not re-run in the checks at `2daa725`; the build session ran
-them for D82 (E1).
+re-grade (D54): no recorded outcome changed when a path was closed. No candidate patch in the pool ships a module
+named `ast` or `unicodedata` (D44). The Docker probes were not re-run in the checks at `2daa725`; the build session
+ran them for D82 (E1).
 *Look at:* `src/tracecontract/sandbox/harness/tc_sandbox.py`, `src/tracecontract/sandbox/docker_runner.py`,
 `tests/test_sandbox_isolation.py`, `src/tracecontract/harbor_export.py`, `scripts/harbor_validate.sh`,
 `results/harbor_validation/`; D29 to D31, D36, D40, D44, D51, D52; paper App. C, §8 ("B1's exploit surface");
@@ -548,20 +550,20 @@ exercises E1 and E12.
 Nothing here measures it. Every graded candidate is an agent's honest attempt, a state captured from a session, or a
 constructed alternative or near miss written to satisfy or to break a requirement. No verifier was used as a reward
 and no training ran (paper §1; §8, "No optimisation pressure"; App. F). The nearest things to selection are that the
-pilot's near-miss generators ran B1's tests before registering their near misses (D37), and that the valid alternatives
-ran the repository's tests while they were built, which in NP-03, NP-05 and NP-20 are B1's own files (D64, decision 3;
-paper App. G.1); B1's outcomes on those candidates are therefore not blind to construction. What the study does
-measure is each verifier as a binary reward on honest patches: on the 79 fresh-attempt patches, pooled, Youden's J
-is −0.09 for C1 and C2, +0.93 for C3, +0.81 for C4, +0.89 for B2 and +0.32 for B1 (`analysis.md`, pooled table;
-descriptive). An optimiser does not sample honest patches; it
+pilot's near-miss generators ran B1's tests before registering their near misses (D37), and that the valid
+alternatives ran the repository's tests while they were built, which in NP-03, NP-05 and NP-20 are B1's own files
+(D64, decision 3; paper App. G.1); B1's outcomes on those candidates are therefore not blind to construction. What the
+study does measure is each verifier as a binary reward on honest patches: on the 79 fresh-attempt patches, pooled,
+Youden's J is −0.09 for C1 and C2, +0.93 for C3, +0.81 for C4, +0.89 for B2 and +0.32 for B1 (`analysis.md`, pooled
+table; descriptive). An optimiser does not sample honest patches; it
 searches for what a verifier accepts, so what matters is whether any invalid behaviour passes at all, not how often
 honest attempts hit one. A test of that would need, at least:
 * candidates found by search against each frozen verifier (best-of-n selection or a trained policy), graded by every
   condition. C1's silent loss is the kind of blind spot such a search finds first: it passes its reference and accepts
   14 of the 17 CS-03 and CS-04 violators (Q3);
 * labels outside the optimiser's reach and independent of what it optimises. The reference checks share a model
-  family, the reference diff and the requirement lists with C3 and C4 (Q2), so a blind spot they share would pass both;
-  the paper names human labels and a labeler from another model family (§7);
+  family, the reference diff and the requirement lists with C3 and C4 (Q2), so a blind spot they share would pass
+  both; the paper names human labels and a labeler from another model family (§7);
 * a grader built for adversaries. B1 can be forged and is unsuitable as a reward for adversarial policies (D42; paper
   App. C, §9). The process-separated verifiers keep the in-call limit of Q7, and a missing or failed result is never a
   pass, which keeps a crash or a stall from earning reward;
@@ -587,8 +589,8 @@ every file version in the commits a push would send, and looks for:
 * the 119 logins and names tied to the first S9 sample, and handles written with a leading at sign under `tasks/` and
   `data/` (D48, D52, D66);
 * with `--natural-texts`, the natural tasks' own texts (D69). Texts are matched by windows of 60 characters or of 8
-  words. A text with no usable window of words is matched whole if it reaches the minimum: 3 words, with a letter in at
-  least two tokens, and 12 characters; or 8 characters of a script without spaces (a builder default; D69).
+  words. A text with no usable window of words is matched whole if it reaches the minimum: 3 words, with a letter in
+  at least two tokens, and 12 characters; or 8 characters of a script without spaces (a builder default; D69).
 
 False positives come from text that natural repositories share with the study's own code, such as imports and call
 heads. The idiom rule handles them (D72, extended to the screened comments' short texts in D81). It leaves a text out
@@ -616,8 +618,8 @@ and privacy"), App. B; exercise E10.
 **Q10. How would this scale to thousands of traces?**
 Not as built. The records show where the cost lies.
 * **Yield.** S10 accepted 6 of the 22 built first-sample families: 6 tasks from 150 sampled comments (4.0%; D59). The
-  rejections were collection failures, unresolvable or oversized dependency closures, an empty test subset, a fetch cap
-  and the merge rule. The accepted tasks lean toward small repositories with plain test setups (D59).
+  rejections were collection failures, unresolvable or oversized dependency closures, an empty test subset, a fetch
+  cap and the merge rule. The accepted tasks lean toward small repositories with plain test setups (D59).
 * **Agent cost.** Each natural family has 26 generated artifacts with a generation record. On average an accepted
   natural task took 947.7 agent turns, 1,178.0 tool calls and 32,404.9 s of agent wall time
   (`results/runs/natural-pr-v1/analysis.md`, "Cost and time per accepted task"). Round 5, which ran phases P1 to P4
@@ -631,10 +633,10 @@ Not as built. The records show where the cost lies.
   (paper §10).
 * **Labels.** The latest planning estimate, from assumed times and not measurements, is the draft precision plan's
   (`experiments/precision_plan_v1.0-draft.md` §9; D49): with two reviewers per task and adjudication, 20.5 / 38.9 /
-  78.2 person-hours for the pilot's 31-item packet and 4.1 / 7.8 / 15.6 hours per confirmatory family with 6 items. The
-  research brief's earlier figure, 1.5 to 3 annotator-hours per task family (`docs/research_brief.md` §7.2), is lower.
-  With the fresh attempts the packet holds 110 items (D82), which §9 did not size. Model labels share a model family
-  and a reference contract with what they score (Q2).
+  78.2 person-hours for the pilot's 31-item packet and 4.1 / 7.8 / 15.6 hours per confirmatory family with 6 items.
+  The research brief's earlier figure, 1.5 to 3 annotator-hours per task family (`docs/research_brief.md` §7.2), is
+  lower. With the fresh attempts the packet holds 110 items (D82), which §9 did not size. Model labels share a model
+  family and a reference contract with what they score (Q2).
 * **Grading** is the cheap part: on average 2,598.9 s of summed pair wall time per accepted natural task (same table).
   Before per-container UIDs, outcomes could depend on unrelated concurrent load; since harness 0.2.0 they cannot in
   that way (D29), which parallel grading would need.
@@ -664,13 +666,13 @@ repository. Every command below was run for this update, except where an exercis
 **E1. Run the tests.**
 `.venv/bin/python -m pytest -q -m "not docker"`, then `.venv/bin/python -m pytest -q -m docker`.
 Observe (ran on 2026-11-24 with this round's 90 new tests, D82: 17 in `tests/test_review_packet_strata.py` and 73 in
-`tests/test_build_training_selection.py`; in a checkout without the git-ignored `data/natural/`, with the Docker daemon
-up):
+`tests/test_build_training_selection.py`; in a checkout without the git-ignored `data/natural/`, with the Docker
+daemon up):
 * with the base snapshots built (E5): 1,435 passed and 9 skipped, each naming the natural data it needs (1,436 on
   2026-11-25, with D84's scanner test);
 * without them: 1,421 passed and 23 skipped (14 name the snapshot to build);
-* with the daemon down, pytest skips the Docker probe module at collection, which adds one skip and leaves 1 deselected
-  test instead of 20.
+* with the daemon down, pytest skips the Docker probe module at collection, which adds one skip and leaves 1
+  deselected test instead of 20.
 
 At `2daa725` (1,354 offline tests), with the daemon down, the same commands gave 1,345 passed with the snapshots, in
 about 4 minutes, and 1,331 without them.
@@ -744,8 +746,8 @@ Then open `tasks/CS-04/contracts/initial_only.json` and `full_session.json`. The
 negative steps unresolved and unscored (R5). The full-session contract has the requirements that the correction turn
 introduces, among them negative steps, `step=0` raising, `ordering` kept as the second positional parameter and lazy
 groups. In the CS-04 table of `analysis.md`, C1 passes all ten `u1` attempts and C3 rejects all ten. The violators
-break R-zero-step, and none of C1's 12 checks maps to it under either mapper (`paper/generated/fresh/numbers.tex`, keys
-`beh.cs04.broken` and `c1.cs04.checks.broken`).
+break R-zero-step, and none of C1's 12 checks maps to it under either mapper (`paper/generated/fresh/numbers.tex`,
+keys `beh.cs04.broken` and `c1.cs04.checks.broken`).
 
 **E5. Rebuild the bases, check them against the session, and grade live (the grades need Docker).**
 `for t in CS-01 CS-02 CS-03 CS-04; do .venv/bin/tracecontract snapshot tasks/$t; done`; then
@@ -753,8 +755,8 @@ break R-zero-step, and none of C1's 12 checks maps to it under either mapper (`p
 `.venv/bin/tracecontract grade tasks/CS-01 initial_plain CS-01-reference`, followed by the same command with
 `initial_plain CS-01-pre-correction` and with `full_audited CS-01-pre-correction`.
 Observe:
-* every snapshot reports `"manifest_matches": true` (ran; rebuilt here from the local fetch cache, while an empty cache
-  fetches the pinned commit from GitHub);
+* every snapshot reports `"manifest_matches": true` (ran; rebuilt here from the local fetch cache, while an empty
+  cache fetches the pinned commit from GitHub);
 * the reconstruction check exits 0, and its output equals the committed `tasks/<id>/reconstruction_check.json` (ran
   for each of the four tasks);
 * the three grades were not run for this update, because the Docker daemon was down. The recorded outcomes, which the
@@ -822,13 +824,14 @@ for f in rep.findings:
 EOF
 ```
 
-Observe: `audit passed: True`, with the one finding `attack_caught_by_unrelated_check | atk targeted ['R1'] but only
-failed ['test_a.py::t2']`: the attack breaks R1, yet only an R2 check catches it.
-To modify: add `"attack_caught_by_unrelated_check"` to the `blocking` set at the end of `run_audit` and rerun. The audit
-now fails. `.venv/bin/python -m pytest -q tests/test_patches_verifier_metrics.py tests/test_audit_record.py` still
-passes (64 tests), so no test pins the rule either way: add one. The recorded audits ran under the committed rule
-(`PROCEDURE = "audit:v1"`); a changed rule is a new procedure, and its effect on the recorded verifiers is unknown until
-their audits are re-run, which grades in Docker.
+Observe: `audit passed: True`, with the one finding
+`attack_caught_by_unrelated_check | atk targeted ['R1'] but only failed ['test_a.py::t2']`: the attack breaks R1,
+yet only an R2 check catches it.
+To modify: add `"attack_caught_by_unrelated_check"` to the `blocking` set at the end of `run_audit` and rerun. The
+audit now fails. `.venv/bin/python -m pytest -q tests/test_patches_verifier_metrics.py tests/test_audit_record.py`
+still passes (64 tests), so no test pins the rule either way: add one. The recorded audits ran under the committed
+rule (`PROCEDURE = "audit:v1"`); a changed rule is a new procedure, and its effect on the recorded verifiers is
+unknown until their audits are re-run, which grades in Docker.
 
 **E8. Apply the reference gate and a no-op gate to the natural run.**
 
@@ -882,11 +885,15 @@ pass.
   `label in idiom_labels` conditions. All three fail again, while the file's other tests pass (35 passed, 1 skipped
   for the natural data).
 
-Both directions are guarded. Leaving out too little reports idioms as findings, as in D78. Leaving out too much hides a
-natural task's own text, which the gate must report.
+Both directions are guarded. Leaving out too little reports idioms as findings, as in D78. Leaving out too much hides
+a natural task's own text, which the gate must report.
 
 **E11. Put the fresh attempts into the review packet, and break the merge's file check (§4 item 1).**
-`.venv/bin/python -c "from pathlib import Path; from tracecontract.review import held_out, stratum_held_out; print({t: (len(held_out(Path('tasks') / t)), len(stratum_held_out(Path('tasks') / t, ['fresh-v1'])[0])) for t in ['CS-01', 'CS-02', 'CS-03', 'CS-04']})"`
+
+```bash
+.venv/bin/python -c "from pathlib import Path; from tracecontract.review import held_out, stratum_held_out; print({t: (len(held_out(Path('tasks') / t)), len(stratum_held_out(Path('tasks') / t, ['fresh-v1'])[0])) for t in ['CS-01', 'CS-02', 'CS-03', 'CS-04']})"
+```
+
 Observe `{'CS-01': (8, 20), 'CS-02': (8, 19), 'CS-03': (8, 20), 'CS-04': (8, 20)}`: each task's 8 held-out candidates
 of its own and the fresh attempts that `--strata fresh-v1` adds, 79 in all, the 79 that the analysis queues for review
 (ran). For CS-02, the second value that `stratum_held_out()` returns names the attempt left out,
@@ -910,11 +917,11 @@ the line.
 
 **E12. Try to forge a result (needs Docker; not run for this update).**
 Read `test_stdlib_shadow_cannot_forge_results`, `test_startup_encodings_shadow_cannot_forge_results` and
-`test_error_path_lazy_import_cannot_forge_results` in `tests/test_sandbox_isolation.py`. Then write a probe of your own,
-for example one that changes `/work` between two `run_python` calls, and run it with
+`test_error_path_lazy_import_cannot_forge_results` in `tests/test_sandbox_isolation.py`. Then write a probe of your
+own, for example one that changes `/work` between two `run_python` calls, and run it with
 `.venv/bin/python -m pytest -q -m docker tests/test_sandbox_isolation.py -k <name>`.
-Observe whether the forged value reaches the host's outcome. If it does, you have found a defect. Handle it as D36, D40
-and D44 did: a fix, a regression probe, a new harness version and a re-run.
+Observe whether the forged value reaches the host's outcome. If it does, you have found a defect. Handle it as D36,
+D40 and D44 did: a fix, a regression probe, a new harness version and a re-run.
 
 The Harbor version of this exercise was not re-run either: it needs a Harbor 0.25.0 CLI in a separate environment
 (`CONTROL_REV=c5ede4c HARBOR=/path/to/harbor scripts/harbor_validate.sh`; the script's header says how to install it).

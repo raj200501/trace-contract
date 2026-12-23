@@ -165,7 +165,7 @@ def build_card(task_dir: Path, repo_root: Path) -> dict:
 
     # 5. Every verifier is frozen, and its files and check list hash to its spec.
     unfrozen, changed = [], []
-    for rel, spec in sorted(specs.items()):
+    for _, spec in sorted(specs.items()):
         if not spec.frozen:
             unfrozen.append(spec.verifier_id)
             continue

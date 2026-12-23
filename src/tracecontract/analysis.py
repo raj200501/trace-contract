@@ -3569,7 +3569,7 @@ def to_markdown(a: dict) -> str:
     lines += ["", "## Accepted negatives by type", "", "| Condition | correction-violating | initial-violating | unspecified |", "| --- | --- | --- | --- |"]
     for c in a["conditions"]:
         bt = a["by_negative_type"].get(c, {})
-        cell = lambda k: f"{bt[k]['accepted']}/{bt[k]['n']}" if k in bt else "-"  # noqa: E731
+        cell = lambda k: f"{bt[k]['accepted']}/{bt[k]['n']}" if k in bt else "-"  # noqa: E731, B023 - called in this iteration
         lines.append(f"| {c} | {cell('correction_violating')} | {cell('initial_violating')} | {cell('unspecified')} |")
     lines += ["", "## Sanity checks (excluded from primary metrics)", "", "| Condition | reference passes | no-op passes |", "| --- | --- | --- |"]
     for c, s in a["sanity"].items():
@@ -3601,9 +3601,9 @@ def to_markdown(a: dict) -> str:
                   "including those the D19 rule marked ambiguous; the observed pre-correction state keeps its D19 label." + degenerate,
                   "", "| Condition | False acceptance | FA exact 95% | False rejection | FR exact 95% |", "| --- | --- | --- | --- | --- |"]
         for c, d in a["sensitivity_construction_labels"].items():
-            st = lambda k: "*" if not new and d.get(f"{k}_ci95_degenerate") else ""  # noqa: E731
-            exs = lambda k: "n/a" if not d.get(f"{k}_exact95") else f"[{d[k + '_exact95'][0]:.2f}, {d[k + '_exact95'][1]:.2f}]"  # noqa: E731
-            sci = lambda k: None if new else d[f"{k}_ci95"]  # noqa: E731
+            st = lambda k: "*" if not new and d.get(f"{k}_ci95_degenerate") else ""  # noqa: E731, B023 - called in this iteration
+            exs = lambda k: "n/a" if not d.get(f"{k}_exact95") else f"[{d[k + '_exact95'][0]:.2f}, {d[k + '_exact95'][1]:.2f}]"  # noqa: E731, B023 - called in this iteration
+            sci = lambda k: None if new else d[f"{k}_ci95"]  # noqa: E731, B023 - called in this iteration
             lines.append(f"| {name(c)} | {_fmt(d['fa'], d['fa_num'], d['fa_den'], sci('fa'))}{st('fa')} | {exs('fa')} | "
                          f"{_fmt(d['fr'], d['fr_num'], d['fr_den'], sci('fr'))}{st('fr')} | {exs('fr')} |")
     if a.get("near_miss_crosstab"):

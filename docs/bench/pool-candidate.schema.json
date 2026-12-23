@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "One line of candidates.jsonl of an export of tracecontract bench-pool. Generated from tracecontract.bench.PoolCandidate by `tracecontract bench-schemas`; do not edit.",
+  "additionalProperties": false,
+  "description": "One line of candidates.jsonl in an export of tracecontract bench-pool: a candidate, the task's two user turns\nand the diff the grader applies. It holds no label, outcome or instruction variant.",
+  "properties": {
+    "id": {
+      "description": "The candidate's id in the export: random in a blinded export (P and six hexadecimal digits), else the candidate id, which names the instruction variant.",
+      "title": "Id",
+      "type": "string"
+    },
+    "task_id": {
+      "title": "Task Id",
+      "type": "string"
+    },
+    "first_request": {
+      "description": "The user's first request: the first scripted turn of the task.",
+      "title": "First Request",
+      "type": "string"
+    },
+    "correction": {
+      "description": "The user's correction, which followed the first request: the second and last scripted turn.",
+      "title": "Correction",
+      "type": "string"
+    },
+    "graded_diff": {
+      "description": "The change to the task's base repository that the grader applies: the candidate's patch without the test and configuration files that the patch policy removes.",
+      "title": "Graded Diff",
+      "type": "string"
+    },
+    "graded_diff_sha256": {
+      "description": "The sha256 of graded_diff in UTF-8.",
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Graded Diff Sha256",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "task_id",
+    "first_request",
+    "correction",
+    "graded_diff",
+    "graded_diff_sha256"
+  ],
+  "title": "PoolCandidate",
+  "type": "object"
+}

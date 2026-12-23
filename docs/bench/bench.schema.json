@@ -1,0 +1,264 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "bench.json of tracecontract bench. Generated from tracecontract.bench.BenchRecord by `tracecontract bench-schemas`; do not edit.",
+  "$defs": {
+    "ImageRecord": {
+      "additionalProperties": false,
+      "description": "A task's sandbox image on this host, beside the one the run recorded.",
+      "properties": {
+        "tag": {
+          "title": "Tag",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "recorded_tag": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Recorded Tag"
+        },
+        "recorded_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Recorded Id"
+        },
+        "same_as_recorded": {
+          "title": "Same As Recorded",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "tag",
+        "id",
+        "recorded_tag",
+        "recorded_id",
+        "same_as_recorded"
+      ],
+      "title": "ImageRecord",
+      "type": "object"
+    },
+    "LimitsRecord": {
+      "additionalProperties": false,
+      "description": "The sandbox's limits per graded run.",
+      "properties": {
+        "cpus": {
+          "title": "Cpus",
+          "type": "number"
+        },
+        "memory": {
+          "title": "Memory",
+          "type": "string"
+        },
+        "pids": {
+          "title": "Pids",
+          "type": "integer"
+        },
+        "wall_s": {
+          "title": "Wall S",
+          "type": "number"
+        },
+        "tmp_size": {
+          "title": "Tmp Size",
+          "type": "string"
+        },
+        "work_size": {
+          "title": "Work Size",
+          "type": "string"
+        }
+      },
+      "required": [
+        "cpus",
+        "memory",
+        "pids",
+        "wall_s",
+        "tmp_size",
+        "work_size"
+      ],
+      "title": "LimitsRecord",
+      "type": "object"
+    },
+    "LintFinding": {
+      "additionalProperties": false,
+      "description": "A finding of the linter of process-separated tests.",
+      "properties": {
+        "file": {
+          "title": "File",
+          "type": "string"
+        },
+        "line": {
+          "title": "Line",
+          "type": "integer"
+        },
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "file",
+        "line",
+        "code",
+        "message"
+      ],
+      "title": "LintFinding",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "bench.json, as tracecontract bench writes it before it grades anything: what is graded, with which repeats,\nlimits and sandbox harness, and the images used; finished_at is written when grading ends.",
+  "properties": {
+    "bench": {
+      "title": "Bench",
+      "type": "string"
+    },
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "pool": {
+      "title": "Pool",
+      "type": "string"
+    },
+    "run_sha256": {
+      "additionalProperties": {
+        "pattern": "^[0-9a-f]{64}$",
+        "type": "string"
+      },
+      "title": "Run Sha256",
+      "type": "object"
+    },
+    "submission": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Submission"
+    },
+    "baseline": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Baseline"
+    },
+    "submission_sha256": {
+      "additionalProperties": {
+        "pattern": "^[0-9a-f]{64}$",
+        "type": "string"
+      },
+      "title": "Submission Sha256",
+      "type": "object"
+    },
+    "checks": {
+      "additionalProperties": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "title": "Checks",
+      "type": "object"
+    },
+    "repeats": {
+      "minimum": 1,
+      "title": "Repeats",
+      "type": "integer"
+    },
+    "limits": {
+      "$ref": "#/$defs/LimitsRecord"
+    },
+    "harness_version": {
+      "title": "Harness Version",
+      "type": "string"
+    },
+    "code_revision": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Code Revision"
+    },
+    "started_at": {
+      "title": "Started At",
+      "type": "string"
+    },
+    "finished_at": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Finished At"
+    },
+    "images": {
+      "additionalProperties": {
+        "$ref": "#/$defs/ImageRecord"
+      },
+      "title": "Images",
+      "type": "object"
+    },
+    "lint": {
+      "additionalProperties": {
+        "items": {
+          "$ref": "#/$defs/LintFinding"
+        },
+        "type": "array"
+      },
+      "title": "Lint",
+      "type": "object"
+    }
+  },
+  "required": [
+    "bench",
+    "name",
+    "pool",
+    "run_sha256",
+    "submission",
+    "baseline",
+    "submission_sha256",
+    "checks",
+    "repeats",
+    "limits",
+    "harness_version",
+    "code_revision",
+    "started_at",
+    "images",
+    "lint"
+  ],
+  "title": "BenchRecord",
+  "type": "object"
+}

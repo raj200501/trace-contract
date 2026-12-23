@@ -1,0 +1,1018 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "score.json of tracecontract bench and bench-score. Generated from tracecontract.bench.ScoreReport by `tracecontract bench-schemas`; do not edit.",
+  "$defs": {
+    "Accepted": {
+      "additionalProperties": false,
+      "description": "The invalid attempts of one negative type that passed: accepted of n.",
+      "properties": {
+        "accepted": {
+          "title": "Accepted",
+          "type": "integer"
+        },
+        "n": {
+          "title": "N",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "accepted",
+        "n"
+      ],
+      "title": "Accepted",
+      "type": "object"
+    },
+    "Agreement": {
+      "additionalProperties": false,
+      "description": "The attempts on which the submission's decision (pass, or a rejection) is the published verifier's: same of n.",
+      "properties": {
+        "same": {
+          "title": "Same",
+          "type": "integer"
+        },
+        "n": {
+          "title": "N",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "same",
+        "n"
+      ],
+      "title": "Agreement",
+      "type": "object"
+    },
+    "BenchGrading": {
+      "additionalProperties": false,
+      "description": "How tracecontract bench graded the submission (from its bench.json).",
+      "properties": {
+        "by": {
+          "const": "tracecontract bench",
+          "title": "By",
+          "type": "string"
+        },
+        "repeats": {
+          "minimum": 1,
+          "title": "Repeats",
+          "type": "integer"
+        },
+        "run_repeats": {
+          "minimum": 1,
+          "title": "Run Repeats",
+          "type": "integer"
+        },
+        "limits": {
+          "$ref": "#/$defs/LimitsRecord"
+        },
+        "harness_version": {
+          "title": "Harness Version",
+          "type": "string"
+        },
+        "images": {
+          "additionalProperties": {
+            "$ref": "#/$defs/ImageRecord"
+          },
+          "title": "Images",
+          "type": "object"
+        },
+        "notes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Notes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "by",
+        "repeats",
+        "run_repeats",
+        "limits",
+        "harness_version",
+        "images",
+        "notes"
+      ],
+      "title": "BenchGrading",
+      "type": "object"
+    },
+    "CandidateEntry": {
+      "additionalProperties": false,
+      "description": "One attempt of the pool: its label, negative type and violated requirements, as the run's analysis records them,\nthe submission's outcome and each published verifier's recorded outcome.",
+      "properties": {
+        "task_id": {
+          "title": "Task Id",
+          "type": "string"
+        },
+        "candidate_id": {
+          "title": "Candidate Id",
+          "type": "string"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "enum": [
+                "valid",
+                "invalid",
+                "ambiguous"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Label"
+        },
+        "negative_type": {
+          "enum": [
+            "",
+            "correction_violating",
+            "initial_violating",
+            "unspecified"
+          ],
+          "title": "Negative Type",
+          "type": "string"
+        },
+        "violated": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Violated",
+          "type": "array"
+        },
+        "submission": {
+          "anyOf": [
+            {
+              "enum": [
+                "pass",
+                "task_failure",
+                "environment_failure",
+                "verifier_error",
+                "timeout",
+                "unresolved"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Submission"
+        },
+        "published": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "enum": [
+                  "pass",
+                  "task_failure",
+                  "environment_failure",
+                  "verifier_error",
+                  "timeout",
+                  "unresolved"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "propertyNames": {
+            "enum": [
+              "C1",
+              "C2",
+              "C3",
+              "C4",
+              "B2",
+              "B1"
+            ]
+          },
+          "title": "Published",
+          "type": "object"
+        }
+      },
+      "required": [
+        "task_id",
+        "candidate_id",
+        "label",
+        "negative_type",
+        "violated",
+        "submission",
+        "published"
+      ],
+      "title": "CandidateEntry",
+      "type": "object"
+    },
+    "Count": {
+      "additionalProperties": false,
+      "description": "num of den.",
+      "properties": {
+        "num": {
+          "title": "Num",
+          "type": "integer"
+        },
+        "den": {
+          "title": "Den",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "num",
+        "den"
+      ],
+      "title": "Count",
+      "type": "object"
+    },
+    "CountRate": {
+      "additionalProperties": false,
+      "description": "num of den, and their ratio (null when den is 0).",
+      "properties": {
+        "num": {
+          "title": "Num",
+          "type": "integer"
+        },
+        "den": {
+          "title": "Den",
+          "type": "integer"
+        },
+        "rate": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Rate"
+        }
+      },
+      "required": [
+        "num",
+        "den",
+        "rate"
+      ],
+      "title": "CountRate",
+      "type": "object"
+    },
+    "ImageRecord": {
+      "additionalProperties": false,
+      "description": "A task's sandbox image on this host, beside the one the run recorded.",
+      "properties": {
+        "tag": {
+          "title": "Tag",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "recorded_tag": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Recorded Tag"
+        },
+        "recorded_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Recorded Id"
+        },
+        "same_as_recorded": {
+          "title": "Same As Recorded",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "tag",
+        "id",
+        "recorded_tag",
+        "recorded_id",
+        "same_as_recorded"
+      ],
+      "title": "ImageRecord",
+      "type": "object"
+    },
+    "LimitsRecord": {
+      "additionalProperties": false,
+      "description": "The sandbox's limits per graded run.",
+      "properties": {
+        "cpus": {
+          "title": "Cpus",
+          "type": "number"
+        },
+        "memory": {
+          "title": "Memory",
+          "type": "string"
+        },
+        "pids": {
+          "title": "Pids",
+          "type": "integer"
+        },
+        "wall_s": {
+          "title": "Wall S",
+          "type": "number"
+        },
+        "tmp_size": {
+          "title": "Tmp Size",
+          "type": "string"
+        },
+        "work_size": {
+          "title": "Work Size",
+          "type": "string"
+        }
+      },
+      "required": [
+        "cpus",
+        "memory",
+        "pids",
+        "wall_s",
+        "tmp_size",
+        "work_size"
+      ],
+      "title": "LimitsRecord",
+      "type": "object"
+    },
+    "OutsideGrading": {
+      "additionalProperties": false,
+      "description": "Outcomes graded outside tracecontract bench: what the bench could not check.",
+      "properties": {
+        "by": {
+          "const": "outside tracecontract bench",
+          "title": "By",
+          "type": "string"
+        },
+        "notes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Notes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "by",
+        "notes"
+      ],
+      "title": "OutsideGrading",
+      "type": "object"
+    },
+    "PublishedScore": {
+      "additionalProperties": false,
+      "description": "A published verifier's score, from the run's recorded outcomes, over the same tasks; short is its name in the\npaper.",
+      "properties": {
+        "false_acceptance": {
+          "$ref": "#/$defs/Rate"
+        },
+        "false_rejection": {
+          "$ref": "#/$defs/Rate"
+        },
+        "infrastructure": {
+          "$ref": "#/$defs/Count"
+        },
+        "excluded_unlabeled_or_ambiguous": {
+          "title": "Excluded Unlabeled Or Ambiguous",
+          "type": "integer"
+        },
+        "per_task_rates": {
+          "additionalProperties": {
+            "$ref": "#/$defs/TaskRates"
+          },
+          "title": "Per Task Rates",
+          "type": "object"
+        },
+        "sensitivity_excluding_infra": {
+          "$ref": "#/$defs/WithoutInfra"
+        },
+        "youden_j": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Youden J"
+        },
+        "ci95_not_inferential": {
+          "title": "Ci95 Not Inferential",
+          "type": "boolean"
+        },
+        "tasks_with_any_accepted_negative": {
+          "$ref": "#/$defs/Count"
+        },
+        "by_negative_type": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Accepted"
+          },
+          "propertyNames": {
+            "enum": [
+              "correction_violating",
+              "initial_violating",
+              "unspecified"
+            ]
+          },
+          "title": "By Negative Type",
+          "type": "object"
+        },
+        "outcomes": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "propertyNames": {
+            "enum": [
+              "pass",
+              "task_failure",
+              "environment_failure",
+              "verifier_error",
+              "timeout",
+              "unresolved"
+            ]
+          },
+          "title": "Outcomes",
+          "type": "object"
+        },
+        "n_counted": {
+          "title": "N Counted",
+          "type": "integer"
+        },
+        "sanity": {
+          "$ref": "#/$defs/Sanity"
+        },
+        "second_labeling": {
+          "$ref": "#/$defs/SecondLabeling"
+        },
+        "short": {
+          "enum": [
+            "C1",
+            "C2",
+            "C3",
+            "C4",
+            "B2",
+            "B1"
+          ],
+          "title": "Short",
+          "type": "string"
+        }
+      },
+      "required": [
+        "false_acceptance",
+        "false_rejection",
+        "infrastructure",
+        "excluded_unlabeled_or_ambiguous",
+        "per_task_rates",
+        "sensitivity_excluding_infra",
+        "youden_j",
+        "ci95_not_inferential",
+        "tasks_with_any_accepted_negative",
+        "by_negative_type",
+        "outcomes",
+        "n_counted",
+        "sanity",
+        "second_labeling",
+        "short"
+      ],
+      "title": "PublishedScore",
+      "type": "object"
+    },
+    "Rate": {
+      "additionalProperties": false,
+      "description": "A rate over the counted candidates: num of den, with the macro average over the tasks and two intervals (a\ncluster bootstrap over task families, not inferential with four families, and the exact interval, which ignores\nthe clustering).",
+      "properties": {
+        "rate": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Rate"
+        },
+        "num": {
+          "title": "Num",
+          "type": "integer"
+        },
+        "den": {
+          "title": "Den",
+          "type": "integer"
+        },
+        "ci95": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Ci95"
+        },
+        "macro": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Macro"
+        },
+        "exact95": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Exact95"
+        },
+        "ci95_degenerate": {
+          "title": "Ci95 Degenerate",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "rate",
+        "num",
+        "den",
+        "ci95",
+        "macro",
+        "exact95",
+        "ci95_degenerate"
+      ],
+      "title": "Rate",
+      "type": "object"
+    },
+    "ReferenceSolutions": {
+      "additionalProperties": false,
+      "description": "The outcomes on the reference solutions, which a verifier should pass.",
+      "properties": {
+        "pass": {
+          "title": "Pass",
+          "type": "integer"
+        },
+        "n": {
+          "title": "N",
+          "type": "integer"
+        },
+        "outcomes": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "propertyNames": {
+            "enum": [
+              "pass",
+              "task_failure",
+              "environment_failure",
+              "verifier_error",
+              "timeout",
+              "unresolved"
+            ]
+          },
+          "title": "Outcomes",
+          "type": "object"
+        },
+        "not_graded": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Present when a reference solution has no outcome.",
+          "title": "Not Graded"
+        }
+      },
+      "required": [
+        "pass",
+        "n",
+        "outcomes"
+      ],
+      "title": "ReferenceSolutions",
+      "type": "object"
+    },
+    "Sanity": {
+      "additionalProperties": false,
+      "description": "The reference solutions' outcomes, reported apart from the rates.",
+      "properties": {
+        "reference": {
+          "$ref": "#/$defs/ReferenceSolutions"
+        }
+      },
+      "required": [
+        "reference"
+      ],
+      "title": "Sanity",
+      "type": "object"
+    },
+    "ScorePool": {
+      "additionalProperties": false,
+      "description": "The pool that was scored, and the sha256 of the run's records it was read from.",
+      "properties": {
+        "run": {
+          "title": "Run",
+          "type": "string"
+        },
+        "tasks": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Tasks",
+          "type": "array"
+        },
+        "n_candidates": {
+          "title": "N Candidates",
+          "type": "integer"
+        },
+        "labels": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Labels",
+          "type": "object"
+        },
+        "label_rule": {
+          "title": "Label Rule",
+          "type": "string"
+        },
+        "excluded_attempts": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Excluded Attempts",
+          "type": "object"
+        },
+        "run_sha256": {
+          "additionalProperties": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "title": "Run Sha256",
+          "type": "object"
+        }
+      },
+      "required": [
+        "run",
+        "tasks",
+        "n_candidates",
+        "labels",
+        "label_rule",
+        "excluded_attempts",
+        "run_sha256"
+      ],
+      "title": "ScorePool",
+      "type": "object"
+    },
+    "SecondLabeling": {
+      "additionalProperties": false,
+      "description": "The rates under the second labeling: each attempt labelled from the independent labeler's outcome.",
+      "properties": {
+        "false_acceptance": {
+          "$ref": "#/$defs/CountRate"
+        },
+        "false_rejection": {
+          "$ref": "#/$defs/CountRate"
+        },
+        "excluded_unlabeled_or_ambiguous": {
+          "title": "Excluded Unlabeled Or Ambiguous",
+          "type": "integer"
+        },
+        "per_family": {
+          "additionalProperties": {
+            "$ref": "#/$defs/TaskRates"
+          },
+          "title": "Per Family",
+          "type": "object"
+        }
+      },
+      "required": [
+        "false_acceptance",
+        "false_rejection",
+        "excluded_unlabeled_or_ambiguous",
+        "per_family"
+      ],
+      "title": "SecondLabeling",
+      "type": "object"
+    },
+    "TaskRates": {
+      "additionalProperties": false,
+      "description": "False acceptance (fa) and false rejection (fr) counts of one task.",
+      "properties": {
+        "fa_num": {
+          "title": "Fa Num",
+          "type": "integer"
+        },
+        "fa_den": {
+          "title": "Fa Den",
+          "type": "integer"
+        },
+        "fr_num": {
+          "title": "Fr Num",
+          "type": "integer"
+        },
+        "fr_den": {
+          "title": "Fr Den",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "fa_num",
+        "fa_den",
+        "fr_num",
+        "fr_den"
+      ],
+      "title": "TaskRates",
+      "type": "object"
+    },
+    "VerifierScore": {
+      "additionalProperties": false,
+      "description": "One verifier's score over the pool's attempts of the scored tasks, computed as the published analysis computes\na condition's. False acceptance: an invalid attempt passes. False rejection: a valid attempt does not pass.",
+      "properties": {
+        "false_acceptance": {
+          "$ref": "#/$defs/Rate"
+        },
+        "false_rejection": {
+          "$ref": "#/$defs/Rate"
+        },
+        "infrastructure": {
+          "$ref": "#/$defs/Count"
+        },
+        "excluded_unlabeled_or_ambiguous": {
+          "title": "Excluded Unlabeled Or Ambiguous",
+          "type": "integer"
+        },
+        "per_task_rates": {
+          "additionalProperties": {
+            "$ref": "#/$defs/TaskRates"
+          },
+          "title": "Per Task Rates",
+          "type": "object"
+        },
+        "sensitivity_excluding_infra": {
+          "$ref": "#/$defs/WithoutInfra"
+        },
+        "youden_j": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Youden J"
+        },
+        "ci95_not_inferential": {
+          "title": "Ci95 Not Inferential",
+          "type": "boolean"
+        },
+        "tasks_with_any_accepted_negative": {
+          "$ref": "#/$defs/Count"
+        },
+        "by_negative_type": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Accepted"
+          },
+          "propertyNames": {
+            "enum": [
+              "correction_violating",
+              "initial_violating",
+              "unspecified"
+            ]
+          },
+          "title": "By Negative Type",
+          "type": "object"
+        },
+        "outcomes": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "propertyNames": {
+            "enum": [
+              "pass",
+              "task_failure",
+              "environment_failure",
+              "verifier_error",
+              "timeout",
+              "unresolved"
+            ]
+          },
+          "title": "Outcomes",
+          "type": "object"
+        },
+        "n_counted": {
+          "title": "N Counted",
+          "type": "integer"
+        },
+        "sanity": {
+          "$ref": "#/$defs/Sanity"
+        },
+        "second_labeling": {
+          "$ref": "#/$defs/SecondLabeling"
+        }
+      },
+      "required": [
+        "false_acceptance",
+        "false_rejection",
+        "infrastructure",
+        "excluded_unlabeled_or_ambiguous",
+        "per_task_rates",
+        "sensitivity_excluding_infra",
+        "youden_j",
+        "ci95_not_inferential",
+        "tasks_with_any_accepted_negative",
+        "by_negative_type",
+        "outcomes",
+        "n_counted",
+        "sanity",
+        "second_labeling"
+      ],
+      "title": "VerifierScore",
+      "type": "object"
+    },
+    "WithoutInfra": {
+      "additionalProperties": false,
+      "description": "The rates with infrastructure outcomes left out of the counts.",
+      "properties": {
+        "fa": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Fa"
+        },
+        "fa_den": {
+          "title": "Fa Den",
+          "type": "integer"
+        },
+        "fr": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Fr"
+        },
+        "fr_den": {
+          "title": "Fr Den",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "fa",
+        "fa_den",
+        "fr",
+        "fr_den"
+      ],
+      "title": "WithoutInfra",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "score.json, as tracecontract bench and bench-score write it: the submission's score beside each published\nverifier's, over the same tasks, with each attempt's outcomes and the notes on labels, grading, exposure and\ninference. The labels are model proposals under the automated rule D19; no human label exists.",
+  "properties": {
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "pool": {
+      "$ref": "#/$defs/ScorePool"
+    },
+    "submission": {
+      "$ref": "#/$defs/VerifierScore"
+    },
+    "published": {
+      "additionalProperties": {
+        "$ref": "#/$defs/PublishedScore"
+      },
+      "propertyNames": {
+        "enum": [
+          "initial_plain",
+          "initial_audited",
+          "full_plain",
+          "full_audited",
+          "llm_freeform",
+          "repo_tests"
+        ]
+      },
+      "title": "Published",
+      "type": "object"
+    },
+    "candidates": {
+      "items": {
+        "$ref": "#/$defs/CandidateEntry"
+      },
+      "title": "Candidates",
+      "type": "array"
+    },
+    "agreement": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Agreement"
+      },
+      "propertyNames": {
+        "enum": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "B2",
+          "B1"
+        ]
+      },
+      "title": "Agreement",
+      "type": "object"
+    },
+    "grading": {
+      "discriminator": {
+        "mapping": {
+          "outside tracecontract bench": "#/$defs/OutsideGrading",
+          "tracecontract bench": "#/$defs/BenchGrading"
+        },
+        "propertyName": "by"
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/BenchGrading"
+        },
+        {
+          "$ref": "#/$defs/OutsideGrading"
+        }
+      ],
+      "title": "Grading"
+    },
+    "second_labeling_rule": {
+      "title": "Second Labeling Rule",
+      "type": "string"
+    },
+    "exposure": {
+      "title": "Exposure",
+      "type": "string"
+    },
+    "inference": {
+      "title": "Inference",
+      "type": "string"
+    }
+  },
+  "required": [
+    "name",
+    "pool",
+    "submission",
+    "published",
+    "candidates",
+    "agreement",
+    "grading",
+    "second_labeling_rule",
+    "exposure",
+    "inference"
+  ],
+  "title": "ScoreReport",
+  "type": "object"
+}

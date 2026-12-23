@@ -5,8 +5,9 @@ decisions left to the author and what was not run. The results and their caveats
 [`docs/results.md`](docs/results.md), the method and how to reproduce it in [`docs/method.md`](docs/method.md) and
 [`docs/reproduce.md`](docs/reproduce.md), every decision, run and correction in
 [`docs/decision_log.md`](docs/decision_log.md), and an index and glossary in [`docs/README.md`](docs/README.md). The
-maintainer's release and GitHub steps are in [`RELEASING.md`](RELEASING.md). Earlier versions of this page also listed
-what was built and tested, the pilot's findings, the reviews by model agents and those steps (git history keeps them).
+maintainer's steps on GitHub and the full privacy scan of the commits after D86 are in [`RELEASING.md`](RELEASING.md).
+Earlier versions of this page also listed what was built and tested, the pilot's findings, the reviews by model agents
+and those steps (git history keeps them).
 Nothing here is peer reviewed, and no human labels exist.
 
 ## Where the study stands
@@ -81,8 +82,9 @@ Protocol v0.12 §20.2 (D71) gives each sample its own run, so what remains is th
   2026-12-21.
 * **Open**, because each needs people, money or the author's own act: human labels, the provenance reviews, human
   coding of the S9 screening, the author's own review before upload, any spending (a second model family,
-  `natural-pr-v2`, the downstream plan), SWE-chat's terms, any upload or submission, and the repository's settings and
-  release on GitHub ([`RELEASING.md`](RELEASING.md)).
+  `natural-pr-v2`, the downstream plan), SWE-chat's terms, any upload or submission, the repository's settings and
+  release on GitHub, and the full privacy scan of the commits after D86, which needs files kept outside the repository
+  ([`RELEASING.md`](RELEASING.md)).
 
 ## Not run
 

@@ -149,6 +149,17 @@ The pool's departures from blindness are listed in [`limitations.md`](limitation
 * **Byte-for-byte regeneration.** From the recorded controlled runs, the analyses, reports, tables, figures and
   ledgers regenerate byte for byte, apart from the git revision and code hashes that an `analysis.json` records; the
   natural run's tables regenerate from its published `analysis.json` (see [Reproduce in full](reproduce.md)).
+* **One command for every check** (`make check`, which runs `scripts/check_all.py`;
+  [Check everything](reproduce.md#check-everything)): the paper's generators and its number and abstract checks, the
+  frozen inputs, each regeneration check, the data manifests, the release PDF rebuilt and compared with its recorded
+  sha256, the tracked-files scan and the offline test suite, one line per step with the command that runs it again.
+  `.github/workflows/check.yml` runs it on each push and pull request.
+* **A flat table of the lead run** (`scripts/export_attempts.py`, with `--check`):
+  `data/fresh/fresh-v1/attempts_table.csv` has one row per analysed attempt and per reference solution, with its
+  labels (model proposals; the human label is empty), its outcome under each condition and its patch's sha256, and
+  `attempts_table.md` documents each column.
+* **Sessions of one's own** ([`your_own_sessions.md`](your_own_sessions.md)): the pipeline on other sessions, step by
+  step, with the steps that need a model agent or a person; a test reruns each command it shows.
 * **Privacy scanning** (`scripts/scan_tracked_files.py`): the working tree and every file version a push would send
   are checked for credentials, session-local paths, e-mail addresses, private markers and, for the natural arm, the
   logins tied to the sampled pull requests, the natural tasks' thread texts, their repositories' names and their
@@ -168,13 +179,14 @@ The pool's departures from blindness are listed in [`limitations.md`](limitation
   (`scripts/mutation_audit_analysis.py`) and the later extensions (`scripts/cma_v2_extension.py`), whose
   `regenerate --check` rebuilds the published analysis from the records byte for byte. It is exploratory, not a
   protocol amendment, and changes no run.
-* **Tests:** 1,637 (1,615 offline, 22 Docker). On 2026-12-15, in a new container with the base snapshots built,
-  1,604 offline tests passed and 11 skipped: 9 need the unpublished natural data, and 2 need files kept outside
-  the repository where the natural arm was built (its wheelhouses and the private records); the 22 Docker tests
-  passed when the bench was added (D87); the task cards and the bench's re-grading added offline tests only.
-  Before the snapshots are built, 22 more skip (14 before CMA-v2, and 8 of its probe's tests).
+* **Tests:** an offline suite (fixtures, and read-only checks of the recorded tasks, transcripts and runs) and a
+  Docker suite (`-m docker`: the grading-isolation probes, the bench's sandbox tests and the fresh-agent wrappers),
+  which passed on 2026-12-15 when the bench was added (D87). [Install and test](reproduce.md#install-and-test) gives
+  the latest counts and the tests that skip: those that need the unpublished natural data or files kept outside the
+  repository where the natural arm was built (its wheelhouses and the private records), those that need the base
+  snapshots, and those that read the git history.
 * **Records:** a protocol hashed and logged locally before each run it governs (`experiments/protocol.md`; not a
-  formal preregistration), a decision log (D1 to D100), run manifests with code revisions, image identifiers and
+  formal preregistration), a decision log (D1 to D102), run manifests with code revisions, image identifiers and
   hashes, and the prompts that produced the model-written artifacts (`experiments/prompts/`).
 
 ## Layout
@@ -201,11 +213,15 @@ results/audits/      the pilot's audit results, per task, audited condition (C2,
 results/harbor_validation/  recorded Harbor validation outputs (fixture task)
 results/bench_validation/   the bench's re-grading of the published verifiers
 scripts/             label proposals, construction checks, review queues, duplicates, preflight, run comparison,
-                     publication scan, frozen-input check, exploratory re-analysis, natural-data screening and
-                     publication, agent workspaces, abstract check, training selection, the label audit
-docs/                the documentation (index: docs/README.md): this page, the results, reproduction, lessons, the
-                     bench, the task cards and the human review, the research brief and notes, decision log, data
-                     card, annotation guide, internal review, hard questions and exercises
+                     publication scan, frozen-input check, exploratory re-analysis and its check, natural-data
+                     screening and publication, agent workspaces, abstract check, training selection, the label
+                     audit, the same-code view, the attempts table, the README's figures, and every check in one
+                     command (check_all.py)
+tests/               the offline and Docker tests and their fixtures
+docs/                the documentation (index: docs/README.md): this page, the results, the limitations,
+                     reproduction, lessons, the bench, sessions of your own, the task cards and the human review, the
+                     README's figures, the research brief and notes, decision log, data card, annotation guide,
+                     internal review, hard questions and exercises
 THIRD_PARTY_LICENSES/ licence notices of the redistributed upstream code
 paper/               LaTeX manuscript, the PDF of release v0.1.0 (TraceContract-v0.1.0.pdf), bibliography
                      checked by model agents, table and figure generators, number checker, evidence ledgers
@@ -213,4 +229,10 @@ LICENSE              MIT licence of the code
 LICENSE-DATA         CC BY 4.0 licence of the study's data, documentation and text
 CITATION.cff         citation metadata
 CHANGELOG.md         the release notes
+README.md            the study's landing page
+STATUS.md            where the study stands and what remains
+RELEASING.md         the maintainer's steps on GitHub and the full privacy scan
+Makefile             make setup, make check and make check-quick
+.github/workflows/   the CI workflow, which runs make check
+pyproject.toml       the package, its dependencies and metadata; constraints.txt pins the versions installed
 ```

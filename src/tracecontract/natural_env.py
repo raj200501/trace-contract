@@ -556,33 +556,32 @@ def wheelhouse_size(pins: list[dict[str, Any]], *, fetch_json: Callable[..., dic
 def is_pure_python_sdist(path: str | Path) -> tuple[bool, list[str]]:
     """Whether an sdist holds no C, C++, Cython, Rust or Fortran sources and declares no extension modules (§17.1).
 
-    The archive is listed and its build files are read as text; nothing is extracted or run.
+    The archive is listed and its build files are read as text, while it is open; nothing is extracted or run.
     """
     reasons: list[str] = []
     path = Path(path)
     try:
-        if path.name.endswith(".zip"):
-            with zipfile.ZipFile(path) as zf:
-                names = zf.namelist()
-                read = lambda n: zf.read(n)  # noqa: E731
-        else:
-            tf = tarfile.open(path)
-            names = [m.name for m in tf.getmembers() if m.isfile()]
-            read = lambda n: tf.extractfile(n).read()  # noqa: E731
-        for n in names:
-            low = n.lower()
-            if low.endswith(NATIVE_SUFFIXES) or PurePosixPath(n).name in NATIVE_FILES:
-                reasons.append(f"native source or build file: {PurePosixPath(n).name}")
-        for n in names:
-            base = PurePosixPath(n).name
-            if base in ("setup.py", "pyproject.toml", "setup.cfg") and len(PurePosixPath(n).parts) <= 2:
-                text = read(n).decode("utf-8", "replace")
-                if re.search(r"\bext_modules\b|\bExtension\s*\(|\bcythonize\b|\bext-modules\b", text):
-                    reasons.append(f"{base} declares extension modules")
-                for b in NATIVE_BACKENDS:
-                    if re.search(rf"(?i)['\"]{re.escape(b)}\b", text) or (base == "pyproject.toml" and re.search(
-                            rf"(?im)^\s*build-backend\s*=\s*['\"]{re.escape(b)}", text)):
-                        reasons.append(f"{base} names the native build tool {b}")
+        with (zipfile.ZipFile(path) if path.name.endswith(".zip") else tarfile.open(path)) as archive:
+            if isinstance(archive, zipfile.ZipFile):
+                names = archive.namelist()
+                read = archive.read
+            else:
+                names = [m.name for m in archive.getmembers() if m.isfile()]
+                read = lambda n: archive.extractfile(n).read()  # noqa: E731
+            for n in names:
+                low = n.lower()
+                if low.endswith(NATIVE_SUFFIXES) or PurePosixPath(n).name in NATIVE_FILES:
+                    reasons.append(f"native source or build file: {PurePosixPath(n).name}")
+            for n in names:
+                base = PurePosixPath(n).name
+                if base in ("setup.py", "pyproject.toml", "setup.cfg") and len(PurePosixPath(n).parts) <= 2:
+                    text = read(n).decode("utf-8", "replace")
+                    if re.search(r"\bext_modules\b|\bExtension\s*\(|\bcythonize\b|\bext-modules\b", text):
+                        reasons.append(f"{base} declares extension modules")
+                    for b in NATIVE_BACKENDS:
+                        if re.search(rf"(?i)['\"]{re.escape(b)}\b", text) or (base == "pyproject.toml" and re.search(
+                                rf"(?im)^\s*build-backend\s*=\s*['\"]{re.escape(b)}", text)):
+                            reasons.append(f"{base} names the native build tool {b}")
     except (tarfile.TarError, zipfile.BadZipFile, OSError, KeyError, AttributeError) as exc:
         return False, [f"unreadable archive: {type(exc).__name__}"]
     reasons = sorted(set(reasons))
@@ -833,8 +832,12 @@ def build_image(pins: list[str], cache_dir: Path, *, local_wheels: Path | None =
     The wheelhouse that ``build_env_image`` would download is filled first, under its own cache key, with the
     PyPI wheels (downloaded for every manylinux tag the image accepts) and the locally built wheels; that is
     the thin extension, so nothing else of the mechanism changes.
+
+    A real build (no stub ``build``) first checks that this Python can run ``python -m pip``
+    (``docker_runner.require_pip``): without pip it raises ``WheelDownloadError``, a setup error, not the family's
+    rejection.
     """
-    from .sandbox.docker_runner import _req_hash, build_env_image
+    from .sandbox.docker_runner import _req_hash, build_env_image, require_pip
 
     reqs = sorted(set(pins))
     wh = cache_dir / f"wheelhouse-{_req_hash(reqs)}"
@@ -842,6 +845,8 @@ def build_image(pins: list[str], cache_dir: Path, *, local_wheels: Path | None =
     if dry_run:
         return {"planned": True, "wheelhouse": str(wh), "commands": [cmd], "build": "docker_runner.build_env_image(pins)"}
     if not (wh / ".complete").exists():
+        if build is None:  # a real build, whatever ``run`` wraps (as natural_pr checks the resolver interpreter)
+            require_pip(cmd[0])
         wh.mkdir(parents=True, exist_ok=True)
         proc = run(cmd, capture_output=True, text=True, timeout=3600)
         if proc.returncode != 0:

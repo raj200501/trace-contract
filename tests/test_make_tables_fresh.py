@@ -16,6 +16,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import re
+import statistics
 from collections import Counter
 from pathlib import Path
 
@@ -320,3 +321,133 @@ def test_every_new_key_is_a_ledger_entry_with_its_source(made):
            "c4.cs03.fr.added", "checks.plain.min", "checks.plain.max", "checks.audited.min", "checks.audited.max",
            "audit.c4.cs03.revisions.w")
     assert set(new) <= keys
+
+
+# --- post hoc, exploratory (not pre-specified): gates tied to practice, and the violators' margins --------------------
+
+PILOT_GATE_RUNS = ("pilot-v0.3.3", "pilot-v0.3.5-regrade")
+C1_HASHES = ("checks_sha256", "content_sha256", "n_checks")
+
+
+def _base_ok(made: dict) -> dict:
+    """(task, attempt) -> no base-commit check of B1 fails, from results.jsonl and the tasks' upstream check ids."""
+    up = {t: set(json.loads((ROOT / "tasks" / t / "verifiers" / "repo_tests" / "upstream_check_ids.json").read_text())
+                 ["upstream_check_ids"]) for t in FAMS}
+    return {(t, cid): not ({ch["check_id"] for ch in r["checks"] if ch["status"] != "passed"} & up[t])
+            for (t, v, cid), r in made["rows"].items() if v == "repo_tests"}
+
+
+def test_c1_on_the_pre_correction_states_is_the_fresh_run_s_c1_and_passes_each(made):
+    fresh = {t["task_id"]: t["verifiers"]["initial_plain"] for t in json.loads((RUN / "manifest.json").read_text())["tasks"]}
+    assert mt.GATE_PILOT_RUNS == tuple(f"results/runs/{r}" for r in PILOT_GATE_RUNS)
+    for run in PILOT_GATE_RUNS:
+        d = ROOT / "results" / "runs" / run
+        m = json.loads((d / "manifest.json").read_text())
+        rows = [json.loads(x) for x in (d / "results.jsonl").read_text().splitlines() if x.strip()]
+        assert sorted(t["task_id"] for t in m["tasks"]) == list(FAMS)
+        for t in m["tasks"]:
+            tid, v = t["task_id"], t["verifiers"]["initial_plain"]
+            assert {k: v[k] for k in C1_HASHES} == {k: fresh[tid][k] for k in C1_HASHES}, (run, tid)
+            pre = [cid for cid, c in t["candidates"].items() if c["origin"] == "observed_pre_correction"]
+            assert pre == [f"{tid}-pre-correction"], (run, tid)
+            got = [r for r in rows if (r["task_id"], r["verifier_id"], r["candidate_id"]) == (tid, "initial_plain", pre[0])]
+            assert len(got) == 1 and got[0]["outcome"] == "pass", (run, tid)
+            assert len(got[0]["checks"]) == v["n_checks"] and all(ch["status"] == "passed" for ch in got[0]["checks"])
+    assert made["n"]["gate.pre.kept"] == "4/4"
+    assert f"{PILOT_GATE_RUNS[0]}: C1 on CS-01-pre-correction: outcome; failing checks" in made["ledger"]
+
+
+def test_the_pre_correction_gate_refuses_a_pilot_run_whose_c1_differs(tmp_path, monkeypatch):
+    src = ROOT / "results" / "runs" / PILOT_GATE_RUNS[0]
+    m = json.loads((src / "manifest.json").read_text())
+    m["tasks"][2]["verifiers"]["initial_plain"]["content_sha256"] = "0" * 64
+    (tmp_path / "manifest.json").write_text(json.dumps(m))
+    (tmp_path / "results.jsonl").write_bytes((src / "results.jsonl").read_bytes())
+    monkeypatch.setattr(mt, "GATE_PILOT_RUNS", (str(tmp_path),))
+    with pytest.raises(ValueError, match=r"tasks\[CS-03\]\.verifiers\.initial_plain\.content_sha256"):
+        mt._pre_correction_states(mt.fresh_inputs(RUN), mt.SectionLedger("t", "i"), "fresh_practice_gates")
+
+
+def test_the_gates_tied_to_practice_are_recomputed_from_the_records(made):
+    n, units, ok = made["n"], _units(made["a"]), _base_ok(made)
+    assert set(units) <= set(ok)  # B1 also graded the references and the excluded attempt
+
+    def view(c: str, with_base: bool) -> dict[str, str]:
+        def acc(k):
+            return units[k][2][c] == "pass" and (ok[k] or not with_base)
+        out = {}
+        for scope, keep in [("", FAMS), *((f".{_fk(t)}", (t,)) for t in FAMS)]:
+            inv = [k for k, u in units.items() if u[0] == "invalid" and k[0] in keep]
+            val = [k for k, u in units.items() if u[0] == "valid" and k[0] in keep]
+            out[f"{scope}.fa"] = f"{sum(acc(k) for k in inv)}/{len(inv)}"
+            out[f"{scope}.fr"] = f"{sum(not acc(k) for k in val)}/{len(val)}"
+        viol = [k for k, u in units.items() if u[1] == "correction_violating"]
+        out[".cv"] = f"{sum(acc(k) for k in viol)}/{len(viol)}"
+        return out
+
+    # the pre-correction gate keeps every family, so its row is C1's own
+    pre = view("initial_plain", False)
+    assert pre == {k: n[f"gate.pre.c1{k}"] for k in pre}
+    assert (pre[".fa"], pre[".fr"], pre[".cv"]) == (n["c1.fa"], n["c1.fr"], n["cv.c1"]) == ("24/29", "13/50", "24/27")
+    for c in mt.GATE_WITH_BASE:
+        got = view(c, True)
+        assert got == {k: n[f"gate.base.{SH[c]}{k}"] for k in got}, c
+        removed = [k for k, u in units.items() if u[0] == "invalid" and u[2][c] == "pass" and not ok[k]]
+        assert n[f"gate.base.{SH[c]}.removed"] == str(len(removed)), c
+    # the base tests are the regression norm: they pass every valid attempt and fail every CS-01 violator
+    assert all(ok[k] for k, u in units.items() if u[0] == "valid")
+    assert not any(ok[k] for k, u in units.items() if k[0] == "CS-01" and u[1] == "correction_violating")
+    assert (n["gate.base.c1.fa"], n["gate.base.c1.fr"], n["gate.base.c1.cv"]) == ("14/29", "13/50", "14/27")
+    assert (n["gate.base.c3.fa"], n["gate.base.c4.fa"], n["gate.base.b2.fa"]) == ("0/29", "0/29", "0/29")
+    assert (n["gate.base.c4.fr"], n["gate.base.b2.fr"]) == (n["c4.fr"], n["b2.fr"])
+    assert (n["gate.base.c1.removed"], n["gate.base.c3.removed"]) == ("10", "2")
+    # the table: one row per view, the reference gate's row the oracle-gated view of the analysis
+    tab = (made["out"] / "fresh_practice_gates.tex").read_text()
+    body = [cells_of(r) for r in tab[tab.index("\\midrule\n") + 9:tab.index("\\bottomrule")].strip().splitlines()]
+    assert [r[0] for r in body] == ["\\raggedright C1, pre-correction gate", "\\raggedright C1, reference gate"] + [
+        f"\\raggedright {mt.SHORT[c]} with the base-commit tests" for c in mt.GATE_WITH_BASE]
+    og = made["a"]["oracle_gated"]["conditions"]["initial_plain"]
+    assert list(og["dropped"]) == ["CS-01"]
+    assert body[1][1] == body[1][6] == "--"
+    assert (body[1][5], body[1][10], body[1][11]) == (
+        f"{og['false_acceptance']['num']}/{og['false_acceptance']['den']}",
+        f"{og['false_rejection']['num']}/{og['false_rejection']['den']}", n["cv.silent.c1"])
+    assert body[0][1:] == [pre[f".{_fk(t)}.fa"] for t in FAMS] + [pre[".fa"]] + [pre[f".{_fk(t)}.fr"] for t in FAMS] + [
+        pre[".fr"], pre[".cv"]]
+    assert tab.count(mt.POST_HOC_TAG) == 1 and "\\caption{" + mt.POST_HOC_TAG in tab
+    for phrase in ("C1's generator saw the reference diff, not the pre-correction diff",
+                   "remove only false acceptances that the norm defines", "\\texttt{pilot-v0.3.3}",
+                   "\\texttt{pilot-v0.3.5-regrade}"):
+        assert phrase in tab, phrase
+
+
+def test_the_violators_margins_are_recomputed_from_results_jsonl(made):
+    n, units, rows = made["n"], _units(made["a"]), made["rows"]
+    viol = {t: sorted(cid for (tt, cid), u in units.items() if tt == t and u[1] == "correction_violating") for t in FAMS}
+    tab = (made["out"] / "fresh_margins.tex").read_text()
+    body = {cells_of(r)[0]: cells_of(r)[1:] for r in tab[tab.index("\\midrule\n") + 9:tab.index("\\bottomrule")].strip().splitlines()}
+    single: dict[str, dict[str, str]] = {}
+    for c in CONDS:
+        want = []
+        for t in (t for t in FAMS if viol[t]):
+            bad = []
+            for cid in viol[t]:
+                r = rows[(t, c, cid)]
+                failing = sorted(ch["check_id"] for ch in r["checks"] if ch["status"] != "passed")
+                assert (units[(t, cid)][2][c] == "pass") == (not failing), (t, c, cid)
+                bad.append(failing)
+            n_checks = {len(rows[(t, c, cid)]["checks"]) for cid in viol[t]}
+            assert len(n_checks) == 1 and str(n_checks.pop()) == n[f"checks.{_fk(t)}.{SH[c]}"], (t, c)
+            k = sorted(len(b) for b in bad)
+            want += [n[f"checks.{_fk(t)}.{SH[c]}"], f"{k[0]} / {statistics.median(k):g} / {k[-1]}"]
+            if all(len(b) == 1 for b in bad) and len({b[0] for b in bad}) == 1:
+                single.setdefault(t, {})[c] = bad[0][0]
+        assert body[mt.COND_TEX[c]] == want, c
+    # CS-04: every violator fails one and the same check of each of C3, C4, B2 and B1, and C1 and C2 accept them all
+    assert list(single) == ["CS-04"] and set(single["CS-04"]) == set(mt.MARGIN_SINGLE)
+    assert {mt._short_check(x) for x in single["CS-04"].values()} == {"test_zero_step_raises_value_error", "test_zero_step"}
+    assert (n["mg.single"], n["mg.single.w"], n["mg.single.checks"], n["mg.single.checks.w"], n["mg.single.families"]) == (
+        str(len(viol["CS-04"])), "ten", "1", "one", "CS-04")
+    assert "\\texttt{test\\_zero\\_step\\_raises\\_value\\_error}" in tab and "\\texttt{test\\_zero\\_step}" in tab
+    assert tab.count(mt.POST_HOC_TAG) == 1 and "u1} attempt" not in tab
+    assert "CS-01 (10 violators)" in tab and "CS-03 (7 violators)" in tab and "CS-02 has no violator" in tab

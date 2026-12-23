@@ -1,0 +1,10 @@
+\begin{table}[t]\centering\footnotesize
+\caption{\emph{Post hoc, exploratory (not pre-specified).} Failing checks per correction violator, run \texttt{fresh-v1}, by family and condition, under rule D19's labels: the condition's scored checks in the family (Checks) and the fewest, median and most of them that a violator fails (Failing, min / median / max; 0: the condition accepts the violator); CS-02 has no violator. In CS-04 every violator fails exactly one check of C3, C4 and B2, \texttt{test\_zero\_step\_raises\_value\_error}, and one of B1, \texttt{test\_zero\_step}. $^{\diamond}$Automated pilot; model-proposed labels, no human labels; 4 controlled families; descriptive (\S\ref{sec:intro}).}\label{tab:fresh-margins}
+\begin{tabular}{lrrrrrr}\toprule  & \multicolumn{2}{c}{CS-01 (10 violators)} & \multicolumn{2}{c}{CS-03 (7 violators)} & \multicolumn{2}{c}{CS-04 (10 violators)} \\\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7} Condition & Checks & Failing & Checks & Failing & Checks & Failing \\\midrule
+C1 initial-only, plain & 14 & 0 / 0 / 0 & 14 & 0 / 0 / 1 & 12 & 0 / 0 / 0 \\
+C2 initial-only, audited & 14 & 0 / 0 / 0 & 15 & 0 / 0 / 1 & 12 & 0 / 0 / 0 \\
+C3 correction-aware, plain & 14 & 14 / 14 / 14 & 12 & 3 / 3 / 3 & 13 & 1 / 1 / 1 \\
+C4 correction-aware, audited & 14 & 14 / 14 / 14 & 14 & 3 / 4 / 5 & 13 & 1 / 1 / 1 \\
+B2 session-LLM baseline & 14 & 13 / 14 / 14 & 13 & 2 / 2 / 3 & 14 & 1 / 1 / 1 \\
+B1 repository tests & 737 & 49 / 49 / 49 & 466 & 2 / 4 / 5 & 777 & 1 / 1 / 1 \\
+\bottomrule\end{tabular}\end{table}

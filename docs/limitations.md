@@ -46,6 +46,19 @@ the valid attempts which change such a behaviour, a sensitivity that CMA-v2's pl
 11, CS-03 2): C3, C4 and B2 then accept 15 of 42 invalid attempts and C1 35 of 42, and 32 of the 39 attempts that saw
 the correction are valid ([`results.md`](results.md), the table under each labeling).
 
+## Gross negatives
+
+*Setting the violators against built near misses is post hoc, exploratory (not pre-specified).* The 27 correction
+violators are what attempts without the correction happened to make, not near misses built to break a targeted
+requirement, and C3's, C4's and B2's acceptance of none of them is measured on them alone. Their margins differ by
+family ([`results.md`](results.md#margins-of-the-correction-violators); paper Appendix E): every CS-01 violator fails
+every check of C3 and C4, while in CS-04, where every violator breaks R-zero-step, each of C3, C4, B2 and B1 rejects
+all 10 through one check. Where near misses were built, these verifiers accept some invalid candidates. Of the
+construction pilot's 22 under construction-intent labels, its 20 near misses among them, C3 and C4 accept 3 and B2 5;
+of the natural case studies' invalid candidates under rule D19, C3, C4 and B2 accept 2, 2 and 1 of NP-04's 4 and 1, 1
+and 1 of NP-19's 4, each accepted candidate a near miss (paper §8). These pools were built, not sampled from agent
+attempts, and the pilot's counts rest on what each candidate was built to break, not on a check of it.
+
 ## Four task families
 
 **Four task families,** so all rates are descriptive.

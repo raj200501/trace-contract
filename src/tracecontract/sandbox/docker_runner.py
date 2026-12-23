@@ -24,6 +24,7 @@ import hashlib
 import json
 import os
 import secrets
+import shlex
 import shutil
 import subprocess
 import sys
@@ -139,19 +140,62 @@ def _req_hash(reqs: tuple[str, ...] | list[str], extra: str = "") -> str:
     return hashlib.sha256(("\n".join(sorted(reqs)) + "\n" + extra + "\n" + BASE_IMAGE).encode()).hexdigest()[:16]
 
 
+class WheelDownloadError(RuntimeError):
+    """The host cannot download the pinned wheels of a sandbox image: its Python has no pip, or ``pip download``
+    failed (the message gives the command and the end of pip's output)."""
+
+
+def pip_problem(python: str = sys.executable) -> str | None:
+    """Why ``python -m pip`` cannot run on the host (``python -m pip --version`` fails); ``None`` when it can."""
+    try:
+        p = subprocess.run([python, "-m", "pip", "--version"], capture_output=True, text=True, timeout=120, check=False)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return f"{type(exc).__name__}: {exc}"
+    if p.returncode == 0:
+        return None
+    lines = [ln.strip() for ln in (p.stderr or p.stdout or "").splitlines() if ln.strip()]
+    return lines[-1] if lines else f"exit status {p.returncode}"
+
+
+def require_pip(python: str = sys.executable) -> None:
+    """A :class:`WheelDownloadError` that says what is missing and how to install it, unless ``python -m pip`` runs."""
+    problem = pip_problem(python)
+    if problem:
+        raise WheelDownloadError(
+            f"the host downloads the sandbox images' pinned wheels with `{python} -m pip`, but `{python} -m pip "
+            f"--version` failed ({problem}); install pip into that environment with `uv pip install --python {python} "
+            "'pip>=24'` (pip is one of the package's dependencies, so installing the package with its dependencies "
+            "also installs it)")
+
+
+def _pip_download(cmd: list[str], timeout: float) -> None:
+    """Run the ``pip download`` command ``cmd`` on the host (the caller runs :func:`require_pip` first); its failure is
+    a :class:`WheelDownloadError` with the command, the exit status and the end of pip's output."""
+    try:
+        subprocess.run(cmd, check=True, capture_output=True, text=True, timeout=timeout)
+    except subprocess.CalledProcessError as exc:
+        tail = (exc.stderr or exc.stdout or "").strip()[-2000:] or "(no output)"
+        raise WheelDownloadError(f"`{shlex.join(cmd)}` exited with status {exc.returncode}; the end of its "
+                                 f"output:\n{tail}") from None
+
+
 def ensure_wheelhouse(reqs: list[str], cache_dir: Path) -> Path:
-    """Download pinned wheels on the host (where the proxy CA is trusted)."""
+    """Download pinned wheels on the host (where the proxy CA is trusted).
+
+    The host's ``python -m pip`` downloads them (:func:`require_pip` first); a failure is a :class:`WheelDownloadError`,
+    and the wheelhouse is not marked complete."""
     key = _req_hash(reqs)
     wh = cache_dir / f"wheelhouse-{key}"
     if (wh / ".complete").exists():
         return wh
+    require_pip(sys.executable)
     wh.mkdir(parents=True, exist_ok=True)
     cmd = [
         sys.executable, "-m", "pip", "download", "-q", "--only-binary=:all:", "--no-deps",
         "--platform", "manylinux2014_x86_64", "--platform", "manylinux_2_17_x86_64", "--platform", "any",
         "--python-version", "3.12", "--implementation", "cp", "-d", str(wh), *reqs,
     ]
-    subprocess.run(cmd, check=True, capture_output=True, text=True, timeout=900)
+    _pip_download(cmd, timeout=900)
     (wh / ".complete").write_text("\n".join(sorted(reqs)) + "\n")
     return wh
 
@@ -188,7 +232,8 @@ def build_env_image(reqs: list[str], cache_dir: Path, *, tag_prefix: str = "tc-e
     reqs = sorted(set(reqs))
     key = _req_hash(reqs)
     tag = f"{tag_prefix}:{key}"
-    probe = subprocess.run(["docker", "image", "inspect", "--format", "{{.Id}}", tag], capture_output=True, text=True)
+    probe = subprocess.run(["docker", "image", "inspect", "--format", "{{.Id}}", tag], capture_output=True, text=True,
+                           check=False)  # a missing image is built below
     if probe.returncode == 0:
         return tag, probe.stdout.strip()
     wh = ensure_wheelhouse(reqs, cache_dir)
@@ -206,7 +251,7 @@ def build_env_image(reqs: list[str], cache_dir: Path, *, tag_prefix: str = "tc-e
             "LABEL org.tracecontract.requirements-hash=" + key + "\n"
         )
         proc = subprocess.run(["docker", "build", "--network", "none", "-q", "-t", tag, str(ctxp)],
-                              capture_output=True, text=True, timeout=1800)
+                              capture_output=True, text=True, timeout=1800, check=False)  # its stderr is reported
         if proc.returncode != 0:
             raise RuntimeError(f"image build failed: {proc.stderr[-2000:]}")
     image_id = subprocess.run(["docker", "image", "inspect", "--format", "{{.Id}}", tag],
@@ -305,7 +350,7 @@ def _run_container(image: str, name: str, grader: Path, results: Path, workspace
     timed_out = False
     docker_error = None
     try:
-        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=limits.wall_s)
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=limits.wall_s, check=False)
         exit_code, out, err = proc.returncode, proc.stdout, proc.stderr
         if exit_code in (125, 126, 127):
             docker_error = f"docker run failed ({exit_code}): {err[-1500:]}"
@@ -314,7 +359,7 @@ def _run_container(image: str, name: str, grader: Path, results: Path, workspace
         exit_code = None
         out = (exc.stdout or b"").decode("utf-8", "replace") if isinstance(exc.stdout, bytes) else (exc.stdout or "")
         err = (exc.stderr or b"").decode("utf-8", "replace") if isinstance(exc.stderr, bytes) else (exc.stderr or "")
-        subprocess.run(["docker", "kill", name], capture_output=True)
+        subprocess.run(["docker", "kill", name], capture_output=True, check=False)  # best effort; a timeout either way
     wall = time.time() - t0
     res_path = results / "results.json"
     data = None
@@ -484,19 +529,21 @@ def resolve_pins(specs: list[str], cache_dir: Path) -> list[str]:
     """Resolve requirement specifiers to a pinned, transitively closed wheel list.
 
     Uses ``pip download`` (wheels only, so no build code runs on the host) and reads
-    the resulting wheel filenames.
+    the resulting wheel filenames. Without pip, or when the download fails, a
+    :class:`WheelDownloadError` (:func:`require_pip`, :func:`_pip_download`).
     """
     import re as _re
 
     key = hashlib.sha256("\n".join(sorted(specs)).encode()).hexdigest()[:16]
     d = cache_dir / f"resolve-{key}"
     if not (d / ".complete").exists():
+        require_pip(sys.executable)
         d.mkdir(parents=True, exist_ok=True)
-        subprocess.run(
+        _pip_download(
             [sys.executable, "-m", "pip", "download", "-q", "--only-binary=:all:", "--platform", "manylinux2014_x86_64",
              "--platform", "manylinux_2_17_x86_64", "--platform", "any", "--python-version", "3.12",
              "--implementation", "cp", "-d", str(d), *specs],
-            check=True, capture_output=True, text=True, timeout=900,
+            timeout=900,
         )
         (d / ".complete").write_text("ok\n")
     pins = set()

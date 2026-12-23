@@ -1,6 +1,7 @@
 """The bench grades in the sandbox (``tracecontract bench``, decision log D87): a published condition's frozen tests,
 graded as a submission, give the run's recorded outcomes; running again resumes; another submission in the same
-directory is refused; and the example check of ``docs/benchmark.md`` runs and passes.
+directory is refused; the example check of ``docs/benchmark.md`` runs and passes; and a smoke run (``bench --smoke``)
+of C3 passes the reference solution and rejects the no-op.
 
 Requires a working Docker daemon and the task's base snapshot (marker ``docker``); skipped otherwise.
 """
@@ -73,3 +74,15 @@ def test_the_guides_example_check_runs_in_the_sandbox(tmp_path):
     r = bench.run(REPO, out_dir=tmp_path / "out", submission=tmp_path / "sub", repeats=1, cache_dir=CACHE / "images",
                   candidates=picked)
     assert r["outcomes"] == {f"{TASK} {c}": "pass" for c in picked}  # every attempt keeps insert's return value
+
+
+def test_a_smoke_run_of_c3_passes_the_reference_and_rejects_the_no_op():
+    """As the run's records have it: full_plain passed the reference solution in fresh-v1 and rejected the no-op in
+    the pilot runs, which graded the same frozen tests (test_bench_pool.py checks those records)."""
+    pool = bench.load_pool(REPO)
+    lines: list[str] = []
+    res = bench.smoke(REPO, baseline="full_plain", tasks=[TASK], cache_dir=CACHE / "images", progress=lines.append)
+    assert res["ok"] is True and res["smoke"] is True and len(lines) == 2
+    ref, noop = res["tasks"][TASK]["reference"], res["tasks"][TASK]["noop"]
+    assert ref["outcome"] == pool.recorded[("full_plain", TASK, f"{TASK}-reference")] == "pass"
+    assert noop["candidate_id"] == f"{TASK}-noop-eval" and noop["outcome"] == "task_failure"

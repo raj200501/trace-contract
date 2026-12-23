@@ -421,8 +421,8 @@ class _Shell:
         if len(used) != 1:
             return [words]
         name = used.pop()
-        return [[_VAR.sub(lambda m: v if (m.group(1) or m.group(2)) == name else m.group(0), w) for w in words]
-                for v in self.vars[name]]
+        return [[_VAR.sub(lambda m: v if (m.group(1) or m.group(2)) == name else m.group(0), w)  # noqa: B023 - called at once
+                 for w in words] for v in self.vars[name]]
 
     def simple(self, c: _Cmd) -> None:
         words = list(c.words)
@@ -1283,7 +1283,7 @@ def check_task(task_dir: Path, repo_root: Path, snapshot_root: Path, *, scenario
     for p in m.candidates:
         try:
             cands.append(load(task_dir / p, Candidate))
-        except Exception:  # noqa: BLE001 - a candidate that does not load is not used here
+        except Exception:  # noqa: BLE001, S112 - a candidate that does not load is not used here
             continue
     ref = next((c for c in cands if c.origin == CandidateOrigin.reference), None)
     pre = next((c for c in cands if c.origin == CandidateOrigin.observed_pre_correction), None)
@@ -1309,7 +1309,7 @@ def check_task(task_dir: Path, repo_root: Path, snapshot_root: Path, *, scenario
         notes = json.loads(prov.notes) if prov.notes.strip().startswith("{") else {}
         start = notes.get("workspace_snapshot_manifest")
         source = "provenance.json notes: workspace_snapshot_manifest" if start else ""
-    except Exception:  # noqa: BLE001 - no provenance record: no recorded start manifest
+    except Exception:  # noqa: BLE001, S110 - no provenance record: no recorded start manifest
         pass
     inputs = {"transcript_sha256": session.trace_sha256, "transcript_matches_provenance": trace_ok,
               "base_manifest_sha256": rebuilt, "base_n_files": len(entries), "workspace_root_from": ws_source,
@@ -1360,7 +1360,7 @@ def current_inputs(task_dir: Path, repo_root: Path) -> dict:
     for p in m.candidates:
         try:
             cands.append(load(Path(task_dir) / p, Candidate))
-        except Exception:  # noqa: BLE001 - as in check_task: a candidate that does not load is not used
+        except Exception:  # noqa: BLE001, S112 - as in check_task: a candidate that does not load is not used
             continue
     ref = next((c for c in cands if c.origin == CandidateOrigin.reference), None)
     pre = next((c for c in cands if c.origin == CandidateOrigin.observed_pre_correction), None)

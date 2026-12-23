@@ -53,6 +53,7 @@ import shutil
 import tempfile
 from pathlib import Path
 
+from . import roots
 from .contract import render_instruction, task_gate
 from .patches import DEFAULT_PROTECTED, apply_patch, split_sections
 from .sandbox.docker_runner import BASE_IMAGE, HARNESS_SRC, HARNESS_VERSION, ensure_wheelhouse
@@ -67,7 +68,7 @@ from .verifier import checks_sha256, hash_test_dir
 # included; a planted reward entry that cannot be removed makes reward.json unparseable, and tc_detail.json is
 # still written and /logs/verifier released; the verifier image has no setuid or setgid file.
 EXPORTER_VERSION = "tc-harbor-export/0.3.0"
-REPO = Path(__file__).resolve().parents[2]  # the repository whose transcripts task_gate reads (as cli.REPO)
+REPO = roots.REPO  # the repository whose transcripts task_gate reads (as cli.REPO)
 NETWORK_VARIANTS = ("intended", "local-validation")
 RUNNER_TIMEOUT_MARGIN_SEC = 30  # the grade script's runner timeout is the verifier timeout minus this margin
 _CANDIDATE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")

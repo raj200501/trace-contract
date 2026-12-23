@@ -1,4 +1,4 @@
-"""Shared test configuration: the ``requires_history`` marker.
+"""Shared test configuration: the ``requires_history`` marker, and no ``TRACECONTRACT_REPO`` (below).
 
 A few tests read objects of the repository's git history: ``paper/make_tables.py --design`` recomputes the protocol's
 early versions from their commits, and ``scripts/verify_frozen_inputs.py`` compares with the frozen and the release
@@ -10,12 +10,16 @@ commits. A shallow clone (``git clone --depth 1``, the default of many CI checko
 from __future__ import annotations
 
 import functools
+import os
 import subprocess
 from pathlib import Path
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
+# The tests read this checkout's files: a TRACECONTRACT_REPO set in the shell would point the package (imported
+# after this file is loaded) and every command the tests run at another clone (tracecontract.roots).
+os.environ.pop("TRACECONTRACT_REPO", None)
 # The frozen revision of scripts/verify_frozen_inputs.py; a clone that holds it holds the history these tests read.
 HISTORY_COMMIT = "c5ede4c"
 HISTORY_REASON = "needs the full git history (git fetch --unshallow)"

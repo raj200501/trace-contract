@@ -784,7 +784,7 @@ def test_the_coverage_rows_of_a_run_with_its_mappings(built, plain):
         assert t4[("Correction requirements not covered, second mapper: initial-only; correction-aware", f)] == "--; --"
         assert t4[("Contradicting the reference contract, second mapper: initial-only, correction-aware", f)] == "--, --"
         assert t4[("Marked superseded by the recovered contract: initial-only, correction-aware", f)] == "--, --"
-    # The construction facts fill their page (Table 44 at the run's records), so the coverage is a table of its own.
+    # The construction facts fill their page (Table 45 at the run's records), so the coverage is a table of its own.
     assert not [r for r, _ in cells(built, "natural_run_construction") if "overage" in r or "not covered" in r]
     assert sorted(["R11", "R4", "R13", "R-corr", "R5"], key=mt._req_order) == ["R4", "R5", "R11", "R13", "R-corr"]
 

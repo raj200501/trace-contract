@@ -35,7 +35,7 @@ def _load(name: str):
 sa = _load("screen_aidev")
 scan = _load("scan_tracked_files")
 
-S, I, B, F = pa.string(), pa.int64(), pa.bool_(), pa.float64()
+S, I, B, F = pa.string(), pa.int64(), pa.bool_(), pa.float64()  # noqa: E741 - one-letter type names for the table below
 SCHEMAS = {  # column names and types of the AIDev v5 files
     "repository": {"id": I, "url": S, "license": S, "full_name": S, "is_forked": B, "language": S, "forks": I, "stars": I},
     "pull_request": {"id": I, "number": I, "title": S, "body": S, "agent": S, "user_id": I, "user": S, "state": S,

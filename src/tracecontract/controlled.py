@@ -165,7 +165,8 @@ def prepare_workspace(scenario: dict, *, env_specs: list[str], cache_dir: Path, 
     for s in ("run_tests.sh", "run_python.sh"):
         (root / s).chmod(0o755)
     (root / ".image").write_text(tag + "\n")
-    base = subprocess.run([str(root / "run_tests.sh"), "-q", *(baseline_args or [])], capture_output=True, text=True, timeout=1800)
+    base = subprocess.run([str(root / "run_tests.sh"), "-q", *(baseline_args or [])], capture_output=True, text=True,
+                          timeout=1800, check=False)
     record = {
         "scenario_id": scenario["scenario_id"],
         "snapshot": snap.model_dump(mode="json"),

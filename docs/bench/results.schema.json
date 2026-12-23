@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "One line of a results file (bench-score RESULTS --verifier-id), as tracecontract bench and evaluate write it; reward is 1.0 when the outcome is pass and 0.0 otherwise, which the schema does not express. Generated from tracecontract.schemas.VerificationResult by `tracecontract bench-schemas`; do not edit.",
+  "$defs": {
+    "CheckResult": {
+      "additionalProperties": false,
+      "properties": {
+        "check_id": {
+          "title": "Check Id",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "passed",
+            "failed",
+            "error",
+            "skipped",
+            "missing"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "duration_s": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration S"
+        },
+        "message": {
+          "default": "",
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "check_id",
+        "status"
+      ],
+      "title": "CheckResult",
+      "type": "object"
+    },
+    "Outcome": {
+      "enum": [
+        "pass",
+        "task_failure",
+        "environment_failure",
+        "verifier_error",
+        "timeout",
+        "unresolved"
+      ],
+      "title": "Outcome",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "default": "0.1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "task_id": {
+      "title": "Task Id",
+      "type": "string"
+    },
+    "verifier_id": {
+      "title": "Verifier Id",
+      "type": "string"
+    },
+    "candidate_id": {
+      "title": "Candidate Id",
+      "type": "string"
+    },
+    "outcome": {
+      "$ref": "#/$defs/Outcome"
+    },
+    "reward": {
+      "title": "Reward",
+      "type": "number"
+    },
+    "checks": {
+      "items": {
+        "$ref": "#/$defs/CheckResult"
+      },
+      "title": "Checks",
+      "type": "array"
+    },
+    "diagnostics": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Diagnostics",
+      "type": "array"
+    },
+    "started_at": {
+      "title": "Started At",
+      "type": "string"
+    },
+    "finished_at": {
+      "title": "Finished At",
+      "type": "string"
+    },
+    "wall_s": {
+      "title": "Wall S",
+      "type": "number"
+    },
+    "harness_version": {
+      "title": "Harness Version",
+      "type": "string"
+    },
+    "log_sha256": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Log Sha256"
+    }
+  },
+  "required": [
+    "run_id",
+    "task_id",
+    "verifier_id",
+    "candidate_id",
+    "outcome",
+    "reward",
+    "started_at",
+    "finished_at",
+    "wall_s",
+    "harness_version"
+  ],
+  "title": "VerificationResult",
+  "type": "object"
+}

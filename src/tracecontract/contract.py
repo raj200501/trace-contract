@@ -228,7 +228,7 @@ def requirements_from_proposals(session: Session, proposals: Iterable[dict[str, 
                 subjective=bool(p.get("subjective", False)),
                 proposer=proposer,
             )
-        except Exception as exc:  # pydantic validation error
+        except Exception as exc:  # noqa: BLE001 - a malformed proposal is rejected with its error, not raised
             rejected.append({"proposal": p, "reason": f"invalid: {exc}"})
             continue
         reqs.append(req)

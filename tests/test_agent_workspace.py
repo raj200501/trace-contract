@@ -499,7 +499,7 @@ def test_command_line_variant(tmp_path, capsys):
 def _local_env_image() -> str | None:
     try:
         out = subprocess.run(["docker", "image", "ls", "--format", "{{.Repository}}:{{.Tag}}", "tc-env"], capture_output=True,
-                             text=True, timeout=60)
+                             text=True, timeout=60, check=False)
     except (OSError, subprocess.TimeoutExpired):
         return None
     tags = sorted(t for t in out.stdout.split() if t.startswith("tc-env:")) if out.returncode == 0 else []
@@ -517,7 +517,7 @@ def test_wrappers_work_in_the_docker_sandbox(tmp_path):
     assert rec["wrappers"]["smoke"] == "passed"
     ws = tmp_path / "workspaces" / "smoke"
     p = subprocess.run([str(ws / "run_python.sh"), "-c", "import calc; print(calc.add(2, 3))"], capture_output=True, text=True,
-                       timeout=300)
+                       timeout=300, check=False)
     assert p.returncode == 0 and p.stdout.strip() == "-1"  # the base snapshot's code, run in the container
     with pytest.raises(MAW.WorkspaceError, match="do not work"):
         _mk(tmp_path, study, name="noimage", variant="u1", image="tc-env:does-not-exist-fixture", smoke=True)

@@ -1,6 +1,10 @@
-"""Command-line interface: ``tracecontract <command> ...``.
+"""Command-line interface: ``tracecontract <command> ...`` (also ``python -m tracecontract``).
 
 Commands print JSON to stdout so that they can be scripted and recorded.
+
+The commands read and write the files of the repository at ``REPO``, which ``roots.repo_root`` finds when the
+package is imported: ``TRACECONTRACT_REPO``, else the checkout the package is imported from, else the nearest clone
+at or above the working directory. Without one, every command that reads the repository refuses (``main``).
 
 A task's base snapshot is looked up where its population keeps it (:func:`_snapshot_root`, which follows
 ``roots.snapshot_root``): ``snapshots/<id>`` for the controlled tasks, ``data/natural/snapshots/<id>`` for a
@@ -22,7 +26,7 @@ from .schemas import (
 )
 from .store import dump, load
 
-REPO = Path(__file__).resolve().parents[2]
+REPO = roots.REPO  # roots.repo_root(), as found when the package was imported
 CACHE = Path.home() / ".cache" / "tracecontract"
 SNAPSHOTS = REPO / "snapshots"
 
@@ -797,7 +801,7 @@ def _sandbox_docker(tdir: Path, m: TaskManifest, state: Path, argv: list[str], t
            "-e", "PYTHONDONTWRITEBYTECODE=1", "-e", f"PYTHONPATH={m.candidate_pythonpath}",
            "-v", f"{state.resolve()}:/work:ro", "-w", "/work", "--user", "1001:1001", tag, *argv]
     try:
-        p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+        p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, check=False)  # the status is reported
         return {"returncode": p.returncode, "stdout": p.stdout[-20000:], "stderr": p.stderr[-8000:]}
     except subprocess.TimeoutExpired:
         return {"returncode": None, "timed_out": True}
@@ -1043,12 +1047,21 @@ def cmd_bench(a) -> None:
     fresh attempts and score it as the published analysis scores a condition (:mod:`tracecontract.bench`, D87).
 
     ``--check`` grades nothing and writes nothing: it stages and lints the submission, lists its checks and says
-    whether this host has the base snapshots and Docker (exit 1 when the submission cannot be graded)."""
+    whether this host has the base snapshots and Docker (exit 1 when the submission cannot be graded). ``--smoke``
+    grades each submitted task's reference solution and its no-op once, writes and scores nothing, and prints whether
+    each was passed or rejected as expected (``bench.smoke``; exit 1 when a pair was not)."""
     from . import bench
 
     submission = Path(a.submission) if a.submission else None
     try:
-        if a.check:
+        if a.smoke:
+            if a.check or a.out or a.repeats is not None:
+                raise bench.BenchError("--smoke grades each pair once and writes nothing: leave out --check, --out and "
+                                       "--repeats")
+            res = bench.smoke(REPO, submission=submission, baseline=a.baseline, tasks=a.tasks,
+                              cache_dir=CACHE / "images",
+                              progress=lambda line: print(line, file=sys.stderr, flush=True))
+        elif a.check:
             res = bench.check_submission(REPO, submission=submission, baseline=a.baseline, tasks=a.tasks)
         else:
             if not a.out:
@@ -1061,7 +1074,7 @@ def cmd_bench(a) -> None:
         raise SystemExit(f"bench refused: {exc}") from None
     except OSError as exc:
         raise SystemExit(f"bench refused: {exc}") from None
-    if a.check:
+    if a.smoke or a.check:
         _out(res)
         if not res["ok"]:
             raise SystemExit(1)
@@ -1072,8 +1085,9 @@ def cmd_bench(a) -> None:
 def cmd_bench_score(a) -> None:
     """Score outcomes graded elsewhere on the pool, as ``bench`` does: a results file of ``VerificationResult`` lines
     (``--verifier-id``; a ``bench.json`` beside it, as ``bench`` writes it, gives the grading notes and the name), or
-    a file of one verifier's outcomes (``--outcomes``: JSON Lines or CSV with task_id, candidate_id and outcome).
-    Every refusal, nothing written, is a ``bench-score refused:`` message."""
+    a file of one verifier's outcomes (``--outcomes``: JSON Lines or CSV with task_id, candidate_id and outcome), whose
+    ids, if they are those of a blinded export, ``--key`` maps back (``bench-pool --blind``). Every refusal, nothing
+    written, is a ``bench-score refused:`` message."""
     from . import bench
     from .store import write_json
 
@@ -1084,6 +1098,9 @@ def cmd_bench_score(a) -> None:
         if (a.results is None) == (a.outcomes is None):
             raise bench.BenchError("give a results file (with --verifier-id) or an outcomes file (--outcomes), not both "
                                    "and not neither")
+        if a.key and a.outcomes is None:
+            raise bench.BenchError("--key maps the ids of an outcomes file (--outcomes) back from a blinded export; a "
+                                   "results file holds the candidate ids")
         pool = bench.load_pool(REPO)
         grading = None
         if a.outcomes is not None:
@@ -1092,6 +1109,9 @@ def cmd_bench_score(a) -> None:
                                        "verifier's outcomes")
             outcomes = bench.read_outcomes(Path(a.outcomes))
             source, name = a.outcomes, a.name or Path(a.outcomes).stem
+            if a.key:
+                outcomes = bench.unblind(outcomes, bench.read_pool_key(Path(a.key), pool), source)
+                grading = bench.outside_grading(blinded=True)
         else:
             if not a.verifier_id:
                 raise bench.BenchError("give --verifier-id: whose results in the file to score, e.g. submission or "
@@ -1104,11 +1124,34 @@ def cmd_bench_score(a) -> None:
         if out is not None:
             write_json(report, out / "score.json")
             (out / "score.md").write_text(bench.render_markdown(report), encoding="utf-8")
-    except bench.BenchError as exc:
-        raise SystemExit(f"bench-score refused: {exc}") from None
-    except OSError as exc:
+    except (ValueError, OSError) as exc:  # a BenchError is a ValueError
         raise SystemExit(f"bench-score refused: {exc}") from None
     _out(bench.summary(report))
+
+
+def cmd_bench_pool(a) -> None:
+    """Export the pool for a verifier that is not a set of pytest checks (:func:`tracecontract.bench.export_pool`): each
+    candidate's graded diff, its sha256 and the task's first request and correction, with no label, outcome or
+    instruction variant; with ``--blind``, under random ids whose key is written to ``--key``. Every refusal comes
+    before anything is written."""
+    from . import bench
+
+    try:
+        res = bench.export_pool(REPO, Path(a.out), blind=a.blind, key_path=Path(a.key) if a.key else None, seed=a.seed)
+    except (ValueError, OSError) as exc:  # a BenchError is a ValueError
+        raise SystemExit(f"bench-pool refused: {exc}") from None
+    _out(res)
+
+
+def cmd_bench_schemas(a) -> None:
+    """Write (or, with ``--check``, compare) the JSON Schemas of the bench's files in ``docs/bench/``
+    (:func:`tracecontract.bench.write_schemas`)."""
+    from . import bench
+
+    res = bench.write_schemas(REPO, out_dir=Path(a.out) if a.out else None, check=a.check)
+    _out({**res, "checked": a.check})
+    if a.check and not res["unchanged"]:
+        raise SystemExit(1)
 
 
 def cmd_bench_compare(a) -> None:
@@ -1261,27 +1304,80 @@ def _at_least_1(text: str) -> int:
 
 
 def _checkout_warning(cwd: Path | None = None) -> str | None:
-    """A warning when the working directory lies in another checkout of this project than the installed package's.
+    """A warning when the working directory lies in another checkout of this project than the repository whose files
+    the commands read and write (``roots.REPO``: its snapshots, transcripts, and default task and result directories).
 
-    Whatever the working directory, the commands read and write the files of the checkout that the package was installed
-    from (``REPO``: its snapshots, transcripts, and default task and result directories). A checkout is recognised by
-    its ``pyproject.toml`` and ``src/tracecontract/cli.py``; the nearest one above the working directory counts."""
-    installed = Path(__file__).resolve().parents[2]
+    That repository is the one ``roots.repo_root`` found (``TRACECONTRACT_REPO``, else the checkout the package is
+    imported from, else the nearest clone at or above the working directory), and the warning says which. A checkout
+    is recognised by its ``pyproject.toml`` and ``src/tracecontract/cli.py``; the nearest one above the working
+    directory counts. Without a repository root there is no warning: the commands that read the repository refuse
+    (:func:`main`)."""
+    if roots.REPO_PROBLEM:
+        return None
+    repo = Path(roots.REPO).resolve()
     here = (cwd or Path.cwd()).resolve()
     for d in (here, *here.parents):
         if (d / "pyproject.toml").is_file() and (d / "src" / "tracecontract" / "cli.py").is_file():
-            if d == installed:
+            if d == repo:
                 return None
-            return (f"tracecontract: warning: the working directory is in the checkout {d}, but this command runs the "
-                    f"package installed from {installed}, whose files (snapshots, transcripts, default task and result "
-                    "directories) it reads and writes; use a virtual environment installed from this checkout (one per "
-                    "checkout)")
+            start = f"tracecontract: warning: the working directory is in the checkout {d}, but "
+            files = "(snapshots, transcripts, default task and result directories)"
+            if roots.REPO_ORIGIN == roots.FROM_VARIABLE:
+                return (f"{start}{roots.ENV_VAR} names {repo}, whose files {files} this command reads and writes; "
+                        f"unset {roots.ENV_VAR} to use the checkout the package is imported from")
+            if roots.REPO_ORIGIN == roots.FROM_CWD:
+                return (f"{start}this command reads and writes the files {files} of {repo}, the nearest "
+                        "directory above it that holds this project's pyproject.toml and tasks/")
+            return (f"{start}this command runs the package installed from {repo}, whose files {files} it reads and "
+                    "writes; use a virtual environment installed from this checkout (one per checkout)")
     return None
 
 
+# The commands that read only the paths named on their command line, never the repository's own files (``REPO``,
+# ``SNAPSHOTS``, ``roots``): they also run where no repository root is found. Every other command refuses there.
+_WITHOUT_REPOSITORY = frozenset({"lint-tests", "build-verifier", "freeze", "ingest", "triage", "schema-check",
+                                 "check-proposals", "sandbox-python", "sandbox-pytest"})
+
+# The commands by area, for the epilog of ``tracecontract -h`` (a registered command left out is listed under "other").
+_AREAS = (
+    ("tasks", ("snapshot", "reconstruction-check", "validate-task", "accept-task", "ingest", "triage", "make-contract",
+               "check-proposals", "add-candidate", "add-stratum-candidate", "render-session", "materialize",
+               "export-gen-workspace", "schema-check", "task-card")),
+    ("grading", ("lint-tests", "build-verifier", "audit", "freeze", "grade", "evaluate", "sandbox-python",
+                 "sandbox-pytest")),
+    ("analysis", ("analyze", "report")),
+    ("review", ("review-packet", "merge-reviews")),
+    ("bench", ("bench", "bench-pool", "bench-score", "bench-compare", "bench-leaderboard", "bench-schemas")),
+    ("natural arm", ("compile-pr-task", "natural-index")),
+)
+
+
+def _epilog(commands: list[str]) -> str:
+    """The help's epilog: the registered ``commands`` grouped by area (:data:`_AREAS`), each area on wrapped lines."""
+    import textwrap
+
+    areas = [(area, [c for c in names if c in commands]) for area, names in _AREAS]
+    listed = {c for _, names in areas for c in names}
+    areas.append(("other", [c for c in commands if c not in listed]))
+    width = max(len(area) for area, _ in areas) + 4
+    lines = ["commands by area:"]
+    for area, names in areas:
+        if names:
+            lines += textwrap.wrap(", ".join(names), width=100, initial_indent=f"  {area:<{width - 2}}",
+                                   subsequent_indent=" " * width, break_on_hyphens=False)
+    return "\n".join([*lines, "", "`tracecontract COMMAND -h` describes a command.",
+                      "docs/reproduce.md shows the commands that reproduce the study."])
+
+
 def main(argv: list[str] | None = None) -> None:
-    ap = argparse.ArgumentParser(prog="tracecontract")
-    sub = ap.add_subparsers(dest="cmd", required=True)
+    from . import __doc__ as summary, __version__
+    from .sandbox.docker_runner import HARNESS_VERSION
+
+    ap = argparse.ArgumentParser(prog="tracecontract", description=summary,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--version", action="version", version=f"tracecontract {__version__}, grading harness "
+                    f"{HARNESS_VERSION}", help="print the package's version and the grading harness's, and exit")
+    sub = ap.add_subparsers(dest="cmd", required=True, metavar="COMMAND", title="commands")
 
     p = sub.add_parser("snapshot", help="rebuild a task's base snapshot from its pinned source")
     p.add_argument("task"); p.set_defaults(fn=cmd_snapshot)
@@ -1466,6 +1562,9 @@ def main(argv: list[str] | None = None) -> None:
                    "unless --check); running again with the same submission resumes")
     p.add_argument("--check", action="store_true", help="grade nothing and write nothing: lint the submission, list its "
                    "checks and say whether the base snapshots and Docker are ready (exit 1 if it cannot be graded)")
+    p.add_argument("--smoke", action="store_true", help="grade each submitted task's reference solution and its "
+                   "no-op once and say whether each was passed or rejected as expected (pass the reference, reject the "
+                   "no-op); writes and scores nothing (exit 1 if a pair was not as expected)")
     p.add_argument("--tasks", nargs="+", metavar="TASK", help="only these tasks of the pool (default: every task the "
                    "submission has a directory for)")
     p.add_argument("--repeats", type=_at_least_1, help="runs per pair (default: the run's, 3); runs that disagree are unresolved")
@@ -1477,12 +1576,30 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--verifier-id", help="whose results in the results file to score, e.g. submission or initial_plain")
     p.add_argument("--outcomes", metavar="FILE", help="instead of a results file: one verifier's outcomes, JSON Lines or "
                    "CSV with task_id, candidate_id and outcome (pass, fail, or another outcome value)")
+    p.add_argument("--key", metavar="KEY", help="with --outcomes: the key of a blinded export (bench-pool --blind "
+                   "--key), which maps the export's random ids back to the candidates")
     p.add_argument("--name", help="the verifier's name in the report (default: the verifier id, the name in a bench.json "
                    "beside the results, or the outcomes file's name)")
     p.add_argument("--tasks", nargs="+", metavar="TASK", help="only these tasks of the pool (default: every task)")
     p.add_argument("--out", help="also write score.json and score.md to this directory")
     p.add_argument("--n-boot", type=_n_boot, default=2000)
     p.set_defaults(fn=cmd_bench_score)
+    p = sub.add_parser("bench-pool", help="export the pool for a verifier that is not a set of pytest checks: each "
+                       "candidate's graded diff, its sha256 and the task's first request and correction, no label")
+    p.add_argument("--out", required=True, help="a new or empty directory outside the repository")
+    p.add_argument("--blind", action="store_true", help="random ids in shuffled order instead of the candidate ids, "
+                   "which name the instruction variant; the mapping is written to --key")
+    p.add_argument("--key", metavar="FILE", help="with --blind: the new file, outside --out and the repository, that "
+                   "the mapping from the random ids to the candidates is written to (bench-score --key reads it)")
+    p.add_argument("--seed", type=int, help="with --blind: draw the random ids and their order from this seed, so that "
+                   "the export can be made again (default: the secrets module)")
+    p.set_defaults(fn=cmd_bench_pool)
+    p = sub.add_parser("bench-schemas", help="write the JSON Schemas of the bench's files to docs/bench/ (--check "
+                       "compares)")
+    p.add_argument("--check", action="store_true", help="write nothing; exit 1 unless the directory holds the schemas "
+                   "as generated")
+    p.add_argument("--out", help="the directory to write (default: docs/bench)")
+    p.set_defaults(fn=cmd_bench_schemas)
     p = sub.add_parser("bench-compare", help="compare the output of bench --baseline with the run's recorded results, "
                        "pair by pair (exit 1 when a pair differs)")
     p.add_argument("out_dir", help="the output directory of `tracecontract bench --baseline CONDITION --out DIR`")
@@ -1520,16 +1637,21 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--qualifying", help="s9_qualifying.json, for the families not built yet")
     p.set_defaults(fn=cmd_natural_index)
 
+    ap.epilog = _epilog(list(sub.choices))
     a = ap.parse_args(argv)
+    if roots.REPO_PROBLEM and a.cmd not in _WITHOUT_REPOSITORY:
+        raise SystemExit(f"{a.cmd} refused: {roots.REPO_PROBLEM}")
     warning = _checkout_warning()
     if warning:
         print(warning, file=sys.stderr)
-    from .sandbox.docker_runner import DockerUnavailable
+    from .sandbox.docker_runner import DockerUnavailable, WheelDownloadError
 
     try:
         a.fn(a)
     except DockerUnavailable as exc:  # any command that reaches a sandbox (audit, sandbox-python, ...): one line, exit 2
         raise _no_docker(a.cmd, exc) from None
+    except WheelDownloadError as exc:  # an image's wheels could not be downloaded (no pip, or pip failed): exit 1
+        raise SystemExit(f"tracecontract {a.cmd}: {exc}") from None
 
 
 if __name__ == "__main__":

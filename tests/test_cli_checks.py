@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from tracecontract import cli
+from tracecontract import cli, roots
 from tracecontract.sandbox import docker_runner
 from tracecontract.sandbox.docker_runner import DockerUnavailable, build_env_image, docker_daemon_problem
 
@@ -172,15 +172,40 @@ def test_a_warning_in_another_checkout(tmp_path):
         assert f"installed from {Path(cli.__file__).resolve().parents[2]}" in w
 
 
+def _root(monkeypatch, repo: Path, origin: str = roots.FROM_SOURCE) -> None:
+    """The repository root as roots.repo_root() would have found it when the package was imported."""
+    monkeypatch.setattr(roots, "REPO", repo)
+    monkeypatch.setattr(roots, "REPO_ORIGIN", origin)
+    monkeypatch.setattr(roots, "REPO_PROBLEM", None)
+
+
 def test_the_nearest_checkout_decides(tmp_path, monkeypatch):
     """A checkout nested in the installed one (a git worktree inside the main checkout, for example) is another one."""
     outer = _checkout(tmp_path / "outer")
     inner = _checkout(outer / "worktrees" / "inner")
-    monkeypatch.setattr(cli, "__file__", str(outer / "src" / "tracecontract" / "cli.py"))
+    _root(monkeypatch, outer)
     assert cli._checkout_warning(outer / "worktrees") is None
     assert f"checkout {inner.resolve()}," in cli._checkout_warning(inner)
-    monkeypatch.setattr(cli, "__file__", str(inner / "src" / "tracecontract" / "cli.py"))
+    _root(monkeypatch, inner)
     assert cli._checkout_warning(inner) is None and f"checkout {outer.resolve()}," in cli._checkout_warning(outer)
+
+
+def test_the_warning_says_how_the_root_was_found(tmp_path, monkeypatch):
+    """TRACECONTRACT_REPO, or the clone found from the working directory (a regular install), instead of the checkout
+    the package is imported from; without a root there is no warning (the commands that need one refuse)."""
+    repo, other = _checkout(tmp_path / "repo"), _checkout(tmp_path / "other")
+    _root(monkeypatch, repo, roots.FROM_VARIABLE)
+    assert cli._checkout_warning(other) == (
+        f"tracecontract: warning: the working directory is in the checkout {other.resolve()}, but TRACECONTRACT_REPO "
+        f"names {repo.resolve()}, whose files (snapshots, transcripts, default task and result directories) this "
+        "command reads and writes; unset TRACECONTRACT_REPO to use the checkout the package is imported from")
+    _root(monkeypatch, repo, roots.FROM_CWD)
+    assert cli._checkout_warning(other).endswith(f"the files (snapshots, transcripts, default task and result "
+                                                 f"directories) of {repo.resolve()}, the nearest directory above it "
+                                                 "that holds this project's pyproject.toml and tasks/")
+    assert cli._checkout_warning(repo) is None
+    monkeypatch.setattr(roots, "REPO_PROBLEM", "no repository root: ...")
+    assert cli._checkout_warning(other) is None
 
 
 def test_the_command_line_warns_on_stderr_and_still_runs(tmp_path):

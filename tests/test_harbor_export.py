@@ -252,7 +252,7 @@ def _run_grade(box: Path, mode: str, runner_timeout: int = 20) -> tuple[subproce
     assert script.count(PATHS_LINE) == 1
     script = script.replace(PATHS_LINE, f"CAND, TESTS, OUT = {str(box / 'app')!r}, {str(box / 'tests')!r}, {str(out)!r}")
     (box / "grade.py").write_text(script)
-    proc = subprocess.run([sys.executable, "-I", str(box / "grade.py")], capture_output=True, text=True, timeout=120)
+    proc = subprocess.run([sys.executable, "-I", str(box / "grade.py")], capture_output=True, text=True, timeout=120, check=False)
     return proc, out
 
 
@@ -331,13 +331,13 @@ def test_grade_planted_reward_and_timeout(box):
 def _bind(src: Path, dst: Path) -> None:
     """Bind-mount ``src`` at ``dst``, as Harbor bind-mounts the trial directory at /logs/verifier."""
     if shutil.which("mount") is None or subprocess.run(["mount", "--bind", str(src), str(dst)],
-                                                       capture_output=True).returncode != 0:
+                                                       capture_output=True, check=False).returncode != 0:
         pytest.skip("bind mounts are not available here")
 
 
 def _unmount(*paths: Path) -> None:
     for p in paths:
-        subprocess.run(["umount", "-l", str(p)], capture_output=True)
+        subprocess.run(["umount", "-l", str(p)], capture_output=True, check=False)
 
 
 @pytest.fixture()

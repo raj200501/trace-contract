@@ -124,7 +124,7 @@ def test_one_row_per_analysed_attempt_and_reference_solution(rows, analysis):
     assert fresh["n_attempts"] == len(_attempts(rows)) == 79
     excluded = {e["candidate_id"] for e in fresh["excluded"]}
     assert excluded == {"CS-02-fresh-A-final-1"} and excluded.isdisjoint(r["candidate_id"] for r in rows)
-    graded = {json.loads(line)["candidate_id"] for line in (RUN / "results.jsonl").open(encoding="utf-8")}
+    graded = {json.loads(line)["candidate_id"] for line in (RUN / "results.jsonl").read_text(encoding="utf-8").splitlines()}
     assert graded - {r["candidate_id"] for r in rows} == excluded  # every other graded candidate has a row
     assert analysis["distinct_patches"]["n_distinct"] == 79  # so a count over the rows is the analysis' count
 
@@ -232,7 +232,7 @@ def test_the_labels_equal_the_published_analysis(rows, analysis):
 
 def test_each_outcome_equals_the_recorded_result(rows):
     recorded: dict[tuple[str, str], str] = {}
-    for line in (RUN / "results.jsonl").open(encoding="utf-8"):
+    for line in (RUN / "results.jsonl").read_text(encoding="utf-8").splitlines():
         r = json.loads(line)
         key = (r["candidate_id"], r["verifier_id"])
         assert key not in recorded

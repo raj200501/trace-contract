@@ -36,7 +36,7 @@ def fetch_commit(repo_url: str, commit: str, cache_dir: Path) -> Path:
         bare.mkdir(parents=True)
         _git(["init", "-q", "--bare", str(bare)])
         _git(["remote", "add", "origin", repo_url], cwd=bare)
-    have = subprocess.run(["git", "cat-file", "-e", f"{commit}^{{commit}}"], cwd=bare, capture_output=True)
+    have = subprocess.run(["git", "cat-file", "-e", f"{commit}^{{commit}}"], cwd=bare, capture_output=True, check=False)
     if have.returncode != 0:
         _git(["fetch", "-q", "--depth", "1", "origin", commit], cwd=bare)
     return bare

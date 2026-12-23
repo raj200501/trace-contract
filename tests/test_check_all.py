@@ -13,6 +13,7 @@ import io
 import re
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -58,7 +59,7 @@ def test_every_generator_that_the_documentation_lists_is_a_step():
     assert documented == steps  # reproduce.md lists the seven, as check_all runs them
     assert _generators((ROOT / "paper" / "README.md").read_text()) <= steps
     i = [s.name for s in ca.STEPS].index("tree-generated")
-    assert all(s.builtin == "env" or s.command[1].startswith("paper/make_") for s in ca.STEPS[:i])
+    assert all(s.name in ("env", "lint") or s.command[1].startswith("paper/make_") for s in ca.STEPS[:i])
 
 
 def test_the_revisions_are_the_frozen_check_s_and_the_pdf_hash_is_the_committed_pdf_s():
@@ -82,6 +83,11 @@ def test_a_step_skips_with_its_reason(monkeypatch):
         f"needs the release-audit commit {ca.RELEASE_REV}, which this clone lacks (git fetch --unshallow)"
     ctx.facts["pdftex"] = None
     assert ca.unmet(ca.Step("x", ("true",), needs=("release-tex",)), ctx) == "needs pdflatex"
+    ctx.facts["ruff"] = False
+    assert ca.unmet(ca.Step("x", ("true",), needs=("ruff",)), ctx) == \
+        "needs ruff in this environment: the dev extra pins it (make setup)"
+    ctx.facts["ruff"] = True
+    assert ca.unmet(ca.Step("x", ("true",), needs=("ruff",)), ctx) is None
     assert ca.run_step(ca.Step("tests", ("true",), full=True), ca.Context(quick=True)) == ("SKIP", 0.0, "left out by --quick")
 
 
@@ -111,6 +117,39 @@ def test_the_scan_covers_the_commits_since_the_release_where_the_clone_holds_it(
     assert with_release.argv(scan)[-2:] == ["--since", ca.RELEASE_REV]
     without = ca.Context(python="py", facts={"git": True, "release": False})
     assert without.argv(scan) == ["py", "-I", "scripts/scan_tracked_files.py"]
+
+
+def test_lint_runs_right_after_env_as_make_lint_runs_it(tmp_path):
+    assert [s.name for s in ca.STEPS[:2]] == ["env", "lint"]
+    lint = ca.STEPS[1]
+    assert lint.needs == ("ruff",) and not lint.full
+    argv = ca.Context(python="py").argv(lint)
+    assert argv == ["py", "-m", "ruff", "check", "--no-cache", "src", "tests", "scripts", "paper"]
+    assert "\n\t$(PYTHON) -m ruff check --no-cache src tests scripts paper\n" in (ROOT / "Makefile").read_text()
+    assert ca.Context(python=str(tmp_path / "no-python")).fact("ruff") is False  # the step skips there
+    if importlib.util.find_spec("ruff") is not None:
+        assert ca.Context(python=sys.executable).fact("ruff") is True
+
+
+def test_the_suite_runs_on_one_worker_per_cpu_only_where_pytest_xdist_is_installed(tmp_path):
+    tests = next(s for s in ca.STEPS if s.name == "tests")
+    serial = ["py", "-m", "pytest", "-q", "-m", "not docker", "-p", "no:cacheprovider"]
+    assert ca.Context(python="py", facts={"xdist": True}).argv(tests) == [*serial, "-n", "auto"]
+    assert ca.Context(python="py", facts={"xdist": False}).argv(tests) == serial
+    assert ca.Context(python=str(tmp_path / "no-python")).fact("xdist") is False
+    assert ca.Context(python=sys.executable).fact("xdist") is (importlib.util.find_spec("xdist") is not None)
+
+
+def test_the_dev_extra_and_the_constraints_pin_the_same_ruff_and_the_workers():
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    dev = project["optional-dependencies"]["dev"]
+    pins = dict(line.split("==") for line in (ROOT / "constraints.txt").read_text().splitlines()
+                if line and not line.startswith("#"))
+    ruff = next(d for d in dev if d.startswith("ruff"))
+    assert ruff == f"ruff=={pins['ruff']}"
+    assert any(d.startswith("pytest-xdist") for d in dev) and {"pytest-xdist", "execnet"} <= pins.keys()
+    assert f"ruff {pins['ruff']}" in (ROOT / "pyproject.toml").read_text()  # the version [tool.ruff] is written for
+    assert f"ruff, pinned to {pins['ruff']}," in (ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")
 
 
 def test_a_builtin_step_that_raises_fails_and_the_run_goes_on(monkeypatch):
@@ -179,13 +218,16 @@ def test_the_workflow_runs_make_check_on_push_and_the_rest_only_by_hand():
     assert "\npermissions:\n  contents: read\n" in wf and "secrets" not in wf
     assert re.search(r"^on:\n  push:\n  pull_request:\n  workflow_dispatch:\n", wf, re.MULTILINE)
     jobs = dict(re.findall(r"^  (\w+):\n((?:    .*\n|\n)*)", wf.split("\njobs:\n", 1)[1], re.MULTILINE))
-    assert sorted(jobs) == ["docker", "offline", "paper"]
+    assert sorted(jobs) == ["docker", "lint", "offline", "paper"]
     assert "if:" not in jobs["offline"] and "run: make check\n" in jobs["offline"]
+    # ruff alone, at the version of constraints.txt, on every push and pull request; it reads no history
+    assert "if:" not in jobs["lint"] and "run: make lint\n" in jobs["lint"] and "fetch-depth" not in jobs["lint"]
+    assert "uv pip install --python .venv/bin/python -c constraints.txt ruff\n" in jobs["lint"]
     for name in ("docker", "paper"):
         assert "    if: github.event_name == 'workflow_dispatch'\n" in jobs[name]
     assert "pytest -q -m docker" in jobs["docker"] and "--only pdf" in jobs["paper"]
-    for job in jobs.values():
-        assert "runs-on: ubuntu-24.04" in job and "fetch-depth: 0" in job
+    for name, job in jobs.items():
+        assert "runs-on: ubuntu-24.04" in job and (name == "lint" or "fetch-depth: 0" in job)
     assert all(re.fullmatch(r"[\w-]+/[\w-]+@v\d+", u) for u in re.findall(r"uses: (\S+)", wf))  # majors only
     reproduce = (ROOT / "docs" / "reproduce.md").read_text()
     for package in re.search(r"--no-install-recommends ([^\n]+(?:\\\n[^\n]+)*)", wf).group(1).replace("\\", " ").split():

@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "The key of a blinded export (tracecontract bench-pool --blind --key). Generated from tracecontract.bench.PoolKey by `tracecontract bench-schemas`; do not edit.",
+  "$defs": {
+    "PoolKeyEntry": {
+      "additionalProperties": false,
+      "description": "What a random id of a blinded export stands for.",
+      "properties": {
+        "task_id": {
+          "title": "Task Id",
+          "type": "string"
+        },
+        "candidate_id": {
+          "title": "Candidate Id",
+          "type": "string"
+        },
+        "graded_diff_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Graded Diff Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "task_id",
+        "candidate_id",
+        "graded_diff_sha256"
+      ],
+      "title": "PoolKeyEntry",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "The key of a blinded export (tracecontract bench-pool --blind --key), which bench-score --key reads: each random\nid's candidate. It is kept apart from the export; the seed, when one was given, is recorded here only.",
+  "properties": {
+    "key": {
+      "const": "tracecontract bench-pool --blind",
+      "title": "Key",
+      "type": "string"
+    },
+    "created_at": {
+      "title": "Created At",
+      "type": "string"
+    },
+    "seed": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Seed"
+    },
+    "run_sha256": {
+      "additionalProperties": {
+        "pattern": "^[0-9a-f]{64}$",
+        "type": "string"
+      },
+      "title": "Run Sha256",
+      "type": "object"
+    },
+    "candidates_sha256": {
+      "description": "The sha256 of the export's candidates.jsonl.",
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Candidates Sha256",
+      "type": "string"
+    },
+    "ids": {
+      "additionalProperties": {
+        "$ref": "#/$defs/PoolKeyEntry"
+      },
+      "title": "Ids",
+      "type": "object"
+    }
+  },
+  "required": [
+    "key",
+    "created_at",
+    "seed",
+    "run_sha256",
+    "candidates_sha256",
+    "ids"
+  ],
+  "title": "PoolKey",
+  "type": "object"
+}

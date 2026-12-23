@@ -91,3 +91,15 @@ def test_the_summary_line_is_unchanged_and_names_the_scope(capsys, monkeypatch, 
     monkeypatch.setattr(scan, "scan_repository", lambda *a, **k: 2)
     assert scan.main(*args) == 1
     assert capsys.readouterr().out.startswith("scan: 2 finding(s) in the working tree and ")
+
+
+def test_the_committer_of_githubs_own_commits_is_allowed(capsys):
+    """GitHub commits web-interface merges and edits, and the merge commit of a pull_request run, as
+    ``GitHub <noreply@github.com>``: a commit's metadata with that committer has no finding, and any other address still
+    has one."""
+    at = "@"
+    record = f"Raj Kashikar <65059626+raj200501{at}users.noreply.github.com>\nGitHub <noreply{at}github.com>\nMerge\n"
+    assert scan.scan_text(record, "commit 0123456789 [message and author fields]", []) == 0
+    assert capsys.readouterr().out == ""
+    assert scan.scan_text(f"Someone <someone{at}github.io>\n", "commit 0123456789", []) == 1
+    assert "e-mail address" in capsys.readouterr().out

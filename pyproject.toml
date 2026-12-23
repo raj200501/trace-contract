@@ -1,14 +1,26 @@
 [project]
 name = "tracecontract"
-version = "0.1.0"
+dynamic = ["version"]  # read from src/tracecontract/__init__.py ([tool.hatch.version])
 description = "Correction-aware task contracts and reward-fidelity auditing for trace-derived coding tasks"
 readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"  # the package is code; the data and text licence is in LICENSE-DATA
 license-files = ["LICENSE"]
 authors = [{ name = "Raj Kashikar", email = "rsk239@cornell.edu" }]
+keywords = ["verifiers", "coding tasks", "agent sessions", "task contracts", "reward fidelity", "benchmark"]
+classifiers = [  # the licence is declared once, by the PEP 639 expression above (no licence classifier)
+  "Intended Audience :: Science/Research",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering",
+  "Topic :: Software Development :: Testing",
+]
 dependencies = [
   "pydantic>=2.7,<3",
+  "pip>=24",  # grading downloads the sandbox images' pinned wheels with `python -m pip` (sys.executable)
 ]
 
 [project.optional-dependencies]
@@ -18,13 +30,15 @@ data = [
 ]
 dev = [
   "pytest>=8",
-  "pip>=24",  # image builds download pinned wheels with `python -m pip` (sys.executable)
+  "pytest-xdist>=3",  # the offline suite on several processes: pytest -n auto
+  "ruff==0.16.9",  # the version that [tool.ruff] below is written for
 ]
 
 [project.urls]
 Repository = "https://github.com/raj200501/trace-contract"
 Documentation = "https://github.com/raj200501/trace-contract/blob/main/docs/README.md"
 Changelog = "https://github.com/raj200501/trace-contract/blob/main/CHANGELOG.md"
+Issues = "https://github.com/raj200501/trace-contract/issues"
 
 [project.scripts]
 tracecontract = "tracecontract.cli:main"
@@ -32,6 +46,9 @@ tracecontract = "tracecontract.cli:main"
 [build-system]
 requires = ["hatchling>=1.27"]  # PEP 639 licence fields
 build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "src/tracecontract/__init__.py"  # __version__, the one place the version is written
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/tracecontract"]
@@ -42,7 +59,61 @@ only-include = ["src/tracecontract"]  # the package only, as the MIT licence dec
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 # tests/fixtures holds task data (e.g. verifier tests that run only inside the sandbox), not project tests.
-addopts = ["--ignore=tests/fixtures"]
+# --strict-markers: a marker that is not registered (here, or requires_history in tests/conftest.py) is an error;
+# -ra: the summary names every skip and expected failure with its reason.
+addopts = ["--ignore=tests/fixtures", "--strict-markers", "-ra"]
 markers = [
   "docker: requires a working local Docker daemon",
 ]
+# A warning fails the test that raises it; a warning that is expected is filtered here by its message.
+filterwarnings = ["error"]
+xfail_strict = true
+
+[tool.ruff]
+# ruff 0.16.9, pinned in the dev extra and constraints.txt: `.venv/bin/ruff check src tests scripts paper` (make lint,
+# and the lint step of scripts/check_all.py). The rules below find defects; the style families (import order,
+# collection calls, pyupgrade, line length) are left out, since their fixes would only churn the code.
+target-version = "py312"
+line-length = 130
+# The files below are hash-locked: records hold their sha256, so no fix may touch them (CONTRIBUTING.md lists the
+# locks; tests/test_code_locks.py checks that this list follows them). force-exclude keeps them excluded when an
+# editor or a hook names a file on the command line.
+force-exclude = true
+extend-exclude = [
+  # Task data, not project code. harbor_fx01 holds the frozen fixture verifier FX-01/v1: its spec.json records the
+  # sha256 of its tests (scripts/smoke_natural_images.py checks it); the other fixtures run only inside the sandbox.
+  "tests/fixtures",
+  # CMA-v2 (D85): code_sha256 of results/analyses/mutation-audit-v2/manifest.json and prereg_lock.json
+  # (scripts/cma_v2_extension.py regenerate --check, tests/test_cma_v2_recorded_hashes.py).
+  "scripts/mutation_probe.py",
+  "scripts/mutation_audit_analysis.py",
+  "tests/test_mutation_probe.py",
+  # The exploratory re-analysis (D49): meta.inputs_sha256 of results/analyses/pilot-v0.3.3-exploratory/analysis.json
+  # (scripts/check_exploratory_reanalysis.py, tests/test_exploratory_reanalysis.py).
+  "scripts/exploratory_reanalysis.py",
+]
+
+[tool.ruff.lint]
+select = [
+  "F",                     # pyflakes: undefined names, unused imports and variables
+  "E4", "E7", "E9",        # pycodestyle errors: imports, statements, syntax
+  "B",                     # bugbear: closures over loop variables, mutable defaults, raise without from, ...
+  "BLE001",                # a blind except: each deliberate one carries a noqa with its reason
+  "ISC001",                # implicit concatenation on one line, the usual form of a missing comma
+  "PLE",                   # pylint errors
+  "PLW1510",               # subprocess.run states check=True or check=False
+  "S102", "S110", "S112", "S310", "S324",  # exec, a silent except, urlopen of any scheme, weak hashes
+  "SIM115",                # a file opened outside a with-block
+  "T10",                   # debugger calls
+  "RUF100",                # a noqa that suppresses nothing
+]
+ignore = [
+  "E702",                  # cli.py declares each subcommand's arguments on one line, joined by semicolons
+  "B905",                  # zip() without strict=: a separate review, not a gate
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S", "B011"]  # tests run fixed commands and use assert False
+# The sandbox harness is copied into verifier images and export bundles as tc-harness/0.3.5, and its bytes must stay as
+# graded: it is linted, and these two rules, which fire on its noqa comments and its explicitly closed files, are off.
+"src/tracecontract/sandbox/harness/**" = ["RUF100", "SIM115"]

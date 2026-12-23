@@ -244,7 +244,9 @@ def _tool_calls(path: Path):
 
 
 def _scratch_ops(path: Path, scratch: str):
-    inside = lambda p: p == scratch or p.startswith(scratch + "/")
+    def inside(p: str) -> bool:
+        return p == scratch or p.startswith(scratch + "/")
+
     for n, ts, tool, ti in _tool_calls(path):
         ops = []
         if tool in ("Write", "Edit", "NotebookEdit"):
@@ -304,7 +306,9 @@ def classify_scratch(path: Path, scratch: str, writes: list[dict]) -> tuple[list
     other accesses that are not the agent's own (with the agent that wrote last), and the
     number of own ones.
     """
-    under = lambda p, d: p == d or p.startswith(d + "/")
+    def under(p: str, d: str) -> bool:
+        return p == d or p.startswith(d + "/")
+
     others, roots, n_own = [], [], 0
     for o in _scratch_ops(path, scratch):
         if o["op"] in ("write", "cd"):
@@ -343,7 +347,9 @@ def classify_scratch_outputs(exposures: list[dict], agent: str, scratch: str, wr
     the output, with the agent that did (``null`` for the directory itself or without a recorded
     write), and the number of scratch paths it did write last, as for reads in :func:`classify_scratch`.
     """
-    under = lambda p, d: p == d or p.startswith(d + "/")
+    def under(p: str, d: str) -> bool:
+        return p == d or p.startswith(d + "/")
+
     outside, others, n_own = [], [], 0
     for x in exposures:
         if not under(x["path"], scratch):
@@ -1538,7 +1544,10 @@ def main(argv: list[str]) -> int:
     by_sha = {hashlib.sha256(p.read_bytes()).hexdigest(): p for p in files}
     writes = sorted(({**o, "agent": p.stem} for p in files for o in _scratch_ops(p, scratch) if o["op"] == "write"),
                     key=lambda o: o["ts"])
-    under = lambda p, d: p == d or p.startswith(d + "/")
+
+    def under(p: str, d: str) -> bool:
+        return p == d or p.startswith(d + "/")
+
     for f in audit_files:
         task, data = f.parent.parent.name, json.loads(f.read_text(encoding="utf-8"))
         for role, rec in data.items():

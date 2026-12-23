@@ -91,6 +91,6 @@ def test_the_project_urls_point_to_repository_files():
     urls = tomllib.loads((R / "pyproject.toml").read_text(encoding="utf-8"))["project"]["urls"]
     repo = top["repository-code"]
     assert urls == {"Repository": repo, "Documentation": f"{repo}/blob/main/docs/README.md",
-                    "Changelog": f"{repo}/blob/main/CHANGELOG.md"}
+                    "Changelog": f"{repo}/blob/main/CHANGELOG.md", "Issues": f"{repo}/issues"}
     for name in ("Documentation", "Changelog"):
         assert (R / urls[name].split("/blob/main/", 1)[1]).is_file(), name

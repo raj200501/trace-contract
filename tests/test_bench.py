@@ -363,8 +363,8 @@ def test_the_exposure_dates_are_the_records(pool):
 
 
 def guide_example() -> str:
-    """The example check of the guide (its only Python block)."""
-    blocks = re.findall(r"```python\n(.*?)```", _guide(), re.DOTALL)
+    """The example check of the guide (its only Python block of checks)."""
+    blocks = [b for b in re.findall(r"```python\n(.*?)```", _guide(), re.DOTALL) if "from tc_sandbox import" in b]
     assert len(blocks) == 1
     return blocks[0]
 
@@ -759,12 +759,21 @@ def _block(lang: str, first_line: str | None = None) -> str:
     return found[0]
 
 
+def block_after(marker: str, lang: str) -> str:
+    """The first ``lang`` block of the guide after the first occurrence of ``marker``."""
+    guide = _guide()
+    m = re.compile(rf"```{lang}\n(.*?)```", re.DOTALL).search(guide, guide.index(marker))
+    assert m, (marker, lang)
+    return m.group(1)
+
+
 def test_the_guides_first_step_prints_what_the_guide_shows(capsys):
-    assert "tracecontract bench-score results/runs/fresh-v1/results.jsonl --verifier-id initial_plain" in _guide()
+    command = "tracecontract bench-score results/runs/fresh-v1/results.jsonl --verifier-id initial_plain"
+    assert command in _guide()
     main(["bench-score", str(REPO / bench.POOL_RUN / "results.jsonl"), "--verifier-id", "initial_plain",
           "--n-boot", "200"])
     printed = json.loads(capsys.readouterr().out)
-    assert printed["submission"] == json.loads(_block("json")) == printed["published"]["C1 initial_plain"]
+    assert printed["submission"] == json.loads(block_after(command, "json")) == printed["published"]["C1 initial_plain"]
 
 
 def test_the_guides_outcomes_example_is_the_runs_c3(pool):

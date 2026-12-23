@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "One record of an outcomes file (bench-score --outcomes): an object on one line of JSON Lines, or a CSV row whose cells the header row names. Generated from tracecontract.bench.OutcomeRecord by `tracecontract bench-schemas`; do not edit.",
+  "additionalProperties": true,
+  "description": "One record of an outcomes file, as `tracecontract bench-score --outcomes` reads it: an object on one line of a\nJSON Lines file, or a row of a CSV file whose header row names the fields. It gives one verifier's outcome on one\ncandidate of the pool. Other fields are ignored.",
+  "properties": {
+    "task_id": {
+      "description": "The candidate's task, e.g. CS-01.",
+      "pattern": "\\S",
+      "title": "Task Id",
+      "type": "string"
+    },
+    "candidate_id": {
+      "description": "The candidate's id in the pool, or its id in a blinded export (`bench-score --key` maps it back).",
+      "pattern": "\\S",
+      "title": "Candidate Id",
+      "type": "string"
+    },
+    "outcome": {
+      "description": "pass, fail (read as task_failure) or another outcome value; case and surrounding spaces do not matter. Every outcome other than pass is a rejection.",
+      "pattern": "^\\s*(?:[pP][aA][sS][sS]|[fF][aA][iI][lL]|[eE][nN][vV][iI][rR][oO][nN][mM][eE][nN][tT]_[fF][aA][iI][lL][uU][rR][eE]|[tT][aA][sS][kK]_[fF][aA][iI][lL][uU][rR][eE]|[tT][iI][mM][eE][oO][uU][tT]|[uU][nN][rR][eE][sS][oO][lL][vV][eE][dD]|[vV][eE][rR][iI][fF][iI][eE][rR]_[eE][rR][rR][oO][rR])\\s*$",
+      "title": "Outcome",
+      "type": "string"
+    },
+    "verifier_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Optional; a file holds the outcomes of one verifier.",
+      "title": "Verifier Id"
+    }
+  },
+  "required": [
+    "task_id",
+    "candidate_id",
+    "outcome"
+  ],
+  "title": "OutcomeRecord",
+  "type": "object"
+}

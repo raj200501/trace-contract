@@ -33,9 +33,20 @@ are computed exactly as the published conditions' rates are (``docs/benchmark.md
 * **Outcomes graded elsewhere.** ``tracecontract bench-score`` scores the same way a results file of
   ``VerificationResult`` lines (:func:`read_results`) or a JSON Lines or CSV file of ``task_id``, ``candidate_id`` and
   ``outcome`` (:func:`read_outcomes`).
+* **Verifiers that are not pytest checks.** ``tracecontract bench-pool`` exports the pool for a verifier of another
+  kind (:func:`export_pool`): each candidate's graded diff, its sha256 and the task's first request and correction,
+  with no label, outcome or instruction variant. With ``--blind`` the ids are random and the key that maps them back
+  is a separate file, which ``bench-score --key`` reads (:func:`read_pool_key`, :func:`unblind`).
+* **Smoke run.** :func:`smoke` (``bench --smoke``) grades each submitted task's reference solution and its no-op once
+  and reports whether each was passed or rejected as expected; it writes and scores nothing, and the no-op is not in
+  the pool.
 * **Leaderboard.** :func:`leaderboard`: the published conditions, two computed anchors (accept-all and reject-all)
   and the label-support verifiers, scored from the run's recorded outcomes; ``tracecontract bench-leaderboard``
   writes it into ``docs/benchmark.md`` (:func:`write_leaderboard`), and ``--check`` compares.
+* **Files.** Pydantic models of the outcomes input (:class:`OutcomeRecord`), ``score.json`` (:class:`ScoreReport`),
+  ``bench.json`` (:class:`BenchRecord`) and the export (:class:`PoolExport`, :class:`PoolCandidate`,
+  :class:`PoolKey`); ``tracecontract bench-schemas`` writes their JSON Schemas to ``docs/bench/``
+  (:func:`write_schemas`), and ``--check`` compares.
 
 The pool is public: its candidates, their labels and every published verifier's outcome on each. The published
 verifiers' tests were graded on 2026-11-18 (``pilot-v0.3.3``, the same content as ``fresh-v1`` graded), before the fresh
@@ -43,8 +54,8 @@ attempts were made from 2026-11-21, so a score on this pool is post hoc (:data:`
 
 What it is not: a leaderboard of coding agents, a measurement against human-labelled ground truth, or an inferential
 comparison: four task families give intervals that are not inferential (protocol §15.7). Nothing here writes to the
-repository's ``tasks/``, ``results/`` or ``snapshots/``, and this module is not imported by the analysis, so the
-records that hash the analysis' code are unaffected.
+repository's ``tasks/``, ``results/`` or ``snapshots/`` (and ``bench-pool`` nothing inside the repository at all),
+and this module is not imported by the analysis, so the records that hash the analysis' code are unaffected.
 """
 
 from __future__ import annotations
@@ -53,6 +64,10 @@ import csv
 import hashlib
 import io
 import json
+import os
+import random
+import re
+import secrets
 import shutil
 import subprocess
 import tempfile
@@ -62,8 +77,11 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import asdict, dataclass, replace
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
+
+from . import roots
 from .analysis import (
     INDEPENDENT_LABELER,
     MIN_INFERENTIAL_FAMILIES,
@@ -76,7 +94,10 @@ from .analysis import (
     independent_label,
 )
 from .metrics import Row, summarize
+from .patches import filter_patch
 from .schemas import (
+    Candidate,
+    CandidateOrigin,
     CheckSpec,
     Isolation,
     Outcome,
@@ -138,6 +159,21 @@ ANCHORS = {"accept-all": (Outcome.passed.value, "passes every candidate (compute
 # The run's label-support verifiers, graded on every candidate of the pool beside the conditions (verifier ids).
 LABEL_SUPPORT = {"reference_check": "the reference checks behind the label rule D19",
                  "independent_label": "the independent labeler, whose outcomes are the second labeling"}
+# The pool exported for a verifier that is not a set of pytest checks (tracecontract bench-pool), and its key.
+EXPORT = "tracecontract bench-pool"
+KEY = "tracecontract bench-pool --blind"
+BLIND_ID = re.compile(r"^P[0-9a-f]{6}$")  # the random id of a blinded export: P and six hexadecimal digits
+EXPORT_FILES = ("README.md", "candidates.jsonl", "outcomes_template.csv", "pool.json")  # and diffs/<id>.diff
+BLIND_NOTE = ("the outcomes were given under the random ids of a blinded export (`tracecontract bench-pool --blind`) "
+              "and mapped back with its key; blinding hides the candidate ids, which name the instruction variant, "
+              "from honest use only, since the pool's patches are public")
+# The smoke run (tracecontract bench --smoke): what a verifier should do with each task's reference and no-op.
+SMOKE_EXPECTED = {"reference": "pass", "noop": "reject"}
+SMOKE_NOTE = ("a smoke run: each task's reference solution and its no-op (the unchanged base repository) graded once; "
+              "nothing is written or scored, and the no-op, which is not in the pool, never enters a rate")
+# The JSON Schemas of the bench's files (tracecontract bench-schemas).
+SCHEMA_DIR = "docs/bench"
+SCHEMA_DIALECT = "https://json-schema.org/draft/2020-12/schema"
 
 
 class BenchError(ValueError):
@@ -200,8 +236,10 @@ def load_pool(repo_root: Path) -> Pool:
     run_dir = repo_root / POOL_RUN
     if not (run_dir / "manifest.json").is_file() or not (run_dir / "results.jsonl").is_file():
         raise BenchError(f"the pool's run is missing: no {POOL_RUN}/manifest.json and results.jsonl under {repo_root}. "
-                         "The bench reads the pool from the checkout the package was installed from: install it in "
-                         "editable mode from a clone of the repository (`uv pip install -e .` in the clone)")
+                         "The bench reads the pool from the repository root (TRACECONTRACT_REPO, else the checkout "
+                         "the package was installed from, else the clone at or above the working directory): install "
+                         "it in editable mode from a clone of the repository (`uv pip install -e .` in the clone), or "
+                         "run it inside such a clone")
     cands: dict = {}
     excluded: dict = {}
     support: dict = {}
@@ -358,7 +396,7 @@ def score_report(pool: Pool, outcomes: Mapping[tuple[str, str], str], *, tasks: 
     tasks = _task_list(pool, tasks)
     labels = Counter(r.label for r in pool.rows if r.task_id in tasks)
     if grading is None:
-        grading = {"by": "outside tracecontract bench", "notes": [OUTSIDE_NOTE]}
+        grading = outside_grading()
     candidates = candidate_table(pool, outcomes, tasks)
     return {
         "name": name,
@@ -441,16 +479,29 @@ def read_results(path: Path, verifier_id: str) -> dict[tuple[str, str], str]:
     return outcomes_from_results(results, verifier_id)
 
 
+def _outcome_problem(exc: ValidationError, rec: Mapping) -> str:
+    """What is wrong with one record of an outcomes file, from the first error of :class:`OutcomeRecord`."""
+    e = exc.errors()[0]
+    field = str(e["loc"][0]) if e.get("loc") else ""
+    raw = rec.get(field)
+    if field in OUTCOME_FIELDS and (not isinstance(raw, str) or not raw.strip()):
+        return f"no {field} (each record needs task_id, candidate_id and outcome, as text)"
+    if field == "outcome":
+        return f"{raw.strip()!r} is not an outcome (pass, fail, or one of {', '.join(sorted(OUTCOMES - {'pass'}))})"
+    return f"{field}: {e.get('msg')}" if field else str(e.get("msg"))
+
+
 def read_outcomes(path: Path) -> dict[tuple[str, str], str]:
     """``{(task, candidate): outcome}`` from a file of one verifier's outcomes graded elsewhere.
 
-    The file is JSON Lines (one object per line) or CSV with a header row; each record gives ``task_id``,
-    ``candidate_id`` and ``outcome``, and other fields are ignored. An outcome is ``pass``, another
-    :class:`~tracecontract.schemas.Outcome` value (``task_failure``, ``environment_failure``, ``verifier_error``,
-    ``timeout``, ``unresolved``), or ``fail``, read as ``task_failure``; case and surrounding spaces do not matter.
-    Refused, as a :class:`BenchError` that names the file and the line: a missing or unreadable file, a malformed
-    line, a missing field, an unknown outcome, a pair with two different outcomes, and records of more than one
-    verifier (a ``verifier_id`` field with several values: score a results file with ``--verifier-id`` instead).
+    The file is JSON Lines (one object per line) or CSV with a header row; each record is an
+    :class:`OutcomeRecord`: it gives ``task_id``, ``candidate_id`` and ``outcome``, and other fields are ignored. An
+    outcome is ``pass``, another :class:`~tracecontract.schemas.Outcome` value (``task_failure``,
+    ``environment_failure``, ``verifier_error``, ``timeout``, ``unresolved``), or ``fail``, read as ``task_failure``;
+    case and surrounding spaces do not matter. Refused, as a :class:`BenchError` that names the file and the line: a
+    missing or unreadable file, a malformed line, a missing field, an unknown outcome, a pair with two different
+    outcomes, and records of more than one verifier (a ``verifier_id`` field with several values: score a results
+    file with ``--verifier-id`` instead). The ids of a blinded export are mapped back afterwards (:func:`unblind`).
     """
     path = Path(path)
     text = _text(path, "outcomes file")
@@ -484,23 +535,16 @@ def read_outcomes(path: Path) -> dict[tuple[str, str], str]:
     out: dict[tuple[str, str], str] = {}
     verifiers: set[str] = set()
     for n, rec in records:
-        vals = {}
-        for f in OUTCOME_FIELDS:
-            v = rec.get(f)
-            if not isinstance(v, str) or not v.strip():
-                raise BenchError(f"{path} line {n}: no {f} (each record needs task_id, candidate_id and outcome, as text)")
-            vals[f] = v.strip()
-        if rec.get("verifier_id") is not None:
-            verifiers.add(str(rec["verifier_id"]))
-        o = vals["outcome"].lower()
-        o = FAIL_ALIAS.get(o, o)
-        if o not in OUTCOMES:
-            raise BenchError(f"{path} line {n}: {vals['outcome']!r} is not an outcome (pass, fail, or one of "
-                             f"{', '.join(sorted(OUTCOMES - {'pass'}))})")
-        k = (vals["task_id"], vals["candidate_id"])
-        if k in out and out[k] != o:
-            raise BenchError(f"{path} line {n}: {k[0]} {k[1]} has two outcomes ({out[k]}, {o})")
-        out[k] = o
+        try:
+            r = OutcomeRecord.model_validate(rec)
+        except ValidationError as exc:
+            raise BenchError(f"{path} line {n}: {_outcome_problem(exc, rec)}") from None
+        if r.verifier_id is not None:
+            verifiers.add(r.verifier_id)
+        k = (r.task_id, r.candidate_id)
+        if k in out and out[k] != r.outcome:
+            raise BenchError(f"{path} line {n}: {k[0]} {k[1]} has two outcomes ({out[k]}, {r.outcome})")
+        out[k] = r.outcome
     if len(verifiers) > 1:
         raise BenchError(f"{path} holds the outcomes of {len(verifiers)} verifiers ({', '.join(sorted(verifiers))}): "
                          "give one verifier's outcomes, or score a results file with --verifier-id")
@@ -513,9 +557,12 @@ def check_known(pool: Pool, outcomes: Mapping[tuple[str, str], str], source: str
     """Refuse outcomes for an id that the run did not grade for the pool (a typo, or another run's candidate)."""
     unknown = sorted(set(outcomes) - pool.known())
     if unknown:
+        t, cid = unknown[0]
+        hint = ("; the ids of a blinded export (`bench-pool --blind`) are mapped back with its key (--key KEY)"
+                if BLIND_ID.match(cid) else "")
         raise BenchError(f"{source}: {len(unknown)} id(s) name no candidate of the pool (its "
                          f"{len(pool.rows)} analysed attempts, {len(pool.references)} reference solutions and "
-                         f"{len(pool.excluded)} excluded attempt(s)), for example {unknown[0][0]} {unknown[0][1]}")
+                         f"{len(pool.excluded)} excluded attempt(s)), for example {t} {cid}{hint}")
 
 
 def recorded_grading(results_path: Path, verifier_id: str, pool: Pool) -> tuple[dict | None, str | None]:
@@ -536,6 +583,243 @@ def recorded_grading(results_path: Path, verifier_id: str, pool: Pool) -> tuple[
         return grading_from_record(record, int(pool.manifest["repeats"])), record.get("name")
     except (KeyError, TypeError, AttributeError):
         raise BenchError(f"{record_path} beside the results is not a complete bench record") from None
+
+
+def outside_grading(*, blinded: bool = False) -> dict:
+    """The ``grading`` of a report on outcomes graded outside ``tracecontract bench`` (:data:`OUTSIDE_NOTE`), with
+    :data:`BLIND_NOTE` when they were given under the ids of a blinded export."""
+    return {"by": "outside tracecontract bench", "notes": [OUTSIDE_NOTE, *([BLIND_NOTE] if blinded else [])]}
+
+
+def read_pool_key(path: Path, pool: Pool) -> PoolKey:
+    """The key of a blinded export (``bench-pool --blind --key``); refused unless it is complete and was written from
+    the run's records that this checkout holds."""
+    path = Path(path)
+    text = _text(path, "key")
+    try:
+        key = PoolKey.model_validate_json(text)
+    except ValueError as exc:
+        raise BenchError(f"{path} is not the key of a blinded export, as `tracecontract bench-pool --blind --key` "
+                         f"writes it ({_first_problem(exc)})") from None
+    if key.run_sha256 != pool.sha256:
+        raise BenchError(f"{path} was written from another version of {POOL_RUN} than this checkout holds (run_sha256)")
+    if len({(e.task_id, e.candidate_id) for e in key.ids.values()}) != len(key.ids):
+        raise BenchError(f"{path} maps two ids to the same candidate")
+    return key
+
+
+def unblind(outcomes: Mapping[tuple[str, str], str], key: PoolKey, source: str) -> dict[tuple[str, str], str]:
+    """Outcomes given under the random ids of a blinded export, under the candidate ids again (``bench-score --key``).
+    An id that the key does not hold, or holds for another task, is refused."""
+    out: dict[tuple[str, str], str] = {}
+    for (t, bid), o in sorted(outcomes.items()):
+        entry = key.ids.get(bid)
+        if entry is None:
+            raise BenchError(f"{source}: {t} {bid} is not an id of the blinded export whose key is given (the key "
+                             f"holds {len(key.ids)} ids)")
+        if entry.task_id != t:
+            raise BenchError(f"{source}: {bid} is an id of {entry.task_id}, not of {t}")
+        out[(t, entry.candidate_id)] = o
+    return out
+
+
+# ---------------------------------------------------------------------------
+# The pool, exported for a verifier that is not a set of pytest checks
+# ---------------------------------------------------------------------------
+
+
+def pool_location_problem(path: Path, repo_root: Path) -> str | None:
+    """Why ``bench-pool`` may not write ``path``, or ``None``: it lies inside the repository at ``repo_root`` (or the
+    one this package belongs to), git-ignored directories included. The export is given to a verifier that must not
+    reach the labels and the published verifiers' outcomes, which the repository holds. The path as given (made
+    absolute) and its resolved form (links followed) are both checked."""
+    given = Path(os.path.abspath(path))
+    for repo in dict.fromkeys((Path(os.path.abspath(repo_root)), roots.REPO)):
+        for p, root in ((given, repo), (given.resolve(), repo.resolve())):
+            if p == root or root in p.parents:
+                return (f"{path} lies inside the repository {root}; bench-pool writes only outside it, since a "
+                        "verifier given the export must not reach the labels and the published verifiers' outcomes "
+                        "that the repository holds")
+    return None
+
+
+def task_inputs(repo_root: Path, task_id: str) -> dict:
+    """What a verifier of the task may see beside a candidate's graded diff: the user's first request and the
+    correction, the two scripted turns of ``tasks/<id>/task.json`` in that order, and the task's base repository, a
+    pinned commit (``tracecontract snapshot tasks/<id>`` builds it as the grader uses it)."""
+    m = load(Path(repo_root) / "tasks" / task_id / "task.json", TaskManifest)
+    if len(m.scripted_turns) != 2:
+        raise BenchError(f"{task_id}: the task records {len(m.scripted_turns)} scripted user turns, not a first "
+                         "request and a correction")
+    return {"first_request": m.scripted_turns[0], "correction": m.scripted_turns[1],
+            "base": {"repo_url": m.snapshot_source.repo_url, "commit": m.snapshot_source.commit,
+                     "built_by": f"tracecontract snapshot tasks/{task_id}"}}
+
+
+def _text_sha256(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def export_pool(repo_root: Path, out_dir: Path, *, blind: bool = False, key_path: Path | None = None,
+                seed: int | None = None) -> dict:
+    """Write the pool to ``out_dir`` for a verifier that is not a set of pytest checks (``tracecontract bench-pool``).
+
+    One entry per candidate that ``bench-score`` reads, the pool's analysed attempts and the tasks' reference
+    solutions: its id, its task, the task's first request and correction (:func:`task_inputs`), and its graded diff,
+    the output of the patch filter that the grader applies (:func:`tracecontract.patches.filter_patch`), with its
+    sha256. No label, outcome, origin or instruction variant is written. Without ``blind`` the ids are the candidate
+    ids, which name the instruction variant (``u1`` or ``final``). With it they are random (:data:`BLIND_ID`), in
+    shuffled order, and the mapping goes to ``key_path`` (a new file outside ``out_dir`` and the repository, readable
+    by its owner only), which ``bench-score --key`` reads. ``seed`` draws the ids and the order from
+    :class:`random.Random`, so that a blinded export can be made again byte for byte; without it they come from
+    :mod:`secrets`. The seed is written to the key only.
+
+    The files (:data:`EXPORT_FILES`): ``candidates.jsonl`` (one :class:`PoolCandidate` per line), ``diffs/<id>.diff``,
+    ``outcomes_template.csv`` (every id, with an empty outcome), ``pool.json`` (:class:`PoolExport`) and ``README.md``.
+    ``out_dir`` must be a new or empty directory outside the repository (:func:`pool_location_problem`). Every refusal
+    comes before anything is written; the files are written to a temporary directory beside ``out_dir`` and moved
+    there at the end.
+    """
+    repo_root, out_dir = Path(repo_root), Path(out_dir)
+    if blind and key_path is None:
+        raise BenchError("--blind needs --key FILE: the file that the mapping from the random ids to the candidates is "
+                         "written to, kept apart from the export")
+    if not blind and key_path is not None:
+        raise BenchError("--key is written only for a blinded export: give --blind, or leave out --key")
+    if seed is not None and not blind:
+        raise BenchError("--seed draws the random ids of a blinded export: give --blind")
+    key_path = Path(key_path) if key_path is not None else None
+    for what, p in (("output directory", out_dir), ("key", key_path)):
+        problem = pool_location_problem(p, repo_root) if p is not None else None
+        if problem:
+            raise BenchError(f"the {what} {problem}")
+    if out_dir.exists() and (not out_dir.is_dir() or any(out_dir.iterdir())):
+        raise BenchError(f"{out_dir} exists and is not an empty directory: choose a new or empty directory")
+    if key_path is not None:
+        if key_path.exists():
+            raise BenchError(f"{key_path} exists; a key is never overwritten, since it may be the only record of an "
+                             "earlier export's mapping")
+        if _inside(key_path, out_dir):
+            raise BenchError("the key must be written outside the export: a verifier is given the export")
+    pool = load_pool(repo_root)
+    inputs = {t: task_inputs(repo_root, t) for t in pool.tasks}
+    entries = []
+    for r in sorted((*pool.rows, *pool.references), key=lambda r: (r.task_id, r.candidate_id)):
+        graded, rep = filter_patch(pool.candidates[(r.task_id, r.candidate_id)].patch)
+        if not rep.ok:
+            raise BenchError(f"{r.task_id} {r.candidate_id}: the patch policy rejects its patch "
+                             f"({'; '.join(rep.errors)}), so the grader grades no diff of it")
+        entries.append((r.task_id, r.candidate_id, graded))
+    if blind:
+        draw = random.Random(seed) if seed is not None else secrets.SystemRandom()
+        draw.shuffle(entries)
+        ids: list[str] = []
+        for _ in entries:
+            new = ""
+            while not new or new in ids:
+                new = f"P{draw.getrandbits(24):06x}"
+            ids.append(new)
+    else:
+        ids = [cid for _, cid, _ in entries]
+    rows = sorted(((t, i, cid, g) for i, (t, cid, g) in zip(ids, entries, strict=True)), key=lambda x: (x[0], x[1]))
+    records = [PoolCandidate(id=i, task_id=t, first_request=inputs[t]["first_request"],
+                             correction=inputs[t]["correction"], graded_diff=g, graded_diff_sha256=_text_sha256(g))
+               for t, i, _, g in rows]
+    texts = {"candidates.jsonl": "".join(rec.model_dump_json() + "\n" for rec in records)}
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator="\n")
+    w.writerow(OUTCOME_FIELDS)
+    w.writerows([rec.task_id, rec.id, ""] for rec in records)
+    texts["outcomes_template.csv"] = buf.getvalue()
+    counts = Counter(rec.task_id for rec in records)
+    export = PoolExport(export=EXPORT, pool=POOL_RUN, run_sha256=pool.sha256, blind=blind, n_candidates=len(records),
+                        tasks={t: PoolTask(candidates=counts[t], base=inputs[t]["base"]) for t in pool.tasks},
+                        files_sha256={})
+    texts["README.md"] = _export_readme(export)
+    export.files_sha256 = {name: _text_sha256(texts[name]) for name in sorted(texts)}
+    texts["pool.json"] = json.dumps(export.model_dump(mode="json"), indent=2) + "\n"
+    key_text = None
+    if key_path is not None:
+        key = PoolKey(key=KEY, created_at=_now(), seed=seed, run_sha256=pool.sha256,
+                      candidates_sha256=_text_sha256(texts["candidates.jsonl"]),
+                      ids={i: PoolKeyEntry(task_id=t, candidate_id=cid, graded_diff_sha256=_text_sha256(g))
+                           for t, i, cid, g in rows})
+        key_text = json.dumps(key.model_dump(mode="json"), indent=2) + "\n"
+    out_dir = Path(os.path.abspath(out_dir))
+    out_dir.parent.mkdir(parents=True, exist_ok=True)
+    tmp = Path(tempfile.mkdtemp(prefix=f".{out_dir.name}.", dir=out_dir.parent))
+    done = False
+    try:
+        for name, text in texts.items():
+            (tmp / name).write_bytes(text.encode("utf-8"))
+        (tmp / "diffs").mkdir()
+        for rec in records:
+            (tmp / "diffs" / f"{rec.id}.diff").write_bytes(rec.graded_diff.encode("utf-8"))
+        os.chmod(tmp, 0o755)  # a directory of mkdtemp is private; the export is meant to be read
+        if key_path is not None and key_text is not None:
+            key_path.parent.mkdir(parents=True, exist_ok=True)
+            fd = os.open(key_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)  # only its owner may read it
+            with os.fdopen(fd, "w", encoding="utf-8") as fh:
+                fh.write(key_text)
+        if out_dir.exists():
+            out_dir.rmdir()  # empty, as checked above
+        os.rename(tmp, out_dir)
+        done = True
+    finally:
+        if not done:
+            shutil.rmtree(tmp, ignore_errors=True)
+            if key_path is not None and key_path.is_file() and key_path.read_text(encoding="utf-8") == key_text:
+                key_path.unlink()
+    return {"export": str(out_dir), "blind": blind, "key": str(key_path) if key_path is not None else None,
+            "candidates": len(records), "tasks": dict(sorted(counts.items())),
+            "files": [*EXPORT_FILES, f"diffs/<id>.diff ({len(records)})"]}
+
+
+def _export_readme(export: PoolExport) -> str:
+    """The README of an export: what it holds, and how its outcomes are scored."""
+    tasks = ", ".join(f"{t} {v.candidates}" for t, v in export.tasks.items())
+    if export.blind:
+        ids = ["Its ids are random and in shuffled order. The key that maps them to the candidates is a separate file,",
+               "kept by whoever made the export, and `bench-score --key KEY` reads it. Blinding protects honest use",
+               "only: the patches are public in the repository, so the mapping can be rebuilt."]
+    else:
+        ids = ["Its ids are the candidate ids, which name the instruction variant (`u1` or `final`); only an export",
+               "made with `--blind` hides it."]
+    key = " --key KEY" if export.blind else ""
+    lines = [
+        "# The TraceContract bench's pool, exported",
+        "",
+        "`tracecontract bench-pool` wrote this directory for a verifier that is not a set of pytest checks, such as an",
+        f"LLM judge, a reward model or a classifier. It holds {export.n_candidates} candidates ({tasks}): the fresh",
+        f"attempts of `{export.pool}` that its analysis counts, and the tasks' reference solutions. It holds no label,",
+        "no outcome and no instruction variant.",
+        *ids,
+        "",
+        "* `candidates.jsonl`: one JSON object per line and candidate, with these fields:",
+        "  * `id`: the candidate's id in this export, to give with its outcome;",
+        "  * `task_id`: its task;",
+        "  * `first_request`: the user's first request of the task;",
+        "  * `correction`: the user's correction, which followed the first request;",
+        "  * `graded_diff`: the change to the task's base repository that the grader applies: the candidate's patch",
+        "    without the test and configuration files that the patch policy removes;",
+        "  * `graded_diff_sha256`: the sha256 of `graded_diff` in UTF-8.",
+        "* `diffs/<id>.diff`: each graded diff as a file, the bytes that `graded_diff_sha256` hashes.",
+        "* `outcomes_template.csv`: every id with an empty `outcome` column, in the form that `bench-score` reads.",
+        "* `pool.json`: this export's record: whether its ids are blinded, the sha256 of the run's records it was made",
+        "  from, each task's number of candidates and base repository, and the sha256 of the other files.",
+        "",
+        "Give each candidate one outcome: `pass`, or a rejection: `fail`, `task_failure`, `environment_failure`,",
+        "`verifier_error`, `timeout` or `unresolved`. Then score the outcomes in a checkout of the repository, with",
+        "its package installed from it:",
+        "",
+        f"    tracecontract bench-score --outcomes outcomes.csv{key} --name NAME",
+        "",
+        "Every attempt needs an outcome; the outcomes of the reference solutions are reported apart and enter no rate.",
+        "A verifier graded blind is given this directory, not the repository, which holds the labels and the published",
+        "verifiers' outcomes. Each task's base repository is the pinned commit that `pool.json` names; in the",
+        "repository's checkout, `tracecontract snapshot tasks/<id>` builds it as the grader uses it.",
+    ]
+    return "\n".join(lines) + "\n"
 
 
 # ---------------------------------------------------------------------------
@@ -967,7 +1251,7 @@ def _build_image(build: Callable, reqs: list[str], cache_dir: Path, task_id: str
     except (RuntimeError, OSError, subprocess.SubprocessError) as exc:
         detail = _last_line(str(exc)) or type(exc).__name__
     raise BenchError(f"{task_id}: the sandbox image could not be built ({detail}). Its first build downloads the task's "
-                     "pinned wheels from PyPI with this environment's pip (the dev extra) and pulls the digest-pinned "
+                     "pinned wheels from PyPI with this environment's pip and pulls the digest-pinned "
                      "base image from Docker Hub: check the network and the Docker daemon, then run the same command "
                      "again, which resumes")
 
@@ -1134,3 +1418,493 @@ def run(repo_root: Path, *, out_dir: Path, submission: Path | None = None, basel
     write_json(report, out_dir / "score.json")
     (out_dir / "score.md").write_text(render_markdown(report), encoding="utf-8")
     return report
+
+
+# ---------------------------------------------------------------------------
+# A smoke run: each task's reference solution and its no-op, graded once
+# ---------------------------------------------------------------------------
+
+
+def smoke_candidates(repo_root: Path, pool: Pool, tasks: Sequence[str]) -> list[tuple[str, str, Candidate]]:
+    """The pairs of a smoke run, ``(task, kind, candidate)``: for each task, its reference solution (``reference``,
+    the pool's) and its no-op (``noop``, ``tasks/<id>/candidates/<id>-noop-eval.json``: the unchanged base repository,
+    which the task registers and which is not in the pool)."""
+    out = []
+    for t in tasks:
+        refs = pool.reference_ids(t)
+        if len(refs) != 1:
+            raise BenchError(f"{t}: the pool holds {len(refs)} reference solutions, not one")
+        out.append((t, "reference", pool.candidates[(t, refs[0])]))
+        rel = f"candidates/{t}-noop-eval.json"
+        m = load(Path(repo_root) / "tasks" / t / "task.json", TaskManifest)
+        if rel not in m.candidates:
+            raise BenchError(f"{t}: the task registers no no-op candidate {rel}")
+        noop = load(Path(repo_root) / "tasks" / t / rel, Candidate)
+        if noop.origin != CandidateOrigin.noop or (t, noop.candidate_id) in pool.known():
+            raise BenchError(f"{t}: {rel} is not a no-op outside the pool")
+        out.append((t, "noop", noop))
+    return out
+
+
+def smoke_entry(kind: str, result: VerificationResult) -> dict:
+    """One pair of a smoke run: the outcome, the decision (``pass``, or ``reject`` for every other outcome) and whether
+    it is the expected one (:data:`SMOKE_EXPECTED`); for an unexpected one, the checks that did not pass and the
+    grader's first diagnostics."""
+    decision = "pass" if result.outcome == Outcome.passed else "reject"
+    entry = {"candidate_id": result.candidate_id, "outcome": result.outcome.value, "decision": decision,
+             "expected": SMOKE_EXPECTED[kind], "as_expected": decision == SMOKE_EXPECTED[kind]}
+    if not entry["as_expected"]:
+        entry["checks_not_passed"] = sorted(c.check_id for c in result.checks if c.status != "passed")
+        entry["diagnostics"] = result.diagnostics[:5]
+    return entry
+
+
+def smoke_line(task_id: str, kind: str, entry: dict) -> str:
+    """The progress line of one pair of a smoke run."""
+    what = entry["decision"] + (f" ({entry['outcome']})" if entry["decision"] == "reject" else "")
+    verdict = "as expected" if entry["as_expected"] else f"NOT AS EXPECTED: a verifier should {entry['expected']} it"
+    return f"{task_id} {'no-op' if kind == 'noop' else kind} {entry['candidate_id']}: {what}, {verdict}"
+
+
+def smoke(repo_root: Path, *, submission: Path | None = None, baseline: str | None = None,
+          tasks: Sequence[str] | None = None, cache_dir: Path,
+          progress: Callable[[str], None] = lambda s: None) -> dict:
+    """Grade each submitted task's reference solution and its no-op once (``tracecontract bench --smoke``): a verifier
+    should pass the reference and reject the no-op (:data:`SMOKE_EXPECTED`). The submission is staged and linted, and
+    the host checked, as :func:`run` does; the graded copy and the grader's output stay in a temporary directory, which
+    is removed. Nothing is written and nothing is scored: the no-op is not in the pool, and neither pair enters a rate.
+    ``ok`` says whether every pair went as expected. Docker is needed."""
+    from .sandbox.docker_runner import HARNESS_VERSION, Limits
+
+    repo_root = Path(repo_root)
+    pool = load_pool(repo_root)
+    if pool.harness != (HARNESS_VERSION,):
+        raise BenchError(f"this sandbox harness is {HARNESS_VERSION}, but the run's results record "
+                         f"{', '.join(pool.harness) or 'none'}: outcomes graded here would not be graded as the "
+                         "published ones")
+    limits = Limits(**pool.manifest["limits"])
+    stage = Path(tempfile.mkdtemp(prefix="tc_bench_smoke_"))
+    results: dict[str, dict[str, dict]] = {}
+    try:
+        staged, check_ids, name = _stage(repo_root, pool, submission, baseline, tasks, stage)
+        lint, specs = _lint_and_specs(staged, check_ids)
+        problem = _submission_problem(lint, specs)
+        if problem:
+            raise BenchError(problem)
+        pairs = smoke_candidates(repo_root, pool, sorted(specs))
+        check_environment(repo_root, sorted(specs))
+        from .sandbox import docker_runner  # looked up at call time, so the image build and grading can be replaced
+
+        for t in sorted(specs):
+            m = load(repo_root / "tasks" / t / "task.json", TaskManifest)
+            tag, _ = _build_image(docker_runner.build_env_image, m.env_requirements, cache_dir, t)
+            for _, kind, cand in (p for p in pairs if p[0] == t):
+                try:
+                    res = docker_runner.verify_candidate(
+                        image=tag, base_dir=repo_root / "snapshots" / t, spec=specs[t], task_dir=staged[t].parent,
+                        candidate=cand, run_id=f"bench-smoke-{POOL}", repeats=1,
+                        candidate_pythonpath=m.candidate_pythonpath, repo_test_args=m.repo_test_args, limits=limits)
+                except (RuntimeError, OSError, subprocess.SubprocessError) as exc:
+                    raise BenchError(f"{t} {cand.candidate_id}: grading stopped "
+                                     f"({_last_line(str(exc)) or type(exc).__name__}); nothing was written, and the "
+                                     "same command runs the smoke run again") from None
+                entry = smoke_entry(kind, res)
+                results.setdefault(t, {})[kind] = entry
+                progress(smoke_line(t, kind, entry))
+    finally:
+        shutil.rmtree(stage, ignore_errors=True)
+    return {"name": name, "smoke": True, "ok": all(e["as_expected"] for v in results.values() for e in v.values()),
+            "tasks": results, "note": SMOKE_NOTE}
+
+
+# ---------------------------------------------------------------------------
+# The bench's files: their models, and their JSON Schemas in docs/bench/
+# ---------------------------------------------------------------------------
+
+OutcomeValue = Literal["pass", "task_failure", "environment_failure", "verifier_error", "timeout", "unresolved"]
+Condition = Literal["initial_plain", "initial_audited", "full_plain", "full_audited", "llm_freeform", "repo_tests"]
+Short = Literal["C1", "C2", "C3", "C4", "B2", "B1"]
+NegativeType = Literal["correction_violating", "initial_violating", "unspecified"]
+Sha256 = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
+
+
+def _any_case(word: str) -> str:
+    """A regular expression that matches ``word`` in any case, without inline flags (JSON Schema has none)."""
+    return "".join(f"[{ch.lower()}{ch.upper()}]" if ch.isalpha() else re.escape(ch) for ch in word)
+
+
+# An outcome as an outcomes file may give it: pass, fail or another outcome value, in any case, spaces around it.
+OUTCOME_PATTERN = (r"^\s*(?:" + "|".join(_any_case(w) for w in ("pass", "fail", *sorted(OUTCOMES - {"pass"})))
+                   + r")\s*$")
+
+
+class _File(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class OutcomeRecord(BaseModel):
+    """One record of an outcomes file, as `tracecontract bench-score --outcomes` reads it: an object on one line of a
+    JSON Lines file, or a row of a CSV file whose header row names the fields. It gives one verifier's outcome on one
+    candidate of the pool. Other fields are ignored."""
+
+    model_config = ConfigDict(extra="allow")
+
+    task_id: str = Field(pattern=r"\S", description="The candidate's task, e.g. CS-01.")
+    candidate_id: str = Field(pattern=r"\S", description="The candidate's id in the pool, or its id in a blinded "
+                              "export (`bench-score --key` maps it back).")
+    outcome: str = Field(pattern=OUTCOME_PATTERN, description="pass, fail (read as task_failure) or another outcome "
+                         "value; case and surrounding spaces do not matter. Every outcome other than pass is a "
+                         "rejection.")
+    verifier_id: str | None = Field(default=None, description="Optional; a file holds the outcomes of one verifier.")
+
+    @field_validator("task_id", "candidate_id")
+    @classmethod
+    def _strip(cls, v: str) -> str:
+        return v.strip()
+
+    @field_validator("verifier_id", mode="before")
+    @classmethod
+    def _as_text(cls, v: object) -> object:
+        return v if v is None or isinstance(v, str) else str(v)  # as the reader has always taken it
+
+    @field_validator("outcome")
+    @classmethod
+    def _canonical(cls, v: str) -> str:
+        o = v.strip().lower()
+        return FAIL_ALIAS.get(o, o)
+
+
+class Rate(_File):
+    """A rate over the counted candidates: num of den, with the macro average over the tasks and two intervals (a
+    cluster bootstrap over task families, not inferential with four families, and the exact interval, which ignores
+    the clustering)."""
+
+    rate: float | None
+    num: int
+    den: int
+    ci95: tuple[float, float] | None
+    macro: float | None
+    exact95: tuple[float, float] | None
+    ci95_degenerate: bool
+
+
+class Count(_File):
+    """num of den."""
+
+    num: int
+    den: int
+
+
+class CountRate(_File):
+    """num of den, and their ratio (null when den is 0)."""
+
+    num: int
+    den: int
+    rate: float | None
+
+
+class TaskRates(_File):
+    """False acceptance (fa) and false rejection (fr) counts of one task."""
+
+    fa_num: int
+    fa_den: int
+    fr_num: int
+    fr_den: int
+
+
+class WithoutInfra(_File):
+    """The rates with infrastructure outcomes left out of the counts."""
+
+    fa: float | None
+    fa_den: int
+    fr: float | None
+    fr_den: int
+
+
+class Accepted(_File):
+    """The invalid attempts of one negative type that passed: accepted of n."""
+
+    accepted: int
+    n: int
+
+
+class ReferenceSolutions(_File):
+    """The outcomes on the reference solutions, which a verifier should pass."""
+
+    passed: int = Field(alias="pass")
+    n: int
+    outcomes: dict[OutcomeValue, int]
+    not_graded: int | None = Field(default=None, description="Present when a reference solution has no outcome.")
+
+
+class Sanity(_File):
+    """The reference solutions' outcomes, reported apart from the rates."""
+
+    reference: ReferenceSolutions
+
+
+class SecondLabeling(_File):
+    """The rates under the second labeling: each attempt labelled from the independent labeler's outcome."""
+
+    false_acceptance: CountRate
+    false_rejection: CountRate
+    excluded_unlabeled_or_ambiguous: int
+    per_family: dict[str, TaskRates]
+
+
+class VerifierScore(_File):
+    """One verifier's score over the pool's attempts of the scored tasks, computed as the published analysis computes
+    a condition's. False acceptance: an invalid attempt passes. False rejection: a valid attempt does not pass."""
+
+    false_acceptance: Rate
+    false_rejection: Rate
+    infrastructure: Count
+    excluded_unlabeled_or_ambiguous: int
+    per_task_rates: dict[str, TaskRates]
+    sensitivity_excluding_infra: WithoutInfra
+    youden_j: float | None
+    ci95_not_inferential: bool
+    tasks_with_any_accepted_negative: Count
+    by_negative_type: dict[NegativeType, Accepted]
+    outcomes: dict[OutcomeValue, int]
+    n_counted: int
+    sanity: Sanity
+    second_labeling: SecondLabeling
+
+
+class PublishedScore(VerifierScore):
+    """A published verifier's score, from the run's recorded outcomes, over the same tasks; short is its name in the
+    paper."""
+
+    short: Short
+
+
+class CandidateEntry(_File):
+    """One attempt of the pool: its label, negative type and violated requirements, as the run's analysis records them,
+    the submission's outcome and each published verifier's recorded outcome."""
+
+    task_id: str
+    candidate_id: str
+    label: Literal["valid", "invalid", "ambiguous"] | None
+    negative_type: Literal["", "correction_violating", "initial_violating", "unspecified"]
+    violated: list[str]
+    submission: OutcomeValue | None
+    published: dict[Short, OutcomeValue | None]
+
+
+class Agreement(_File):
+    """The attempts on which the submission's decision (pass, or a rejection) is the published verifier's: same of n."""
+
+    same: int
+    n: int
+
+
+class ScorePool(_File):
+    """The pool that was scored, and the sha256 of the run's records it was read from."""
+
+    run: str
+    tasks: list[str]
+    n_candidates: int
+    labels: dict[str, int]
+    label_rule: str
+    excluded_attempts: dict[str, str]
+    run_sha256: dict[str, Sha256]
+
+
+class LimitsRecord(_File):
+    """The sandbox's limits per graded run."""
+
+    cpus: float
+    memory: str
+    pids: int
+    wall_s: float
+    tmp_size: str
+    work_size: str
+
+
+class ImageRecord(_File):
+    """A task's sandbox image on this host, beside the one the run recorded."""
+
+    tag: str
+    id: str
+    recorded_tag: str | None
+    recorded_id: str | None
+    same_as_recorded: bool
+
+
+class BenchGrading(_File):
+    """How tracecontract bench graded the submission (from its bench.json)."""
+
+    by: Literal["tracecontract bench"]
+    repeats: int = Field(ge=1)
+    run_repeats: int = Field(ge=1)
+    limits: LimitsRecord
+    harness_version: str
+    images: dict[str, ImageRecord]
+    notes: list[str]
+
+
+class OutsideGrading(_File):
+    """Outcomes graded outside tracecontract bench: what the bench could not check."""
+
+    by: Literal["outside tracecontract bench"]
+    notes: list[str]
+
+
+class ScoreReport(_File):
+    """score.json, as tracecontract bench and bench-score write it: the submission's score beside each published
+    verifier's, over the same tasks, with each attempt's outcomes and the notes on labels, grading, exposure and
+    inference. The labels are model proposals under the automated rule D19; no human label exists."""
+
+    name: str
+    pool: ScorePool
+    submission: VerifierScore
+    published: dict[Condition, PublishedScore]
+    candidates: list[CandidateEntry]
+    agreement: dict[Short, Agreement]
+    grading: Annotated[BenchGrading | OutsideGrading, Field(discriminator="by")]
+    second_labeling_rule: str
+    exposure: str
+    inference: str
+
+
+class LintFinding(_File):
+    """A finding of the linter of process-separated tests."""
+
+    file: str
+    line: int
+    code: str
+    message: str
+
+
+class BenchRecord(_File):
+    """bench.json, as tracecontract bench writes it before it grades anything: what is graded, with which repeats,
+    limits and sandbox harness, and the images used; finished_at is written when grading ends."""
+
+    bench: str
+    name: str
+    pool: str
+    run_sha256: dict[str, Sha256]
+    submission: str | None
+    baseline: str | None
+    submission_sha256: dict[str, Sha256]
+    checks: dict[str, list[str]]
+    repeats: int = Field(ge=1)
+    limits: LimitsRecord
+    harness_version: str
+    code_revision: str | None
+    started_at: str
+    finished_at: str | None = None
+    images: dict[str, ImageRecord]
+    lint: dict[str, list[LintFinding]]
+
+
+class PoolCandidate(_File):
+    """One line of candidates.jsonl in an export of tracecontract bench-pool: a candidate, the task's two user turns
+    and the diff the grader applies. It holds no label, outcome or instruction variant."""
+
+    id: str = Field(description="The candidate's id in the export: random in a blinded export (P and six hexadecimal "
+                    "digits), else the candidate id, which names the instruction variant.")
+    task_id: str
+    first_request: str = Field(description="The user's first request: the first scripted turn of the task.")
+    correction: str = Field(description="The user's correction, which followed the first request: the second and last "
+                            "scripted turn.")
+    graded_diff: str = Field(description="The change to the task's base repository that the grader applies: the "
+                             "candidate's patch without the test and configuration files that the patch policy "
+                             "removes.")
+    graded_diff_sha256: Sha256 = Field(description="The sha256 of graded_diff in UTF-8.")
+
+
+class PoolBase(_File):
+    """A task's base repository: a pinned commit, which the command built_by builds as the grader uses it."""
+
+    repo_url: str
+    commit: str
+    built_by: str
+
+
+class PoolTask(_File):
+    """A task of an export: its number of candidates and its base repository."""
+
+    candidates: int
+    base: PoolBase
+
+
+class PoolExport(_File):
+    """pool.json in an export of tracecontract bench-pool: whether its ids are blinded, the sha256 of the run's records
+    it was made from, each task's candidates and base, and the sha256 of its other files."""
+
+    export: Literal["tracecontract bench-pool"]
+    pool: str
+    run_sha256: dict[str, Sha256]
+    blind: bool
+    n_candidates: int
+    tasks: dict[str, PoolTask]
+    files_sha256: dict[str, Sha256]
+
+
+class PoolKeyEntry(_File):
+    """What a random id of a blinded export stands for."""
+
+    task_id: str
+    candidate_id: str
+    graded_diff_sha256: Sha256
+
+
+class PoolKey(_File):
+    """The key of a blinded export (tracecontract bench-pool --blind --key), which bench-score --key reads: each random
+    id's candidate. It is kept apart from the export; the seed, when one was given, is recorded here only."""
+
+    key: Literal["tracecontract bench-pool --blind"]
+    created_at: str
+    seed: int | None
+    run_sha256: dict[str, Sha256]
+    candidates_sha256: Sha256 = Field(description="The sha256 of the export's candidates.jsonl.")
+    ids: dict[str, PoolKeyEntry]
+
+
+# The JSON Schema files of docs/bench/ (tracecontract bench-schemas), each with the model it is generated from and what
+# it describes.
+SCHEMAS: dict[str, tuple[type[BaseModel], str]] = {
+    "outcomes.schema.json": (OutcomeRecord, "One record of an outcomes file (bench-score --outcomes): an object on one "
+                             "line of JSON Lines, or a CSV row whose cells the header row names"),
+    "results.schema.json": (VerificationResult, "One line of a results file (bench-score RESULTS --verifier-id), as "
+                            "tracecontract bench and evaluate write it; reward is 1.0 when the outcome is pass and 0.0 "
+                            "otherwise, which the schema does not express"),
+    "score.schema.json": (ScoreReport, "score.json of tracecontract bench and bench-score"),
+    "bench.schema.json": (BenchRecord, "bench.json of tracecontract bench"),
+    "pool.schema.json": (PoolExport, "pool.json of an export of tracecontract bench-pool"),
+    "pool-candidate.schema.json": (PoolCandidate, "One line of candidates.jsonl of an export of tracecontract "
+                                   "bench-pool"),
+    "pool-key.schema.json": (PoolKey, "The key of a blinded export (tracecontract bench-pool --blind --key)"),
+}
+
+
+def json_schemas() -> dict[str, str]:
+    """The text of each JSON Schema file of ``docs/bench/`` (:data:`SCHEMAS`), generated from its model."""
+    out = {}
+    for name, (model, what) in SCHEMAS.items():
+        comment = (f"{what}. Generated from {model.__module__}.{model.__qualname__} by `tracecontract bench-schemas`; "
+                   "do not edit.")
+        doc = {"$schema": SCHEMA_DIALECT, "$comment": comment, **model.model_json_schema()}
+        out[name] = json.dumps(doc, indent=2, ensure_ascii=False) + "\n"
+    return out
+
+
+def write_schemas(repo_root: Path, *, out_dir: Path | None = None, check: bool = False) -> dict:
+    """Write the JSON Schemas of the bench's files (:func:`json_schemas`) to ``out_dir`` (default ``docs/bench``), or
+    with ``check`` write nothing and compare. A ``*.schema.json`` file there that is not generated is stale and, unless
+    ``check``, removed. ``unchanged`` says whether the directory already held them as generated."""
+    d = Path(out_dir) if out_dir is not None else Path(repo_root) / SCHEMA_DIR
+    want = json_schemas()
+    differ = sorted(n for n, text in want.items()
+                    if not (d / n).is_file() or (d / n).read_text(encoding="utf-8") != text)
+    stale = sorted(p.name for p in d.glob("*.schema.json") if p.name not in want) if d.is_dir() else []
+    if not check:
+        d.mkdir(parents=True, exist_ok=True)
+        for n in differ:
+            (d / n).write_text(want[n], encoding="utf-8")
+        for n in stale:
+            (d / n).unlink()
+    return {"dir": str(d), "schemas": sorted(want), "differ": differ, "stale": stale,
+            "unchanged": not differ and not stale}

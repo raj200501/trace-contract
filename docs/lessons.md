@@ -11,7 +11,7 @@ to the draft that `paper/main.tex` builds.
    those that encode the request the correction retracted (§3.1, Figure 1). The audit of its audited twin (C2) failed
    with the reference not passing, and C2 was frozen as it stood (§3.2; D27). In the natural run the reference gate
    drops C1 in NP-03, NP-05, NP-18, NP-19 and NP-20 and C3 in NP-03, NP-05, NP-18 and NP-19, and the repository tests
-   pass every candidate, the unchanged base included, in NP-03, NP-05, NP-19 and NP-20 (§5, §7; Table 45 in App. G).
+   pass every candidate, the unchanged base included, in NP-03, NP-05, NP-19 and NP-20 (§5, §7; Table 47 in App. G).
    *Caveat:* in the natural arm the reference is the addressing commit, not an oracle, and a gate settles every
    disagreement in the reference's favour.
 2. **Passing the reference is not coverage: check that the verifier tests what the correction added.** *Evidence:* in

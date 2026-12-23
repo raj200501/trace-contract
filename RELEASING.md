@@ -21,17 +21,21 @@ its PDF is [`paper/TraceContract-v0.1.0.pdf`](paper/TraceContract-v0.1.0.pdf), w
 December 23, 2026, the release's date (`\date` in `paper/main.tex`; fixed in D84, moved in D86, D94 and D96), which
 `date-released` in `CITATION.cff` also gives.
 
-1. Check that `paper/` is unchanged since the commit that built the PDF, so that the attached PDF is still the build
-   of the release's paper files:
+1. Check that the files the build reads (`paper/main.tex`, `paper/sections/`, `paper/generated/` and
+   `paper/references.bib`) are unchanged since the commit that built the PDF, so that the attached PDF is still their
+   build; a change to a ledger, a script or `paper/README.md` does not change the PDF:
 
    ```bash
-   git diff --quiet "$(git log -1 --format=%H -- paper/TraceContract-v0.1.0.pdf)" HEAD -- paper/ && echo "paper/ unchanged"
+   git diff --quiet "$(git log -1 --format=%H -- paper/TraceContract-v0.1.0.pdf)" HEAD -- \
+     paper/main.tex paper/sections paper/generated paper/references.bib && echo "paper sources unchanged"
    ```
 
-   If it does not print `paper/ unchanged`, rebuild the PDF from the tracked files under `paper/` at the newest commit
-   of `main`, as [`docs/reproduce.md`](docs/reproduce.md) says (with the commit in place of the tag, which does not
-   exist yet), replace `paper/TraceContract-v0.1.0.pdf` with it, update its sha256 where `docs/reproduce.md` gives it,
-   record the rebuild in the decision log, and push that commit first.
+   If it does not print `paper sources unchanged`, rebuild the PDF from the tracked files under `paper/` at the newest
+   commit of `main`, as [`docs/reproduce.md`](docs/reproduce.md) says (with the commit in place of the tag, which does
+   not exist yet), replace `paper/TraceContract-v0.1.0.pdf` with it, update its sha256 where `docs/reproduce.md` and
+   `RELEASE_PDF_SHA256` in `scripts/check_all.py` give it, record the rebuild in the decision log, and push that
+   commit first. Where the release's TeX is installed, `.venv/bin/python scripts/check_all.py --only pdf` rebuilds the
+   PDF from `HEAD` and compares it with the committed file and the recorded sha256.
 2. On the repository's Releases page, draft a new release and create the tag `v0.1.0` on publish, with the newest
    commit of `main` as its target.
 3. Attach `paper/TraceContract-v0.1.0.pdf`.

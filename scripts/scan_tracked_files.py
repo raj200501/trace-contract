@@ -147,6 +147,8 @@ ALLOW = {
     "jane.doe@example.com": "synthetic address in a redaction test",
     "git@github.com": "SSH host name in a repository URL",
     "noreply@anthropic.com": "co-author trailer that the session's attribution rules add to every commit message",
+    "noreply@github.com": "committer of the commits that GitHub itself makes: merges and edits in its web interface, "
+                          "and the merge commit that a pull_request run of the workflow checks out",
     "rsk239@cornell.edu": "the author's published contact address, given by the owner for publication (decision "
                           "log D84): the author lines of the paper and README.md, CITATION.cff, pyproject.toml, "
                           "the records of that decision and the scan's test",

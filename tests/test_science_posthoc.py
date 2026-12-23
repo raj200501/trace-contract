@@ -288,18 +288,112 @@ def test_results_md_table_under_each_labeling(rec):
     # one column for the violators: they are invalid under every labeling, and IL's invalid attempts are exactly they
     assert sorted(k for k, lab in il.items() if lab == "invalid") == viol and all(pn[k] == "invalid" for k in viol)
     cells = rec["cm"]["phase0"]["lead_table_sensitivity"]["cells"]
+    # SV, the protocol's sensitivity view (§18.1): D19's labels without the attempts that the automated audit flagged,
+    # recomputed here from the primary units and checked against analysis_sensitivity.json
+    sv = json.loads((RUN / "analysis_sensitivity.json").read_text())
+    flagged = {x["candidate_id"] for x in sv["fresh_attempts"]["excluded"]}
+    kept = {k: u for k, u in rec["units"].items() if k[1] not in flagged}
+    assert (len(flagged), len(kept)) == (sv["fresh_attempts"]["n_excluded"], sv["fresh_attempts"]["n_attempts"]) == (26, 54)
+    sv_labels = {k: u["label"] for k, u in kept.items()}
+    sv_viol = [k for k in viol if k in kept]
     for c in ORDER:
         d, i = a["conditions"][c], a["independent_labeling"]["conditions"][c]["independent_label"]
         p = cells[f"{SHORT[c]}|PN"]["pooled_all"]
         bn = a["by_negative_type"][c]["correction_violating"]
+        s, sbn = sv["conditions"][c], sv["by_negative_type"][c]["correction_violating"]
         assert _counts(rec, il, c) == (_frac(i["false_acceptance"]["num"], i["false_acceptance"]["den"]),
                                        _frac(i["false_rejection"]["num"], i["false_rejection"]["den"]))
+        assert _counts(rec, sv_labels, c) == (_frac(s["false_acceptance"]["num"], s["false_acceptance"]["den"]),
+                                              _frac(s["false_rejection"]["num"], s["false_rejection"]["den"]))
+        assert (sum(rec["units"][k]["outcome"][c] == "pass" for k in sv_viol), len(sv_viol)) == (sbn["accepted"], sbn["n"])
         assert rows[ROW[c]] == [
             _frac(d["false_acceptance"]["num"], d["false_acceptance"]["den"]),
             _frac(i["false_acceptance"]["num"], i["false_acceptance"]["den"]), _frac(p["fa"]["num"], p["fa"]["den"]),
+            _frac(s["false_acceptance"]["num"], s["false_acceptance"]["den"]),
             _frac(d["false_rejection"]["num"], d["false_rejection"]["den"]),
             _frac(i["false_rejection"]["num"], i["false_rejection"]["den"]), _frac(p["fr"]["num"], p["fr"]["den"]),
-            _frac(bn["accepted"], bn["n"])]
+            _frac(s["false_rejection"]["num"], s["false_rejection"]["den"]),
+            _frac(bn["accepted"], bn["n"]), _frac(sbn["accepted"], sbn["n"])]
+    head = next(ln for ln in text.splitlines() if ln.startswith("| Condition | FA, D19"))
+    assert [c.strip() for c in head.strip("|").split("|")][1:] == [
+        "FA, D19", "FA, IL", "FA, PN", "FA, SV", "FR, D19", "FR, IL", "FR, PN", "FR, SV", "Violators", "Violators, SV"]
+    flat = re.sub(r"\s+", " ", text)
+    assert (f"SV is the protocol's sensitivity view (§18.1): D19's labels on the {len(kept)} attempts left when all "
+            f"{len(flagged)} that the automated audit flagged are excluded. *Of these views, PN is {LABEL}.*") in flat
+    assert f"and SV keeps {len(sv_viol)} of them." in flat
+
+
+def _near_miss_words(plv: dict, nrv: dict) -> list[str]:
+    """The near misses that the gross-negatives caveat sets against the violators, as docs/results.md words them:
+    the construction pilot under construction-intent labels, the natural case studies under rule D19."""
+    num = {k: v.split("/")[0] for k, v in {**plv, **nrv}.items()}
+    assert plv["intent.c3.fa"].split("/")[1] == plv["intent.c4.fa"].split("/")[1] == plv["intent.b2.fa"].split("/")[1]
+    assert nrv["c3.np04.fa"].split("/")[1] == nrv["c4.np04.fa"].split("/")[1] == nrv["b2.np04.fa"].split("/")[1]
+    assert nrv["c3.np19.fa"].split("/")[1] == nrv["c4.np19.fa"].split("/")[1] == nrv["b2.np19.fa"].split("/")[1]
+    return [
+        f"of the construction pilot's {plv['intent.c3.fa'].split('/')[1]} under construction-intent labels, its "
+        f"{plv['nm.n']} near misses among them, C3 and C4 accept {num['intent.c3.fa']} and B2 {num['intent.b2.fa']}",
+        f"C3, C4 and B2 accept {num['c3.np04.fa']}, {num['c4.np04.fa']} and {num['b2.np04.fa']} of NP-04's "
+        f"{nrv['c3.np04.fa'].split('/')[1]} and {num['c3.np19.fa']}, {num['c4.np19.fa']} and {num['b2.np19.fa']} of "
+        f"NP-19's {nrv['c3.np19.fa'].split('/')[1]}",
+    ]
+
+
+def test_results_md_gates_and_margins_quote_the_generated_numbers(rec):
+    """The post hoc gates tied to practice and the violators' margins in docs/results.md: the gates table is the
+    generated macros (tests/test_make_tables_fresh.py recomputes them from the records), the margins table is recomputed
+    here from results.jsonl, and the sentences quote the macros, the pilot's and the natural run's included."""
+    text, fv = RESULTS_MD.read_text(), rec["fv"]
+    plv, nrv = _macros("plv", "pilot"), _macros("nrv", "natural_run")
+    gates = _md_table(text, "### Gates tied to practice")
+    assert gates == {
+        "C1, pre-correction gate": [fv["gate.pre.c1.fa"], fv["gate.pre.c1.fr"], fv["gate.pre.c1.cv"]],
+        "C1, reference gate": [fv["og.c1.fa"], fv["og.c1.fr"], fv["cv.silent.c1"]],
+        **{f"{SHORT[c]} with the base-commit tests": [fv[f"gate.base.{SHORT[c].lower()}.{m}"] for m in ("fa", "fr", "cv")]
+           for c in ("initial_plain", "full_plain", "full_audited", "llm_freeform")}}
+    viol = _violators(rec)
+    fams = [t for t in FAMS if any(k[0] == t for k in viol)]
+    margins = _md_table(text, "### Margins of the correction violators")
+    assert list(margins) == [ROW[c] for c in ORDER]
+    for c in ORDER:
+        want = []
+        for t in fams:
+            rows = [rec["rows"][c][k] for k in viol if k[0] == t]
+            k = sorted(sum(ch["status"] != "passed" for ch in r["checks"]) for r in rows)
+            n_checks = {len(r["checks"]) for r in rows}
+            assert len(n_checks) == 1
+            med = k[len(k) // 2] if len(k) % 2 else (k[len(k) // 2 - 1] + k[len(k) // 2]) / 2
+            want.append(f"{k[0]} / {med:g} / {k[-1]} of {n_checks.pop()}")
+        assert margins[ROW[c]] == want, c
+    head = next(ln for ln in text.splitlines() if ln.startswith("| Condition | CS-01 (10 violators)"))
+    assert head == "| Condition | " + " | ".join(
+        f"{t} ({sum(k[0] == t for k in viol)} violators)" for t in fams) + " |"
+    flat = re.sub(r"\s+", " ", text)
+    pre_n = fv["gate.pre.kept"].split("/")
+    silent = fv["cv.silent.c1"].split("/")[0]
+    assert pre_n[0] == pre_n[1] == fv["families"]  # C1 passes every family's pre-correction state
+    assert fv["gate.base.c1.removed"] == fv["cv.cs01.n"] and fv["gate.base.c3.removed"] == fv["unspec.n"]
+    assert fv["gate.base.c4.removed"] == fv["gate.base.b2.removed"] == fv["unspec.n"]
+    assert fv["mg.single.families"] == "CS-04" and fv["mg.single"] == fv["cv.cs04.n"]
+    expected = [
+        f"the {fv['gate.base.c1.removed']} CS-01 violators among them by construction",
+        "C1 passes that state in every family with no failing check",
+        f"leave C1 the {silent} CS-03 and CS-04 violators that it accepts under the reference gate too",
+        f"With the base-commit tests, C3, C4 and B2 lose only the {fv['gate.base.c3.removed']} regression-only CS-02 "
+        "attempts that they accepted.",
+        f"In CS-04, where every violator breaks {fv['beh.cs04.broken']}, each of C3, C4, B2 and B1 rejects all "
+        f"{fv['mg.single']} violators through {fv['mg.single.checks.w']} check",
+        f"C3's, C4's and B2's acceptance of none of the {fv['cv.n']} is measured on these violators",
+        *_near_miss_words(plv, nrv),
+        "C1's generator saw the reference diff, not the pre-correction diff, so this gate approximates the "
+        "first-request suite that paper §7 lists among the baselines not built",
+        "can only remove false acceptances that the norm defines",
+        "**In CS-03 and CS-04 a reference gate keeps a verifier that misses the correction, as expected from what a "
+        "gate checks.**",
+    ]
+    for e in expected:
+        assert e in flat, e
+    assert "A reference gate misses silent loss" not in text
 
 
 def test_results_md_sentences_quote_the_macros(rec):

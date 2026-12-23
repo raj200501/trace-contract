@@ -15,7 +15,6 @@ research evidence.
 from __future__ import annotations
 
 import hashlib
-import json
 from pathlib import Path
 
 import pytest
@@ -102,7 +101,7 @@ def _run(root: Path, *, harness: str = HARNESS, populations: dict[str, Populatio
                               _req("R-corr", RequirementKind.invariant, f"{tid}-s/L000005.00")]), td / "contracts" / "reference.json")
         kinds = {**OWN, **(DUP if tid == "T1" else {})}
         cands = {k: _cand(tid, k, *spec, extra=(extra_labels or {}).get(f"{tid}-{k}", [])) for k, spec in kinds.items()}
-        for k, c in cands.items():
+        for _, c in cands.items():
             dump(c, td / "candidates" / f"{c.candidate_id}.json")
         pop = (populations or {}).get(tid, Population.controlled)
         dump(TaskManifest(task_id=tid, family_id=tid, population=pop, status="pending_review", provenance="provenance.json",

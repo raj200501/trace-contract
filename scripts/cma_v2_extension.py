@@ -52,8 +52,8 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
 sys.path.insert(0, str(HERE))
 
-import mutation_audit_analysis as maa
-import mutation_probe as mp
+import mutation_audit_analysis as maa  # noqa: E402 - from scripts/, after the sys.path insert above
+import mutation_probe as mp  # noqa: E402 - from scripts/, after the sys.path insert above
 
 TASKS = ("CS-01", "CS-02", "CS-03", "CS-04")
 SOURCES = ("B1u", "B1a", "C1", "C2", "C3", "C4", "B2", "RC", "IL")

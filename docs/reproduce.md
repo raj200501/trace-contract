@@ -22,6 +22,8 @@ its `make check-quick` 107 s.
 `.venv/bin/python scripts/check_all.py --list` prints the steps with their commands, and `--only <step>` runs one. In
 order:
 
+* `lint`: ruff with the configuration in `pyproject.toml`, which excludes the hash-locked files
+  ([CONTRIBUTING.md](../CONTRIBUTING.md#code-locks)); it skips where ruff is not installed;
 * `tables-*` and `figures`: the six modes of `paper/make_tables.py` and `paper/make_figures.py`; then
   `tree-generated`: every file is as it was before them, so each regenerated its files byte for byte;
 * `numbers` and `abstract`: every number in the paper's text is a generated macro, and the abstract fits arXiv's
@@ -30,17 +32,18 @@ order:
   ([below](#re-analyse-the-recorded-runs));
 * `task-cards`, `training-selection`, `cma-v2` and `exploratory`: each is regenerated into a temporary directory and
   compared with the committed files;
-* `same-code`, `attempts-table`, `triage`, `duplicates`, `leaderboard` and `readme-figures`: the same-code view of
-  `fresh-v1`, its flat attempts table, the four tasks' triage sidecars, the duplicate records, the generated
-  leaderboard in [`benchmark.md`](benchmark.md) and the hashes of the README's figures, each compared with the
-  committed files;
+* `same-code`, `attempts-table`, `triage`, `duplicates`, `leaderboard`, `bench-schemas` and `readme-figures`: the
+  same-code view of `fresh-v1`, its flat attempts table, the four tasks' triage sidecars, the duplicate records,
+  the generated leaderboard in [`benchmark.md`](benchmark.md), the JSON Schemas of the bench's files in
+  [`bench/`](bench/README.md) and the hashes of the README's figures, each compared with the committed files;
 * `manifests` (the data manifests, rewritten in place) and `natural-prompts` (the natural prompt templates); then
   `tree-records`;
 * `pdf`: the release PDF rebuilt from the committed `paper/` (of `HEAD`) has its recorded sha256
   ([below](#the-papers-numbers-tables-and-figures));
 * `scan`: no credential, session-local path or e-mail address in the working tree or in the commits since the
   release-audit commit;
-* `tests`: the offline test suite (not with `make check-quick`); then `tree-tests`.
+* `tests`: the offline test suite (not with `make check-quick`), with `-n auto`, one worker per CPU, where
+  pytest-xdist is installed; then `tree-tests`.
 
 A step skips, with its reason, where the checkout lacks what it needs. `tables-design` and `frozen-inputs` need the
 full git history, which a shallow clone or a source archive lacks (`git fetch --unshallow` fetches it in a clone); the
@@ -52,9 +55,10 @@ a tree with uncommitted changes can be checked as well. The generators rewrite t
 they always do; every other step writes only in temporary directories. Nothing is committed, stashed or restored.
 
 The workflow [`.github/workflows/check.yml`](../.github/workflows/check.yml) installs as the README does, builds the
-snapshots and runs `make check` on every push and pull request, on Ubuntu 24.04, without the Docker tests. Two more
-jobs run only when the workflow is started by hand: the Docker tests, and the release PDF and the figures with
-Ubuntu's TeX Live packages (`python3 scripts/check_all.py --only figures --only tree-generated --only pdf`).
+snapshots and runs `make check` on every push and pull request, on Ubuntu 24.04, without the Docker tests; a second
+job installs ruff alone and runs `make lint`. Two more jobs run only when the workflow is started by hand: the Docker
+tests, and the release PDF and the figures with Ubuntu's TeX Live packages
+(`python3 scripts/check_all.py --only figures --only tree-generated --only pdf`).
 
 ## Requirements
 
@@ -82,7 +86,8 @@ Ubuntu's TeX Live packages (`python3 scripts/check_all.py --only figures --only 
 
 * for the Harbor check only: a Harbor 0.25.0 CLI in a separate environment.
 
-The `dev` extra installs `pip` into the venv; image builds call `<venv python> -m pip download`.
+`pip` is a dependency of the package, so it is installed into the venv; image builds call
+`<venv python> -m pip download`, and stop with an error that says how to install `pip` if that Python lacks it.
 
 ## Install and test
 
@@ -91,18 +96,26 @@ uv venv --python 3.13 .venv
 uv pip install --python .venv/bin/python -c constraints.txt -e ".[dev,data]"
 ```
 
+The commands read and write the files of the clone that `TRACECONTRACT_REPO` names if it is set, else of the clone
+the package is installed from in editable mode, else of the nearest clone at or above the working directory.
+
 ```bash
 # the offline tests: fixtures, and read-only checks of the recorded tasks, transcripts and runs
 .venv/bin/python -m pytest -q -m "not docker"
+# the same on one worker per CPU (pytest-xdist, in the dev extra)
+.venv/bin/python -m pytest -q -m "not docker" -n auto
 # grading-isolation probes, the bench's sandbox tests and the fresh-agent wrappers (needs Docker)
 .venv/bin/python -m pytest -q -m docker
+# ruff with the configuration in pyproject.toml (make lint)
+.venv/bin/ruff check src tests scripts paper
 ```
 
 On 2026-12-23, in a container without a Docker daemon and with the base snapshots built, the offline suite ended with
-`1854 passed, 12 skipped, 3 deselected`. Without a daemon, `tests/test_sandbox_isolation.py` is skipped whole at
-collection (one of the 12 skips), and the other 3 Docker tests are deselected. With a daemon running, that file's 19
-Docker tests are collected and deselected with the other 3, so the same suite reports 11 skipped and 22 deselected,
-as on 2026-12-15 (1,604 passed then, D89); `-m docker` selects those 22 tests, which passed that day (D87). Of the 11
+`1960 passed, 12 skipped, 4 deselected`, in 223 s on one process and 73 s with `-n auto` on 4 CPUs. Without a daemon,
+`tests/test_sandbox_isolation.py` is skipped whole at collection (one of the 12 skips), and the other 4 Docker tests
+are deselected. With a daemon running, that file's 19 Docker tests are collected and deselected with the other 4, so
+the same suite reports 11 skipped and 23 deselected. `-m docker` selects those 23 tests: the 22 of 2026-12-15 passed
+that day (D87), and the bench's smoke test (D101) has not run against a daemon. Of the 11
 skips, 9 tests need the git-ignored natural data (`data/natural/`), which is not published, and 2 need files kept
 outside the repository where the natural arm was built. Until the base snapshots are built, 22 more skip (8 of them
 CMA-v2's probe tests). In a shallow clone, 13 more skip: 12 that read the git history, and one that needs the
@@ -292,7 +305,7 @@ exists, `git archive v0.1.0 paper` gives the release's files; `make check` runs 
 d=$(mktemp -d) && git archive HEAD paper | tar -x -C "$d" && cd "$d/paper"
 SOURCE_DATE_EPOCH=1797984000 FORCE_SOURCE_DATE=1 latexmk -pdf main.tex && sha256sum main.pdf
 # the sha256 of paper/TraceContract-v0.1.0.pdf:
-# e4c0bb3ca6a66330505589d34df18338028024498edf7f360563541c4101cedc
+# 30f02a43fa8abd9d54e65f5279ffad17ff3b0cb668cc1fb3af38ec705a0c945d
 ```
 
 ## Inspect a candidate, check the Harbor export, build attempts

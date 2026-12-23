@@ -6,25 +6,27 @@ Usage: .venv/bin/python scripts/check_all.py [--quick] [--only NAME ...] [--list
 ``make check`` runs it with the virtual environment's Python, ``make check-quick`` with ``--quick``, which leaves out
 the offline test suite. The steps are the list ``STEPS`` below, the one place to add a check:
 
-1. the generators that paper/README.md lists: the six modes of paper/make_tables.py and paper/make_figures.py; then
+1. ``lint``: ruff with the configuration in pyproject.toml, where the dev extra installed it;
+2. the generators that paper/README.md lists: the six modes of paper/make_tables.py and paper/make_figures.py; then
    ``tree-generated``: every file is as it was before them, so each regenerates its files byte for byte;
-2. the paper's numbers (paper/check_numbers.py) and abstract (scripts/check_abstract.py);
-3. the frozen inputs (scripts/verify_frozen_inputs.py, against the frozen commit and the release-audit commit);
-4. the task cards, the training selection, the CMA-v2 records, the exploratory re-analysis, the same-code view, the
-   attempts table, the triage sidecars, the duplicates, the bench's leaderboard and the README's figures, each
-   regenerated and compared without writing a tracked file; the data manifests (scripts/build_manifests.py, which
+3. the paper's numbers (paper/check_numbers.py) and abstract (scripts/check_abstract.py);
+4. the frozen inputs (scripts/verify_frozen_inputs.py, against the frozen commit and the release-audit commit);
+5. the task cards, the training selection, the CMA-v2 records, the exploratory re-analysis, the same-code view, the
+   attempts table, the triage sidecars, the duplicates, the bench's leaderboard and file schemas and the README's
+   figures, each regenerated and compared without writing a tracked file; the data manifests (scripts/build_manifests.py, which
    rewrites them) and the natural prompt templates (scripts/check_natural_prompts.py); then ``tree-records``;
-5. ``pdf``: the release PDF rebuilt from the committed paper/ (``git archive HEAD paper``) in a temporary directory,
+6. ``pdf``: the release PDF rebuilt from the committed paper/ (``git archive HEAD paper``) in a temporary directory,
    with the same SOURCE_DATE_EPOCH, and compared with the committed PDF and its recorded sha256;
-6. ``scan``: the tracked-files scan of the working tree and of the commits since the release-audit commit (in a clone
+7. ``scan``: the tracked-files scan of the working tree and of the commits since the release-audit commit (in a clone
    without it, of the commits not yet pushed, the scan's default);
-7. ``tests``: the offline test suite (``pytest -m "not docker"``), then ``tree-tests``.
+8. ``tests``: the offline test suite (``pytest -m "not docker"``, with ``-n auto`` where pytest-xdist is installed),
+   then ``tree-tests``.
 
 A step SKIPs, with the reason, when it needs what the checkout lacks: the full git history (a shallow clone or a
-source archive: ``git fetch --unshallow``), a git checkout (the tree comparisons and ``pdf``), or the TeX
-installation that made the committed figures and the release PDF (pdfTeX and Biber of Ubuntu 24.04's TeX Live 2023:
-their bytes depend on it). The tree comparisons record every changed or untracked file and its sha256, so a tree with
-uncommitted changes can be checked too. The generators rewrite their files in place, as they always do;
+source archive: ``git fetch --unshallow``), a git checkout (the tree comparisons and ``pdf``), the TeX installation
+that made the committed figures and the release PDF (pdfTeX and Biber of Ubuntu 24.04's TeX Live 2023: their bytes
+depend on it), or ruff (``lint``). The tree comparisons record every changed or untracked file and its sha256, so a
+tree with uncommitted changes can be checked too. The generators rewrite their files in place, as they always do;
 this script itself writes only in temporary directories, and it never commits, stashes or restores a file. Exit
 status 1 if a step fails, 0 otherwise, 2 on a usage error. Standard library only.
 """
@@ -62,7 +64,7 @@ def _constant(name: str) -> str:
 FROZEN_REV = _constant("FROZEN_REV")  # the frozen pilot's commit
 RELEASE_REV = _constant("RELEASE_REV")  # the release-audit commit (D95) of check (g) and of the scan's --since
 RELEASE_PDF = "paper/TraceContract-v0.1.0.pdf"
-RELEASE_PDF_SHA256 = "e4c0bb3ca6a66330505589d34df18338028024498edf7f360563541c4101cedc"  # docs/reproduce.md
+RELEASE_PDF_SHA256 = "30f02a43fa8abd9d54e65f5279ffad17ff3b0cb668cc1fb3af38ec705a0c945d"  # docs/reproduce.md
 SOURCE_DATE_EPOCH = "1797984000"  # the release PDF's date (2026-12-23 00:00 UTC), as docs/reproduce.md builds it
 # The TeX that made the release PDF and the committed figures (paper/evidence_ledger_figures.md records the pdfTeX).
 RELEASE_PDFTEX = "3.141592653-2.6-1.40.25 (TeX Live 2023/Debian)"
@@ -72,6 +74,7 @@ PILOT_RUNS = ("results/runs/pilot-v0.3.2", "results/runs/pilot-v0.3.1", "results
 TASKS = ("tasks/CS-01", "tasks/CS-02", "tasks/CS-03", "tasks/CS-04")
 PY, TC = "{python}", "{tracecontract}"  # this Python, and the tracecontract command beside it
 SINCE = "{since}"  # --since RELEASE_REV where the clone holds it; else nothing: the scan's default, the unpushed commits
+XDIST = "{xdist}"  # -n auto (one worker per CPU) where pytest-xdist is installed; else nothing: one process
 
 
 @dataclass(frozen=True)
@@ -80,7 +83,7 @@ class Step:
     by this script (``builtin``: ``env``, ``tree`` or ``pdf``)."""
     name: str
     command: tuple[str, ...] = ()
-    needs: tuple[str, ...] = ()  # "git", "history", "release", "release-tex", "release-biber", or a program on PATH
+    needs: tuple[str, ...] = ()  # "git", "history", "release", "release-tex", "release-biber", "ruff", or a program on PATH
     full: bool = False  # left out by --quick
     builtin: str = ""
     what: str = ""
@@ -88,6 +91,8 @@ class Step:
 
 STEPS: tuple[Step, ...] = (
     Step("env", builtin="env", what="the tracecontract package is the one in this checkout's src/ (make setup)"),
+    # pyproject.toml, [tool.ruff]: the rules that find defects; the hash-locked files are excluded (CONTRIBUTING.md).
+    Step("lint", (PY, "-m", "ruff", "check", "--no-cache", "src", "tests", "scripts", "paper"), needs=("ruff",)),
     # paper/README.md, "Rebuild and check": each generator must rewrite its files byte for byte.
     Step("tables-pilot", (PY, "paper/make_tables.py", "results/runs/pilot-v0.3.3", "--compare", *PILOT_RUNS)),
     Step("tables-fresh", (PY, "paper/make_tables.py", "--fresh", "results/runs/fresh-v1", "--regrade",
@@ -110,6 +115,7 @@ STEPS: tuple[Step, ...] = (
     Step("triage", (PY, "scripts/triage_controlled.py", "--check")),
     Step("duplicates", (PY, "scripts/find_duplicates.py", "--check")),
     Step("leaderboard", (TC, "bench-leaderboard", "--check")),
+    Step("bench-schemas", (TC, "bench-schemas", "--check")),
     Step("readme-figures", (PY, "scripts/render_readme_figures.py", "--check")),
     Step("manifests", (PY, "scripts/build_manifests.py")),
     Step("natural-prompts", (PY, "scripts/check_natural_prompts.py", "summary", "--allow-missing-sources")),
@@ -117,7 +123,7 @@ STEPS: tuple[Step, ...] = (
     Step("pdf", builtin="pdf", needs=("git", "latexmk", "release-tex", "release-biber"),
          what=f"the release PDF rebuilt from the committed paper/ (HEAD) has the sha256 of {RELEASE_PDF}"),
     Step("scan", (PY, "-I", "scripts/scan_tracked_files.py", SINCE), needs=("git",)),
-    Step("tests", (PY, "-m", "pytest", "-q", "-m", "not docker", "-p", "no:cacheprovider"), full=True),
+    Step("tests", (PY, "-m", "pytest", "-q", "-m", "not docker", "-p", "no:cacheprovider", XDIST), full=True),
     Step("tree-tests", builtin="tree", needs=("git",), full=True, what="the test suite left every file as it was"),
 )
 
@@ -189,6 +195,10 @@ class Context:
             return _version(["pdflatex", "--version"], r"pdfTeX (.*)")
         if key == "biber":
             return _version(["biber", "--version"], r"biber version: (\S+)")
+        if key == "ruff":  # in this Python's environment, where the dev extra installs it
+            return _run([self.python, "-m", "ruff", "--version"])[0] == 0
+        if key == "xdist":
+            return _run([self.python, "-c", "import xdist"])[0] == 0
         raise KeyError(key)
 
     def tracecontract(self) -> list[str]:
@@ -201,6 +211,8 @@ class Context:
         for part in step.command:
             if part == SINCE:
                 out += ["--since", RELEASE_REV] if self.fact("release") else []
+            elif part == XDIST:
+                out += ["-n", "auto"] if self.fact("xdist") else []
             else:
                 out += [self.python] if part == PY else self.tracecontract() if part == TC else [part]
         return out
@@ -254,7 +266,9 @@ def unmet(step: Step, ctx: Context) -> str | None:
                 return "needs biber"
             if have != RELEASE_BIBER:
                 return f"this Biber is {have or 'of an unknown version'}; the release PDF was made with Biber {RELEASE_BIBER}"
-        if need not in ("git", "history", "release", "release-tex", "release-biber") and shutil.which(need) is None:
+        if need == "ruff" and not ctx.fact("ruff"):
+            return "needs ruff in this environment: the dev extra pins it (make setup)"
+        if need not in ("git", "history", "release", "release-tex", "release-biber", "ruff") and shutil.which(need) is None:
             return f"needs {need}"
     return None
 

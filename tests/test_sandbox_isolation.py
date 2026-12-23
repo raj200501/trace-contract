@@ -37,7 +37,7 @@ pytestmark = pytest.mark.docker
 def _docker_ok() -> bool:
     if not shutil.which("docker"):
         return False
-    return subprocess.run(["docker", "info"], capture_output=True).returncode == 0
+    return subprocess.run(["docker", "info"], capture_output=True, check=False).returncode == 0
 
 
 if not _docker_ok():  # pragma: no cover - environment dependent
@@ -270,7 +270,7 @@ def test_limits_not_shared_with_other_containers(image, tmp_path):
         res = verify_candidate(image=image, base_dir=base, spec=spec, task_dir=tdir, candidate=cand, run_id="iso")
         assert res.outcome == Outcome.passed, [c.message[-400:] for c in res.checks]
     finally:
-        subprocess.run(["docker", "kill", holder], capture_output=True)
+        subprocess.run(["docker", "kill", holder], capture_output=True, check=False)
 
 
 def test_sandbox_uids_are_distinct_and_unused(image, monkeypatch):
@@ -293,7 +293,7 @@ def test_sandbox_uids_are_distinct_and_unused(image, monkeypatch):
             with dr.sandbox_uid() as u2:
                 assert (u1, u2) == (30001, 30002)
     finally:
-        subprocess.run(["docker", "kill", holder], capture_output=True)
+        subprocess.run(["docker", "kill", holder], capture_output=True, check=False)
 
 
 ARENA_PROBE = textwrap.dedent('''

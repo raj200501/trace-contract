@@ -17,7 +17,10 @@ with its own ledger, and never touches the pilot's top-level tables or ledger:
 * ``--fresh RUN``: the fresh-agent stratum (analysis.json, analysis_sensitivity.json,
   manifest.json and results.jsonl of the run; the attempt records under data/fresh/; the
   B1 check-origin files of the tasks) -> paper/generated/fresh/*.tex, the number macros
-  paper/generated/fresh/numbers.tex and paper/evidence_ledger_fresh.md;
+  paper/generated/fresh/numbers.tex and paper/evidence_ledger_fresh.md. Its post hoc gates
+  tied to practice (fresh_practice_gates.tex) also read the manifest.json and results.jsonl
+  of the pilot runs in GATE_PILOT_RUNS, which graded the same C1 on each session agent's
+  pre-correction state, and stop unless C1's hashes there equal the run's;
 * ``--regrade RUN`` (with ``--fresh``): the reliability re-grade of the pilot (its
   compare_<run>.json, manifest.json and results.jsonl, and the compared run's) ->
   paper/generated/fresh/regrade_reliability.tex, in the same ledger;
@@ -232,7 +235,7 @@ def results(run: Path, led: Ledger, out: Path) -> None:
     nrows = []
     per_task = a["per_task"]
     for c, _ in ordered(a["conditions"]):
-        def acc(pred):
+        def acc(pred, c=c):
             sub = [r for t in per_task.values() for r in t.get(c, []) if r["label"] == "invalid" and pred(r)]
             return sum(r["outcome"] == "pass" for r in sub), len(sub)
         pre_a, pre_n = acc(lambda r: r["origin"] == "observed_pre_correction")
@@ -259,7 +262,7 @@ def results(run: Path, led: Ledger, out: Path) -> None:
     if a.get("sensitivity_construction_labels"):
         xrows = []
         for c, d in ordered(a["sensitivity_construction_labels"]):
-            def scell(k: str) -> str:
+            def scell(k: str, d=d) -> str:
                 star = "$^{*}$" if d.get(f"{k}_ci95_degenerate") else ""
                 ex = d.get(f"{k}_exact95")
                 return (fmt_rate(d[k], d[f"{k}_num"], d[f"{k}_den"], d[f"{k}_ci95"]) + star
@@ -339,7 +342,7 @@ def results(run: Path, led: Ledger, out: Path) -> None:
     # Compact outcome matrix (appendix).
     mrows = []
     conds = [c for c, _ in ordered(a["conditions"])]
-    for t, cd in per_task.items():
+    for cd in per_task.values():
         cands: dict = {}
         for c in conds:
             for r in cd.get(c, []):
@@ -1155,6 +1158,235 @@ def fresh_behaviours(F: dict, led: SectionLedger, nums: Numbers, out: Path, *, u
         size="\\scriptsize\\setlength{\\tabcolsep}{2pt}"))
 
 
+# -- post hoc readings of the fresh run: gates tied to practice, and the violators' margins ---------------------------
+# The construction pilot's runs that graded each session's own pre-correction state with the frozen verifiers; the
+# pre-correction gate reads C1's outcomes there, and every run's C1 must be the fresh run's (its manifest's hashes).
+GATE_PILOT_RUNS = ("results/runs/pilot-v0.3.3", "results/runs/pilot-v0.3.5-regrade")
+POST_HOC_TAG = "\\emph{Post hoc, exploratory (not pre-specified).}"  # the label of a post hoc table, a sentence of its own
+GATE_WITH_BASE = ("initial_plain", "full_plain", "full_audited", "llm_freeform")  # the verifiers given the base tests
+MARGIN_SINGLE = ("full_plain", "full_audited", "llm_freeform", "repo_tests")  # the verifiers that reject every violator
+
+
+def _pre_correction_states(F: dict, led: SectionLedger, name: str) -> dict[str, list[tuple[str, str, int]]]:
+    """C1 on each family's pre-correction state in the pilot runs (``GATE_PILOT_RUNS``): ``{family: [(run id, outcome,
+    failing checks)]}``. Refused unless each run's C1 is the fresh run's (checks_sha256, content_sha256 and n_checks of
+    the manifests' ``verifiers.initial_plain``) and grades one pre-correction state per family, the manifest's candidate
+    of origin observed_pre_correction."""
+    fresh = {t["task_id"]: t["verifiers"]["initial_plain"] for t in F["m"]["tasks"]}
+    out: dict[str, list[tuple[str, str, int]]] = {t: [] for t in F["fams"]}
+    for run in GATE_PILOT_RUNS:
+        mp, rp = ROOT / run / "manifest.json", ROOT / run / "results.jsonl"
+        m = json.loads(mp.read_text())
+        rows = [json.loads(x) for x in rp.read_text().splitlines() if x.strip()]
+        tasks = {t["task_id"]: t for t in m["tasks"]}
+        for t in F["fams"]:
+            v = tasks[t]["verifiers"]["initial_plain"]
+            for key in ("checks_sha256", "content_sha256", "n_checks"):
+                if v[key] != fresh[t][key]:
+                    raise ValueError(f"{rel(mp)}: tasks[{t}].verifiers.initial_plain.{key} is not the one of {F['msrc']}; the "
+                                     "pre-correction gate reads the pilot's grading of the fresh run's C1")
+            pre = [cid for cid, c in tasks[t]["candidates"].items() if c["origin"] == "observed_pre_correction"]
+            got = [r for r in rows if r["task_id"] == t and r["verifier_id"] == "initial_plain" and r["candidate_id"] in pre]
+            if len(pre) != 1 or len(got) != 1:
+                raise ValueError(f"{rel(rp)}: {len(got)} C1 rows of {len(pre)} pre-correction states of {t}; the gate reads one")
+            r = got[0]
+            failed = sum(ch["status"] != "passed" for ch in r["checks"])
+            if (r["outcome"] == "pass") != (failed == 0) or len(r["checks"]) != v["n_checks"]:
+                raise ValueError(f"{rel(rp)}: C1 on {pre[0]}: outcome {r['outcome']} with {failed} failing of "
+                                 f"{len(r['checks'])} checks, {v['n_checks']} in the manifest")
+            out[t].append((m["run_id"], r["outcome"], failed))
+            led.add(name, f"{m['run_id']}: C1 on {pre[0]}: outcome; failing checks; C1 checks_sha256, content_sha256",
+                    f"{r['outcome']}; {failed} of {len(r['checks'])}; {v['checks_sha256']}, {v['content_sha256']}",
+                    f"{rel(rp)} (verifier_id initial_plain, candidate_id {pre[0]}: outcome, checks[].status); {rel(mp)} "
+                    f"tasks[{t}].candidates (origin observed_pre_correction), .verifiers.initial_plain (= {F['msrc']})")
+    return out
+
+
+def fresh_practice_gates(F: dict, led: SectionLedger, nums: Numbers, out: Path, *, units: dict, viol: dict,
+                         violated: dict, marker) -> None:
+    """Post hoc, exploratory (not pre-specified): gates tied to practice, read off recorded verdicts with no new grading
+    (``fresh_practice_gates.tex``; ``gate.*``). C1 gated on each family's pre-correction state, as the construction pilot
+    graded it with the same C1 (``GATE_PILOT_RUNS``); C1 gated on the reference (the oracle-gated view, recomputed and
+    checked against it); and C1, C3, C4 and B2 each combined with the base commit's own tests, B1's base-commit checks
+    (accepted when the verifier accepts and no base-commit check fails). Under D19 those checks are the regression norm:
+    checked here, a base-commit check fails exactly where an attempt's violated set holds REGRESSION, so the combination
+    rejects no valid attempt and removes only false acceptances that the norm defines."""
+    a, fams, src, rsrc = F["a"], F["fams"], F["src"], F["rsrc"]
+    name = "fresh_practice_gates"
+    inv = {t: sorted(cid for (tt, cid), u in units.items() if tt == t and u["label"] == "invalid") for t in fams}
+    val = {t: sorted(cid for (tt, cid), u in units.items() if tt == t and u["label"] == "valid") for t in fams}
+    with_cv = [t for t in fams if viol[t]]
+    for t in with_cv:
+        if inv[t] != viol[t]:
+            raise ValueError(f"{src}: {t} has invalid attempts that are not correction violators; the caption reads a family's "
+                             "false-acceptance cell as its violators accepted")
+    # the base commit's own tests: B1's base-commit checks on each attempt, and D19's regression norm
+    up_ids = {t: set(F["up"][t]["upstream_check_ids"]) for t in fams}
+    b1 = {(r["task_id"], r["candidate_id"]): r for r in F["rows"] if r["verifier_id"] == "repo_tests"}
+    base_ok = {}
+    for (t, cid), u in units.items():
+        bad = {ch["check_id"] for ch in b1[(t, cid)]["checks"] if ch["status"] != "passed"}
+        base_ok[(t, cid)] = not bad & up_ids[t]
+        if base_ok[(t, cid)] == ("REGRESSION" in violated.get(cid, [])):  # a valid attempt violates nothing, so passes
+            raise ValueError(f"{rsrc}: {cid} fails base-commit checks: {not base_ok[(t, cid)]}, but its D19 label ({u['label']}, "
+                             f"violated {violated.get(cid, [])}) says otherwise; the text reads the base tests as the "
+                             "regression norm")
+    how_base = (f"{rsrc} repo_tests rows (checks[].check_id, .status != passed) against "
+                "tasks/<task>/verifiers/repo_tests/upstream_check_ids.json upstream_check_ids")
+    led.add(name, "base-commit checks fail exactly where D19's violated set holds REGRESSION (attempts checked)", len(units),
+            f"{how_base}; {src} labels.<task>.strata.{F['stratum']}.candidates[].violated")
+    # the pre-correction gate: C1's cell of a family is kept when C1 passes the family's pre-correction state
+    pre = _pre_correction_states(F, led, name)
+    if any(o != "pass" or n for t in fams for _, o, n in pre[t]):
+        raise ValueError(f"{', '.join(GATE_PILOT_RUNS)}: C1 fails a pre-correction state; the text says that it passes every "
+                         "family's, with no failing check, and that the gate keeps every cell")
+    runs = sorted({r for t in fams for r, _, _ in pre[t]})
+    how_pre = "; ".join(f"{run}/results.jsonl, manifest.json" for run in GATE_PILOT_RUNS)
+    nums.put("gate.pre.kept", f"{len(fams)}/{len(fams)}", f"{how_pre} (C1 on each family's pre-correction state: pass in "
+             "every run)", "families whose pre-correction state C1 passes")
+    og = a["oracle_gated"]["conditions"]["initial_plain"]
+    ref_keep = [t for t in fams if t not in og["dropped"]]
+
+    def cells(c: str, keep: list[str], with_base: bool) -> tuple[list[str], list[str], tuple[int, int]]:
+        """FA and FR per family and pooled (--: a family the gate drops), and the violators accepted, pooled."""
+        def ok(t: str, cid: str) -> bool:
+            return units[(t, cid)]["outcome"][c] == "pass" and (base_ok[(t, cid)] or not with_base)
+        fa, fr = [], []
+        for t in fams:
+            fa.append(_frac(sum(ok(t, k) for k in inv[t]), len(inv[t])) if t in keep else "--")
+            fr.append(_frac(sum(not ok(t, k) for k in val[t]), len(val[t])) if t in keep else "--")
+        fa.append(_frac(sum(ok(t, k) for t in keep for k in inv[t]), sum(len(inv[t]) for t in keep)))
+        fr.append(_frac(sum(not ok(t, k) for t in keep for k in val[t]), sum(len(val[t]) for t in keep)))
+        return fa, fr, (sum(ok(t, k) for t in keep for k in viol[t]), sum(len(viol[t]) for t in keep))
+
+    how_cells = f"computed from {src} per_task (label, negative_type, outcome)"
+    views = [("C1, pre-correction gate", "gate.pre.c1", "initial_plain", fams, False,
+              f"{how_cells}; families kept: C1 passes their pre-correction state in {', '.join(runs)}"),
+             ("C1, reference gate", None, "initial_plain", ref_keep, False,
+              f"{how_cells}; families kept: {src} oracle_gated.conditions.initial_plain.dropped")]
+    views += [(f"{SHORT[c]} with the base-commit tests", f"gate.base.{SHORT[c].lower()}", c, fams, True, f"{how_cells}; {how_base}")
+              for c in GATE_WITH_BASE]
+    rows = []
+    for label, key, c, keep, with_base, how in views:
+        fa, fr, (cv_acc, cv_n) = cells(c, keep, with_base)
+        rows.append(f"\\raggedright {tex(label)} & " + " & ".join(fa + fr) + f" & {_frac(cv_acc, cv_n)} \\\\")
+        led.add(name, f"{label}: FA per family, pooled; FR per family, pooled; violators accepted",
+                f"{', '.join(fa)}; {', '.join(fr)}; {_frac(cv_acc, cv_n)}", how)
+        if key is None:  # the reference gate is the oracle-gated view of the run's analysis, and the silent-loss reading
+            rec = (_frac(og["false_acceptance"]["num"], og["false_acceptance"]["den"]),
+                   _frac(og["false_rejection"]["num"], og["false_rejection"]["den"]), nums.values["cv.silent.c1"])
+            if (fa[-1], fr[-1], _frac(cv_acc, cv_n)) != rec:
+                raise ValueError(f"{src}: the reference gate recomputed from per_task differs from oracle_gated.conditions."
+                                 f"initial_plain or from cv.silent.c1: {(fa[-1], fr[-1], _frac(cv_acc, cv_n))} != {rec}")
+            continue
+        nums.put(f"{key}.fa", fa[-1], how, f"{label}: accepted/invalid")
+        nums.put(f"{key}.fr", fr[-1], how, f"{label}: rejected/valid")
+        nums.put(f"{key}.cv", _frac(cv_acc, cv_n), how, f"{label}: correction violators accepted")
+        for t, x, y in zip(fams, fa, fr):
+            nums.put(f"{key}.{_fk(t)}.fa", x, how)
+            nums.put(f"{key}.{_fk(t)}.fr", y, how)
+    # what the base tests change: no false rejection, and false acceptances of REGRESSION attempts only
+    for c in GATE_WITH_BASE:
+        rem = sorted(k for k, u in units.items() if u["label"] == "invalid" and u["outcome"][c] == "pass" and not base_ok[k])
+        if any(u["label"] == "valid" and u["outcome"][c] == "pass" and not base_ok[k] for k, u in units.items()):
+            raise ValueError(f"{rsrc}: the base tests reject a valid attempt that {SHORT[c]} accepts")
+        nums.put(f"gate.base.{SHORT[c].lower()}.removed", len(rem), f"{how_cells}; {how_base}",
+                 f"false acceptances of {SHORT[c]} that the base-commit tests remove")
+    n = len(fams) + 1
+    head = (f" & \\multicolumn{{{n}}}{{c}}{{False acceptance (accepted/invalid)}} & \\multicolumn{{{n}}}{{c}}{{False rejection "
+            f"(rejected/valid)}} & Violators \\\\\\cmidrule(lr){{2-{n + 1}}}\\cmidrule(lr){{{n + 2}-{2 * n + 1}}} Gated verifier & "
+            + " & ".join([*(tex(t) for t in fams), "Pooled"] * 2) + " & accepted")
+    no_cv = [t for t in fams if not viol[t]]
+    run_tt = f"\\texttt{{{tex(F['run_id'])}}}"
+    pilot_tt = _listed([f"\\texttt{{{tex(r)}}}" for r in runs])
+    (out / f"{name}.tex").write_text(table(
+        f"{POST_HOC_TAG} Gates tied to practice on run {run_tt}, under rule D19's labels, read off the recorded verdicts. "
+        "Pre-correction gate: C1's cell of a family is kept when C1 passes the session agent's own pre-correction state, as "
+        f"{pilot_tt} graded it with the same C1 (the same checks and content hashes in the manifests); C1 passes every "
+        "family's with no failing check, so this gate keeps every cell. C1's generator saw the reference diff, not the "
+        "pre-correction diff, so the gate approximates a first-request suite selected on the pre-correction state. Reference "
+        "gate: the oracle-gated view (Table~\\ref{tab:fresh-oracle}; --: the cell it drops). With the base-commit tests: "
+        "accepted when the verifier accepts and none of B1's base-commit checks fails (Table~\\ref{tab:fresh-b1}); under D19 "
+        "these checks are the regression norm, so they reject no valid attempt and remove only false acceptances that the "
+        f"norm defines. In {_listed([tex(t) for t in with_cv])} every invalid attempt is a correction violator, so a false-"
+        f"acceptance cell there counts the violators accepted; {_listed([tex(t) for t in no_cv])} has none. Without a gate: "
+        "Table~\\ref{tab:fresh-family}. " + marker(name), "tab:fresh-gates",
+        ">{\\raggedright\\arraybackslash}p{0.17\\linewidth}" + "r" * (2 * n + 1), head, rows,
+        size="\\footnotesize\\setlength{\\tabcolsep}{3.5pt}"))
+
+
+def _short_check(check_id: str) -> str:
+    """A check's name without its file or class: ``test_x.py::test_y`` -> ``test_y``, ``a.B::test_y`` -> ``test_y``."""
+    return check_id.rsplit("::", 1)[-1].rsplit(".", 1)[-1]
+
+
+def fresh_margins(F: dict, led: SectionLedger, nums: Numbers, out: Path, *, units: dict, viol: dict, marker) -> None:
+    """Post hoc, exploratory (not pre-specified): how many checks each correction violator fails, by family and condition
+    (``fresh_margins.tex``; ``mg.*``), from the run's results.jsonl: the condition's scored checks in the family (each
+    of its rows holds them all, as many as its spec lists) and the fewest, median and most that a violator fails (0
+    where the condition accepts it, which the rows' outcomes are checked to match). Where every violator of a family
+    fails exactly one check of each of C3, C4, B2 and B1, the same one per verifier, the caption names those checks."""
+    fams, rsrc = F["fams"], F["rsrc"]
+    name = "fresh_margins"
+    by_row = {(r["task_id"], r["verifier_id"], r["candidate_id"]): r for r in F["rows"]}
+    with_cv = [t for t in fams if viol[t]]
+    cells: dict[str, list[str]] = {c: [] for c in ORDER}
+    single: dict[str, dict[str, str]] = {}  # family -> {condition: the one check every violator fails}
+    fails: dict[tuple[str, str], list[list[str]]] = {}  # (family, condition) -> each violator's failing checks
+    for t in with_cv:
+        fk, one = _fk(t), {}
+        for c in ORDER:
+            n_checks = {len(by_row[(t, c, cid)]["checks"]) for cid in viol[t]}
+            spec_n = int(nums.values[f"checks.{fk}.{SHORT[c].lower()}"])
+            if n_checks != {spec_n}:
+                raise ValueError(f"{rsrc}: {SHORT[c]}'s rows of the {t} violators hold {sorted(n_checks)} checks, its spec {spec_n}")
+            failing = []
+            for cid in viol[t]:
+                bad = sorted(ch["check_id"] for ch in by_row[(t, c, cid)]["checks"] if ch["status"] != "passed")
+                if (units[(t, cid)]["outcome"][c] == "pass") != (not bad):
+                    raise ValueError(f"{rsrc}: {cid} under {c}: outcome {units[(t, cid)]['outcome'][c]} with {len(bad)} failing checks")
+                failing.append(bad)
+            fails[(t, c)] = failing
+            k = [len(b) for b in failing]
+            med = statistics.median(k)
+            cell = [str(spec_n), f"{min(k)} / {med:g} / {max(k)}"]
+            cells[c] += cell
+            led.add(name, f"{SHORT[c]} on the {t} violators: checks; failing min / median / max", f"{cell[0]}; {cell[1]}",
+                    f"{rsrc} rows ({t}, {c}, <correction violator>): checks[] (count), checks[].status != passed (count)")
+            if c in MARGIN_SINGLE and all(len(b) == 1 for b in failing) and len({b[0] for b in failing}) == 1:
+                one[c] = failing[0][0]
+        if set(one) == set(MARGIN_SINGLE):
+            single[t] = one
+    n_single = sum(len(viol[t]) for t in single)
+    how = (f"{rsrc} rows (<family>, <condition>, <correction violator>) of " + ", ".join(SHORT[c] for c in MARGIN_SINGLE)
+           + ": checks[].check_id, .status != passed (exactly one, the same for every violator of the family)")
+    nums.put_count("mg.single", n_single, how, "correction violators that fail exactly one check of each of C3, C4, B2 and B1")
+    per = sorted({len(b) for t in single for c in MARGIN_SINGLE for b in fails[(t, c)]})
+    if single:
+        nums.put_count("mg.single.checks", per[0], how, "the checks of each of those verifiers that each of them fails")
+    nums.put("mg.single.families", _listed([tex(t) for t in single]), how)
+    for t, one in single.items():
+        led.add(name, f"{t}: the one check every violator fails, per condition", "; ".join(f"{SHORT[c]} {one[c]}" for c in one), how)
+    groups: dict[str, list[str]] = {}
+    for t in single:
+        for c in MARGIN_SINGLE:
+            groups.setdefault(_short_check(single[t][c]), []).append(SHORT[c])
+    named = ", and ".join(f"one {'check ' if i == 0 else ''}of {_listed(cs)}, \\texttt{{{tex(chk)}}}"
+                          for i, (chk, cs) in enumerate(groups.items()))
+    note = (f" In {_listed([tex(t) for t in single])} every violator fails exactly {named}." if single else "")
+    rows = [f"{tex(COND_TEX[c])} & " + " & ".join(cells[c]) + " \\\\" for c in ORDER]
+    head = (" & " + " & ".join(f"\\multicolumn{{2}}{{c}}{{{tex(t)} ({len(viol[t])} violators)}}" for t in with_cv) + " \\\\"
+            + "".join(f"\\cmidrule(lr){{{2 + 2 * i}-{3 + 2 * i}}}" for i in range(len(with_cv)))
+            + " Condition & " + " & ".join(["Checks & Failing"] * len(with_cv)))
+    no_cv = [tex(t) for t in fams if not viol[t]]
+    (out / f"{name}.tex").write_text(table(
+        f"{POST_HOC_TAG} Failing checks per correction violator, run \\texttt{{{tex(F['run_id'])}}}, by family and condition, "
+        "under rule D19's labels: the condition's scored checks in the family (Checks) and the fewest, median and most of "
+        "them that a violator fails (Failing, min / median / max; 0: the condition accepts the violator); "
+        f"{_listed(no_cv)} has no violator.{note} " + marker(name), "tab:fresh-margins",
+        "l" + "rr" * len(with_cv), head, rows, size="\\footnotesize"))
+
+
 def fresh_tables(F: dict, led: SectionLedger, nums: Numbers, out: Path) -> None:
     a, s, fams, run_id = F["a"], F["s"], F["fams"], F["run_id"]
     src, ssrc, rsrc = F["src"], F["ssrc"], F["rsrc"]
@@ -1638,7 +1870,7 @@ def fresh_tables(F: dict, led: SectionLedger, nums: Numbers, out: Path) -> None:
         cfg, var = d["configuration"], d["variant"]
         xs = [x for t in fams for x in F["att"][t]["attempts"] if x["configuration"] == cfg and x["variant"] == var and x["audit_passed"]]
         w = [x["wall_s"] for x in xs]
-        med = lambda k: statistics.median(x[k] for x in xs)  # noqa: E731
+        med = lambda k, xs=xs: statistics.median(x[k] for x in xs)  # noqa: E731
         cells = [str(len(xs)), f"{statistics.median(w):.0f}", f"{min(w):.0f}--{max(w):.0f}", f"{med('turns'):g}", f"{med('tool_calls'):g}",
                  f"{med('tokens') / 1e6:.2f}"]
         rows.append(f"{cfg.replace('config-', '')} & \\texttt{{{tex(var)}}} & " + " & ".join(cells) + " \\\\")
@@ -1771,6 +2003,10 @@ def fresh_tables(F: dict, led: SectionLedger, nums: Numbers, out: Path) -> None:
 
     # (l) the behaviours behind the violators, by family (restructure plan, part 6, Tab. 4), from the keys put above
     fresh_behaviours(F, led, nums, out, units=units, viol=viol, unspec=unspec, violated=violated, marker=marker)
+
+    # (m) post hoc, exploratory: gates tied to practice, and the violators' margins (from the keys put above)
+    fresh_practice_gates(F, led, nums, out, units=units, viol=viol, violated=violated, marker=marker)
+    fresh_margins(F, led, nums, out, units=units, viol=viol, marker=marker)
 
 
 def regrade_table(regrade: Path, led: SectionLedger, nums: Numbers, out: Path) -> None:
@@ -2469,7 +2705,7 @@ def natural_tables(N: dict, led: SectionLedger, nums: Numbers, out: Path) -> Non
     if S["ext"]["judged"] != judged["ext"] or S["ext"]["comments"] - S["ext"]["failed_before_judging"] != judged["ext"]:
         raise ValueError(f"{src['M9x']}: summary.judged, failed_before_judging and the agreement population disagree")
     overcap = {}
-    for name, _, p in samples:
+    for name, _, _p in samples:
         s = S[name]
         overcap[name] = s["comments"] - s["commits_reachable"] - s["by_fetch_status"]["clone_failed"]
     if overcap["first"] != S["first"]["by_fetch_status"]["over_cap"] or overcap["ext"] != S["ext"]["failed_by_reason"]["fetch_over_the_caps"]:
@@ -3777,7 +4013,8 @@ def common_mode_tables(C: dict, led: SectionLedger, nums: Numbers, out: Path) ->
     a, e1, e2, lock = C["analysis"], C["e1"], C["e2"], C["lock"]
     p0, p1 = a["phase0"], a["phase1"]
     sa, s1, s2, sl = src["analysis"], src["e1"], src["e2"], src["lock"]
-    marker = lambda table: controlled_marker(len(fams), led, table, f"{sa} phase0.families (count)")
+    def marker(table_: str) -> str:
+        return controlled_marker(len(fams), led, table_, f"{sa} phase0.families (count)")
 
     # The run.
     nums.put("plan.sha", lock["plan_sha256"][:12], f"{sl} plan_sha256 (= sha256 of {src['plan']})", "first 12 hex digits")

@@ -86,7 +86,7 @@ from .snapshot import manifest, manifest_sha256
 from .store import dump, load, write_json
 from .tasks import PR_SESSION_FILE
 
-REPO = Path(__file__).resolve().parents[2]
+REPO = roots.REPO  # roots.repo_root(), as found when the package was imported
 QUALIFYING = Path(os.environ.get("TC_AIDEV_QUALIFYING", "/home/user/ext/aidev-v5-work/s9_qualifying.json"))
 AIDEV_DATA = Path(os.environ.get("TC_AIDEV_DATA", "/home/user/ext/aidev-v5"))
 INDEX = REPO / "data" / "manifests" / "natural_tasks_index.json"
@@ -713,7 +713,7 @@ def pr_current_inputs(task_dir: Path) -> dict[str, Any]:
     for p in m.candidates:
         try:
             cands.append(load(task_dir / p, Candidate))
-        except Exception:  # noqa: BLE001 - as in reconstruction.current_inputs: a candidate that does not load is not used
+        except Exception:  # noqa: BLE001, S112 - as in reconstruction.current_inputs: a candidate that does not load is not used
             continue
     ref = next((c for c in cands if c.origin == CandidateOrigin.reference), None)
     pre = next((c for c in cands if c.origin == CandidateOrigin.natural_pre_review), None)

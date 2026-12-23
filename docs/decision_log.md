@@ -4787,3 +4787,112 @@ Times are UTC, 2026-12-23. No recorded result, label, task record, frozen file o
   run directory. With them, the simulated job's offline suite passes: 1,839 passed, 26 skipped (among them the 9 that
   need pdflatex) and 22 deselected (the Docker tests, collected because the simulation's stand-in Docker daemon
   answers). Whether the runs on GitHub pass is known only once they have run.
+
+### D101. A second round: lint and strict tests, packaging, gates tied to practice, the bench's pool, documents
+Times are UTC, 2026-12-23. Five scopes were implemented in separate git worktrees from `52a71e5`, each by a model
+agent that wrote a patch and its notes; two more agents audited `52a71e5` without editing it (their findings, and what
+was done with them, are in D102). The build session merged the patches onto `01ecb69` (D100). No recorded result,
+label, task record or frozen file changed; the paper's generated files changed only through their generators.
+* **Lint and strict tests.** `pyproject.toml` gains a ruff configuration written for ruff 0.16.9: defect-finding rules
+  only (pyflakes, syntax-level pycodestyle, bugbear, blind `except`, implicit concatenation on one line, the security
+  rules for `exec`, silent `except`, `urlopen` and weak hashes, `subprocess.run` without `check`, unclosed files,
+  debugger calls and unused `noqa`). It excludes every hash-locked file and `tests/fixtures`, each with a comment that
+  names its lock, and sets `force-exclude`, so a locked file named on the command line is not linted or rewritten
+  either. ruff, pytest-xdist and execnet join the dev extra and `constraints.txt` (ruff 0.16.9, pytest-xdist 3.9.0,
+  execnet 2.1.2, resolved on 2026-12-23). pytest runs with `--strict-markers`, `-ra`, warnings as errors and strict
+  xfail; the warnings setting found an unclosed file in `tests/test_export_attempts.py`, now closed. `make check`
+  gains the step `lint` after `env` (31 steps in all), and its test step runs on several processes where pytest-xdist
+  is installed; `make lint` and a CI job `lint` run the same command. The configuration's 55 findings at `52a71e5`
+  were fixed (36 by this scope, 19 by the scopes that own their files) without a change of output, most by an explicit
+  `check=False` where a call reads its own return code or by a `noqa` with its reason. New: `CONTRIBUTING.md` (the
+  development loop, the frozen and append-only files, the four code locks and the check that each edit fails, the
+  writing rules, how to add a check) and `tests/test_code_locks.py`, which reads the locks from their records and
+  fails when an exclusion is removed or the guide drifts from them.
+* **Packaging and the command line.** The repository root is found as `TRACECONTRACT_REPO`, else the source checkout,
+  else the nearest clone at or above the working directory (`roots.repo_root()`), so a regular install works inside a
+  clone. `pip` is a base dependency, since image builds call `python -m pip`, and a missing `pip` or a failed wheel
+  download is a one-line error. `tracecontract --version`, `python -m tracecontract`, the version in one place
+  (`__init__.py`, read by hatchling), the help grouped by area and an Issues link. `scripts/b1_upstream_checks.py`
+  refuses a collection that exits with an error or lists no B1 check, collects every task before it writes any, and
+  runs its container with the limits that `sandbox-pytest` sets; the committed upstream files are unchanged, and a
+  test rebuilds each byte for byte from its ids. `natural_env.is_pure_python_sdist` read a zip sdist after closing it,
+  which raised `ValueError`, and never closed a tar sdist: both corrected, with tests (whether a recorded natural task
+  had a zip sdist cannot be checked here, since `data/natural` is not published).
+* **Gates tied to practice, and the violators' margins.** *Post hoc, exploratory (not pre-specified).* Two tables of
+  `paper/make_tables.py --fresh` (paper Appendix E, Tables 23 and 24; `tab:fresh-gates`, `tab:fresh-margins`), with
+  their macros in `generated/fresh/numbers.tex` and their sources in `paper/evidence_ledger_fresh.md`:
+  * C1 passes each session agent's own pre-correction state, which `pilot-v0.3.3` and `pilot-v0.3.5-regrade` graded
+    with the same C1 (the generator stops unless C1's hashes there equal `fresh-v1`'s), so a gate on that state keeps
+    C1 in every family, with its 24 of 27 violators; adding the base commit's own tests makes C1 reject the 10 CS-01
+    violators, by construction (they are the regression norm), and leaves it accepting 14 of 27;
+  * failing checks per correction violator, by family and condition: in CS-04, C3, C4, B2 and B1 each reject all 10
+    violators through one check.
+  The paper's §3.1, §6, §7 and Appendix E say so, and §8 gains item 6, "Gross negatives"; `docs/results.md`,
+  `docs/limitations.md` and the README follow, and `docs/results.md` adds the protocol's sensitivity view (§18.1) to
+  its label-sensitivity table. The release PDF is rebuilt from the committed `paper/`: 86 pages, references from page
+  25, no overfull box, 16 underfull boxes, no warning, sha256
+  `30f02a43fa8abd9d54e65f5279ffad17ff3b0cb668cc1fb3af38ec705a0c945d` (`RELEASE_PDF_SHA256`; docs/reproduce.md). The
+  abstract is unchanged.
+* **The bench's pool, schemas and smoke run.** `tracecontract bench-pool --out DIR` exports the 83 candidates that
+  `bench-score` reads (each attempt's graded diff, its sha256, and the task's first request and correction, with no
+  label, outcome or origin), optionally with blinded ids and a key (`--blind --key`, mode 0600, never overwritten);
+  `bench-score --outcomes FILE --key KEY` maps blinded ids back and refuses a key of other run records.
+  `tracecontract bench-schemas` writes the JSON Schemas of the bench's files to `docs/bench/` (`make check` step
+  `bench-schemas` compares them), and `bench --smoke` grades each task's reference solution and its no-op once with
+  the submission and says whether the first passed and the second was rejected, writing nothing.
+* **Documents.** 376 prose lines over 118 characters, in `docs/internal_review.md`, `docs/questions_and_exercises.md`,
+  `paper/README.md` and `docs/human_review.md`, were rewrapped (5 remain: four headings of the internal review and one
+  generated line), with the same words and the same rendered HTML (compared with a CommonMark renderer); process-only
+  references were removed from `STATUS.md`, `RELEASING.md` and `docs/method.md`, and their facts checked against the
+  records.
+* **The merge.** The patches applied in the order packaging, lint, bench, documents, gates, with two conflicts: the
+  dev extra of `pyproject.toml` (resolved to pytest, pytest-xdist and ruff, with `pip` in the base dependencies) and
+  §2.3 of `docs/questions_and_exercises.md` (both changes kept; its package table gains ruff, pytest-xdist and
+  execnet, each MIT by its metadata). Also in the merge: the two new bench commands in the help's bench area; the
+  bench's refusal and guide name the new root rule; `docs/README.md` indexes `docs/bench/`; `paper/README.md`
+  describes the two new tables; the CI workflow uses `astral-sh/setup-uv@v7`, which runs on Node 24 (GitHub warned
+  that v6 targets Node 20); and the scan allows `noreply@github.com`, the committer of the commits that GitHub makes
+  itself (web merges and edits, and a `pull_request` run's merge commit), which would otherwise fail `make check`.
+* **Checks, on the merged tree before the commit.** `make lint`: no finding. The offline suite:
+  `1960 passed, 12 skipped, 4 deselected` in 223 s on one process (73 s with `-n auto`); the 106 tests more than in
+  D99 are the round's new tests, and the fourth deselected test is the bench's smoke test, which needs a Docker
+  daemon. `make check`: 30 of its 31 steps passed in 169 s; `pdf` failed as it must before the commit, since it
+  rebuilds the PDF of the committed `paper/`: that build gave `e4c0bb3c…`, the sha256 recorded for the PDF that this
+  commit replaces.
+
+### D102. The two audits of `52a71e5`, and three corrections of the record
+Times are UTC, 2026-12-23.
+* **The audits.** Two model agents read `52a71e5` without editing it. A first reader, in a fresh clone, ran the
+  README's quick start, `make check-quick`, `make check`, the offline suite, the commands of the bench guide and of
+  `docs/your_own_sessions.md`, a link and anchor check, and read the PDF. An adversarial reviewer re-derived the
+  numbers that D96 to D99 added, re-ran the changed code's refusals, and rebuilt the PDF. What they found to hold: the
+  README's lead table, `score.md`, `analysis.md`, `docs/results.md`, the leaderboard, Figure 2 and paper Tables 3 and
+  5 agree; `make check` passed 29 of 29 steps in a fresh clone; the PDF rebuilt to its recorded sha256; no link or
+  anchor is broken. The first reader reported 20 findings (9 medium, 11 low) and the reviewer 15 (3 medium, 12 low).
+  Among them: the bench guide's commands call a bare `tracecontract`, which the README's install does not put on the
+  path; its `--outcomes` example is refused as written; "a contrast the design largely fixes" can be read as praise of
+  the design; the README leaves out that the transcript audit flagged 26 of the 80 attempts, that `fresh-v1` was
+  designed after the pilot's results, and that 76 of the 80 attempts' context held the build session's task-list
+  reminders; `bench-compare` passes on a partial grading and stops with a traceback on an unknown task; the stricter
+  test linter of D98 accepts a check that names `run_python` without calling it; `grade` prints a traceback when an
+  image build fails; and the scan would fail every `make check` after a commit made in GitHub's web interface. The
+  last is corrected in D101 and the next two items are corrected below; the rest are left to the next round.
+* **An unrecorded edit of the natural workflow's record.** `52a71e5` also changed the header comment of
+  `experiments/natural_workflow/natural_phase.js`, the record of the workflow that the natural arm ran with: its
+  sentence "Not yet run: the build stopped at a usage limit before the first natural agent (D66)", written before the
+  first run, now says that phases P1 to P4 of the first sample's six accepted families ran with it, and so did the
+  later phases, as the directory's README says. The script's code is unchanged; its sha256 went from
+  `3f1e551db14b926efadc1410caa516906b0bb3fb83cc80d15125886a82c7df5b` (as D86 left it) to
+  `4e3c9317dd5d461b3af0e3290ed8e2bbfc94bda992c9bff41c5569f1d294e5dd`. D96 to D99 did not record the edit, and no
+  record holds either hash.
+* **D99's lint counts.** D99's absolute ruff counts (438 at `52a71e5`, 401 at `035d227`) came from a rule selection
+  that the entry did not record. With ruff 0.16.9's default rules and no configuration (`ruff check --isolated`) over
+  the files tracked at each commit, they are 876 and 838, 38 more; the reviewer counted 896 and 859 in its clone, 37
+  more. From D101 on, the selection is the configuration in `pyproject.toml`, under which `make lint` finds none.
+* **A stand-in `docker` over the host's.** The simulation of D100 wrote a stand-in `docker` script, meant only for the
+  simulated user's path, through a symbolic link on that path onto the host's `/usr/bin/docker`, from 09:53:43 to
+  about 10:38. In that window `docker info` succeeded on this host, so the suites that the round-2 agents ran
+  collected and deselected the 19 Docker tests of `tests/test_sandbox_isolation.py` instead of skipping the module (11
+  skipped and 22 deselected, not 12 and 3), and the Docker-marked tests that they ran failed at the stand-in's refusal
+  of `docker build`; no pass count changed. The original binary was restored from its package (docker-ce-cli 5:29.9.3,
+  with the md5 that dpkg records), and `docker info` again reports that no daemon answers.

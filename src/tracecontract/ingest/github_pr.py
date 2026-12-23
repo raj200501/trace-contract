@@ -275,7 +275,7 @@ class BareClone:
         if not fetch:
             try:
                 p = subprocess.run(cmd, cwd=self.path, input=input, capture_output=True, env=self._env(lazy=False),
-                                   timeout=timeout)
+                                   timeout=timeout, check=False)
             except subprocess.TimeoutExpired as exc:
                 raise GitError(f"git {_subcommand(args)} timed out") from exc
             if check and p.returncode != 0:

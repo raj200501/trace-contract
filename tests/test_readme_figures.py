@@ -250,6 +250,68 @@ def test_the_counts_in_the_text_are_the_published_analysis():
     assert solved == attempts
 
 
+def _macros(ns: str, sub: str) -> dict[str, str]:
+    """The generated number macros of ``paper/generated/<sub>/numbers.tex`` (``\\<ns>{key}``): key -> value."""
+    text = _text(REPO / "paper" / "generated" / sub / "numbers.tex")
+    return dict(re.findall(r"^\\expandafter\\gdef\\csname " + ns + r":([^\\]+)\\endcsname\{(.*)\}$", text, re.MULTILINE))
+
+
+def test_the_gross_negatives_caveat_and_the_practice_gates_quote_the_generated_numbers():
+    """The lead section's caveat on gross negatives, the post hoc finding on gates and docs/limitations.md quote the
+    paper's generated numbers: the fresh run's (margins and gates, which tests/test_make_tables_fresh.py recomputes from
+    the records), the construction pilot's under construction-intent labels and the natural run's under rule D19."""
+    fv, plv, nrv = _macros("fv", "fresh"), _macros("plv", "pilot"), _macros("nrv", "natural_run")
+
+    def num(v: str) -> str:
+        return v.split("/")[0]
+
+    def den(*vs: str) -> str:
+        assert len({v.split("/")[1] for v in vs}) == 1, vs
+        return vs[0].split("/")[1]
+
+    assert fv["mg.single"] == fv["cv.cs04.n"] and fv["mg.single.families"] == "CS-04"
+    assert fv["gate.pre.kept"] == f"{fv['families']}/{fv['families']}"
+    pilot = (plv["intent.c3.fa"], plv["intent.c4.fa"], plv["intent.b2.fa"])
+    np04 = (nrv["c3.np04.fa"], nrv["c4.np04.fa"], nrv["b2.np04.fa"])
+    np19 = (nrv["c3.np19.fa"], nrv["c4.np19.fa"], nrv["b2.np19.fa"])
+    lead = _flat(_section(_text(README), "Lead result"))
+    for phrase in (
+        f"in CS-04 each of C3, C4, B2 and B1 rejects all {fv['mg.single']} through {fv['mg.single.checks.w']} check",
+        f"C3, C4 and B2 accept {num(pilot[0])}, {num(pilot[1])} and {num(pilot[2])} of the construction pilot's "
+        f"{den(*pilot)} under construction-intent labels, and, under rule D19, {num(np04[0])}, {num(np04[1])} and "
+        f"{num(np04[2])} of NP-04's {den(*np04)} and {num(np19[0])}, {num(np19[1])} and {num(np19[2])} of NP-19's "
+        f"{den(*np19)}",
+        "gating C1 on the pre-correction state, below, only approximates the first of them",
+    ):
+        assert phrase in lead, phrase
+    post = _flat(_section(_text(README), "Post hoc, exploratory (not pre-specified) analyses"))
+    for phrase in (
+        "**In CS-03 and CS-04 a reference gate keeps a verifier that misses the correction, as expected from what a "
+        "gate checks.** *Post hoc, exploratory (not pre-specified): a reading of two families, and of gates closer to "
+        "practice.*",
+        f"so a gate on that state keeps it in every family, with its {num(fv['gate.pre.c1.cv'])} of "
+        f"{den(fv['gate.pre.c1.cv'])} violators",
+        f"makes C1 reject all {fv['gate.base.c1.removed']} CS-01 violators, by construction, and leaves it accepting "
+        f"{num(fv['gate.base.c1.cv'])} of the {den(fv['gate.base.c1.cv'])}",
+        "so they can only remove false acceptances that the norm defines",
+        "C1's generator saw the reference diff, not the pre-correction diff",
+    ):
+        assert phrase in post, phrase
+    assert fv["gate.base.c1.removed"] == fv["cv.cs01.n"]
+    lim = _flat(_text(LIMITATIONS))
+    for phrase in (
+        f"The {fv['cv.n']} correction violators are what attempts without the correction happened to make",
+        f"where every violator breaks {fv['beh.cs04.broken']}, each of C3, C4, B2 and B1 rejects all "
+        f"{fv['mg.single']} through {fv['mg.single.checks.w']} check",
+        f"Of the construction pilot's {den(*pilot)} under construction-intent labels, its {plv['nm.n']} near misses "
+        f"among them, C3 and C4 accept {num(pilot[0])} and B2 {num(pilot[2])}",
+        f"C3, C4 and B2 accept {num(np04[0])}, {num(np04[1])} and {num(np04[2])} of NP-04's {den(*np04)} and "
+        f"{num(np19[0])}, {num(np19[1])} and {num(np19[2])} of NP-19's {den(*np19)}",
+    ):
+        assert phrase in lim, phrase
+    assert num(pilot[0]) == num(pilot[1])
+
+
 def test_the_bench_score_lines_are_its_real_output(tmp_path):
     quick = _section(_text(README), "Quick start")
     shown = quick.split("Among the lines of `/tmp/bench-c1/score.md`:")[1].split("```text\n")[1].split("```")[0]

@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "pool.json of an export of tracecontract bench-pool. Generated from tracecontract.bench.PoolExport by `tracecontract bench-schemas`; do not edit.",
+  "$defs": {
+    "PoolBase": {
+      "additionalProperties": false,
+      "description": "A task's base repository: a pinned commit, which the command built_by builds as the grader uses it.",
+      "properties": {
+        "repo_url": {
+          "title": "Repo Url",
+          "type": "string"
+        },
+        "commit": {
+          "title": "Commit",
+          "type": "string"
+        },
+        "built_by": {
+          "title": "Built By",
+          "type": "string"
+        }
+      },
+      "required": [
+        "repo_url",
+        "commit",
+        "built_by"
+      ],
+      "title": "PoolBase",
+      "type": "object"
+    },
+    "PoolTask": {
+      "additionalProperties": false,
+      "description": "A task of an export: its number of candidates and its base repository.",
+      "properties": {
+        "candidates": {
+          "title": "Candidates",
+          "type": "integer"
+        },
+        "base": {
+          "$ref": "#/$defs/PoolBase"
+        }
+      },
+      "required": [
+        "candidates",
+        "base"
+      ],
+      "title": "PoolTask",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "pool.json in an export of tracecontract bench-pool: whether its ids are blinded, the sha256 of the run's records\nit was made from, each task's candidates and base, and the sha256 of its other files.",
+  "properties": {
+    "export": {
+      "const": "tracecontract bench-pool",
+      "title": "Export",
+      "type": "string"
+    },
+    "pool": {
+      "title": "Pool",
+      "type": "string"
+    },
+    "run_sha256": {
+      "additionalProperties": {
+        "pattern": "^[0-9a-f]{64}$",
+        "type": "string"
+      },
+      "title": "Run Sha256",
+      "type": "object"
+    },
+    "blind": {
+      "title": "Blind",
+      "type": "boolean"
+    },
+    "n_candidates": {
+      "title": "N Candidates",
+      "type": "integer"
+    },
+    "tasks": {
+      "additionalProperties": {
+        "$ref": "#/$defs/PoolTask"
+      },
+      "title": "Tasks",
+      "type": "object"
+    },
+    "files_sha256": {
+      "additionalProperties": {
+        "pattern": "^[0-9a-f]{64}$",
+        "type": "string"
+      },
+      "title": "Files Sha256",
+      "type": "object"
+    }
+  },
+  "required": [
+    "export",
+    "pool",
+    "run_sha256",
+    "blind",
+    "n_candidates",
+    "tasks",
+    "files_sha256"
+  ],
+  "title": "PoolExport",
+  "type": "object"
+}

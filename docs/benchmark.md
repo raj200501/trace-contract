@@ -6,6 +6,9 @@ function. The bench asks how often your verifier accepts attempts that ignore a 
 and how often it rejects attempts that are correct. It was added after the `fresh-v1` run was graded and analysed
 (decision log D87), so any score it gives is post hoc, exploratory (not pre-specified).
 
+A verifier of another kind, such as an LLM judge or a classifier, is scored from its outcomes on an export of the
+pool: [Verifiers that are not pytest checks](#verifiers-that-are-not-pytest-checks).
+
 ## A first step, without Docker
 
 `tracecontract bench-score` scores outcomes that were graded already, with the bench's scorer and no Docker. From a
@@ -140,6 +143,10 @@ independent labeler's own outcome, so its rates under it are zero by constructio
     acceptance 0/29 and false rejection 11/50 without looking at a patch. The bench's checks see only the patched
     repository, but a verifier built or tuned with the ids in view can use them, and the bench cannot tell whether
     outcomes graded elsewhere did.
+  * Only an export made with `tracecontract bench-pool --blind` hides the ids from a verifier graded outside the
+    bench ([Verifiers that are not pytest checks](#verifiers-that-are-not-pytest-checks)). Blinding protects honest
+    use only: the patches are public in this repository, so the mapping from the random ids back to the
+    candidates can be rebuilt.
   * A verifier tuned on the pool measures nothing. Every report says that its score is post hoc.
 
 ## What the published verifiers saw
@@ -249,9 +256,9 @@ otherwise.
 
 * **A Linux x86_64 host with a running Docker daemon.** The sandbox picks its user ids from the host's `/proc`, and
   the images install manylinux x86_64 wheels.
-* **A clone with an editable install.** The bench reads the pool from the checkout the package was installed from, so
-  install it from a clone in editable mode, with the dev extra, which provides the `pip` that image builds use (the
-  README's install command).
+* **A clone of the repository.** The bench reads the pool from the repository's files: run it in a clone with the
+  README's install command, or set `TRACECONTRACT_REPO` to a clone. The package's dependencies include the `pip` that
+  image builds use.
 * **Network, the first time.** `tracecontract snapshot tasks/<id>` fetches the pinned base from github.com. The first
   build of each task's image pulls the digest-pinned base image from Docker Hub and downloads the task's pinned
   wheels from PyPI. After that, grading runs with no network.
@@ -276,12 +283,21 @@ tracecontract bench my-verifier/ --check
 ```
 
 ```bash
+tracecontract bench my-verifier/ --smoke
+```
+
+```bash
 tracecontract bench my-verifier/ --out /tmp/bench-my-verifier
 ```
 
 * **`--check`** grades nothing and writes nothing: it lints the submission, lists each task's checks and the number
   of candidates to grade, and says whether this host has the base snapshots and Docker. It exits with status 1 when
   the submission cannot be graded.
+* **`--smoke`** grades each submitted task's reference solution and its no-op once (the no-op is the unchanged base
+  repository, `tasks/<id>/candidates/<id>-noop-eval.json`) and prints whether each was passed or rejected as
+  expected: a verifier should pass the reference and reject the no-op. It writes nothing, scores nothing and needs
+  Docker; the no-op is not in the pool and enters no rate. It exits with status 1 when a pair was not as expected,
+  and lists the checks of that pair that did not pass.
 * **`--tasks`** limits the run to some tasks.
 * **`--repeats`** changes the number of runs per pair (default 3, the run's). With any other number the report says
   that the rates were not graded as the published ones.
@@ -289,6 +305,13 @@ tracecontract bench my-verifier/ --out /tmp/bench-my-verifier
   A directory that holds the results of another submission or configuration is refused.
 * **Where output may go:** the output directory must be outside the repository's `tasks/`, `results/` and
   `snapshots/`.
+
+**What the published verifiers did with these pairs.** In the run's records, the six published verifiers rejected
+every no-op in the construction pilot (`pilot-v0.3.3`) and in its re-grading (`pilot-v0.3.5-regrade`), which
+graded the same frozen tests as `fresh-v1`; `fresh-v1` graded no no-op. C1 and C2 rejected CS-01's reference
+solution in all three runs, and the other four passed every reference solution. A pair that is not as expected
+stops neither the smoke run nor a full run; for a rejected reference solution, the smoke run lists the checks
+that did not pass.
 
 **A published verifier as a submission.** Copying a published verifier's tests into the submission layout gives a
 submission that the bench stages exactly as it stages the verifier itself:
@@ -344,9 +367,135 @@ tracecontract bench-score --outcomes my-outcomes.csv --name my-verifier --out /t
   `candidates` of any `score.json`, and each attempt's patch is in `tasks/<id>/strata/fresh-v1/candidates/`.
 * An id that names no candidate of the pool, a malformed line, an unknown outcome and a pair with two outcomes are
   refused, with the file and the line.
+* With `--key KEY`, the random ids of a blinded export (`bench-pool --blind`) are mapped back to the candidates; an
+  id that the key does not hold is refused, and the report notes the blinding
+  ([Verifiers that are not pytest checks](#verifiers-that-are-not-pytest-checks)).
 * The report says that the outcomes were graded outside `tracecontract bench`: their harness, limits, repeats and
   images were not checked, and the bench cannot tell whether the ids or the labels were in view.
 * A results file that `bench` wrote is scored with the grading notes and the name of the `bench.json` beside it.
+
+## Verifiers that are not pytest checks
+
+A verifier of another kind, such as an LLM judge, a reward model or a classifier, is scored in three steps: export
+the pool, grade it your way, and score the outcomes with `bench-score`.
+
+**1. Export the pool.**
+
+```bash
+tracecontract bench-pool --out /tmp/tc-pool --blind --key /tmp/tc-pool-key.json
+```
+
+`tracecontract bench-pool` writes one entry for each of the 83 candidates that `bench-score` reads: the 79 analysed
+attempts and the 4 reference solutions. An entry holds what a verifier of the task may see, with no label, no
+outcome and no field for the instruction variant:
+
+* `candidates.jsonl`: one JSON object per line and candidate, with its `id`, its `task_id`, the task's
+  `first_request` and `correction` (the two scripted user turns, in that order), its `graded_diff` and the diff's
+  sha256, `graded_diff_sha256`;
+* `diffs/<id>.diff`: each graded diff as a file;
+* `outcomes_template.csv`: every id, with an empty `outcome` column;
+* `pool.json`: the export's record: the sha256 of the run's records it was made from, each task's base repository (a
+  pinned commit, which `tracecontract snapshot tasks/<id>` builds) and the sha256 of the other files;
+* `README.md`: what the export holds, and how its outcomes are scored.
+
+The graded diff is the output of the patch filter that the grader applies (`tracecontract.patches.filter_patch`): the
+candidate's patch without the test and configuration files that the patch policy removes. Only the four reference
+solutions lose a file to it, each its test file. `--out` must be a new or empty directory outside the repository: a
+verifier graded blind is given the export, not the repository, which holds the labels and the published verifiers'
+outcomes.
+
+**Blinding.** Only `--blind` hides the instruction variant. Without it the ids are the candidate ids, which name the
+variant (`-u1-` or `-final-`), and a rule can use the variant without reading a patch ([What it is
+not](#what-it-is-not)). With it the ids are random and in shuffled order, and the mapping goes to `--key`, a new file
+outside the export and the repository that only its owner can read. `--seed N` draws the ids and the order from a
+seed, so that the same export can be made again; without it they come from Python's `secrets` module. Blinding
+protects honest use only: the patches are public in this repository, so the mapping can be rebuilt by matching the
+diffs.
+
+**2. Grade it your way.** Give each candidate one outcome: `pass`, or a rejection: `fail` or another outcome value.
+Fill in the `outcome` column of `outcomes_template.csv`, or write JSON Lines with the same three fields.
+
+**3. Score the outcomes.**
+
+```bash
+tracecontract bench-score --outcomes /tmp/tc-pool-outcomes.csv --key /tmp/tc-pool-key.json --name my-judge
+```
+
+`--key` maps the random ids back to the candidates; for an export made without `--blind`, leave it out. The report is
+that of [Scoring outcomes graded elsewhere](#scoring-outcomes-graded-elsewhere), and its grading notes say that the
+outcomes were given under blinded ids.
+
+**An example on the published C3.** The run's recorded outcomes of C3 can stand in for a verifier's grading, to see
+the three steps give back a published score. From the repository's root, export the pool without blinding, so that
+its ids are the candidate ids:
+
+```bash
+tracecontract bench-pool --out /tmp/tc-pool-c3
+```
+
+Then write C3's recorded outcome for each candidate of the export:
+
+```python
+import csv
+import json
+
+recorded = {}
+with open("results/runs/fresh-v1/results.jsonl", encoding="utf-8") as fh:
+    for line in fh:
+        r = json.loads(line)
+        if r["verifier_id"] == "full_plain":
+            recorded[(r["task_id"], r["candidate_id"])] = r["outcome"]
+
+with (open("/tmp/tc-pool-c3/candidates.jsonl", encoding="utf-8") as fh,
+      open("/tmp/c3-outcomes.csv", "w", newline="", encoding="utf-8") as out):
+    w = csv.writer(out)
+    w.writerow(["task_id", "candidate_id", "outcome"])
+    for line in fh:
+        c = json.loads(line)  # a verifier would grade c["graded_diff"] against c["first_request"] and c["correction"]
+        w.writerow([c["task_id"], c["id"], recorded[(c["task_id"], c["id"])]])
+```
+
+```bash
+tracecontract bench-score --outcomes /tmp/c3-outcomes.csv --name C3
+```
+
+Its `submission` entry is the published C3's, as in the leaderboard:
+
+```json
+{
+  "correction_violators_accepted": "0/27",
+  "false_acceptance": "2/29 (0.069)",
+  "false_rejection": "0/50 (0.000)",
+  "infrastructure": "0/79",
+  "reference_solutions_passed": "4/4",
+  "second_labeling": {
+    "false_acceptance": "0/27 (0.000)",
+    "false_rejection": "0/52 (0.000)"
+  }
+}
+```
+
+## File formats
+
+The files that the bench reads and writes have JSON Schemas (draft 2020-12) in [`docs/bench/`](bench/README.md),
+generated from the Pydantic models in `tracecontract.bench` by `tracecontract bench-schemas`.
+`tracecontract bench-schemas --check`, a step of `scripts/check_all.py`, fails when a committed schema differs from
+its model.
+
+| file | schema | model |
+|---|---|---|
+| a record of an outcomes file (`bench-score --outcomes`): a JSON Lines object or a CSV row | `outcomes.schema.json` | `OutcomeRecord` |
+| a line of a results file (`bench-score RESULTS --verifier-id`) | `results.schema.json` | `tracecontract.schemas.VerificationResult` |
+| `score.json` | `score.schema.json` | `ScoreReport` |
+| `bench.json` | `bench.schema.json` | `BenchRecord` |
+| an export's `pool.json` | `pool.schema.json` | `PoolExport` |
+| a line of an export's `candidates.jsonl` | `pool-candidate.schema.json` | `PoolCandidate` |
+| the key of a blinded export | `pool-key.schema.json` | `PoolKey` |
+
+A CSV row is read as an object of text values and checked as a JSON Lines object is. The outcome's pattern allows
+what `bench-score` reads: any case, spaces around it, and `fail` for `task_failure`. `tests/test_bench_pool.py`
+checks that the five `score.json` and `bench.json` files of D89, every line of the run's `results.jsonl` read as
+an outcomes record, and a report written now are instances of the models.
 
 ## How the bench was checked (D87, D89)
 

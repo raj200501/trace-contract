@@ -463,7 +463,7 @@ def merge_labels(label_files: list[Path], key_path: Path, tasks_root: Path, *, m
     if short:
         raise ValueError(f"not merging: tasks with fewer than {min_reviewers} complete reviews: {short}")
     records: dict[tuple[str, str], tuple[Path, str | None]] = {}  # (task, candidate id): (record, stratum or None)
-    for t, revs in by_task.items():
+    for t in by_task:
         for cids in key["tasks"][t].values():
             for cid in cids:
                 records[(t, cid)] = locate(t, cid)

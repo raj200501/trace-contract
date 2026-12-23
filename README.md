@@ -3,7 +3,7 @@
 Correction-aware task contracts and reward-fidelity auditing for coding tasks rebuilt from agent sessions.
 
 Paper: [*When the First Request Is Not the Task: Verifiers of Session-Derived Coding Tasks and the Corrections They
-Miss*](paper/TraceContract-v0.1.0.pdf) (PDF, 84 pages with a main text of about 23; not peer reviewed).
+Miss*](paper/TraceContract-v0.1.0.pdf) (PDF, 86 pages with a main text of about 24; not peer reviewed).
 
 [Results](docs/results.md) · [Method](docs/method.md) · [Lessons](docs/lessons.md) · [Benchmark](docs/benchmark.md) ·
 [Reproduce](docs/reproduce.md) · [Glossary](docs/README.md#glossary) · [Status](STATUS.md) ·
@@ -100,10 +100,16 @@ controlled families; descriptive (paper §1). Every value:
   reference checks share inputs with the correction-aware verifiers, so C3's acceptance of none of the 27 violators is
   partly agreement between renderings of the same requirements. The 27 violators form only 4 distinct outcome patterns
   within their families.
+* **Gross negatives.** The violators are what attempts without the correction happened to make, not near misses built
+  to break a targeted requirement; in CS-04 each of C3, C4, B2 and B1 rejects all 10 through one check. Where near
+  misses were built, these verifiers accept some invalid candidates: C3, C4 and B2 accept 3, 3 and 5 of the
+  construction pilot's 22 under construction-intent labels, and, under rule D19, 2, 2 and 1 of NP-04's 4 and 1, 1 and
+  1 of NP-19's 4 ([Limitations](docs/limitations.md#gross-negatives)).
 * **No candidate was optimised against a verifier,** so these false-acceptance rates, including the 0 of 27 violators
   that C3, C4 and B2 accept, say nothing about a verifier used as a reward under optimisation (paper §8).
 * **C1 is not a pipeline in use:** no cited pipeline builds a verifier from a contract of the first request (paper §6,
-  Positioning), and the baselines tied to practice that paper §7 lists were not built.
+  Positioning), and the baselines tied to practice that paper §7 lists were not built; gating C1 on the pre-correction
+  state, below, only approximates the first of them.
 * **B2's generator also had the base and the reference diff,** as C1 to C4's did.
 
 ## Lessons for building verifiers from traces
@@ -125,11 +131,19 @@ audit, which suggests it without testing it. [docs/lessons.md](docs/lessons.md) 
 
 ## Post hoc, exploratory (not pre-specified) analyses
 
-**A reference gate misses silent loss.** *Post hoc, exploratory (not pre-specified): a reading of two families.* Where
-a correction only adds requirements (CS-02 to CS-04), C1 passes the reference; where it retracts a requirement that C1
-encodes (CS-01), C1 fails it, and a gate catches it, so which families show silent loss follows largely from what
-their corrections do. In CS-03 and CS-04, a gate that keeps only verifiers passing their reference keeps C1, yet C1
-accepts 14 of the 17 violators there: none of its checks maps to the requirement those violators break.
+**In CS-03 and CS-04 a reference gate keeps a verifier that misses the correction, as expected from what a gate
+checks.** *Post hoc, exploratory (not pre-specified): a reading of two families, and of gates closer to practice.*
+Where a correction only adds requirements (CS-02 to CS-04), C1 passes the reference; where it retracts a requirement
+that C1 encodes (CS-01), C1 fails it, and a gate catches it, so which families show silent loss follows largely from
+what their corrections do. In CS-03 and CS-04, a gate that keeps only verifiers passing their reference keeps C1, yet
+C1 accepts 14 of the 17 violators there: none of its checks maps to the requirement those violators break. A gate
+checks agreement with a valid solution, not coverage of the correction. Gates closer to practice keep the loss too
+(paper §3.1): C1 passes each session agent's own pre-correction state, which the construction pilot graded with the
+same C1, so a gate on that state keeps it in every family, with its 24 of 27 violators. Adding the base commit's own
+tests makes C1 reject all 10 CS-01 violators, by construction, and leaves it accepting 14 of the 27: those tests are
+the label rule's regression norm, so they can only remove false acceptances that the norm defines, and every CS-01
+violator breaks it. C1's generator saw the reference diff, not the pre-correction diff, so the first gate only
+approximates the practice that paper §7 lists.
 
 **Repository tests at the final state cut both ways.** *Post hoc, exploratory (not pre-specified), as in the pilot.*
 Split by the checks' origin, all 34 rejections of valid attempts come through 40 checks that the session agent added;
@@ -303,8 +317,9 @@ checked (D89), and [docs/limitations.md](docs/limitations.md#what-the-tasks-cove
 | `results/bench_validation/`, `results/harbor_validation/` | the bench's [re-grading of the published verifiers](results/bench_validation/fresh-v1-baselines/README.md) (D89); the [Harbor](https://github.com/harbor-framework/harbor) export's validation with Harbor 0.25.0 |
 | [`paper/`](paper/README.md) | the manuscript's LaTeX source, generators, number checker and evidence ledgers |
 | `scripts/`, `tests/` | label proposals, checks, the publication scan and the frozen-input check; the tests |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | the development loop, what must not change and what to do instead, and how to add a check |
 | [`THIRD_PARTY_LICENSES/`](THIRD_PARTY_LICENSES/README.md) | licence notices of the redistributed upstream code |
-| [`STATUS.md`](STATUS.md), [`docs/decision_log.md`](docs/decision_log.md) | the current state; every decision, deviation, correction and run (D1 to D100), append-only |
+| [`STATUS.md`](STATUS.md), [`docs/decision_log.md`](docs/decision_log.md) | the current state; every decision, deviation, correction and run (D1 to D102), append-only |
 
 The full layout: [docs/method.md](docs/method.md#layout).
 

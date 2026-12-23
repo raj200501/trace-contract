@@ -20,13 +20,19 @@ and 50 valid (run `fresh-v1`).
    accepts 24 of the 27 violators, C3 none. Each violator breaks a requirement that only the correction states: C1's
    contract lacks it, C3's has it, and the reference checks behind the labels were written from a contract that states
    it.
-3. **A reference gate misses silent loss.** *This is a post hoc, exploratory (not pre-specified) reading of two
-   families.* Where a correction only adds requirements (CS-02 to CS-04), C1 passes the reference; where it retracts a
-   requirement that C1 encodes (CS-01), C1 fails it, so which families show silent loss follows largely from what
-   their corrections do. In CS-03 and CS-04, the two adding families with correction violators, a gate that keeps only
-   verifiers passing their reference keeps C1, yet C1 accepts 14 of the 17 violators there: none of its checks maps to
-   the requirement those violators break. Its generator's template asks it to test its contract and not to over-fit
-   the reference diff it is given. In CS-01, C1 fails 12 of its 14 checks on the reference, and a gate catches it.
+3. **In CS-03 and CS-04 a reference gate keeps a verifier that misses the correction, as expected from what a gate
+   checks.** *This is a post hoc, exploratory (not pre-specified) reading of two families.* Where a correction only
+   adds requirements (CS-02 to CS-04), C1 passes the reference; where it retracts a requirement that C1 encodes
+   (CS-01), C1 fails it, so which families show silent loss follows largely from what their corrections do. In CS-03
+   and CS-04, the two adding families with correction violators, a gate that keeps only verifiers passing their
+   reference keeps C1, yet C1 accepts 14 of the 17 violators there: none of its checks maps to the requirement those
+   violators break. Its generator's template asks it to test its contract and not to over-fit the reference diff it
+   is given. In CS-01, C1 fails 12 of its 14 checks on the reference, and a gate catches it. A gate checks agreement
+   with a valid solution, not coverage of the correction. *The gates closer to practice are a
+   post hoc, exploratory (not pre-specified) reading too.* They keep the loss
+   ([gates tied to practice](#gates-tied-to-practice)): C1 passes each session agent's own pre-correction state, so a
+   gate on that state keeps it in every family, and the base commit's own tests, the label rule's regression norm,
+   can only remove false acceptances that the norm defines, the 10 CS-01 violators among them by construction.
 4. **Repository tests at the final state cut both ways.** They reject 34 of the 50 valid attempts. *The split by the
    checks' origin, as in the pilot, is post hoc, exploratory (not pre-specified).* All 34 rejections come through 40
    checks that the session agent added; the base commit's own tests reject none, but alone they pass 17 of the 29
@@ -68,10 +74,11 @@ and none of the 14 planned comparisons reaches that floor. No candidate was opti
 false-acceptance rates, including the 0 of 27 violators that C3, C4 and B2 accept, say nothing about a verifier used
 as a reward under optimisation (paper §8). C1 is not a pipeline in use: no cited pipeline builds a verifier from a
 contract of the first request (paper §6, Positioning); the baselines tied to practice that paper §7 lists (a
-first-request suite gated on the pre-correction state, a full-session task statement with test refinement, an LLM
-judge) were not built; and B3, which keeps tests from the first request and the reference diff only if they fail on
-the base and pass on the reference, ran in the natural arm only. These numbers describe these tasks; they are not
-evidence of an effect beyond them. See [Limitations](limitations.md).
+first-request suite generated from the pre-correction diff and selected on the pre-correction state, which gating C1
+on that state only approximates; a full-session task statement with test refinement; an LLM judge) were not built;
+and B3, which keeps tests from the first request and the reference diff only if they fail on the base and pass on the
+reference, ran in the natural arm only. These numbers describe these tasks; they are not evidence of an effect beyond
+them. See [Limitations](limitations.md).
 
 Sources: `results/runs/fresh-v1/analysis.md`, `results/runs/natural-pr-v1/analysis.md`, and the paper's generated
 numbers (`paper/generated/*/numbers.tex`, each value listed with its file and field in `paper/evidence_ledger_*.md`);
@@ -167,22 +174,79 @@ How to read this:
   because CS-02 differs in the other direction; C1 against C3 and B1 against C4 on false rejection sit at their
   conditional floors (0.25 and 0.125), which the families with no difference set.
 
-**Under each labeling.** D19 is the label rule, IL the independent labeler and PN the preservation-norm sensitivity
-above. FA is accepted / invalid and FR rejected / valid, all families pooled. The correction violators are invalid
-under all three labelings, so their column is the same for each; IL's invalid attempts are exactly the 27 violators.
+**Under each labeling.** D19 is the label rule, IL the independent labeler (protocol §15.5) and PN the
+preservation-norm sensitivity above; SV is the protocol's sensitivity view (§18.1): D19's labels on the 54 attempts
+left when all 26 that the automated audit flagged are excluded. *Of these views, PN is
+post hoc, exploratory (not pre-specified).* FA is accepted / invalid and FR rejected / valid, all families pooled.
+The last two columns count the correction violators accepted. The violators are invalid under D19, IL and PN, so
+their column is the same for each; IL's invalid attempts are exactly the 27 violators, and SV keeps 20 of them.
 
-| Condition | FA, D19 | FA, IL | FA, PN | FR, D19 | FR, IL | FR, PN | Correction violators accepted |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| C1 initial-only, plain | 24/29 | 24/27 | 35/42 | 13/50 | 15/52 | 11/37 | 24/27 |
-| C2 initial-only, audited | 24/29 | 24/27 | 35/42 | 13/50 | 15/52 | 11/37 | 24/27 |
-| C3 correction-aware, plain | 2/29 | 0/27 | 15/42 | 0/50 | 0/52 | 0/37 | 0/27 |
-| C4 correction-aware, audited | 2/29 | 0/27 | 15/42 | 6/50 | 6/52 | 6/37 | 0/27 |
-| B2 full-session LLM | 2/29 | 0/27 | 15/42 | 2/50 | 2/52 | 2/37 | 0/27 |
-| B1 repository tests (reference state) | 0/29 | 0/27 | 0/42 | 34/50 | 36/52 | 21/37 | 0/27 |
+| Condition | FA, D19 | FA, IL | FA, PN | FA, SV | FR, D19 | FR, IL | FR, PN | FR, SV | Violators | Violators, SV |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| C1 initial-only, plain | 24/29 | 24/27 | 35/42 | 18/21 | 13/50 | 15/52 | 11/37 | 9/33 | 24/27 | 18/20 |
+| C2 initial-only, audited | 24/29 | 24/27 | 35/42 | 18/21 | 13/50 | 15/52 | 11/37 | 9/33 | 24/27 | 18/20 |
+| C3 correction-aware, plain | 2/29 | 0/27 | 15/42 | 1/21 | 0/50 | 0/52 | 0/37 | 0/33 | 0/27 | 0/20 |
+| C4 correction-aware, audited | 2/29 | 0/27 | 15/42 | 1/21 | 6/50 | 6/52 | 6/37 | 5/33 | 0/27 | 0/20 |
+| B2 full-session LLM | 2/29 | 0/27 | 15/42 | 1/21 | 2/50 | 2/52 | 2/37 | 2/33 | 0/27 | 0/20 |
+| B1 repository tests (reference state) | 0/29 | 0/27 | 0/42 | 0/21 | 34/50 | 36/52 | 21/37 | 22/33 | 0/27 | 0/20 |
 
 Sources: `results/runs/fresh-v1/analysis.json` (D19: `conditions`; IL: `independent_labeling.conditions`; correction
-violators: `by_negative_type`) and `results/analyses/mutation-audit-v2/analysis/analysis.json`
+violators: `by_negative_type`), `results/runs/fresh-v1/analysis_sensitivity.json` (SV: `conditions` and
+`by_negative_type`) and `results/analyses/mutation-audit-v2/analysis/analysis.json`
 (`phase0.lead_table_sensitivity`, cells `<condition>|PN`, `pooled_all`).
+
+### Gates tied to practice
+
+*These gates are a post hoc, exploratory (not pre-specified) reading of the recorded verdicts; no new grading.* The
+construction pilot graded the same C1 on each session agent's own pre-correction state: `pilot-v0.3.3` and its
+re-grade `pilot-v0.3.5-regrade` record for C1 the same checks and content hashes as `fresh-v1`, and the generator
+stops if they differ. C1 passes that state in every family with no failing check, so a gate on it, whether it keeps
+verifiers or selects their tests, keeps all of C1, the CS-01 inversions included. C1's generator saw the reference
+diff, not the pre-correction diff, so this gate approximates the first-request suite that paper §7 lists among the
+baselines not built, and is not it. The base commit's own tests that pass on the reference are the label rule's
+regression norm: added to a verifier, they reject no valid attempt and can only remove false acceptances that the
+norm defines. They reject every CS-01 violator by construction, since each one's violated set holds REGRESSION, and
+leave C1 the 14 CS-03 and CS-04 violators that it accepts under the reference gate too. Pooled over the families
+(per family: paper Appendix E):
+
+| Gated verifier | FA | FR | Correction violators accepted |
+| --- | --- | --- | --- |
+| C1, pre-correction gate | 24/29 | 13/50 | 24/27 |
+| C1, reference gate | 14/19 | 3/40 | 14/17 |
+| C1 with the base-commit tests | 14/29 | 13/50 | 14/27 |
+| C3 with the base-commit tests | 0/29 | 0/50 | 0/27 |
+| C4 with the base-commit tests | 0/29 | 6/50 | 0/27 |
+| B2 with the base-commit tests | 0/29 | 2/50 | 0/27 |
+
+With the base-commit tests, C3, C4 and B2 lose only the 2 regression-only CS-02 attempts that they accepted. Source:
+`paper/generated/fresh/fresh_practice_gates.tex`, which `paper/make_tables.py --fresh` writes from
+`results/runs/fresh-v1` (`manifest.json`, `results.jsonl`, the upstream check ids of `tasks/*/verifiers/repo_tests/`)
+and the manifests and results of `results/runs/pilot-v0.3.3` and `results/runs/pilot-v0.3.5-regrade`.
+
+### Margins of the correction violators
+
+*How many checks each violator fails is a post hoc, exploratory (not pre-specified) reading.* Failing checks per
+correction violator, fewest / median / most, out of the condition's checks in the family (0: the condition accepts
+the violator); CS-02 has no violator:
+
+| Condition | CS-01 (10 violators) | CS-03 (7 violators) | CS-04 (10 violators) |
+| --- | --- | --- | --- |
+| C1 initial-only, plain | 0 / 0 / 0 of 14 | 0 / 0 / 1 of 14 | 0 / 0 / 0 of 12 |
+| C2 initial-only, audited | 0 / 0 / 0 of 14 | 0 / 0 / 1 of 15 | 0 / 0 / 0 of 12 |
+| C3 correction-aware, plain | 14 / 14 / 14 of 14 | 3 / 3 / 3 of 12 | 1 / 1 / 1 of 13 |
+| C4 correction-aware, audited | 14 / 14 / 14 of 14 | 3 / 4 / 5 of 14 | 1 / 1 / 1 of 13 |
+| B2 full-session LLM | 13 / 14 / 14 of 14 | 2 / 2 / 3 of 13 | 1 / 1 / 1 of 14 |
+| B1 repository tests (reference state) | 49 / 49 / 49 of 737 | 2 / 4 / 5 of 466 | 1 / 1 / 1 of 777 |
+
+In CS-04, where every violator breaks R-zero-step, each of C3, C4, B2 and B1 rejects all 10 violators through one
+check, the same for each (`test_zero_step_raises_value_error` in C3, C4 and B2, `test_zero_step` in B1); every CS-01
+violator fails every check of C3 and C4. C3's, C4's and B2's acceptance of none of the 27 is measured on these
+violators, not on near misses built to break a targeted requirement. Where near misses were built, they accept some
+invalid candidates: of the construction pilot's 22 under construction-intent labels, its 20 near misses among them,
+C3 and C4 accept 3 and B2 5; of the natural case studies' invalid candidates under rule D19, C3, C4 and B2 accept 2,
+2 and 1 of NP-04's 4 and 1, 1 and 1 of NP-19's 4, each accepted candidate a near miss
+([Limitations](limitations.md#gross-negatives)). Source: `paper/generated/fresh/fresh_margins.tex` (paper Appendix E),
+from `results/runs/fresh-v1/results.jsonl`; the near misses' counts are paper §8's (its item on gross negatives).
 
 **These are descriptive numbers on model-proposed labels, not evidence of an effect beyond these tasks.**
 

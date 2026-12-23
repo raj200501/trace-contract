@@ -21,8 +21,9 @@ and which decisions the author has to take before it can start (decision log D88
   | condition-contract items | 25 (17 inferred, 8 unresolved) | `tasks/<id>/contracts/initial_only.json`, `full_session.json` | no procedure exists (decision 1 below) |
 
 * **Labels.** The blinded review packet (the `review-packet` command below) holds 110 items for 111 candidates (28,
-  27, 28 and 28 per task: the task's own 8 and its analysed fresh-v1 attempts); two CS-04 candidates have the same diff
-  and share an item. Each task needs two reviewers, and `merge-reviews` merges only label files that cover every item.
+  27, 28 and 28 per task: the task's own 8 and its analysed fresh-v1 attempts); two CS-04 candidates have the same
+  diff and share an item. Each task needs two reviewers, and `merge-reviews` merges only label files that cover every
+  item.
 
 Each task card lists its items by id and statement. The cards regenerate from the files
 (`tracecontract task-card tasks/CS-0* --check`), so they stay in step with the gate.
@@ -34,12 +35,12 @@ sidecar beside `provenance.json`, and `merge-reviews` may append human labels an
 with the merge's decision-log entry giving the new hashes. Four pieces that those rules need do not exist yet, and
 two judgement calls are open:
 
-1. **The condition contracts.** The initial-only and full-session contracts are model-written objects whose quality the
-   study measures; they hold inferred and unresolved requirements by design, and the review packet does not show them.
-   Either they are reviewed as the reference contract is, with human reviews appended (which changes the measured
-   objects, a deviation to record), or the gate is amended to check the reference contract alone and the condition
-   contracts are reported as experimental objects (a protocol change made after the data were seen, to be disclosed).
-   Without one of these, no task can pass the gate, whatever the reviewers do.
+1. **The condition contracts.** The initial-only and full-session contracts are model-written objects whose quality
+   the study measures; they hold inferred and unresolved requirements by design, and the review packet does not show
+   them. Either they are reviewed as the reference contract is, with human reviews appended (which changes the
+   measured objects, a deviation to record), or the gate is amended to check the reference contract alone and the
+   condition contracts are reported as experimental objects (a protocol change made after the data were seen, to be
+   disclosed). Without one of these, no task can pass the gate, whatever the reviewers do.
 2. **The provenance sidecar.** Its file name and fields are not defined, and no code reads it, so nothing can set a
    task's eligibility. Needed: a format (for example the reviewer's pseudonym, `reviewer_kind: human`, the date, the
    findings on permission, licence and redaction, the decision, and the sha256 of the `provenance.json` reviewed), and
