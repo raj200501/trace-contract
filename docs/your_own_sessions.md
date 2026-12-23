@@ -348,7 +348,8 @@ says what a person has to do about each.
 
 * `tracecontract snapshot`, which needs network access the first time, and the commands that need the base snapshot:
   `export-gen-workspace`, `add-candidate --state-dir` and the graders. Without it, `validate-task` reports the
-  snapshot as not built.
+  snapshot as not built and still exits 0; it exits 1 when the snapshot, or a verifier's test files or check list,
+  differ from their recorded hashes.
 * `tracecontract audit`, `grade`, `evaluate` and `bench`, which need Docker
   ([`docs/reproduce.md`](reproduce.md) says how to run them on the recorded tasks).
 * Everything that a model agent or a person writes: requirement proposals, verifier tests and their revisions,

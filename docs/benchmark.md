@@ -461,7 +461,8 @@ not](#what-it-is-not)). Blinding protects honest use only: the patches are publi
 can be rebuilt by matching the diffs.
 
 **2. Grade it your way.** Give each candidate one outcome: `pass`, or a rejection: `fail` or another outcome value.
-Fill in the `outcome` column of `outcomes_template.csv`, or write JSON Lines with the same three fields.
+Fill in the `outcome` column of `outcomes_template.csv` and save it as `/tmp/tc-pool-outcomes.csv`, or write JSON
+Lines with the same three fields to that path.
 
 **3. Score the outcomes.**
 

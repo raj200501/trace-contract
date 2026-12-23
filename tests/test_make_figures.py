@@ -140,7 +140,7 @@ def test_fig1_quotes_the_scenarios_and_states_only_fresh_v1_values(drawn):
     assert "synthetic;" not in tikz and not re.search(r"\bunits?\b", tikz)
     assert "Tables~\\ref{tab:fresh-family}, \\ref{tab:fresh-behaviours} and~\\ref{tab:fresh-cv}" in tex
     # The caption agrees with panel (a): the excerpts come from the files that script the user turns of real agent
-    # sessions, not from simulated sessions (first reading, PL-04).
+    # sessions, not from simulated sessions.
     assert "quoted from the scenario files that script the user turns." in tex and "synthetic" not in tex
 
 

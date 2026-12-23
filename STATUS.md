@@ -42,7 +42,8 @@ Protocol v0.12 §20.2 (D71) gives each sample its own run, so what remains is th
 
 1. Redo the extension's S10 (19 families, D66) and build its newly accepted families through D64's phases P1 to P7
    with `experiments/natural_workflow/natural_phase.js` (args `{task, phase, transcripts, config_b_model}`), running
-   `scripts/record_phase_end.py` and committing the log alone after each phase (the P5 line pushed before P6, F7).
+   `scripts/record_phase_end.py` and committing the log alone after each phase (the P5 line pushed before P6: D64's
+   freeze point F7).
 2. Propose D19's labels, run the pre-flight and the run `natural-pr-v2`, which grades the extension's families on its
    own (§20.2, §20.3), then analyse and publish it.
 3. Before reading its results, read D70's observations: the natural reference often fails its own contract.
@@ -94,6 +95,8 @@ Protocol v0.12 §20.2 (D71) gives each sample its own run, so what remains is th
 * Any downstream training experiment (no GPU and no approved spending). A plan for one, not run and not adopted, is in
   `experiments/downstream_plan_v0.1-draft.md`, with its tested data step (`scripts/build_training_selection.py`; D82).
 * The extension's S10 replay, its families and their run, `natural-pr-v2` (protocol §20).
+* Any grading in Docker since 2026-12-15 (D87, D89): the sandbox runner and the patch filter changed after that (D98
+  to D106) and were tested offline only; the workflow's Docker job runs only when started by hand and has not run.
 
 ## Changes
 

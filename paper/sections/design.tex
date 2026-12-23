@@ -9,7 +9,7 @@ This section describes the controlled study. The natural arm follows the same de
 
 \subsection{Tasks, sessions and attempts}
 \label{sec:design-tasks}
-The population is controlled (protocol~\S2). Each task family is a real agent session on a pinned commit of a permissively licensed Python library, whose user turns the study's own agent wrote and hashed before the session ran (protocol CS-v1). Its feedback is therefore synthetic, and we never describe it as user traffic. A scenario fixes $U_1$, $U_2$, a neutral reply to clarification questions, and the intended requirements with the turn that introduced each (Table~\ref{tab:scenarios}). Figure~\ref{fig:design} shows the design.
+The population is controlled (protocol~\S2). Each task family is a real agent session on a pinned commit of a permissively licensed Python library, whose user turns the study's own agent wrote and hashed before the session ran (the controlled-session protocol CS-v1, D5). Its feedback is therefore synthetic, and we never describe it as user traffic. A scenario fixes $U_1$, $U_2$, a neutral reply to clarification questions, and the intended requirements with the turn that introduced each (Table~\ref{tab:scenarios}). Figure~\ref{fig:design} shows the design.
 \begin{itemize}
 \item CS-01 (\texttt{humanize}): $U_1$ asks \texttt{naturalsize} to drop a trailing \texttt{.0}; the correction makes this opt-in and keeps the default and custom-format output, retracting part of $U_1$.
 \item CS-02 (\texttt{tinydb}): atomic JSON writes; the correction adds read-after-write, unchanged bytes, no leftover temporary files and an intact original on failure.

@@ -45,7 +45,8 @@ reference share; it does not by itself show that the candidate violates a requir
 \input{generated/common_mode/common_mode_phase0.tex}
 
 \paragraph{The primary count.} Table~\ref{tab:cm-lbq} counts the attempts of \texttt{fresh-v1} that the label rule
-labels valid, that every gated list source (C1--C4 and the independent labeler) accepts, and that fail a qualifying
+labels valid, that every gated list source (C1--C4 and the independent labeler, each kept only in the families where
+it passes the reference, as by the reference gate) accepts, and that fail a qualifying
 check (LBQ): \cmv{p0.lbq} of \cmv{p0.valid}, from \cmv{p0.fams.w} families and \cmv{p0.sig.w} distinct sets of failing
 checks. The \cmv{p0.cs02.lbq} of CS-02 are failed by B1a alone. They all fail the session agent's test that a storage
 sees the writes of another storage opened on the same file, and some also fail its tests that writing after a change of
@@ -59,20 +60,21 @@ possessive acronyms of the probe.
 
 \input{generated/common_mode/common_mode_pn.tex}
 
-\paragraph{The lead table under a preservation norm.} The plan also fixed, in its phase P0, a sensitivity of the lead
-table, which it titles a sensitivity and not a relabelling. Its preservation norm PN keeps every label of the label
-rule and also labels invalid each attempt that the label rule labels valid and that fails a check of B1a passing on
-both the base and the reference: \cmv{pn.relabelled} attempts, \cmv{pn.relabelled.cs02} of CS-02 and
-\cmv{pn.relabelled.cs03} of CS-03, \cmv{pn.relabelled.final} of them given the correction (Table~\ref{tab:cm-pn}). C3,
-C4 and B2 accept all of them, C1 and C2 \cmv{pn.acc.c1} and B1 none, so under PN C3's false acceptance is
-\cmv{pn.c3.fa}, C1's \cmv{pn.c1.fa} and B1's false rejection \cmv{pn.b1.fr}, and \cmv{pn.final} of the attempts given
-the correction are valid; the correction violators and their acceptance do not change. PNm, which counts a failing
-check only when both mappers also class it as preserving behaviour, gives the same counts. Of B1's \cmv{b1fr.n} false
-rejections under the label rule, the relabelled attempts are \cmv{b1fr.pres}; of the others, \cmv{b1fr.unc} fail only
-checks that both mappers class as unconstrained, a choice that no statement fixes, and \cmv{b1fr.expl} fail a check
-that both class as following from the first request (\cmv{b1fr.expl.req}). PN shows how far the lead table depends on
-whether the behaviours these checks hold are requirements of the task, which is the author's adjudication and open; it
-does not replace the label rule.
+\paragraph{The per-family table under a preservation norm.} The plan also fixed, in its phase P0 (the plan's own
+numbering, not a build phase of the natural arm), a sensitivity of the per-family table
+(Table~\ref{tab:fresh-family}), which it titles a sensitivity and not a relabelling. Its preservation norm PN keeps
+every label of the label rule and also labels invalid each attempt that the label rule labels valid and that fails a
+check of B1a passing on both the base and the reference: \cmv{pn.relabelled} attempts, \cmv{pn.relabelled.cs02} of
+CS-02 and \cmv{pn.relabelled.cs03} of CS-03, \cmv{pn.relabelled.final} of them given the correction
+(Table~\ref{tab:cm-pn}). C3, C4 and B2 accept all of them, C1 and C2 \cmv{pn.acc.c1} and B1 none, so under PN C3's
+false acceptance is \cmv{pn.c3.fa}, C1's \cmv{pn.c1.fa} and B1's false rejection \cmv{pn.b1.fr}, and \cmv{pn.final} of
+the attempts given the correction are valid; the correction violators and their acceptance do not change. PNm, which
+counts a failing check only when both mappers also class it as preserving behaviour, gives the same counts. Of B1's
+\cmv{b1fr.n} false rejections under the label rule, the relabelled attempts are \cmv{b1fr.pres}; of the others,
+\cmv{b1fr.unc} fail only checks that both mappers class as unconstrained, a choice that no statement fixes, and
+\cmv{b1fr.expl} fail a check that both class as following from the first request (\cmv{b1fr.expl.req}). PN shows how
+far the per-family table depends on whether the behaviours these checks hold are requirements of the task, which is
+the author's adjudication and open; it does not replace the label rule.
 
 \input{generated/common_mode/common_mode_dx_fresh.tex}
 

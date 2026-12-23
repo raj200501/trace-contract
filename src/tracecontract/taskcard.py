@@ -1,7 +1,8 @@
 """Task cards: for one task, what can be checked without a human, checked, and what still needs a human (D88).
 
 ``tracecontract task-card tasks/<id> ...`` writes ``<id>.json`` and ``<id>.md`` for each task, and ``README.md``, an
-index of the cards, to ``docs/task_cards/`` by default (``--check`` writes nothing and compares instead). A card holds:
+index of every card in the directory (so one task can be carded or checked alone), to ``docs/task_cards/`` by default
+(``--check`` writes nothing and compares instead). A card holds:
 
 * the task: its repository, base commit and licences, and the user's turns (the first request and the correction);
 * **checks** that read only files in the repository, each with the command that runs it again: the records load with
@@ -468,13 +469,19 @@ def render_index(cards: list[dict]) -> str:
 
 
 def write_cards(task_dirs: list[Path], repo_root: Path, out_dir: Path, *, check: bool = False) -> dict[str, bool]:
-    """Write (or, with ``check``, compare) the cards of ``task_dirs`` and the index; ``{file: unchanged}``."""
+    """Write (or, with ``check``, compare) the cards of ``task_dirs`` and the index; ``{file: unchanged}``. The index
+    lists every card in ``out_dir``: the card of a task not named here keeps its row, read from its JSON file."""
     cards = [build_card(t, repo_root) for t in task_dirs]
     files = {}
     for c in cards:
         files[f"{c['task_id']}.json"] = json.dumps(c, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
         files[f"{c['task_id']}.md"] = render_markdown(c)
-    files["README.md"] = render_index(sorted(cards, key=lambda c: c["task_id"]))
+    index = {c["task_id"]: c for c in cards}
+    for p in sorted(Path(out_dir).glob("*.json")):  # the cards of the tasks not named here keep their rows
+        other = json.loads(p.read_text(encoding="utf-8"))
+        if isinstance(other, dict) and other.get("card") == CARD:  # a card, not another JSON file
+            index.setdefault(other["task_id"], other)
+    files["README.md"] = render_index([index[k] for k in sorted(index)])
     same = {}
     for name, text in files.items():
         p = Path(out_dir) / name

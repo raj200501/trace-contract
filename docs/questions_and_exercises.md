@@ -107,9 +107,9 @@ and hashes are committed (protocol §17.4; D64, decision 2; `THIRD_PARTY_LICENSE
 
 ### 2.3 Python packages
 
-`pyproject.toml` requires `pydantic>=2.7,<3` and `pip>=24` and offers two extras, `data` (`pyarrow>=16`,
-`duckdb>=1.0`) and `dev` (`pytest>=8`, `pytest-xdist>=3`, `ruff==0.16.9`), with the build backend `hatchling>=1.27`
-(since D84, for the PEP 639 licence fields), so another install can resolve other versions.
+`pyproject.toml` requires `pydantic>=2.10,<3`, `pip>=24` and `packaging>=22` and offers two extras, `data`
+(`pyarrow>=16`, `duckdb>=1.0`) and `dev` (`pytest>=8`, `pytest-xdist>=3`, `ruff==0.16.9`), with the build backend
+`hatchling>=1.27` (since D84, for the PEP 639 licence fields), so another install can resolve other versions.
 Since D82, `constraints.txt` pins the versions below, and an install with `-c constraints.txt` reproduces them. The
 table gives every distribution installed in the build environment's `.venv` and the licence each declares in its
 metadata (`License-Expression`, else the `License` field and licence classifiers; ran).
@@ -122,7 +122,8 @@ metadata (`License-Expression`, else the `License` field and licence classifiers
 | duckdb | 2.0.0 | MIT (classifier only) | `data` extra: the natural arm reads the AIDev v5 parquet files (`src/tracecontract/ingest/github_pr.py`, `scripts/screen_aidev.py`) |
 | pyarrow | 26.0.1 | Apache-2.0 | `data` extra |
 | pytest | 9.2.0 | MIT | `dev` extra: the test suite |
-| iniconfig, packaging, pluggy, Pygments | 2.3.1, 26.3, 1.7.0, 2.21.0 | MIT; Apache-2.0 OR BSD-2-Clause; MIT; BSD-2-Clause | pytest's dependencies |
+| packaging | 26.3 | Apache-2.0 OR BSD-2-Clause | runtime dependency: the requirements of a natural task's closure (`src/tracecontract/natural_env.py`); also pytest's |
+| iniconfig, pluggy, Pygments | 2.3.1, 1.7.0, 2.21.0 | MIT; MIT; BSD-2-Clause | pytest's dependencies |
 | pytest-xdist, execnet | 3.9.0, 2.1.2 | MIT; MIT | `dev` extra (since D101): the suite on several processes (`pytest -n auto`) |
 | ruff | 0.16.9 | MIT | `dev` extra (since D101): the lint step and `make lint`, configured in `pyproject.toml` |
 | pip | 26.3 | MIT | runtime dependency: image builds download wheels with `python -m pip` |

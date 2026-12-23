@@ -19,8 +19,9 @@ classifiers = [  # the licence is declared once, by the PEP 639 expression above
   "Topic :: Software Development :: Testing",
 ]
 dependencies = [
-  "pydantic>=2.7,<3",
+  "pydantic>=2.10,<3",  # 2.7 to 2.9 generate other JSON Schemas than docs/bench/*.schema.json (bench-schemas --check)
   "pip>=24",  # grading downloads the sandbox images' pinned wheels with `python -m pip` (sys.executable)
+  "packaging>=22",  # natural_env reads the requirements of a natural task's closure (compile-pr-task)
 ]
 
 [project.optional-dependencies]

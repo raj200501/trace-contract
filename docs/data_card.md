@@ -384,8 +384,8 @@ The construction facts per family (requirements, checks, audits) are in
     `setup.cfg`) and one module docstring copyright line: two names for CS-01 and one
     each for CS-02 to CS-04;
   * the more-itertools changelog (`docs/versions.rst`, CS-04 lines 12 and 27), whose
-    40 "thanks to" credits name about 20 distinct contributors, mostly by GitHub
-    handle;
+    39 "thanks to" credits (one of them in both lines) give 24 distinct names, mostly
+    GitHub handles (two differ only in a final letter);
   * repository URLs under personal GitHub accounts in files the agent read (CS-01
     line 42, a pre-commit configuration: three accounts; CS-02 line 17: two, one of
     them the tinydb author's).

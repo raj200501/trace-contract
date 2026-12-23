@@ -4285,7 +4285,7 @@ def common_mode_tables(C: dict, led: SectionLedger, nums: Numbers, out: Path) ->
                    "families with an LBQ member")
     (out / f"{tab}.tex").write_text(table(
         f"{POST_HOC_TAG} Label-blind attempts of \\texttt{{fresh-v1}}, CMA-v2's primary count: attempts that rule D19 "
-        "labels valid and every gated list source (C1--C4 and IL) accepts. LB: failed by some check of B1 or B2; LBQ: failed "
+        "labels valid and every gated list source (C1--C4 and the independent labeler, IL) accepts. LB: failed by some check of B1 or B2; LBQ: failed "
         "by a qualifying check (two blind mappers class it as stated, or as preserving behaviour that the base and the "
         "reference both pass); interval: exact 95\\% for LBQ over valid; signatures: distinct sets of failing qualifying "
         "checks; S0a: qualifying by the base-held rule alone, without the mappers. Every witness is a model-written check "
@@ -4349,7 +4349,7 @@ def common_mode_tables(C: dict, led: SectionLedger, nums: Numbers, out: Path) ->
         "CMA-v2 and was decided before any of its graded metrics was computed. A probe group is base-held when the "
         "unchanged base gives the reference's outputs on it in both repeats; a stable difference on such a group changes "
         "behaviour that the base and the reference share, and does not by itself violate a requirement. Accepted: by every "
-        "gated list source and by RC. " + marker(tab), "tab:cm-dx", "lrrrrrrrr",
+        "gated list source and by the reference checks. " + marker(tab), "tab:cm-dx", "lrrrrrrrr",
         "Family & \\shortstack{Base-held\\\\groups} & Valid & \\shortstack{Base-held\\\\difference} & Accepted & "
         "\\shortstack{Rejected\\\\by B1a} & \\shortstack{Rejected\\\\by none} & LBQ & \\shortstack{LBQ with\\\\difference}",
         trows, size="\\footnotesize"))
@@ -4410,7 +4410,7 @@ def common_mode_tables(C: dict, led: SectionLedger, nums: Numbers, out: Path) ->
                            f"{s2} families.{t}.members.<both labels accept>.base_held_diff (count of {g})")
     (out / f"{tab}.tex").write_text(table(
         f"{POST_HOC_TAG} The generic mutants and correction reverts of CMA-v2 (the pilot's excluded) that change a "
-        "base-held behaviour, and the ones both labels (D19 and IL) accept, by what rejects them: a gated list verifier "
+        "base-held behaviour, and the ones both labels (D19 and the independent labeler's) accept, by what rejects them: a gated list verifier "
         "(C1--C4), B2, B1a, or nothing. This breakdown was added after the graded metrics were seen. A source rejects an "
         "item it fails in every graded repeat. " + marker(tab), "tab:cm-mutants", "lrrrrrrr",
         "Family & \\shortstack{Mutants and\\\\reverts} & \\shortstack{Base-held\\\\change} & \\shortstack{Both labels\\\\accept} & "
@@ -4550,8 +4550,8 @@ def common_mode_pn(C: dict, led: SectionLedger, nums: Numbers, out: Path, marker
     per = ", ".join(f"{t} {sum(k[0] == t for k in relab)}" for t in fams if any(k[0] == t for k in relab))
     n = 2  # the columns of each group: D19 and PN
     (out / f"{tab}.tex").write_text(table(
-        f"{POST_HOC_TAG} The preservation-norm sensitivity of the lead table: CMA-v2's "
-        "P0-3, fixed in its plan, which titles it a sensitivity, not a relabelling. PN keeps every label of rule D19 and "
+        f"{POST_HOC_TAG} The preservation-norm sensitivity of the per-family table "
+        "(Table~\\ref{tab:fresh-family}): item P0-3 of CMA-v2's plan, fixed in that plan, which titles it a sensitivity, not a relabelling. PN keeps every label of rule D19 and "
         "also labels invalid "
         "each attempt that D19 labels valid and that fails a check of the session agent's tests passing on both the base "
         f"and the reference: {len(relab)} attempts ({per}). FA: accepted/invalid; FR: rejected/valid; correction violators: "

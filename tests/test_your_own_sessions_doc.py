@@ -183,6 +183,19 @@ def test_the_prose_claims_about_the_full_render_and_the_gate(walk, capsys):
         assert phrase in text
 
 
+def test_the_prose_claim_about_validate_task_without_the_snapshot(capsys, tmp_path, monkeypatch):
+    """Without the base snapshot, validate-task reports it as not built and exits 0 (a mismatch would exit 1)."""
+    monkeypatch.setattr(cli, "SNAPSHOTS", tmp_path / "snapshots")  # as before `tracecontract snapshot` has run
+    monkeypatch.setattr(cli, "_checkout_warning", lambda: None)
+    code, out = _run(capsys, ["validate-task", str(R / "tasks" / "CS-04")])
+    report = json.loads(out)
+    assert code == 0 and report["snapshot_matches"] == "not built"
+    assert all(v["hash_matches"] and v["checks_hash_matches"] for v in report["verifiers"].values())
+    assert ("Without it, `validate-task` reports the snapshot as not built and still exits 0; it exits 1 when the "
+            "snapshot, or a verifier's test files or check list, differ from their recorded hashes.") in " ".join(
+        _doc().split())
+
+
 class _Parsed(Exception):
     """Raised in place of parsing, carrying the parser that ``cli.main`` built."""
 

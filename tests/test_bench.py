@@ -444,7 +444,7 @@ def test_the_recorded_comparison_counts_what_the_archived_records_hold(pool, run
 
 
 # ---------------------------------------------------------------------------
-# Before anything is written: the host is checked, and refusals repeat (bug-hunt-4)
+# Before anything is written: the host is checked, and refusals repeat (D98)
 # ---------------------------------------------------------------------------
 
 
@@ -1020,7 +1020,7 @@ def _replace_by(d: Path, name: str, kind: str) -> None:
 
 
 COMPARE_REFUSALS = {
-    # a grading that is not whole: item 1 of the review of 086dc46
+    # a grading that is not whole (D104)
     "no result": (lambda d, rec, rows: _rewrite(d, rows=[]), r"holds 0 of the 83 results .* 83 missing"),
     "one result": (lambda d, rec, rows: _rewrite(d, rows=rows[:1]), r"holds 1 of the 83 results .* 82 missing"),
     "a pair missing": (lambda d, rec, rows: _rewrite(d, rows=rows[1:]), r"holds 82 of the 83 results"),
@@ -1029,7 +1029,7 @@ COMPARE_REFUSALS = {
                    r"holds an unfinished grading \(bench\.json records no finished_at\)"),
     "fewer repeats": (lambda d, rec, rows: _rewrite(d, record={**rec, "repeats": 1}),
                       r"was graded with 1 repeat\(s\) per pair, where the run graded 3"),
-    # rows that the record's grading did not write: item 7 and the review of the rest
+    # rows that the record's grading did not write (D104)
     "a task outside the pool": (lambda d, rec, rows: _rewrite(d, rows=[*rows, {**rows[0], "task_id": "CS-99"}]),
                                 r"line 84 is a result of CS-99, which bench\.json does not record"),
     "a candidate the bench does not grade": (
@@ -1086,7 +1086,7 @@ def test_a_refused_bench_score_leaves_nothing_written(tmp_path, monkeypatch, poo
     f.write_text("task_id,candidate_id,outcome\n" + "".join(f"{t},{c},{o}\n" for t, c, o in _c3_rows(pool)),
                  encoding="utf-8")
     args = ["bench-score", "--outcomes", str(f), "--n-boot", "50", "--out"]
-    out = tmp_path / "out"  # score.md cannot be written: refused before score.json is (item 6)
+    out = tmp_path / "out"  # score.md cannot be written: refused before score.json is (D104)
     (out / "score.md").mkdir(parents=True)
     with pytest.raises(SystemExit, match=r"bench-score refused: .*score\.md is not a regular file"):
         main([*args, str(out)])

@@ -350,6 +350,21 @@ the private markers.
       practice-like contrast (Sections 3.1 and 7, Table 23); and the post hoc label as a sentence of its own in the
       captions of Tables 4, 16 and 51 to 54. *Post hoc, exploratory (not pre-specified): the gates, the reading by
       behaviour, the split of B1 by origin and the audit CMA-v2.*
+- [ ] The paper changes of D110, after model agents' reading of the release PDF (2026-12-23): Section 4's item on the
+      label rule's selection effect and Appendix F say which near misses the label rule labels invalid through the
+      reference checks, and Appendix D that a second agent checked the writer transcripts independently and reached
+      the same verdicts; Table 8's row v0.5 says that local hashing is not a formal preregistration; Section 9 names
+      AIDev v5, with its citations, where the paper first names it, and no longer writes S9x, which the paper does not
+      define; Section 5 names the secondary view as Section 2.4 does (the reference-gated view, the protocol's
+      oracle-gated view); Sections 1 and 3 call the preservation-norm sensitivity a sensitivity analysis fixed in the
+      plan of a separate audit; Section 3.1 says that the C1 check that some CS-03 violators fail maps to both R4
+      and R3, Section 3.3 rewords the blind mappers' sentence, and Section 8's item "Violators, not near misses" says
+      which checks of B2 and B1 fail on the correction's keyword for each CS-01 violator; Appendix C says what Harbor
+      is (D20); Appendix J and Tables 51 to 54 spell out IL and RC, say which list sources are gated, call the lead
+      table the per-family table (Table 3) and say that phase P0 is the plan's own numbering; Section 2.1 and
+      Appendix D name the controlled-session protocol CS-v1 (D5); and Section 10 says what the frozen-input check
+      checks for the later runs. *Post hoc, exploratory (not pre-specified): the label rule's selection effect, the
+      reading by behaviour, the split of B1 by origin, the violators' margins and the audit CMA-v2.*
 - [ ] The abstract, if it may change (it is unchanged here, at 1,897 of 1,900 characters, so any addition needs a
       cut): its `\fv{solve.final}` could carry the plan-fixed preservation-norm sensitivity (`\cmv{pn.final}`); its
       "agents made the violators" could add that the first request produces them (CS-01's asks for the retracted

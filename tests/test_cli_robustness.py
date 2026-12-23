@@ -3,7 +3,7 @@ or 2, no traceback, and nothing written.
 
 The inputs are the ones a first reading tries: a missing path, an empty directory where a task or run directory is
 expected, a file that is not JSON, an unknown name, and an ``--out`` that exists or cannot be written. A failed image
-build (review item 15) is simulated by replacing ``subprocess.run``; no Docker daemon is needed, and none is used.
+build (D104) is simulated by replacing ``subprocess.run``; no Docker daemon is needed, and none is used.
 Every input lies in a temporary directory, and every refusal is checked to leave that directory as it was.
 """
 
@@ -279,7 +279,7 @@ def test_a_reader_gone_before_the_output_ends_the_process_with_status_1_and_no_m
     assert (p.returncode, p.stderr) == (1, "")
 
 
-# --------------------------------------------------------------------------- a failed image build (review item 15)
+# --------------------------------------------------------------------------- a failed image build (D104)
 
 
 @pytest.fixture

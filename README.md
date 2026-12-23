@@ -242,10 +242,12 @@ full; the ten that matter most here:
 
 ### Look and check without Docker
 
-Linux, Python 3.13, [uv](https://docs.astral.sh/uv/) and git, with network access to PyPI for the install and to
-github.com for the base snapshots.
+Linux, Python 3.13, [uv](https://docs.astral.sh/uv/), git and make, with network access to PyPI for the install and
+to github.com for the base snapshots. Without Ubuntu 24.04's TeX Live 2023
+([requirements](docs/reproduce.md#requirements)), `make check` skips its `figures` and `pdf` steps, as CI does.
 
 ```bash
+git clone https://github.com/raj200501/trace-contract && cd trace-contract
 uv venv --python 3.13 .venv
 uv pip install --python .venv/bin/python -c constraints.txt -e ".[dev,data]"
 # the session that task CS-04 was rebuilt from, as text
@@ -301,8 +303,9 @@ proposals or contract requirements: reviewers who will label candidates do not o
 merged ([docs/README.md](docs/README.md)).
 
 `constraints.txt` pins the package versions of the environment in which the checks ran; without `-c constraints.txt`,
-the install takes the newest versions that `pyproject.toml` allows. The offline test suite
-(`.venv/bin/python -m pytest -q -m "not docker"`) took 223 s on one process and 73 s with `-n auto` on 4 CPUs
+the install takes the newest versions that `pyproject.toml` allows. At `086dc46` (D101), the offline test suite
+(`.venv/bin/python -m pytest -q -m "not docker"`) took 223 s on one process and 73 s with `-n auto` on 4 CPUs; at
+`69dc011` (D108), with 514 more tests, it ended with `2474 passed, 12 skipped` in 81 s with `-n auto` on 4 CPUs
 ([docs/reproduce.md](docs/reproduce.md), which says which of its tests skip, and why).
 
 ### Grade (needs Docker); rebuild the tables and the PDF (no Docker)
@@ -324,8 +327,10 @@ cd paper && latexmk -pdf main.tex
 ```
 
 The grade reports `task_failure` with reward 0.0 (C4 fails all 14 of its checks on the agent's pre-correction state of
-CS-01), as `pilot-v0.3.3` recorded. The table generator rewrites its files byte for byte, so `git status` stays empty.
-[docs/reproduce.md](docs/reproduce.md) gives every command, with what each regenerates.
+CS-01), as `pilot-v0.3.3` recorded. Nothing has been graded in Docker since 2026-12-15 (D87, D89): the sandbox runner
+and the patch filter changed after that (D98 to D106) and were tested offline only, and the workflow's Docker job,
+which runs only when started by hand, has not run. The table generator rewrites its files byte for byte, so
+`git status` stays empty. [docs/reproduce.md](docs/reproduce.md) gives every command, with what each regenerates.
 
 ## Benchmark
 

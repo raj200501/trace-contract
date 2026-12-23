@@ -1,8 +1,8 @@
-"""The generic rules of scripts/scan_tracked_files.py, as the public-hygiene audit of 086dc46 planted them (findings F1,
-F2, F3, F6, F7 and F8): the session-local paths of the build environment in every form, the text that binary files
-hold (PDF objects and streams, PNG text chunks, the printable runs of other binary files), GitHub's no-reply addresses,
-the private-key headers and the token formats of the natural sanitiser, names wrapped over two lines, the exact
-exception of pytest's decorators and addresses joined to an underscore.
+"""The generic rules of scripts/scan_tracked_files.py, as decision log D107 lists them: the session-local paths of
+the build environment in every form, the text that binary files hold (PDF objects and streams, PNG text chunks, the
+printable runs of other binary files), GitHub's no-reply addresses, the private-key headers and the token formats of
+the natural sanitiser, names wrapped over two lines, the exact exception of pytest's decorators and addresses joined
+to an underscore.
 
 Every planted value is synthetic and assembled at run time, so that this file holds nothing that the scan reports (the
 scan of the repository reads this file too). Offline and fast.
@@ -44,11 +44,11 @@ def _findings(capsys, text: str, where: str = "docs/notes.md", private=(), **kw)
     return out
 
 
-# --------------------------------------------------------------------------------------------- F1: session-local paths
+# ------------------------------------------------------------------------------------------------- session-local paths
 
 SESSION_PATHS = [
-    f"{TMP}0/s/312136236889/scratchpad/round3/notes.md",  # the scratch directory of this build environment
-    f"see {TMP}0/s/312136236889/tasks/b1.output",  # a background task's output beside it
+    f"{TMP}0/s/100000000001/scratchpad/notes/a.md",  # a scratch directory of the newer form (a synthetic id)
+    f"see {TMP}0/s/100000000001/tasks/b1.output",  # a background task's output beside it
     f"{TMP}1000/-home-user-trace-contract/{SESSION}/scratchpad/a.txt",  # the older form, another uid
     f"{TMP}0/-home-user-trace-contract/{SESSION}/tasks/b2.output",
     f"{TMP}0/cache-break-state-{SESSION}.json",
@@ -59,6 +59,11 @@ SESSION_PATHS = [
     "/home/user/" + ".claude/" + "sessions/1.json",  # a home named by its user
     "/Users/fx-person/" + ".claude/" + "todos/1.json",
 ]
+
+
+def test_the_session_paths_here_are_synthetic():
+    """No example names a real scratch directory: every id of the newer form is the synthetic one."""
+    assert {i for t in SESSION_PATHS for i in re.findall(r"/s/(\d+)/", t)} == {"100000000001"}
 
 
 @pytest.mark.parametrize("text", SESSION_PATHS + [
@@ -91,7 +96,7 @@ def test_the_files_that_write_the_rules_have_no_finding(capsys):
         assert scan.scan_file(rel, (ROOT / rel).read_bytes(), [], []) == 0, capsys.readouterr().out
 
 
-# ------------------------------------------------------------------------------------------- F2: text in binary files
+# ----------------------------------------------------------------------------------------------- text in binary files
 
 def _chunk(kind: bytes, data: bytes) -> bytes:
     return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)
@@ -203,7 +208,7 @@ def test_the_published_binaries_are_read_and_have_no_finding(capsys):
     assert any(a in paper for a in scan.ALLOW)  # the author line's address is read, and allowed
 
 
-# ---------------------------------------------------------------------------------------- F3: GitHub no-reply addresses
+# -------------------------------------------------------------------------------------------- GitHub no-reply addresses
 
 def test_only_the_authors_own_noreply_address_is_allowed_in_contents(capsys):
     assert _findings(capsys, f"The Author <{NOREPLY}>") == []
@@ -235,7 +240,7 @@ def test_the_commit_records_mark_their_two_fields():
         assert not fields or len(text.splitlines()) >= 2
 
 
-# ------------------------------------------------------------------------- F6: private keys and the sanitiser's tokens
+# ----------------------------------------------------------------------------- private keys and the sanitiser's tokens
 
 TOKENS = [
     ("-----BEGIN PGP " + "PRIVATE KEY BLOCK-----", "private key"),
@@ -301,7 +306,7 @@ def test_a_synthetic_credential_is_allowed_only_where_its_allowance_names_it(cap
     assert _findings(capsys, f"URL={value}db/x") == ["docs/notes.md:1: credentials in a URL"]
 
 
-# --------------------------------------------------------------------------------------- F7: names wrapped over lines
+# ------------------------------------------------------------------------------------------- names wrapped over lines
 
 def test_a_name_wrapped_over_two_lines_is_reported(capsys):
     logins = scan.login_patterns(["Quinn Planted", "fx-rev-1"])
@@ -322,7 +327,7 @@ def test_a_private_marker_wrapped_over_two_lines_is_reported(capsys):
         "docs/notes.md:1: private marker #0", "docs/notes.md:2: private marker #0"]
 
 
-# ----------------------------------------------------------------------- F8: pytest's decorators and an underscore after
+# --------------------------------------------------------------------------- pytest's decorators and an underscore after
 
 def test_the_pytest_exception_is_exact(capsys):
     for code in ("x@pytest.mark.parametrize(1)", "x@pytest.fixture", "+@pytest.mark.slow", "x@pytest.mark.skipif(a)"):

@@ -4,7 +4,7 @@ Every number macro of `paper/generated/design/numbers.tex` (used in the text as 
 
 ## inputs
 
-- [inputs] paper/design_constants.json sha256 = 46385e4d2fd745c1b8baf472bf8e60a27a3839f1af45d7d23d7927d7736f447c <- `paper/design_constants.json`
+- [inputs] paper/design_constants.json sha256 = c9a5b221a13230c77f91973b226aca4a1ce818faa5a467a59a8f0e3a3e2cd5f5 <- `paper/design_constants.json`
 
 ## amendments
 

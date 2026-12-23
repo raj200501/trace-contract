@@ -179,7 +179,7 @@
        "before": "The 0.3.1 label re-proposal and run (\\texttt{pilot-v0.3.1}).",
        "after": "The internal review of \\texttt{pilot-v0.3} (D36--D38)."},
       {"version": "0.5", "section": "13", "commit": "29a1382", "entry": "D40", "hashed_at": "2026-11-18T14:12:50Z",
-       "fixes": "Harness 0.3.2 for a remaining defect; a further duplicate; corrected wording (what pre-registered means, the exceptions to generating the pool after freezing, the candidate recipe and the mapper instructions, reference checks written with the pool, generation costs not recorded); D19's labels re-proposed and every pair re-run.",
+       "fixes": "Harness 0.3.2 for a remaining defect; a further duplicate; corrected wording (that local hashing is not a formal preregistration, the exceptions to generating the pool after freezing, the candidate recipe and the mapper instructions, reference checks written with the pool, generation costs not recorded); D19's labels re-proposed and every pair re-run.",
        "before": "The 0.3.2 label re-proposal and run (\\texttt{pilot-v0.3.2}).",
        "after": "The dispositions review and the final claims audit of \\texttt{pilot-v0.3.1}; the audit's completeness critic finished after the hash (D40)."},
       {"version": "0.6", "section": "14", "before_section": 15, "entry": "D44", "hashed_at": "2026-11-18T17:43:44Z",

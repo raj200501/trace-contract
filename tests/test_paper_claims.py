@@ -126,7 +126,7 @@ def _fk(t: str) -> str:
 
 def test_the_findings_give_the_preservation_norm_sensitivity_beside_the_numbers_it_changes():
     findings = between(flat("introduction.tex"), "\\paragraph{Findings.}", "\\paragraph{How far the evidence goes.}")
-    assert ("A sensitivity fixed in the plan of the audit of the labels' blind spots (Appendix~\\ref{app:common-mode}) "
+    assert ("A sensitivity analysis fixed in the plan of a separate audit of the labels' blind spots (Appendix~\\ref{app:common-mode}) "
             "also labels invalid the \\cmv{pn.relabelled} attempts that the label rule labels valid and that fail a test the "
             "session agent added which the base and the reference both pass: then \\cmv{pn.final} of the attempts given the correction are valid "
             "(\\fv{solve.final} under the label rule), C3, C4 and B2 accept \\cmv{pn.c3.fa} invalid attempts "

@@ -9,7 +9,8 @@
 
 \subsection{Controlled sessions}
 \label{sec:controlled}
-Each scenario was hashed and logged locally before its session ran (protocol CS-v1; not a formal preregistration). It
+Each scenario was hashed and logged locally before its session ran (the controlled-session protocol CS-v1, D5; not a
+formal preregistration). It
 fixes an initial request $U_1$, a correction $U_2$, a neutral reply for clarification questions, and the intended final
 requirements with the turn that introduced each (Table~\ref{tab:scenarios}); CS-04's unchanged default is an inferred
 requirement without a quote (D41); CS-02's scenario registered its requirement that a successful write leaves exactly
@@ -134,8 +135,9 @@ are not conditions.
   requirement. They were frozen from \dv{fresh.labelers.first} to \dv{fresh.labelers.last} UTC on \dv{fresh.date},
   before any fresh attempt, and registered in sidecar files after a first registration that changed the frozen task
   manifests was reverted (D55).
-\item A strict audit of the \dv{fresh.labeler.writers.w} writer transcripts, confirmed by a second agent, found no read of
-  forbidden material (D58). Its verdicts are \emph{independent} for CS-01, CS-02 and CS-04 and \emph{concerns} for CS-03,
+\item A strict audit of the \dv{fresh.labeler.writers.w} writer transcripts found no read of forbidden material (D58),
+  and a second agent that checked the same transcripts independently found none and reached the same verdicts. These
+  verdicts are \emph{independent} for CS-01, CS-02 and CS-04 and \emph{concerns} for CS-03,
   whose revision prompt also gave the failing checks' kinds, against the names-only rule, and whose reviser tried a
   repository-wide search that was denied; that revision also leaves the attribution of its all-caps checks to
   requirements unreliable, though not its candidate-level verdict.

@@ -85,7 +85,7 @@ Live packages (`python3 scripts/check_all.py --only figures --only tree-generate
     texlive-fonts-recommended lmodern biber latexmk poppler-utils
   ```
 
-* for the Harbor check only: a Harbor 0.25.0 CLI in a separate environment.
+* for the Harbor check only: Docker with the daemon running, and a Harbor 0.25.0 CLI in a separate environment.
 
 `pip` is a dependency of the package, so it is installed into the venv; image builds call
 `<venv python> -m pip download`, and stop with an error that says how to install `pip` if that Python lacks it.
@@ -111,19 +111,19 @@ the package is installed from in editable mode, else of the nearest clone at or 
 .venv/bin/ruff check src tests scripts paper
 ```
 
-At `086dc46` (2026-12-23), in a container without a Docker daemon and with the base snapshots built, the offline suite
-ended with `1960 passed, 12 skipped, 4 deselected`, in 223 s on one process and 73 s with `-n auto` on 4 CPUs (with
-`-n auto`, pytest's last line leaves out the deselected tests: `1960 passed, 12 skipped`). Without a daemon,
-`tests/test_sandbox_isolation.py` is skipped whole at collection (one of the 12 skips), and the other 4 Docker tests
-are deselected. With a daemon running, that file's 19 Docker tests are collected and deselected with the other 4, so
-the same suite reports 11 skipped and 23 deselected. `-m docker` selects those 23 tests: the 22 of 2026-12-15 passed
-that day (D87), and the bench's smoke test (D101) has not run against a daemon. Of the 11
-skips, 9 tests need the git-ignored natural data (`data/natural/`), which is not published, and 2 need files kept
-outside the repository where the natural arm was built. Until the base snapshots are built, 22 more skip (8 of them
-CMA-v2's probe tests). Without `pdflatex`, 9 more skip: the 7 tests of `tests/test_make_figures.py` and 2 of
-`tests/test_natural_template.py` (at `086dc46`, the suite with `-n auto` and no TeX programs on the `PATH`:
-`1951 passed, 21 skipped`). In a shallow clone, 13 more skip: 12 that read the git history, and one that needs the
-revision before the natural arm. `.venv/bin/python -m pytest --collect-only -q` lists every test only with a
+In a container without a Docker daemon and with the base snapshots built, the offline suite ended at `69dc011`
+(2026-12-23) with `2474 passed, 12 skipped`, in 81 s with `-n auto` on 4 CPUs (D108), and at `086dc46` with
+`1960 passed, 12 skipped, 4 deselected`, in 223 s on one process and 73 s with `-n auto` on 4 CPUs (with `-n auto`,
+pytest's last line leaves out the deselected tests). Without a daemon, `tests/test_sandbox_isolation.py` is skipped
+whole at collection (one of the 12 skips), and the other 4 Docker tests are deselected. With a daemon running, that
+file's 19 Docker tests are collected and deselected with the other 4, so the same suite reports 11 skipped and 23
+deselected. `-m docker` selects those 23 tests: the 22 of 2026-12-15 passed that day (D87), and the bench's smoke test
+(D101) has not run against a daemon. Of the 11 skips, 9 tests need the git-ignored natural data (`data/natural/`),
+which is not published, and 2 need files kept outside the repository where the natural arm was built. At `69dc011`,
+24 more skip until the base snapshots are built (8 of them CMA-v2's probe tests), and 16 more in a shallow clone
+(`git clone --depth 1`): 15 that read the git history, and one that needs the revision before the natural arm.
+Without `pdflatex`, 9 more skip: the 7 tests of `tests/test_make_figures.py` and 2 of
+`tests/test_natural_template.py`. `.venv/bin/python -m pytest --collect-only -q` lists every test only with a
 reachable Docker daemon.
 
 ## Tasks, grading and runs
@@ -140,6 +140,8 @@ for t in CS-01 CS-02 CS-03 CS-04; do .venv/bin/tracecontract snapshot tasks/$t; 
 ```
 
 ```bash
+# the records against their hashes: exit 1 if the snapshot, or a verifier's test files or check list, differ from
+# the recorded hashes; exit 0 otherwise, also when the snapshot is not built
 .venv/bin/tracecontract validate-task tasks/CS-01
 ```
 
@@ -149,16 +151,19 @@ for t in CS-01 CS-02 CS-03 CS-04; do .venv/bin/tracecontract snapshot tasks/$t; 
 ```
 
 ```bash
+# needs Docker
 .venv/bin/tracecontract grade tasks/CS-01 full_audited CS-01-pre-correction
 ```
 
 ```bash
+# needs Docker
 .venv/bin/python scripts/preflight_final_run.py tasks/CS-01 tasks/CS-02 tasks/CS-03 tasks/CS-04 \
   --run-id my-run --repeats 3 --pilot \
   --conditions initial_plain initial_audited full_plain full_audited llm_freeform repo_tests
 ```
 
 ```bash
+# needs Docker
 .venv/bin/tracecontract evaluate tasks/CS-01 tasks/CS-02 tasks/CS-03 tasks/CS-04 \
   --run-id my-run --repeats 3 --pilot \
   --conditions initial_plain initial_audited full_plain full_audited llm_freeform repo_tests
@@ -207,10 +212,11 @@ cmp "$d/fresh-v1/analysis.md" results/runs/fresh-v1/analysis.md
 cmp "$d/fresh-v1/report.html" results/runs/fresh-v1/report.html
 ```
 
-`analysis.md` and `report.html` come out byte for byte. `analysis.json` and `analysis_sensitivity.json` differ only
-in the git revision and code hashes they record, and `analysis_sensitivity.md` only in the hash of `analysis.json` it
-names. Without the four `--sensitivity-exclusions` files, the report states that its sensitivity view was not computed
-with the current `analysis.json`.
+`analysis.md` and `report.html` come out byte for byte. `analysis.json` differs only in the git revision and code
+hashes it records; `analysis_sensitivity.json` also in the sha256 of `analysis.json` that it records
+(`primary_analysis_sha256`), and `analysis_sensitivity.md` only in that hash, which it names. Without the four
+`--sensitivity-exclusions` files, the report states that its sensitivity view was not computed with the current
+`analysis.json`.
 
 ```bash
 # pilot-v0.3.3's frozen files and inputs unchanged, its analysis and report regenerated byte for
@@ -311,7 +317,7 @@ exists, `git archive v0.1.0 paper` gives the release's files; `make check` runs 
 d=$(mktemp -d) && git archive HEAD paper | tar -x -C "$d" && cd "$d/paper"
 SOURCE_DATE_EPOCH=1797984000 FORCE_SOURCE_DATE=1 latexmk -pdf main.tex && sha256sum main.pdf
 # the sha256 of paper/TraceContract-v0.1.0.pdf:
-# a3a67067df52c8bfc8d0a54b0df16d90ab790e6dfb1ab17e22642a34c73a5eea
+# ae41ef7d67a9b12489cca2d2115015ec5dfc472e7465183308a435d630ed68bc
 ```
 
 ## Inspect a candidate, check the Harbor export, build attempts
@@ -323,7 +329,8 @@ packet and use this only after their labels are merged):
 .venv/bin/tracecontract materialize tasks/CS-01 CS-01-pre-correction --out /tmp/review-CS-01-pre
 ```
 
-To re-check the Harbor export on the synthetic fixture task, with Harbor 0.25.0 in its own environment:
+To re-check the Harbor export on the synthetic fixture task (needs Docker), with Harbor 0.25.0 in its own
+environment:
 
 ```bash
 uv venv /tmp/harbor-venv && uv pip install --python /tmp/harbor-venv/bin/python harbor==0.25.0
@@ -334,6 +341,7 @@ It runs the oracle, wrong-candidate, no-op and two reward-planting probe trials,
 again under the exporter of `c5ede4c`. It rewrites the recorded outputs in
 `results/harbor_validation/tc-harbor-export-0.3.0/`: `summary.json` comes out byte for byte, and the trial files
 differ only in their ids and timestamps. Without `CONTROL_REV` it drops the recorded control trials.
+`git checkout -- results/harbor_validation` restores the recorded files.
 
 The tools that built and audited the 80 attempts of `fresh-v1` (protocol §15.4, §16.2; D56, D57): a workspace, the
 registration of an attempt, and its audit.

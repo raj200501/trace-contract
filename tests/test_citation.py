@@ -90,7 +90,7 @@ def test_the_software_entry_is_unchanged_in_kind():
 
 
 def test_the_licences_are_the_code_and_the_data_licence():
-    """PL-05: GitHub's citation box shows the ``license`` field, so it lists both licences that the message names: MIT
+    """GitHub's citation box shows the ``license`` field, so it lists both licences that the message names: MIT
     for the code (``LICENSE``, the package's licence in ``pyproject.toml``) and CC BY 4.0 for the data, documentation
     and text (``LICENSE-DATA``)."""
     top, _ = _cff()

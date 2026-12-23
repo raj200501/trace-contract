@@ -30,7 +30,8 @@ uv pip install --python .venv/bin/python -c constraints.txt -e ".[dev,data]"
 
 * `dev`: the test and lint tools: pytest, pytest-xdist (test runs on several workers) and ruff, pinned to 0.16.9,
   the version that the lint configuration is written for;
-* `data`: pyarrow and duckdb, which read the AIDev parquet files of the natural arm's screening.
+* `data`: duckdb, which reads the AIDev parquet files of the natural arm's screening, and pyarrow, with which two
+  test modules write their parquet fixtures (tests/test_screen_aidev.py, tests/test_scan_natural.py).
 
 `constraints.txt` pins every distribution of the environment in which the checks ran, and its header says when each
 was installed; without `-c constraints.txt`, uv takes the newest versions that `pyproject.toml` allows. To move a pin,
@@ -54,6 +55,12 @@ markers are `docker`, registered in `pyproject.toml`, and `requires_history`, re
 the tests that read the git history, which skip in a shallow clone. The suite gives the same counts on several
 workers as on one, and it leaves the working tree as it was; a new test keeps it so by writing only under `tmp_path`.
 `make check` runs the suite with `-n auto` where pytest-xdist is installed.
+
+The tests write under pytest's base temporary directory, and the commands refuse to write in some places
+(`evaluate.private_location_problem`): a git work tree that does not ignore the path, where a file could be
+committed, and the build environment's session and third-party data directories. Where the temporary directory lies
+in one of them, `tests/conftest.py` stops the run before the first test with one line that gives the reason (exit
+status 4), instead of letting dozens of tests fail with a refusal each; run the suite with `TMPDIR=/tmp` there.
 
 ### Lint
 

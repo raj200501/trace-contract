@@ -8,7 +8,8 @@
   paper Table 3's; the transcript audit, its sensitivity view and the task-list reminders are the audits' records; the
   post hoc findings quote the paper's generated macros.
 * The lessons are the bold headings of ``docs/lessons.md``; the ``bench-score`` lines are its real output; the check
-  badge names the workflow on main; the durations are the recorded ones; the release is named with its missing tag.
+  badge names the workflow on main; the durations and the test counts are the recorded ones; the last grading in
+  Docker is dated as its records are; the release is named with its missing tag.
 * The wording rules: the post hoc label as an italic sentence of its own, never inside a parenthesis (README and
   STATUS.md); no verdict words; lines wrapped at 118 characters (code at 100); every relative link and heading anchor
   resolves.
@@ -137,7 +138,7 @@ def test_the_caption_converter_keeps_the_paper_caption_and_refuses_other_latex()
 
 
 def test_the_readme_caption_drops_the_marker_and_tags_the_post_hoc_reading():
-    """PL-01: the README states the marker's caveats before its first figure, so its captions leave out the marker
+    """The README states the marker's caveats before its first figure, so its captions leave out the marker
     sentence that the paper's captions end with; a caption that reads post hoc gets the label as an italic sentence of
     its own. The paper's captions keep the marker (paper/make_figures.py)."""
     marker = " ◇ Automated pilot; model-proposed labels, no human labels; 4 controlled families; descriptive (paper §1)."
@@ -153,7 +154,7 @@ def test_the_readme_caption_drops_the_marker_and_tags_the_post_hoc_reading():
     assert "◇" not in _text(README)
     fig1 = RENDER.readme_caption(1, _text(REPO / RENDER.FIGURE_DIR / "design_example.tex"))
     assert "read post hoc: (b) CS-04" in fig1 and fig1.count(TAG) == 1
-    # PL-04: the quotes come from the scenario files that script the user turns, not from simulated sessions
+    # The quotes come from the scenario files that script the user turns, not from simulated sessions
     assert "quoted from the scenario files that script the user turns" in fig1 and "synthetic" not in fig1
 
 
@@ -205,7 +206,7 @@ def _lead_table() -> dict[str, list[str]]:
 
 
 def test_the_lead_table_names_its_rows_as_paper_table_three():
-    """CN-03: the condition names are paper Table 3's (``tab:fresh-family``); B1's adds where its tests run."""
+    """The condition names are paper Table 3's (``tab:fresh-family``); B1's adds where its tests run."""
     lead = _section(_text(README), "Lead result")
     names = [line.strip("|").split("|")[0].strip() for line in lead.split("\n")
              if line.startswith("| ") and "---" not in line][1:]
@@ -285,7 +286,7 @@ def test_the_counts_in_the_text_are_the_published_analysis():
         f"is valid ({solved} of {attempts})",
         f"agrees with rule D19 on {agreement['agree']} of the {agreement['agree'] + agreement['disagree']} analysed "
         "fresh attempts",
-        # FS-01: B1's false rejection on the first screen
+        # B1's false rejection on the first screen
         f"(B1), which include the session agent's added tests, reject {b1['num']} of the {b1['den']} valid attempts",
     ):
         assert phrase in flat, phrase
@@ -319,7 +320,7 @@ def _audits() -> list[dict]:
 
 
 def test_the_transcript_audit_and_its_sensitivity_view_are_the_records():
-    """CV-01: the exclusion came from the audit of the attempts' transcripts, not from the verifiers' audit; it
+    """The exclusion came from the audit of the attempts' transcripts, not from the verifiers' audit; it
     flagged 26 attempts, of which one was excluded under a review rule fixed after the first family's flags had been
     read, and the protocol's sensitivity view, which leaves out all 26, keeps the ordering."""
     audits = _audits()
@@ -346,7 +347,7 @@ def test_the_transcript_audit_and_its_sensitivity_view_are_the_records():
 
 
 def test_the_fresh_attempts_context_counts_the_task_list_reminders():
-    """CV-02: limitation 9 names what the attempts' harness context held, as paper App. B and the audits record it:
+    """Limitation 9 names what the attempts' harness context held, as paper App. B and the audits record it:
     the task-list reminders in every attempt of CS-01 to CS-03 and in 16 of CS-04's 20."""
     dv = _macros("dv", "design")
     per_family, families = int(dv["fresh.attempts.family"]), 4
@@ -404,7 +405,7 @@ def test_the_gross_negatives_caveat_and_the_practice_gates_quote_the_generated_n
         "**In CS-03 and CS-04 a reference gate keeps a verifier that misses the correction, as expected from what a "
         f"gate checks.** {TAG} There C1 passes its reference, so a gate keeps it, yet it accepts "
         f"{num(fv['cv.silent.c1'])} of the {den(fv['cv.silent.c1'])} violators",
-        # CV-04: why C1 did not test the correction although its generator saw the reference diff (paper §3.1)
+        # Why C1 did not test the correction although its generator saw the reference diff (paper §3.1)
         "C1 is not asked to test the correction, and its generator, told not to over-fit the reference diff it was "
         "given, did not test it although that diff implements the correction (paper §3.1)",
         f"so a gate on that state keeps it in every family, with its {num(fv['gate.pre.c1.cv'])} of "
@@ -506,7 +507,7 @@ def test_the_lessons_are_the_headings_of_docs_lessons():
     items = re.findall(r"(?m)^(\d+)\. (.+?)(?=\n\d+\. |\n\n|\Z)", section, flags=re.S)
     assert [int(n) for n, _ in items] == list(range(1, 10))
     assert [_flat(t) for _, t in items] == [_flat(h) for h in headings]
-    # review item 5: the label is an italic sentence of its own, not a clause of the sentence that names the audit
+    # the label is an italic sentence of its own (D104), not a clause of the sentence that names the audit
     assert ("Item 9 comes instead from CMA-v2 (D85; paper Appendix J), an audit of where the labels and the "
             "requirement-list verifiers accept the same changes, which suggests it without testing it. "
             f"*That audit is {POST_HOC}.*") in _flat(section)
@@ -540,7 +541,7 @@ def test_each_post_hoc_finding_carries_the_label_as_a_tag():
 
 @pytest.mark.parametrize("path", [README, REPO / "STATUS.md"], ids=["README", "STATUS"])
 def test_the_post_hoc_label_is_an_italic_sentence_of_its_own(path):
-    """Review item 5: in running text every post hoc label is an italic sentence (capital first letter, full stop),
+    """In running text every post hoc label is an italic sentence (capital first letter, full stop),
     on one line; headings, which are titles, are exempt."""
     text = _text(path)
     assert text.count(POST_HOC) + text.count(POST_HOC.capitalize()) == len(re.findall(re.escape(POST_HOC),
@@ -586,23 +587,47 @@ def _cff_repository() -> str:
 
 
 def test_the_durations_are_the_recorded_ones():
-    """CN-02, review item 11: the suite's durations are those docs/reproduce.md records, and make check's is D101's,
-    rounded to minutes."""
+    """The suite's durations are those docs/reproduce.md records, and make check's is D101's, rounded to minutes; the
+    count and the duration given beside them, in both documents, are D108's."""
     reproduce = _flat(_text(REPO / "docs" / "reproduce.md"))
     single, parallel, cpus = re.search(r"in (\d+) s on one process and (\d+) s with `-n auto` on (\d+) CPUs",
                                        reproduce).groups()
     quick = _flat(_section(_text(README), "Quick start"))
     assert f"took {single} s on one process and {parallel} s with `-n auto` on {cpus} CPUs" in quick
-    d101 = _text(REPO / "docs" / "decision_log.md").split("### D101.")[1].split("\n### D")[0]
-    assert f"in {single} s on one process ({parallel} s with `-n auto`)" in _flat(d101)
-    seconds = int(re.search(r"`make check`: \d+ of its \d+ steps passed in (\d+) s", _flat(d101)).group(1))
+    log = _text(REPO / "docs" / "decision_log.md")
+    d101 = _flat(log.split("### D101.")[1].split("\n### D")[0])
+    assert f"in {single} s on one process ({parallel} s with `-n auto`)" in d101
+    seconds = int(re.search(r"`make check`: \d+ of its \d+ steps passed in (\d+) s", d101).group(1))
     assert f"# every offline check and the test suite, about {round(seconds / 60)} minutes on {cpus} CPUs" in quick
     assert "about 2 minutes" in _text(REPO / "Makefile").split("make check-quick")[1].split("\n")[0]
     assert "# (make check-quick: the same without the tests, about 2 minutes)" in quick
+    # D108's count and duration; both runs skipped 12 tests and deselected the same 4, so the passes differ by the
+    # tests added in between
+    d108 = _flat(log.split("### D108.")[1].split("\n### D")[0])
+    passed, skipped, later, later_cpus = re.search(
+        r"The offline suite: `(\d+) passed, (\d+) skipped` with `-n auto` in (\d+) s on (\d+) CPUs", d108).groups()
+    earlier, earlier_skipped = re.search(r"`(\d+) passed, (\d+) skipped, 4 deselected` in \d+ s on one process",
+                                         d101).groups()
+    assert skipped == earlier_skipped
+    assert (f"with {int(passed) - int(earlier)} more tests, it ended with `{passed} passed, {skipped} skipped` in "
+            f"{later} s with `-n auto` on {later_cpus} CPUs") in quick
+    assert f"with `{passed} passed, {skipped} skipped`, in {later} s with `-n auto` on {later_cpus} CPUs (D108)" in reproduce
+
+
+def test_the_last_grading_in_docker_is_dated_as_its_records_are():
+    """While STATUS.md says that nothing was graded in Docker after a day, the README says so where it gives the
+    grade's result, and the day is that of D87 and D89, the entries that graded in Docker."""
+    found = re.search(r"\* Any grading in Docker since (\d{4}-\d{2}-\d{2}) \(D87, D89\)", _flat(_text(REPO / "STATUS.md")))
+    if found:
+        log = _text(REPO / "docs" / "decision_log.md")
+        for n in (87, 89):
+            assert f"Times are UTC, {found.group(1)}." in log.split(f"\n### D{n}.")[1].split("\n### D")[0], n
+        assert (f"as `pilot-v0.3.3` recorded. Nothing has been graded in Docker since {found.group(1)} (D87, D89)"
+                in _flat(_section(_text(README), "Quick start")))
 
 
 def test_the_release_is_named_with_its_missing_tag():
-    """CN-01: while STATUS.md says that the release's tag and page on GitHub are not created yet, the README says so
+    """While STATUS.md says that the release's tag and page on GitHub are not created yet, the README says so
     where it names the release."""
     status = _flat(_text(REPO / "STATUS.md"))
     if "The release's page and tag on GitHub are not created yet" in status:
@@ -611,7 +636,7 @@ def test_the_release_is_named_with_its_missing_tag():
 
 
 def test_the_new_key_terms_match_their_records():
-    """TD-01: the key terms that the README uses before or without defining them are in the glossary
+    """The key terms that the README uses before or without defining them are in the glossary
     (docs/README.md), each as its records state it."""
     glossary = _flat(_text(REPO / "docs" / "README.md"))
     for term in ("Acceptance gate", "CMA-v2", "Mapper", "Witness check", "Generic mutant", "Preservation norm (PN)"):

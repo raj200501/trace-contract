@@ -168,6 +168,14 @@ def _complete_generation_record(path: str | None, command: str, *, required_for:
     return rec
 
 
+def _record(path: Path, model, command: str):
+    """``store.load`` of a record that ``command`` reads; refused on one line that names the file."""
+    try:
+        return load(path, model)
+    except (OSError, ValueError) as exc:  # missing, not JSON, or not the model (a pydantic ValidationError)
+        raise SystemExit(f"{command} refused: {path} cannot be read as a {model.__name__}: {_problem(exc)}") from None
+
+
 def _spec_path(tdir: Path, vid: str) -> Path:
     return tdir / "verifiers" / vid / "spec.json"
 
@@ -440,7 +448,7 @@ def cmd_audit(a) -> None:
     if cpath is not None and not cpath.is_file():
         raise refuse(f"the {a.contract} contract of {m.task_id} is not at {cpath} (sealed or missing)")
     contract = load(cpath, TaskContract) if cpath is not None else None
-    dev = [load(tdir / p, Candidate) for p in m.candidates]
+    dev = [_record(tdir / p, Candidate, "audit") for p in m.candidates]
     dev = [c for c in dev if c.split == Split.dev and (not a.only or c.candidate_id in a.only)]
     if a.audit_set:
         dev = [c for c in dev if c.candidate_id.startswith(m.task_id + "-noop") or c.origin.value == "reference"
@@ -619,6 +627,12 @@ def cmd_freeze(a) -> None:
 
 
 def cmd_validate_task(a) -> None:
+    """Print the task's report: its contracts checked against the session, its candidates (loading checks every patch
+    hash), its verifiers' test files and check lists compared with their recorded hashes, and its base snapshot.
+
+    Exit 1 if the snapshot, or a verifier's test files or check list, differ from their recorded hashes; a snapshot
+    that is not built is reported as ``"not built"`` and does not fail the command. A record that cannot be read is
+    refused on one line that names its file (:func:`_record`)."""
     from .contract import acceptance_gate, validate_contract
     from .tasks import session_for_task, verify_snapshot
     from .verifier import checks_sha256, hash_test_dir, lint_process_separated
@@ -637,13 +651,13 @@ def cmd_validate_task(a) -> None:
         if not (tdir / p).exists():
             report["contracts"][variant] = {"status": "sealed or missing", "path": p}
             continue
-        c = load(tdir / p, TaskContract)
+        c = _record(tdir / p, TaskContract, "validate-task")
         issues = validate_contract(c, session)
         ok, reasons = acceptance_gate(c, session)
         report["contracts"][variant] = {"errors": [i.__dict__ for i in issues if i.severity == "error"],
                                         "warnings": [i.__dict__ for i in issues if i.severity == "warning"],
                                         "accepted": ok, "gate_reasons": reasons}
-    cands = [load(tdir / p, Candidate) for p in m.candidates]  # loading validates every patch hash
+    cands = [_record(tdir / p, Candidate, "validate-task") for p in m.candidates]  # loading validates every patch hash
     if a.show_candidates:  # coordinator only: shows origins and proposals (annotation guide, D44)
         report["candidates"] = {}
         for c in cands:
@@ -656,7 +670,7 @@ def cmd_validate_task(a) -> None:
                                 "note": "per-candidate origins and labels hidden; --show-candidates (coordinator only)"}
     report["verifiers"] = {}
     for p in m.verifiers:
-        s = load(tdir / p, VerifierSpec)
+        s = _record(tdir / p, VerifierSpec, "validate-task")
         actual = hash_test_dir(tdir / s.test_dir)
         lint = lint_process_separated(tdir / s.test_dir) if s.isolation == Isolation.process_separated else []
         report["verifiers"][s.verifier_id] = {"condition": s.condition.value, "frozen": s.frozen,
@@ -665,6 +679,9 @@ def cmd_validate_task(a) -> None:
                                                                       else checks_sha256(s) == s.checks_sha256),
                                               "n_checks": len(s.checks), "lint_issues": len(lint)}
     _out(report)
+    mismatch = report["snapshot_matches"] is False or any(
+        v["hash_matches"] is False or v["checks_hash_matches"] is False for v in report["verifiers"].values())
+    sys.exit(1 if mismatch else 0)
 
 
 def cmd_accept_task(a) -> None:
@@ -1210,7 +1227,7 @@ def _run_inputs_problem(run: Path, tasks_root: Path, needs: tuple[str, ...]) -> 
     missing = [n for n in needs if not (run / n).is_file()]
     if missing:
         return (f"{run} holds no {' and no '.join(missing)}; give a run directory that `tracecontract evaluate` wrote, "
-                "e.g. results/runs/fresh-v1")
+                "e.g. a copy of results/runs/fresh-v1")
     if not tasks_root.is_dir():
         return f"the tasks root {tasks_root} is not a directory (--tasks-root)"
     try:
@@ -1223,6 +1240,17 @@ def _run_inputs_problem(run: Path, tasks_root: Path, needs: tuple[str, ...]) -> 
         return (f"{len(absent)} of the run's {len(ids)} tasks are not task directories under {tasks_root} "
                 f"({', '.join(map(str, absent[:5]))}{', ...' if len(absent) > 5 else ''}); give --tasks-root")
     return None
+
+
+def _committed(path: Path) -> bool:
+    """Whether git tracks ``path`` in the repository ``REPO``: a committed record. False without git."""
+    import subprocess
+
+    try:
+        return subprocess.run(["git", "-C", str(REPO), "ls-files", "--error-unmatch", "--", str(path.resolve())],
+                              capture_output=True, check=False).returncode == 0
+    except OSError:
+        return False
 
 
 def _file_stamps(paths: list[Path]) -> dict[Path, tuple[int, int] | None]:
@@ -1277,6 +1305,9 @@ def cmd_evaluate(a) -> None:
 
 
 def cmd_analyze(a) -> None:
+    """Analyse a run into its own directory (``analysis.json``, ``analysis.md``, and with ``--sensitivity-exclusions``
+    the sensitivity view beside them). A run directory whose manifest git tracks in the repository is a frozen record,
+    so it is refused before anything is written (:func:`_committed`); a copy of it is analysed."""
     from .analysis import (
         SENSITIVITY_JSON, SENSITIVITY_MD, ConditionConflict, MixedPopulations, NaturalRunError, SensitivityExclusionsError, analyze,
     )
@@ -1287,6 +1318,9 @@ def cmd_analyze(a) -> None:
     problem = _run_inputs_problem(run, _tasks_root(a), ("manifest.json", "results.jsonl"))
     if problem:
         raise SystemExit(f"analyze refused, nothing written: {problem}")
+    if _committed(run / "manifest.json"):  # analyze writes into the run directory, and a committed run is a frozen record
+        raise SystemExit(f"analyze refused, nothing written: {run} is a committed run, and analyze writes into the run "
+                         f"directory; analyze a copy (cp -r {a.run_dir} <new directory>), as the README's quick start does")
     outputs = [run / n for n in ("analysis.json", "analysis.md", SENSITIVITY_JSON, SENSITIVITY_MD)]
     before = _file_stamps(outputs)
     try:
@@ -1469,6 +1503,10 @@ def cmd_task_card(a) -> None:
 
     out = Path(a.out) if a.out else REPO / OUT
     tdirs = [_task(t, "task-card")[0] for t in a.tasks]
+    outside = next((t for t in tdirs if not t.is_relative_to(REPO.resolve())), None)
+    if outside is not None:
+        raise SystemExit(f"task-card refused, nothing written: {outside} is not under the repository {REPO}, and a card "
+                         "names the task's files by their paths in it; give a task directory such as tasks/CS-01")
     if out.exists() and not out.is_dir():
         raise SystemExit(f"task-card refused, nothing written: --out {out} is not a directory")
     try:
@@ -1567,9 +1605,16 @@ def cmd_compile_pr_task(a) -> None:
     """Compile one natural PR-review family into ``<out>/NP-<k>/`` (or only plan it); exit 1 if it is rejected (§15.6, §17)."""
     from . import natural_pr as npr
 
+    q = Path(a.qualifying) if a.qualifying else npr.QUALIFYING
     try:
-        fam = npr.find_family(npr.load_families(Path(a.qualifying) if a.qualifying else npr.QUALIFYING), a.pr_id)
-    except (KeyError, OSError, ValueError) as exc:
+        families = npr.load_families(q)
+    except (KeyError, TypeError, AttributeError, OSError, ValueError) as exc:  # missing, not JSON, or not an S9 record
+        why = f"no {exc}" if isinstance(exc, KeyError) else _problem(exc)
+        raise SystemExit(f"compile-pr-task refused: the S9 qualifying record {q} cannot be read ({why}); "
+                         "give it with --qualifying FILE or TC_AIDEV_QUALIFYING") from None
+    try:
+        fam = npr.find_family(families, a.pr_id)
+    except (KeyError, ValueError) as exc:
         raise SystemExit(f"compile-pr-task: {exc}") from None
     res = npr.compile_pr_task(fam, Path(a.out), plan_only=a.plan_only, aidev_data=Path(a.aidev_data) if a.aidev_data else npr.AIDEV_DATA,
                               snapshot_root=Path(a.snapshots) if a.snapshots else None,
@@ -1686,6 +1731,13 @@ def _epilog(commands: list[str]) -> str:
                       "docs/reproduce.md shows the commands that reproduce the study."])
 
 
+# The help of the positional arguments that several commands share: a task directory, one of its verifiers, one of
+# the candidates that its task.json registers.
+TASK_HELP = "a task directory, e.g. tasks/CS-04"
+VERIFIER_HELP = "a verifier of the task, e.g. full_audited; an unknown id lists the task's verifiers"
+CANDIDATE_HELP = "a candidate that the task's task.json registers, e.g. CS-01-pre-correction"
+
+
 def main(argv: list[str] | None = None) -> None:
     from . import __doc__ as summary, __version__
     from .sandbox.docker_runner import HARNESS_VERSION
@@ -1697,11 +1749,13 @@ def main(argv: list[str] | None = None) -> None:
     sub = ap.add_subparsers(dest="cmd", required=True, metavar="COMMAND", title="commands")
 
     p = sub.add_parser("snapshot", help="rebuild a task's base snapshot from its pinned source")
-    p.add_argument("task"); p.set_defaults(fn=cmd_snapshot)
+    p.add_argument("task", help=TASK_HELP); p.set_defaults(fn=cmd_snapshot)
     p = sub.add_parser("lint-tests", help="lint process-separated verifier tests")
     p.add_argument("test_dir"); p.set_defaults(fn=cmd_lint)
     p = sub.add_parser("build-verifier", help="build/refresh a verifier spec from its test directory")
-    p.add_argument("task"); p.add_argument("verifier_id")
+    p.add_argument("task", help=TASK_HELP)
+    p.add_argument("verifier_id", help="the verifier whose tests are in the task's verifiers/<verifier_id>/ "
+                   "(--test-subdir)")
     p.add_argument("--condition", required=True, choices=[c.value for c in VerifierCondition])
     p.add_argument("--isolation", default="process_separated", choices=[i.value for i in Isolation])
     p.add_argument("--test-subdir", default="tests")
@@ -1721,10 +1775,12 @@ def main(argv: list[str] | None = None) -> None:
                    "generation record as a spec stores it, or an object with the flags' run fields")
     p.set_defaults(fn=cmd_build_verifier)
     p = sub.add_parser("grade", help="grade one candidate with one verifier (sandboxed)")
-    p.add_argument("task"); p.add_argument("verifier_id"); p.add_argument("candidate_id")
-    p.add_argument("--repeats", type=_at_least_1, default=1); p.set_defaults(fn=cmd_grade)
+    p.add_argument("task", help=TASK_HELP); p.add_argument("verifier_id", help=VERIFIER_HELP)
+    p.add_argument("candidate_id", help=CANDIDATE_HELP)
+    p.add_argument("--repeats", type=_at_least_1, default=1, help="runs of the pair (default 1)")
+    p.set_defaults(fn=cmd_grade)
     p = sub.add_parser("audit", help="run audit:v1 on a verifier with development candidates only")
-    p.add_argument("task"); p.add_argument("verifier_id"); p.add_argument("--contract")
+    p.add_argument("task", help=TASK_HELP); p.add_argument("verifier_id", help=VERIFIER_HELP); p.add_argument("--contract")
     p.add_argument("--only", nargs="*"); p.add_argument("--audit-set", help="only dev candidates whose produced_by contains this tag")
     p.add_argument("--record", type=int, help="store the audit result in the spec with this number of revision iterations")
     p.add_argument("--previous", nargs="+", metavar="ITERATION_RECORD",
@@ -1733,7 +1789,7 @@ def main(argv: list[str] | None = None) -> None:
                    "iteration's failing checks and what each revision changed")
     p.set_defaults(fn=cmd_audit)
     p = sub.add_parser("add-candidate", help="register a candidate from a state directory or a patch file")
-    p.add_argument("task"); p.add_argument("candidate_id")
+    p.add_argument("task", help=TASK_HELP); p.add_argument("candidate_id", help="the id of the new candidate")
     p.add_argument("--origin", required=True, choices=[o.value for o in CandidateOrigin])
     p.add_argument("--split", required=True, choices=[x.value for x in Split]); p.add_argument("--produced-by", required=True)
     p.add_argument("--state-dir"); p.add_argument("--description")
@@ -1750,7 +1806,8 @@ def main(argv: list[str] | None = None) -> None:
 
     p = sub.add_parser("add-stratum-candidate", help="register a candidate of a candidate stratum from a state directory "
                        "(strata/<stratum>/candidates/ and strata/<stratum>.json); task.json is never changed")
-    p.add_argument("task"); p.add_argument("stratum"); p.add_argument("candidate_id")
+    p.add_argument("task", help=TASK_HELP); p.add_argument("stratum")
+    p.add_argument("candidate_id", help="the id of the new candidate")
     p.add_argument("--state-dir", required=True, help="the final state to capture, e.g. an attempt workspace's repo/ "
                    "(.git, caches and the paths the patch policy removes before grading are left out)")
     p.add_argument("--origin", required=True, choices=sorted(o.value for o in NATURAL_ORIGINS),
@@ -1762,14 +1819,17 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--description"); p.add_argument("--stratum-description", help="description of a new stratum manifest")
     p.set_defaults(fn=cmd_add_stratum_candidate)
     p = sub.add_parser("freeze", help="freeze a verifier before final evaluation")
-    p.add_argument("task"); p.add_argument("verifier_id"); p.set_defaults(fn=cmd_freeze)
-    p = sub.add_parser("validate-task", help="validate a task directory (contracts, candidates, verifiers, snapshot)")
-    p.add_argument("task")
+    p.add_argument("task", help=TASK_HELP); p.add_argument("verifier_id", help=VERIFIER_HELP); p.set_defaults(fn=cmd_freeze)
+    line = ("validate a task directory (contracts, candidates, verifiers, snapshot); exit 1 if the snapshot, or a "
+            "verifier's test files or check list, differ from their recorded hashes")
+    p = sub.add_parser("validate-task", help=line, description=line)  # the exit status on its own -h page too
+    p.add_argument("task", help=TASK_HELP)
     p.add_argument("--show-candidates", action="store_true",
                    help="list each candidate's origin and labels (coordinator only; reviewers must not see them)")
     p.set_defaults(fn=cmd_validate_task)
     p = sub.add_parser("accept-task", help="run the task acceptance gate; set the status to 'accepted' only if it passes")
-    p.add_argument("task"); p.add_argument("--dry-run", action="store_true", help="report the gate; never change the task")
+    p.add_argument("task", help=TASK_HELP)
+    p.add_argument("--dry-run", action="store_true", help="report the gate; never change the task")
     p.set_defaults(fn=cmd_accept_task)
     task_help = ("a task directory, e.g. tasks/CS-04: read the scripted user turns that its task.json registers as user "
                  "prompts (the controlled sessions' corrections arrived as harness messages), take its population unless "
@@ -1786,7 +1846,8 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("files", nargs="+"); p.set_defaults(fn=cmd_schema_check)
 
     p = sub.add_parser("make-contract", help="validate recorded requirement proposals into a contract")
-    p.add_argument("task"); p.add_argument("--variant", required=True, choices=[v.value for v in ContractVariant])
+    p.add_argument("task", help=TASK_HELP)
+    p.add_argument("--variant", required=True, choices=[v.value for v in ContractVariant])
     p.add_argument("--proposals", required=True)
     p.add_argument("--proposer", required=True)
     p.add_argument("--generation-record", metavar="FILE", help="the generation record of the agent run that wrote the "
@@ -1804,27 +1865,32 @@ def main(argv: list[str] | None = None) -> None:
     p.set_defaults(fn=cmd_check_proposals)
     p = sub.add_parser("render-session", help="render a task's session as text for model-based reconstruction (a natural "
                        "PR-review thread only to a new file that no git work tree could commit)")
-    p.add_argument("task"); p.add_argument("--out", required=True); p.add_argument("--first-prompt-only", action="store_true")
+    p.add_argument("task", help=TASK_HELP); p.add_argument("--out", required=True)
+    p.add_argument("--first-prompt-only", action="store_true")
     p.add_argument("--no-tools", action="store_true"); p.set_defaults(fn=cmd_render_session)
     p = sub.add_parser("sandbox-python", help="run python against a candidate state dir in the task image (offline, unprivileged)")
-    p.add_argument("task"); p.add_argument("state_dir"); p.add_argument("--timeout", type=float, default=120)
+    p.add_argument("task", help=TASK_HELP); p.add_argument("state_dir")
+    p.add_argument("--timeout", type=float, default=120)
     p.add_argument("args", nargs=argparse.REMAINDER); p.set_defaults(fn=cmd_sandbox_python)
     p = sub.add_parser("sandbox-pytest", help="run pytest against a candidate state dir in the task image (offline, unprivileged)")
-    p.add_argument("task"); p.add_argument("state_dir"); p.add_argument("--timeout", type=float, default=900)
+    p.add_argument("task", help=TASK_HELP); p.add_argument("state_dir")
+    p.add_argument("--timeout", type=float, default=900)
     p.add_argument("args", nargs=argparse.REMAINDER); p.set_defaults(fn=cmd_sandbox_pytest)
     p = sub.add_parser("materialize", help="write a candidate's graded state (base + patch, protected paths removed) to a new "
                        "directory (for a natural PR-review task, one that no git work tree could commit)")
-    p.add_argument("task"); p.add_argument("candidate_id"); p.add_argument("--out", required=True); p.set_defaults(fn=cmd_materialize)
+    p.add_argument("task", help=TASK_HELP); p.add_argument("candidate_id", help=CANDIDATE_HELP)
+    p.add_argument("--out", required=True); p.set_defaults(fn=cmd_materialize)
     p = sub.add_parser("export-gen-workspace", help="isolated workspace for a generation agent, in a new or empty --out "
                        "(an existing workspace is never removed or recreated; refused for natural PR-review tasks)")
-    p.add_argument("task"); p.add_argument("--out", required=True); p.add_argument("--contract")
+    p.add_argument("task", help=TASK_HELP); p.add_argument("--out", required=True); p.add_argument("--contract")
     p.add_argument("--with-reference-patch", action="store_true"); p.add_argument("--with-session", action="store_true")
     p.add_argument("--with-reference-tests", action="store_true",
                    help="with --with-reference-patch: keep the reference's test-file hunks (B1 material; off by default)")
     p.add_argument("--with-first-prompt", action="store_true"); p.set_defaults(fn=cmd_export_gen_workspace)
 
     p = sub.add_parser("review-packet", help="blinded packet of held-out candidates for human reviewers (opaque ids; key kept apart)")
-    p.add_argument("tasks", nargs="+"); p.add_argument("--out", required=True); p.add_argument("--key", required=True)
+    p.add_argument("tasks", nargs="+", metavar="TASK", help="task directories, e.g. tasks/CS-01")
+    p.add_argument("--out", required=True); p.add_argument("--key", required=True)
     p.add_argument("--seed", type=int, required=True)
     p.add_argument("--strata", nargs="+", metavar="NAME", help="also put the held-out candidates of these candidate strata "
                    "(tasks/<id>/strata/<name>.json; for fresh-v1, every fresh attempt the analysis keeps) into the packet, "
@@ -1839,11 +1905,13 @@ def main(argv: list[str] | None = None) -> None:
     p.set_defaults(fn=cmd_merge_reviews)
 
     p = sub.add_parser("evaluate", help="score every frozen verifier on every evaluation candidate (sandboxed)")
-    p.add_argument("tasks", nargs="+"); p.add_argument("--run-id", required=True)
+    p.add_argument("tasks", nargs="+", metavar="TASK", help="task directories, e.g. tasks/CS-01")
+    p.add_argument("--run-id", required=True)
     p.add_argument("--split", default="eval", choices=[x.value for x in Split])
     p.add_argument("--conditions", nargs="*", metavar="CONDITION", choices=[c.value for c in VerifierCondition],
                    help="only verifiers of these conditions, e.g. initial_plain ... repo_tests, diff_derived (B3)")
-    p.add_argument("--repeats", type=_at_least_1, default=1)
+    p.add_argument("--repeats", type=_at_least_1, default=1, help="runs per pair (default 1; a new run grades every "
+                   "pair 3 times: protocol §15.3, docs/reproduce.md)")
     p.add_argument("--allow-unfrozen", action="store_true")
     p.add_argument("--pilot", action="store_true", help="automated pilot only: also evaluate tasks that have not passed the "
                    "acceptance gate (recorded in the run manifest); rejected tasks are always refused")
@@ -1856,9 +1924,12 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--out-root", help="where the run directory <run id> is written (default: results/runs); a run with a "
                    "natural PR-review task needs a git-ignored root such as data/natural/runs")
     p.set_defaults(fn=cmd_evaluate)
-    p = sub.add_parser("analyze", help="compute FA/FR, paired comparisons and tables for a run")
-    p.add_argument("run_dir"); p.add_argument("--allow-proposed-labels", action="store_true", help="automated pilot only")
-    p.add_argument("--n-boot", type=_n_boot, default=2000)
+    line = ("compute FA/FR, paired comparisons and tables for a run, written into its directory (analysis.json, "
+            "analysis.md); a committed run is refused: analyze a copy")
+    p = sub.add_parser("analyze", help=line, description=line)  # what it writes, on its own -h page too
+    p.add_argument("run_dir", help="a run directory that `tracecontract evaluate` wrote")
+    p.add_argument("--allow-proposed-labels", action="store_true", help="automated pilot only")
+    p.add_argument("--n-boot", type=_n_boot, default=2000, help="bootstrap resamples (default 2000)")
     p.add_argument("--pool-populations", action="store_true", help="analyse a run whose tasks come from more than one "
                    "population (controlled, natural:pr-review, natural:chat, natural, fixture): the pooled tables are marked "
                    "and each population is also reported separately; without it such a run is refused")
@@ -1893,7 +1964,7 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--tasks", nargs="+", metavar="TASK", help="only these tasks of the pool (default: every task the "
                    "submission has a directory for)")
     p.add_argument("--repeats", type=_at_least_1, help="runs per pair (default: the run's, 3); runs that disagree are unresolved")
-    p.add_argument("--n-boot", type=_n_boot, default=2000)
+    p.add_argument("--n-boot", type=_n_boot, default=2000, help="bootstrap resamples (default 2000)")
     p.set_defaults(fn=cmd_bench)
     p = sub.add_parser("bench-score", help="score outcomes graded elsewhere on the pool, as bench does: a results file "
                        "(with --verifier-id) or a file of one verifier's outcomes (--outcomes)")
@@ -1907,7 +1978,7 @@ def main(argv: list[str] | None = None) -> None:
                    "beside the results, or the outcomes file's name)")
     p.add_argument("--tasks", nargs="+", metavar="TASK", help="only these tasks of the pool (default: every task)")
     p.add_argument("--out", help="also write score.json and score.md to this directory")
-    p.add_argument("--n-boot", type=_n_boot, default=2000)
+    p.add_argument("--n-boot", type=_n_boot, default=2000, help="bootstrap resamples (default 2000)")
     p.set_defaults(fn=cmd_bench_score)
     p = sub.add_parser("bench-pool", help="export the pool for a verifier that is not a set of pytest checks: each "
                        "candidate's graded diff, its sha256 and the task's first request and correction, no label")
@@ -1945,7 +2016,8 @@ def main(argv: list[str] | None = None) -> None:
     p.set_defaults(fn=cmd_task_card)
     p = sub.add_parser("reconstruction-check", help="check a task's base snapshot against its session transcript and captured "
                        "states; for a natural PR-review task, print its recorded PR reconstruction check")
-    p.add_argument("task"); p.add_argument("--write", action="store_true", help="write tasks/<id>/reconstruction_check.json "
+    p.add_argument("task", help=TASK_HELP)
+    p.add_argument("--write", action="store_true", help="write tasks/<id>/reconstruction_check.json "
                    "(refused for a natural PR-review task, whose record compile-pr-task writes)")
     p.set_defaults(fn=cmd_reconstruction_check)
     p = sub.add_parser("compile-pr-task", help="compile a natural PR-review family (an AIDev S9 survivor) into <out>/NP-<k>/ "
@@ -1959,7 +2031,8 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--fetch-log", help="fetch log, JSON lines (default: <out>/../s10_fetch_log.jsonl)")
     p.set_defaults(fn=cmd_compile_pr_task)
     p = sub.add_parser("natural-index", help="write the committed index of the natural PR-review tasks (no text)")
-    p.add_argument("--tasks", default=str(REPO / "data" / "natural" / "tasks"))
+    p.add_argument("--tasks", default=str(REPO / "data" / "natural" / "tasks"),
+                   help="the directory of the natural tasks (default: data/natural/tasks)")
     p.add_argument("--out", help="default: data/manifests/natural_tasks_index.json")
     p.add_argument("--qualifying", help="s9_qualifying.json, for the families not built yet")
     p.set_defaults(fn=cmd_natural_index)

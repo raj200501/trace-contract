@@ -1,8 +1,9 @@
 """Task cards (``tracecontract task-card``, decision log D88) and the human-review guide that points to them.
 
-The cards in ``docs/task_cards/`` regenerate byte for byte from the tracked files; each card's gate section is the
-acceptance gate's reasons, verbatim and counted; carding writes nothing under ``tasks/``; every command a card or the
-guide gives parses; the guide's counts are the cards' and the review packet's; and no card names a model or a
+The cards in ``docs/task_cards/`` regenerate byte for byte from the tracked files, also one task at a time (the index
+keeps every card's row); a task directory outside the repository is refused on one line; each card's gate section is
+the acceptance gate's reasons, verbatim and counted; carding writes nothing under ``tasks/``; every command a card or
+the guide gives parses; the guide's counts are the cards' and the review packet's; and no card names a model or a
 provider. Offline; reads the controlled tasks and never changes them.
 """
 
@@ -13,6 +14,7 @@ import hashlib
 import json
 import re
 import shlex
+import shutil
 from collections import Counter
 from pathlib import Path
 
@@ -78,6 +80,43 @@ def test_the_check_option_writes_nothing_and_fails_on_a_difference(tmp_path, cap
         main(["task-card", *map(str, TASKS), "--out", str(tmp_path), "--check"])
     assert exc.value.code == 1
     assert (tmp_path / "CS-01.md").read_text(encoding="utf-8") == "edited by hand\n"
+
+
+def test_one_task_is_carded_and_checked_alone(tmp_path, capsys):
+    """The index lists every card in the output directory, so regenerating or checking one task keeps the others'
+    rows: ``--check`` of one task passes on the committed cards, and carding one task into a copy of them changes no
+    byte. In a new directory the index lists the cards written there."""
+    main(["task-card", str(TASKS[0]), "--check"])  # returns: every file compared is unchanged
+    assert json.loads(capsys.readouterr().out)["files"] == {"CS-01.json": True, "CS-01.md": True, "README.md": True}
+    copy = tmp_path / "cards"
+    shutil.copytree(REPO / taskcard.OUT, copy)
+    main(["task-card", str(TASKS[0]), "--out", str(copy)])
+    capsys.readouterr()
+    assert {p.name: p.read_bytes() for p in copy.iterdir()} == {p.name: p.read_bytes()
+                                                                for p in (REPO / taskcard.OUT).iterdir()}
+    new = tmp_path / "new"
+    new.mkdir()
+    (new / "notes.json").write_text('{"not": "a card"}', encoding="utf-8")  # another JSON file is no card
+    taskcard.write_cards(TASKS[1:3], REPO, new)
+    rows = [line for line in (new / "README.md").read_text(encoding="utf-8").splitlines() if line.startswith("| [")]
+    assert [r.split("]")[0] for r in rows] == ["| [CS-02", "| [CS-03"]
+    taskcard.write_cards(TASKS[:1], REPO, new)
+    rows = [line for line in (new / "README.md").read_text(encoding="utf-8").splitlines() if line.startswith("| [")]
+    assert [r.split("]")[0] for r in rows] == ["| [CS-01", "| [CS-02", "| [CS-03"]
+
+
+def test_a_task_outside_the_repository_is_refused_on_one_line(tmp_path, monkeypatch):
+    from tracecontract import cli
+
+    monkeypatch.setattr(cli, "_checkout_warning", lambda: None)
+    copy = tmp_path / "CS-01"
+    shutil.copytree(TASKS[0], copy)
+    with pytest.raises(SystemExit) as exc:
+        main(["task-card", str(copy), "--out", str(tmp_path / "cards")])
+    assert exc.value.code == (f"task-card refused, nothing written: {copy.resolve()} is not under the repository "
+                              f"{cli.REPO}, and a card names the task's files by their paths in it; give a task "
+                              "directory such as tasks/CS-01")
+    assert not (tmp_path / "cards").exists()
 
 
 def test_carding_writes_nothing_under_tasks(tmp_path):

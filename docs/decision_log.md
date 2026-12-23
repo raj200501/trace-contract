@@ -5240,3 +5240,217 @@ reviewed it without editing it; the build session merged it onto `74810ed` with 
   locale's encoding, so `make check` does not yet pass under a Latin-1 locale.
 * **Checks.** `tests/test_text_io.py` (19 tests), `tests/test_compare_runs.py` (41) and `tests/test_blind_note.py`
   (3): each behaviour that changed has a test that fails on the code before the change, the review's fixes included.
+
+### D110. The paper and the documents after a final audit of `69dc011`, the tests' public hygiene, the PDF rebuilt
+Times are UTC, 2026-12-23. Model agents made a final audit of `69dc011` through five readings: an engineer new to the
+project working from a fresh clone, the numbers, what must not be public, a reader of the paper, and the code and the
+command line. A second model agent reproduced each finding and judged it, with a corrected fix where the given one was
+wrong: of 42 findings, 33 were judged real, and the other 9 were not reproduced as defects or were already stated in
+the repository. One of the real ones, the repository's settings on GitHub, is the author's step. Three scopes were
+implemented from `69dc011` in separate git worktrees, each by a model agent that wrote a patch and its notes and took
+the second agent's corrected fix wherever there was one: the paper, the documents with the tests' public hygiene (this
+entry), and the command line, the dependencies and the test configuration (D111). The build session merged the three
+patches, with no conflict (they change disjoint files), applied the scopes' notes where they held and rebuilt the
+release PDF. A third model agent reviewed the merged change. Before this entry was committed, the build session put
+back the earlier wording of a sentence of `paper/README.md`, whose change came from a finding judged not real, took
+out the guard's patterns beyond the form that the second agent kept, removed the private ids of another form that the
+third agent found in three test files, and corrected this entry's statement on the verdict word in the PDF; no fix or
+improvement that the second agent rejected was kept. No recorded result, label, task record or frozen file changed;
+the paper's generated files changed only through their generators, and the abstract is unchanged.
+* **What changed in the paper.** No verdict word is applied to a model's output any more. §4's item on the label
+  rule's selection effect says that the label rule labels 15 of the 20 near misses invalid through the reference
+  checks (Table 2), the other 5 being ambiguous, and that C3 accepts 0/15 of the near misses labelled invalid and 3/5
+  of the ambiguous ones, where it gave the reference checks' result in a verdict word and split C3's counts by that
+  word; Appendix F says "near misses labeled invalid" where it used the same word; and Appendix D says that a strict
+  audit of the five writer transcripts found no read of forbidden material (D58) and that a second agent that checked
+  the same transcripts independently found none and reached the same verdicts, where the second agent's check was
+  given in that word. Table 8's row v0.5 says that local hashing is not a formal preregistration, where it used the
+  word that the paper excludes, its only use (`paper/design_constants.json`, through `make_tables.py --design`, which
+  also rewrites the constants' sha256 in `paper/evidence_ledger_design.md`). Names that the paper used without saying
+  what they are: §9 names AIDev v5, with its three references, where the main text first names it, a CC-BY-4.0
+  compilation of agent-authored pull requests (Appendix G) whose recorded licences agree with the repositories' MIT or
+  Apache-2.0 licences, where it said that these licences agree with "AIDev's field" (the references renumber: AIDev's
+  three, [36] to [38] before, are [35] to [37], and Trace Commons, [35] before, is [38]; 42 entries, as before); §9
+  names the download records of both S9 samples (the first sample and the extension), where it wrote "S9x"; Appendix C
+  says that Harbor is an external framework that runs an agent on a task and grades it with a separate verifier (D20);
+  Appendix J and the captions of Tables 51 to 54 (`make_tables.py --common-mode`) spell out IL and RC (the independent
+  labeler, the reference checks), say that each gated list source is kept only in the families where it passes the
+  reference, as by the reference gate, call the plan's "lead table" the per-family table (Table 3) and say that the
+  plan's phase P0 is its own numbering, not a build phase of the natural arm; and §2.1 and Appendix D name the
+  controlled-session protocol CS-v1 (D5), where "protocol CS-v1" read as a version of `experiments/protocol.md`. §5
+  names its secondary view as §2.4 does, the reference-gated view (the protocol's oracle-gated view), where it
+  switched to "oracle-gated view" just after saying that the reference is not an oracle; the tables' captions and §5's
+  later paragraphs keep the protocol's name. Sentences that read wrongly: §1 and §3 call the preservation-norm
+  sensitivity a sensitivity analysis fixed in the plan of a separate audit of the labels' blind spots, which read as
+  the audit that §1 had just named (audit:v1); §3.3's sentence on the blind mappers puts "model agents given no
+  verdict or label" in parentheses, so that it parses; §3.1 says that for 2 of the 3 CS-03 violators that C1 rejects
+  the failing check of R4 also maps to R3, as Table 24 gives at most one failing C1 check per CS-03 violator, where it
+  read as two checks; and §8's item "Violators, not near misses" says that for each CS-01 violator eleven of B2's
+  checks and eleven of B1's fail on the correction's keyword, where the verifiers failed the violator's checks. §10
+  says that for the later runs the frozen-input check checks only that their files are unchanged since the release and
+  that the controlled runs' recorded input hashes, apart from those of analysis code, still hold, where it said that
+  the check covers the pilot's run only, which its check (g) (D99) no longer bears out. The clause on analysis code is
+  the paper scope's addition to the second agent's text: the script reports 345 of the 357 input hashes of `fresh-v1`
+  and `pilot-v0.3.5-regrade` matching, and the other 12 are each run's six files of analysis code, which it reports as
+  information under the exemption of its check (a). `tests/test_paper_claims.py` pins §1's new wording, as it pinned
+  the old. `paper/README.md` adds an item for these changes to the author's checklist, with its post hoc label; the
+  headers of `natural.tex`, `ethics.tex` and `reproducibility.tex` name this entry.
+* **What changed in the documents.** The README, where it gives the grade's expected result, and `STATUS.md`, under
+  "Not run", say that nothing has been graded in Docker since 2026-12-15 (D87, D89): the sandbox runner and the patch
+  filter changed after that (D98 to D106) and were tested offline only, and the workflow's Docker job, which runs only
+  when started by hand, has not run (GitHub lists no run of the workflow started by hand). The README dates D101's
+  durations of the offline suite to `086dc46` and adds D108's count at `69dc011`, `2474 passed, 12 skipped` in 81 s
+  with `-n auto` on 4 CPUs, with 514 more tests; `docs/reproduce.md` gives both commits' counts in one paragraph, and
+  two of its other counts at `69dc011`: 24 more tests skip until the base snapshots are built (22 at `086dc46`; 8 of
+  them CMA-v2's probe tests), and 16 more in a shallow clone, 15 that read the git history and 1 that needs the
+  revision before the natural arm (12 and 1 at `086dc46`); its count without TeX at `086dc46` is dropped. The README
+  lists make among the prerequisites, says that without Ubuntu 24.04's TeX Live 2023 `make check` skips its `figures`
+  and `pdf` steps, as CI does, and begins its Quick start with the `git clone` line. `docs/reproduce.md` lists Docker
+  among the Harbor check's requirements and says "(needs Docker)" where it gives that check, heads the grade,
+  pre-flight and evaluate blocks with `# needs Docker`, says after the Harbor paragraph that
+  `git checkout -- results/harbor_validation` restores the recorded files, says that a re-derived
+  `analysis_sensitivity.json` also differs in the sha256 of `analysis.json` that it records
+  (`primary_analysis_sha256`), and gives the exit status of `validate-task` (D111). Step 2 of the blind pool in
+  `docs/benchmark.md` says to save the filled outcomes as `/tmp/tc-pool-outcomes.csv`, the file that step 3 scores.
+  `STATUS.md` defines F7 as D64's freeze point. `docs/data_card.md` says that the 39 "thanks to" credits of the
+  more-itertools changelog in CS-04's transcript (one of them in both of the lines it cites) give 24 distinct names,
+  mostly GitHub handles, two of which differ only in a final letter, where it said 40 credits naming about 20
+  contributors; the docs scope counted them without printing a name (40 appearances, 39 distinct credits).
+  `CHANGELOG.md` and `docs/method.md` give the decision log as D1 to D111.
+* **The tests' public hygiene.** `tests/test_scan_tracked_files_rules.py` held the build environment's real
+  scratch-directory id, split into string pieces so that the scan would not report it, with the paths of a private
+  review round's notes and of a background task's output; its examples now carry the synthetic id 100000000001, and a
+  new test fails when an example carries any other id of that form. The commits `74810ed` and `69dc011` keep the
+  earlier value, split into pieces, since the history is kept (D93). Comments and docstrings in six test files cited
+  ids that only the reviews' private notes define; they now cite D98, D104 or D107, or say the point in words, and the
+  rules file's section headings lose their private prefixes. A new guard, `tests/test_private_ids.py`, fails when a
+  file that git tracks cites such an id in the forms of the reviews' notes. It leaves out the decision log, the
+  internal review and itself, skips binary files, matches none of the natural families' names, D64's freeze points or
+  the paper's numbered items, and skips without git or outside a checkout. Its pattern finds 10 ids in the files of
+  `69dc011`, all in four of the six test files, and none in the merged tree. It does not match the other ids that
+  these files cited: one in the reviews' form that began a docstring with a capital (the pattern is case-sensitive, as
+  the second agent gave it), the bare item numbers of `tests/test_bench.py` and the finding numbers of the rules file
+  (forms that the paper's items and D64's freeze points share), and eight ids, in nine places, of two capital letters,
+  a hyphen and two digits in `tests/test_readme_figures.py`, `tests/test_make_figures.py` and
+  `tests/test_citation.py`, since that form is also the form of the families' names. `tests/test_readme_figures.py`
+  gains two pins: D108's count in the README and `docs/reproduce.md` (with the 514 more tests, D108's passes less
+  D101's), and the date of the last grading in Docker, which must be D87's and D89's while `STATUS.md` gives it.
+* **Why.** Each change answers a finding judged real. In the paper (the reader of the paper, and one finding of the
+  engineer new to the project): the verdict word applied to model outputs, against the rule that every label is a
+  model proposal; the excluded word in Table 8, beside Appendix A's statement that the protocol is not a formal
+  preregistration; the names used undefined (AIDev, first met in §9 without its references, S9x, Harbor, IL, RC,
+  "gated", "lead table", phase P0, which collides with the natural arm's phases, and CS-v1, whose prefix collides with
+  the families' ids); §5's switch of name; the four sentences that read wrongly; and §10's sentence, which understated
+  the check. In the documents (the engineer and the numbers): no document that a reader opens gave the suite's count
+  at `69dc011`, and the README's durations were undated; the README gave the grade's expected result without saying
+  that the grading path had not run in Docker since its code changed; `docs/reproduce.md` did not mark the commands
+  that need Docker; the README called `make check` every offline check without listing make or the TeX that two of its
+  steps need; the re-derivation sentence left out a difference; step 2 of the blind pool did not say where step 3
+  reads the outcomes; F7 was not defined; and the data card undercounted the names that its changelog lines hold. In
+  the tests (what must not be public): the scratch-directory id, and the ids that only private notes define.
+* **What was left out.** By the verdicts: the abstract's "alone catch" stays, since `paper/sections/abstract.tex` is
+  frozen, the same abstract gives the whole-session verifiers' acceptance of no violator, and `paper/README.md`
+  already lists the sentence as an author item, with a wording; Table 6's bare §15.6 stays (the same caption writes
+  "protocol §15.6"), and so does §1 without a clause on why Table 4 lists a requirement of the first request among the
+  CS-01 violators' (Table 4's caption says why); of the finding on CS-v1, the part that would rewrite §1's "protocol
+  §15.4" was not made, since it says that it is a section of the protocol, which §2 defines a page later; the
+  finding's full rename of the oracle-gated view, in two generator modes and the pins of two test files, was not made,
+  its minimum fix was; the source comments that cite the restructure plan stay, since `paper/README.md` already said
+  that the plan is not in the repository; the README's sentence on the commit messages that end with a co-author line
+  keeps D108's scope; a test docstring that names a temporary root stays, as the repository's policy allows; and the
+  repository's settings on GitHub (the default branch, the About panel's description and topics) are the author's
+  step, which `RELEASING.md` lists. Table 34's caption, which is frozen, keeps "confirmed". None of the improvements
+  that the second agent dropped was made, and Appendix I's row for §10 does not add D99: no fix asked for it, and it
+  would change the PDF again. Nothing was graded in Docker: the build machine has no Docker daemon.
+* **What did not change.** The abstract (1,897 of 1,900 characters). Every record, label and task record, every number
+  macro and every table cell but Table 8's row v0.5; the captions of Tables 51 to 54 changed only through their
+  generator, and the common-mode ledger is unchanged. No caveat was removed; every label is a model proposal and no
+  human label exists; CS-02's adjudication stays open. The PDF keeps its 88 pages, and every section, the references
+  and every appendix start on the same page as in D108's build (Section 10 on page 25, the references on page 26,
+  Appendix A on page 30), so the page count that the README and `CHANGELOG.md` give stands. *Post hoc, exploratory
+  (not pre-specified).* This label stays on the label rule's selection effect, the reading by behaviour, the split of
+  B1 by origin, the violators' margins and the audit CMA-v2.
+* **Checks.** The release PDF, rebuilt from the committed `paper/` with the release recipe
+  (`SOURCE_DATE_EPOCH=1797984000` and `FORCE_SOURCE_DATE=1`, `latexmk -norc -pdf`; pdfTeX 1.40.25 of TeX Live 2023,
+  Biber 2.19): sha256 `ae41ef7d67a9b12489cca2d2115015ec5dfc472e7465183308a435d630ed68bc`, the same as the paper
+  scope's two builds in other directories (`RELEASE_PDF_SHA256`; `docs/reproduce.md`); 88 pages; no overfull box and
+  16 underfull boxes, the same 16 as in D108's build; no warning of LaTeX, a package or Biber, and no undefined
+  reference or citation. The same recipe on the `paper/` of `69dc011` gives the committed PDF that this one replaces,
+  so the toolchain is the release's (the paper scope's check). In the PDF's text, "S9x", "lead table" and Table 8's
+  excluded word no longer occur, and the verdict word remains only in negations, in "No confirmatory study", in
+  Appendix F's "which the acceptance gate requires a human to confirm" and in Table 34's caption.
+  `make_tables.py --design` and `--common-mode` regenerate their files byte for byte; `paper/check_numbers.py`: 23
+  files, no digit, count word or missing key; `scripts/check_abstract.py`: 1,897 of 1,900 characters;
+  `scripts/render_readme_figures.py --check`: the README's figures and captions equal the PDF's; the scan
+  (`scripts/scan_tracked_files.py --since 035d227`): 0 findings; `scripts/verify_frozen_inputs.py`: no frozen file
+  changed, the decision log append-only; `make lint`: no finding. The offline suite collects 2,530 tests (2,485 at
+  `69dc011`: 16 more in this entry's scope, 29 in D111's); `scripts/check_all.py` with `TMPDIR` set to a new directory
+  under `/tmp`: 31 steps passed, 0 failed, in 211 s, its test step (`-n auto` on 4 CPUs) ending with
+  `2519 passed, 12 skipped in 118.60s (0:01:58)`.
+
+### D111. The command line, the dependencies and the test configuration after the final audit of `69dc011`
+Times are UTC, 2026-12-23. The findings of D110's audit on the code and the command line, implemented from `69dc011`
+in a separate git worktree by a model agent that took the second agent's corrected fixes, and merged by the build
+session with D110.
+* **What changed.** `tracecontract analyze` refuses, before it writes anything, a run directory whose `manifest.json`
+  git tracks, a committed run such as `results/runs/fresh-v1` or `results/runs/pilot-v0.2-h2` (which commits no
+  `analysis.json`), and gives the remedy, to analyse a copy (`cp -r`); git is asked about the resolved path, so a
+  symbolic link or a `..` path into a committed run is refused too, and without git, or outside the repository,
+  nothing is refused. The refusal of a directory that is not a run gives a copy of `results/runs/fresh-v1` as its
+  example, and the help says what `analyze` writes and that a committed run is refused. `validate-task` exits 1 when
+  the snapshot, or a verifier's test files or check list, differ from their recorded hashes; a snapshot that is not
+  built is still reported as such, with exit 0. `task-card` builds the index `docs/task_cards/README.md` from every
+  card in its output directory (the JSON files whose `card` field is the generator's, by their `task_id`), so that one
+  task can be carded or checked alone, and it refuses a task directory outside the repository on one line, with
+  nothing written. The positional task of 16 commands, the tasks of `evaluate` and `review-packet`, the run directory
+  of `analyze`, the verifier ids of `grade`, `audit`, `freeze` and `build-verifier`, the candidate ids of `grade` and
+  `materialize`, the new candidates' ids of `add-candidate` and `add-stratum-candidate`, `--repeats` of `grade` and
+  `evaluate` (default 1; a new run grades every pair three times, protocol §15.3), `--n-boot` of `analyze`, `bench`
+  and `bench-score`, and `natural-index --tasks` have a help, and `analyze` and `validate-task` show theirs on their
+  own `-h` page too: 61 of the subcommands' 174 arguments have none, against 94 before. A record that cannot be read
+  is refused on one line that names its file where `validate-task` reads the contracts, candidates and verifier specs
+  and `audit` the candidates, and `compile-pr-task` refuses an S9 qualifying record that is missing, not JSON or not
+  an S9 record on one line that names the file, `--qualifying` and `TC_AIDEV_QUALIFYING`. `pyproject.toml` requires
+  `pydantic>=2.10,<3` and `packaging>=22`; `constraints.txt` is unchanged, since its pins (2.14.3 and 26.3) are in the
+  new ranges. `CONTRIBUTING.md` says that duckdb reads the AIDev parquet files and that pyarrow writes two test
+  modules' fixtures, and `docs/questions_and_exercises.md` gives both floors and a row for packaging.
+  `tests/conftest.py` stops the suite before its first test, with one line and exit status 4, when pytest's base
+  temporary directory lies where the commands refuse to write (`evaluate.private_location_problem`); the line says to
+  run with `TMPDIR=/tmp`, or, when `--basetemp` was given, to give it another directory, and `CONTRIBUTING.md`
+  explains it. `docs/your_own_sessions.md` and `docs/reproduce.md` give `validate-task`'s exit status.
+* **Why.** Each change answers a finding of the reading of the code and the command line judged real. `analyze`
+  pointed at `results/runs/fresh-v1` rewrote its `analysis.json` with the current code hashes and git revision, after
+  which the frozen-input check failed, and the refusal of a wrong directory suggested exactly that path.
+  `validate-task` printed false on a hash mismatch and exited 0, unlike the command line's other checks. The task-card
+  index held only the tasks named on the command line: carding one task left one row, and
+  `task-card tasks/CS-01 --check` always failed. 94 of the 174 arguments had no help, among them the task of 16
+  commands and `--repeats`, whose default of 1 is not the three runs of a new run. Under pydantic 2.7 to 2.9, which
+  the old floor allowed, the bench's JSON Schemas come out differently (a single-value Literal field gains an enum,
+  and dict keys lose their property names), so `bench-schemas --check` fails; packaging, which `natural_env` imports
+  for `compile-pr-task`'s dependency closure, was declared nowhere and came only with pytest. `task-card` on a task
+  outside the repository ended in a traceback. A record that failed to load was named only by its model, not by its
+  file, and `compile-pr-task` without `--qualifying` printed the build machine's default path inside an errno message,
+  with no hint of the option or the variable. With pytest's temporary directory where the commands refuse to write, 59
+  tests in 8 modules failed, each with a refusal and nothing to say why.
+* **What was left out.** By the verdicts: the compatibility guards for a tree without `tasks.render_session_events` or
+  `tasks.session_from_events` stay, since a test removes those functions on purpose and expects the one-line refusal;
+  and CI gets no Python 3.12 leg, since the suite passes on 3.12 today, `docs/reproduce.md` names 3.13 as the tested
+  version, and both proposed changes break an existing test. `audit` still loads its contract with `load`, as the fix
+  named four other loads. Left for a later entry: `natural-index --qualifying` still ends in a traceback for an S9
+  record whose PRs are not objects, which `compile-pr-task` now refuses on one line, and `report`'s hint to run
+  `analyze` first, reached only when a committed `analysis.json` fails to load, would now meet the refusal, which
+  names the remedy.
+* **What did not change.** No record, task card or generated file: the four task cards regenerate byte for byte.
+  `scripts/verify_frozen_inputs.py` analyses a copy of each run in a temporary directory, which is not refused. With a
+  temporary directory that the commands accept, as in CI and on an ordinary machine, the suite runs as before.
+* **Checks.** 29 new test cases: 24 of them, and one changed test (`pip` and packaging among the package's
+  dependencies), fail on the code of `69dc011` (with its `cli.py`, `taskcard.py`, `tests/conftest.py`,
+  `pyproject.toml` and the three changed documents put back, the five test files give 25 failed and 56 passed), and 5
+  are controls that pass before and after (a copy of a committed run is analysed, a clean task exits 0, a PR that the
+  S9 record does not hold, an unknown verifier id that lists the task's verifiers, and a temporary directory that the
+  commands accept). On the command line: `analyze` on `results/runs/fresh-v1` and on `results/runs/pilot-v0.2-h2`
+  exits 1 and leaves the tree clean; the README's quick start on a copy of `fresh-v1` gives its `analysis.md` and
+  `report.html` byte for byte; `validate-task` on CS-01 to CS-04 exits 0; `task-card --check` passes for CS-03 alone
+  and for all four tasks; and `compile-pr-task` refuses on one line an S9 record without comments, one whose PRs are
+  not objects and, without `--qualifying`, an absent default record. The suite and `scripts/check_all.py` are in
+  D110's checks.

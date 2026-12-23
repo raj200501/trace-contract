@@ -1,8 +1,13 @@
-"""The command line's early checks: ``--n-boot`` below 1, a missing Docker daemon, and a checkout other than the one the
-package was installed from. Offline: the Docker daemon is simulated by replacing ``subprocess.run``."""
+"""The command line's early checks: ``--n-boot`` below 1, a missing Docker daemon, a checkout other than the one the
+package was installed from, ``analyze`` of a committed run (refused: it writes into the run directory), the exit
+status of ``validate-task``, a record that cannot be read (refused on one line that names its file), and an S9 record
+that ``compile-pr-task`` cannot read. Offline: the Docker daemon is simulated by replacing ``subprocess.run``, the
+analysis by a stub, and the tasks are copies of CS-01 in a temporary directory."""
 
 from __future__ import annotations
 
+import json
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -245,3 +250,186 @@ def test_grading_zero_times_is_refused_before_anything_runs(tmp_path):
         evaluate.run_matrix([REPO / "tasks" / "CS-01"], run_id="probe", out_root=tmp_path / "runs",
                             cache_dir=tmp_path / "cache", snapshot_root=tmp_path, repeats=0)
     assert not (tmp_path / "runs").exists() and not (tmp_path / "cache").exists()
+
+
+# --------------------------------------------------------------------------- analyze and a committed run
+
+
+def _git_checkout() -> bool:
+    """Whether the repository is a git checkout whose index git reads (a source archive has none)."""
+    try:
+        return subprocess.run(["git", "-C", str(REPO), "ls-files", "--error-unmatch", "--", "pyproject.toml"],
+                              capture_output=True, check=False).returncode == 0
+    except OSError:
+        return False
+
+
+GIT = pytest.mark.skipif(not _git_checkout(), reason="needs a git checkout: a committed run is one that git tracks")
+
+
+@pytest.fixture
+def analysed(monkeypatch) -> list[Path]:
+    """The analysis replaced by a stub that records each run it is given; on a run under results/ it fails the test
+    instead, so that nothing is ever written into a committed run."""
+    from tracecontract import analysis
+
+    calls: list[Path] = []
+
+    def stub(run, *args, **kwargs):
+        if Path(run).resolve().is_relative_to((REPO / "results").resolve()):
+            raise AssertionError(f"the analysis ran on the committed run {run}")
+        calls.append(Path(run))
+        return {"meta": {}, "conditions": {}}
+
+    monkeypatch.setattr(analysis, "analyze", stub)
+    monkeypatch.setattr(cli, "_checkout_warning", lambda: None)
+    return calls
+
+
+@GIT
+@pytest.mark.parametrize("run", ["fresh-v1", "pilot-v0.2-h2"])  # pilot-v0.2-h2 commits no analysis.json
+def test_analyze_refuses_a_committed_run_and_writes_nothing(capsys, analysed, run):
+    d = REPO / "results" / "runs" / run
+    before = sorted(p.name for p in d.iterdir())
+    code, out, err = _main(capsys, ["analyze", str(d), "--allow-proposed-labels"])
+    assert code == (f"analyze refused, nothing written: {d} is a committed run, and analyze writes into the run "
+                    f"directory; analyze a copy (cp -r {d} <new directory>), as the README's quick start does")
+    assert out == "" and analysed == [] and sorted(p.name for p in d.iterdir()) == before
+
+
+def test_analyze_reads_a_copy_of_a_committed_run(tmp_path, capsys, analysed):
+    copy = tmp_path / "fresh-v1-copy"
+    copy.mkdir()
+    shutil.copyfile(REPO / "results" / "runs" / "fresh-v1" / "manifest.json", copy / "manifest.json")
+    (copy / "results.jsonl").write_text("", encoding="utf-8")  # read by the analysis, which the stub replaces
+    code, out, err = _main(capsys, ["analyze", str(copy), "--allow-proposed-labels"])
+    assert code == 0 and analysed == [copy] and json.loads(out)["analysis"] == str(copy / "analysis.json")
+
+
+def test_the_example_of_a_run_directory_is_a_copy(tmp_path, capsys):
+    code, out, err = _main(capsys, ["analyze", str(tmp_path)])
+    assert code == (f"analyze refused, nothing written: {tmp_path} holds no manifest.json and no results.jsonl; give a "
+                    "run directory that `tracecontract evaluate` wrote, e.g. a copy of results/runs/fresh-v1")
+
+
+@GIT
+def test_a_committed_record_is_one_that_git_tracks_in_the_repository(tmp_path, monkeypatch):
+    manifest = REPO / "results" / "runs" / "fresh-v1" / "manifest.json"
+    assert cli._committed(manifest)
+    link = tmp_path / "link"
+    link.symlink_to(manifest.parent, target_is_directory=True)
+    assert cli._committed(link / "manifest.json")  # a link to a committed run is followed
+    (tmp_path / "manifest.json").write_text("{}", encoding="utf-8")
+    assert not cli._committed(tmp_path / "manifest.json")  # outside the repository
+    assert not cli._committed(REPO / "results" / "runs" / "no-such-run" / "manifest.json")  # not tracked
+
+    def no_git(*args, **kwargs):
+        raise FileNotFoundError(2, "No such file or directory", "git")
+
+    monkeypatch.setattr(subprocess, "run", no_git)
+    assert not cli._committed(manifest)  # without git nothing counts as committed, so nothing is refused
+
+
+# --------------------------------------------------------------------------- validate-task: exit status, records
+
+
+@pytest.fixture
+def task_copy(tmp_path, monkeypatch) -> Path:
+    """A copy of CS-01 outside the repository, with no base snapshot built (``cli.SNAPSHOTS`` is empty)."""
+    copy = tmp_path / "tasks" / "CS-01"
+    shutil.copytree(REPO / "tasks" / "CS-01", copy)
+    monkeypatch.setattr(cli, "SNAPSHOTS", tmp_path / "snapshots")
+    monkeypatch.setattr(cli, "_checkout_warning", lambda: None)
+    return copy.resolve()
+
+
+def _validate(capsys, task: Path) -> tuple[int | str | None, dict]:
+    code, out, _ = _main(capsys, ["validate-task", str(task)])
+    return code, json.loads(out)
+
+
+def test_validate_task_exits_0_when_the_records_match_and_the_snapshot_is_not_built(capsys, task_copy):
+    code, report = _validate(capsys, task_copy)
+    assert code == 0 and report["snapshot_matches"] == "not built"
+    assert all(v["hash_matches"] and v["checks_hash_matches"] for v in report["verifiers"].values())
+
+
+def _tamper_tests(task: Path, monkeypatch) -> tuple[str, str]:
+    test = next((task / "verifiers" / "full_audited" / "tests").glob("test_*.py"))
+    test.write_text(test.read_text(encoding="utf-8") + "# tampered\n", encoding="utf-8")
+    return "full_audited", "hash_matches"
+
+
+def _tamper_checks(task: Path, monkeypatch) -> tuple[str, str]:
+    spec = task / "verifiers" / "full_plain" / "spec.json"
+    raw = json.loads(spec.read_text(encoding="utf-8"))
+    raw["checks"] = raw["checks"][:-1]  # one check fewer than the recorded list
+    spec.write_text(json.dumps(raw, indent=2), encoding="utf-8")
+    return "full_plain", "checks_hash_matches"
+
+
+def _tamper_snapshot(task: Path, monkeypatch) -> tuple[str, str]:
+    from tracecontract import tasks
+
+    (cli.SNAPSHOTS / "CS-01").mkdir(parents=True)
+    monkeypatch.setattr(tasks, "verify_snapshot", lambda *a, **k: False)  # a built base whose files changed
+    return "", "snapshot_matches"
+
+
+@pytest.mark.parametrize("tamper", [_tamper_tests, _tamper_checks, _tamper_snapshot], ids=["tests", "checks", "snapshot"])
+def test_validate_task_exits_1_when_a_hash_differs_from_its_record(capsys, task_copy, monkeypatch, tamper):
+    verifier, key = tamper(task_copy, monkeypatch)
+    code, report = _validate(capsys, task_copy)
+    assert code == 1
+    assert (report["verifiers"][verifier] if verifier else report)[key] is False
+    others = {k: v for k, v in report["verifiers"].items() if k != verifier}
+    assert all(v["hash_matches"] and v["checks_hash_matches"] for v in others.values())
+
+
+@pytest.mark.parametrize("command, rel, model", [
+    ("validate-task", "candidates/CS-01-dev-alt-full_session.json", "Candidate"),
+    ("validate-task", "verifiers/full_plain/spec.json", "VerifierSpec"),
+    ("validate-task", "contracts/full_session.json", "TaskContract"),
+    ("audit", "candidates/CS-01-dev-alt-full_session.json", "Candidate"),
+])
+def test_a_record_that_cannot_be_read_is_refused_on_one_line_that_names_its_file(capsys, task_copy, command, rel, model):
+    (task_copy / rel).write_text("{not json", encoding="utf-8")
+    code, out, err = _main(capsys, [command, str(task_copy), *(["full_audited"] if command == "audit" else [])])
+    assert code == (f"{command} refused: {task_copy / rel} cannot be read as a {model}: {model}: Invalid JSON: key "
+                    "must be a string at line 1 column 2") and out == "" and err == ""
+
+
+# --------------------------------------------------------------------------- compile-pr-task and its S9 record
+
+
+@pytest.mark.parametrize("content, why", [
+    (None, "[Errno 2] No such file or directory: '{q}'"),
+    ("{not json", "Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"),
+    ("{}", "no 'comments'"),
+    ("[]", "list indices must be integers or slices, not str"),
+    ('{"comments": [], "prs": ["not an object"]}', "'str' object has no attribute 'get'"),
+], ids=["missing", "not JSON", "no comments", "a list", "a PR that is not an object"])
+def test_compile_pr_task_refuses_an_s9_record_it_cannot_read_on_one_line(tmp_path, capsys, monkeypatch, content, why):
+    from tracecontract import natural_pr
+
+    q = tmp_path / "s9_qualifying.json"
+    if content is not None:
+        q.write_text(content, encoding="utf-8")
+    monkeypatch.setattr(natural_pr, "QUALIFYING", q)  # the default, as TC_AIDEV_QUALIFYING sets it
+    monkeypatch.setattr(cli, "_checkout_warning", lambda: None)
+    before = sorted(p.name for p in tmp_path.iterdir())
+    for given in ([], ["--qualifying", str(q)]):
+        code, out, err = _main(capsys, ["compile-pr-task", "1", *given, "--out", str(tmp_path / "out")])
+        assert code == (f"compile-pr-task refused: the S9 qualifying record {q} cannot be read ({why.format(q=q)}); "
+                        "give it with --qualifying FILE or TC_AIDEV_QUALIFYING"), code
+        assert out == "" and err == ""
+    assert sorted(p.name for p in tmp_path.iterdir()) == before
+
+
+def test_compile_pr_task_of_a_pr_that_the_record_does_not_hold_is_one_line(tmp_path, capsys, monkeypatch):
+    q = tmp_path / "s9_qualifying.json"
+    q.write_text('{"comments": [], "prs": []}', encoding="utf-8")
+    monkeypatch.setattr(cli, "_checkout_warning", lambda: None)
+    code, out, err = _main(capsys, ["compile-pr-task", "1", "--qualifying", str(q), "--out", str(tmp_path / "out")])
+    assert code == "compile-pr-task: 'PR 1 is not a family or reserve of the S9 survivors'" and out == ""
+    assert not (tmp_path / "out").exists()
