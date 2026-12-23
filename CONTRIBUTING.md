@@ -66,8 +66,8 @@ without an explicit `check`, a blind or silent `except`, a file opened outside a
 deliberate exception carries `# noqa: <rule> - <reason>` on its line, as in `# noqa: BLE001 - reported, not raised`.
 The hash-locked files below are excluded, also when a file is named on the command line (`force-exclude`), so
 `ruff check --fix` with this configuration leaves them alone. The workflow
-[`.github/workflows/check.yml`](.github/workflows/check.yml) runs `make lint` on every push and pull request, and
-`make check` runs ruff as its step `lint`, which skips, with the reason, where ruff is not installed.
+[`.github/workflows/check.yml`](.github/workflows/check.yml) runs `make lint` for each commit on `main` and each pull
+request, and `make check` runs ruff as its step `lint`, which skips, with the reason, where ruff is not installed.
 
 ## What must not change
 

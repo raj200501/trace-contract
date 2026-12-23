@@ -153,7 +153,7 @@ The pool's departures from blindness are listed in [`limitations.md`](limitation
   [Check everything](reproduce.md#check-everything)): the paper's generators and its number and abstract checks, the
   frozen inputs, each regeneration check, the data manifests, the release PDF rebuilt and compared with its recorded
   sha256, the tracked-files scan and the offline test suite, one line per step with the command that runs it again.
-  `.github/workflows/check.yml` runs it on each push and pull request.
+  `.github/workflows/check.yml` runs it once for each commit on `main` and each pull request.
 * **A flat table of the lead run** (`scripts/export_attempts.py`, with `--check`):
   `data/fresh/fresh-v1/attempts_table.csv` has one row per analysed attempt and per reference solution, with its
   labels (model proposals; the human label is empty), its outcome under each condition and its patch's sha256, and
@@ -186,7 +186,7 @@ The pool's departures from blindness are listed in [`limitations.md`](limitation
   repository where the natural arm was built (its wheelhouses and the private records), those that need the base
   snapshots, and those that read the git history.
 * **Records:** a protocol hashed and logged locally before each run it governs (`experiments/protocol.md`; not a
-  formal preregistration), a decision log (D1 to D102), run manifests with code revisions, image identifiers and
+  formal preregistration), a decision log (D1 to D103), run manifests with code revisions, image identifiers and
   hashes, and the prompts that produced the model-written artifacts (`experiments/prompts/`).
 
 ## Layout

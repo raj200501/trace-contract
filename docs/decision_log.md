@@ -4896,3 +4896,25 @@ Times are UTC, 2026-12-23.
   skipped and 22 deselected, not 12 and 3), and the Docker-marked tests that they ran failed at the stand-in's refusal
   of `docker build`; no pass count changed. The original binary was restored from its package (docker-ce-cli 5:29.9.3,
   with the md5 that dpkg records), and `docker info` again reports that no daemon answers.
+
+### D103. One run of the checks for each commit, and none cancelled
+
+* **What changed.** `.github/workflows/check.yml` starts on a push to `main` (and on a pull request, or by hand),
+  where it started on a push to any branch. Its `concurrency` block, which cancelled a run when a later push to the
+  same branch started another, is removed. The lint job, which installs ruff alone, saves no setup-uv cache, and the
+  Docker job restores the offline job's cache without saving one. The offline and Docker jobs try each snapshot's
+  fetch from github.com up to three times, 20 and 40 seconds apart; a retry is safe, because the fetch starts again
+  from the cached bare repository and the export replaces the snapshot directory.
+* **Why.** Each commit is pushed to `main` and to the working branch, so each started two identical runs, and a
+  failure was reported twice, as the failure of `52a71e5` was (D100). A cancelled run ends without a result for its
+  commit, and nothing called for one: a run takes about three minutes. The lint job and the offline job hash the same
+  files into setup-uv's cache key, so the lint job's cache, of ruff alone, took the key first and the offline job
+  could not save its own: the warning "Failed to save: Unable to reserve cache" on the runs of `086dc46`, whose checks
+  passed. A network error in the snapshot fetch was the one way a run could fail that the repository's content does
+  not decide.
+* **What did not change.** The jobs, their commands and what `make check` runs. The test that reads the workflow
+  (`tests/test_check_all.py`) pins the triggers, the absence of `concurrency`, the two cache settings and the retries;
+  `CHANGELOG.md`, `CONTRIBUTING.md`, `docs/method.md` and `docs/reproduce.md` say when the workflow runs.
+* **Checks, before the push.** The workflow test and the tests that read the changed documents passed. D100's
+  simulation of the two jobs, as an unprivileged user in a fresh clone of this change with the workflow's install:
+  `make lint` found nothing and `make check` passed its 31 steps in 226 s.

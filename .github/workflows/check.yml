@@ -1,19 +1,17 @@
-# The offline checks of docs/reproduce.md on every push and pull request, and ruff (make lint) in a job of its own,
-# which installs nothing but ruff. The Docker tests and the release PDF run only when started by hand (Actions, check,
-# Run workflow), never on a push.
+# The offline checks of docs/reproduce.md for each commit pushed to main and each pull request, and ruff (make lint)
+# in a job of its own, which installs nothing but ruff. A commit pushed to another branch as well starts no second
+# run, and no run is cancelled by a later one (D103). The Docker tests and the release PDF run only when started by
+# hand (Actions, check, Run workflow), never on a push.
 name: check
 
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
-
-concurrency:
-  group: check-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: true
 
 jobs:
   lint:
@@ -23,6 +21,8 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: false  # ruff alone: a cache saved here would take the key of the offline job's install
       - name: Install ruff alone, at the version of constraints.txt
         run: |
           uv venv --python 3.13 .venv
@@ -43,8 +43,15 @@ jobs:
         run: |
           uv venv --python 3.13 .venv
           uv pip install --python .venv/bin/python -c constraints.txt -e ".[dev,data]"
-      - name: Build the four base snapshots from their pinned commits (github.com)
-        run: for t in CS-01 CS-02 CS-03 CS-04; do .venv/bin/tracecontract snapshot tasks/$t || exit 1; done
+      - name: Build the four base snapshots from their pinned commits (github.com, up to three tries each)
+        run: |
+          for t in CS-01 CS-02 CS-03 CS-04; do
+            for try in 1 2 3; do
+              .venv/bin/tracecontract snapshot tasks/$t && break
+              [ $try = 3 ] && exit 1
+              sleep $((20 * try))
+            done
+          done
       - name: make check
         run: make check
 
@@ -58,12 +65,21 @@ jobs:
         with:
           fetch-depth: 0
       - uses: astral-sh/setup-uv@v7
+        with:
+          save-cache: false  # restores the offline job's cache, of the same install, and leaves it as it is
       - name: Install, as the README's quick start does
         run: |
           uv venv --python 3.13 .venv
           uv pip install --python .venv/bin/python -c constraints.txt -e ".[dev,data]"
-      - name: Build the four base snapshots from their pinned commits (github.com)
-        run: for t in CS-01 CS-02 CS-03 CS-04; do .venv/bin/tracecontract snapshot tasks/$t || exit 1; done
+      - name: Build the four base snapshots from their pinned commits (github.com, up to three tries each)
+        run: |
+          for t in CS-01 CS-02 CS-03 CS-04; do
+            for try in 1 2 3; do
+              .venv/bin/tracecontract snapshot tasks/$t && break
+              [ $try = 3 ] && exit 1
+              sleep $((20 * try))
+            done
+          done
       - name: The Docker tests, which build the sandbox images (Docker Hub and PyPI)
         run: .venv/bin/python -m pytest -q -m docker -p no:cacheprovider
 

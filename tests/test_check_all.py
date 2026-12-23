@@ -213,16 +213,24 @@ def test_the_makefile_runs_check_all_and_sets_up_as_the_readme_does():
     assert re.search(r"^TASKS := CS-01 CS-02 CS-03 CS-04$", make, re.MULTILINE)
 
 
-def test_the_workflow_runs_make_check_on_push_and_the_rest_only_by_hand():
+def test_the_workflow_runs_make_check_once_per_commit_and_the_rest_only_by_hand():
     wf = (ROOT / ".github" / "workflows" / "check.yml").read_text()
     assert "\npermissions:\n  contents: read\n" in wf and "secrets" not in wf
-    assert re.search(r"^on:\n  push:\n  pull_request:\n  workflow_dispatch:\n", wf, re.MULTILINE)
+    # a push to main and a pull request start a run; the same commit pushed to another branch too starts no second
+    # run, and no run is cancelled by a later one (D103)
+    assert re.search(r"^on:\n  push:\n    branches: \[main\]\n  pull_request:\n  workflow_dispatch:\n", wf, re.MULTILINE)
+    assert "concurrency" not in wf and "cancel-in-progress" not in wf
     jobs = dict(re.findall(r"^  (\w+):\n((?:    .*\n|\n)*)", wf.split("\njobs:\n", 1)[1], re.MULTILINE))
     assert sorted(jobs) == ["docker", "lint", "offline", "paper"]
     assert "if:" not in jobs["offline"] and "run: make check\n" in jobs["offline"]
-    # ruff alone, at the version of constraints.txt, on every push and pull request; it reads no history
+    # ruff alone, at the version of constraints.txt, in every run; it reads no history
     assert "if:" not in jobs["lint"] and "run: make lint\n" in jobs["lint"] and "fetch-depth" not in jobs["lint"]
     assert "uv pip install --python .venv/bin/python -c constraints.txt ruff\n" in jobs["lint"]
+    # only the offline job saves setup-uv's cache: the lint job's, of ruff alone, would take the same key (D103)
+    assert "enable-cache: false" in jobs["lint"] and "save-cache: false" in jobs["docker"]
+    assert "cache" not in jobs["offline"]
+    for name in ("offline", "docker"):  # a network error in one fetch from github.com is tried again, twice
+        assert "for try in 1 2 3; do\n              .venv/bin/tracecontract snapshot tasks/$t && break\n" in jobs[name]
     for name in ("docker", "paper"):
         assert "    if: github.event_name == 'workflow_dispatch'\n" in jobs[name]
     assert "pytest -q -m docker" in jobs["docker"] and "--only pdf" in jobs["paper"]

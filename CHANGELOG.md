@@ -24,8 +24,8 @@ The first release of TraceContract: the code, the task and run records of the st
   still need ([`docs/human_review.md`](docs/human_review.md)).
 * **Checks:** `make check` lints the code, regenerates every generated file and record, rebuilds the PDF and runs the
   offline test suite, each step with the command that reruns it ([`docs/reproduce.md`](docs/reproduce.md)); a GitHub
-  Actions workflow runs it on push; [`CONTRIBUTING.md`](CONTRIBUTING.md) gives the development loop and what must not
-  change.
+  Actions workflow runs it once for each commit on `main` and each pull request; [`CONTRIBUTING.md`](CONTRIBUTING.md)
+  gives the development loop and what must not change.
 * **What it is:** an automated study, in which every label is a model proposal and no human label exists; by the
   study's procedure, every model-written artifact, the labels included, comes from one model family of one provider,
   which the release cannot confirm for several roles, since no record holds their model's identifier (paper
@@ -34,7 +34,7 @@ The first release of TraceContract: the code, the task and run records of the st
   verifiers, the candidates, the label proposals, the internal reviews and the manuscript text were produced with an
   AI coding agent under the author's instructions; the author is responsible for the content (paper §9).
 * **Records:** the protocol ([`experiments/protocol.md`](experiments/protocol.md)), the decision log
-  ([`docs/decision_log.md`](docs/decision_log.md), D1 to D102) and the state of the study ([`STATUS.md`](STATUS.md)).
+  ([`docs/decision_log.md`](docs/decision_log.md), D1 to D103) and the state of the study ([`STATUS.md`](STATUS.md)).
 * **Licences and citation:** the code under the MIT licence ([`LICENSE`](LICENSE)); the data, documentation and text
   that the study created under CC BY 4.0 ([`LICENSE-DATA`](LICENSE-DATA)); third-party material under its own
   licence ([`THIRD_PARTY_LICENSES/`](THIRD_PARTY_LICENSES/README.md)). To cite: [`CITATION.cff`](CITATION.cff).

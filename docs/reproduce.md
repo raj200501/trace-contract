@@ -55,10 +55,11 @@ a tree with uncommitted changes can be checked as well. The generators rewrite t
 they always do; every other step writes only in temporary directories. Nothing is committed, stashed or restored.
 
 The workflow [`.github/workflows/check.yml`](../.github/workflows/check.yml) installs as the README does, builds the
-snapshots and runs `make check` on every push and pull request, on Ubuntu 24.04, without the Docker tests; a second
-job installs ruff alone and runs `make lint`. Two more jobs run only when the workflow is started by hand: the Docker
-tests, and the release PDF and the figures with Ubuntu's TeX Live packages
-(`python3 scripts/check_all.py --only figures --only tree-generated --only pdf`).
+snapshots (trying each fetch from github.com up to three times) and runs `make check` once for each commit on `main`
+and each pull request, on Ubuntu 24.04, without the Docker tests; a second job installs ruff alone and runs
+`make lint`. A push to another branch starts no run, and no run is cancelled by a later one (D103). Two more jobs run
+only when the workflow is started by hand: the Docker tests, and the release PDF and the figures with Ubuntu's TeX
+Live packages (`python3 scripts/check_all.py --only figures --only tree-generated --only pdf`).
 
 ## Requirements
 

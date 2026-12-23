@@ -319,7 +319,7 @@ checked (D89), and [docs/limitations.md](docs/limitations.md#what-the-tasks-cove
 | `scripts/`, `tests/` | label proposals, checks, the publication scan and the frozen-input check; the tests |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | the development loop, what must not change and what to do instead, and how to add a check |
 | [`THIRD_PARTY_LICENSES/`](THIRD_PARTY_LICENSES/README.md) | licence notices of the redistributed upstream code |
-| [`STATUS.md`](STATUS.md), [`docs/decision_log.md`](docs/decision_log.md) | the current state; every decision, deviation, correction and run (D1 to D102), append-only |
+| [`STATUS.md`](STATUS.md), [`docs/decision_log.md`](docs/decision_log.md) | the current state; every decision, deviation, correction and run (D1 to D103), append-only |
 
 The full layout: [docs/method.md](docs/method.md#layout).
 
