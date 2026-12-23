@@ -514,7 +514,9 @@ def test_the_sandboxed_sdist_build_writes_only_into_a_private_directory_of_its_u
     assert got["wheel"] == "pure-1.0-py3-none-any.whl" and got["wheel_sha256"] == hashlib.sha256(b"wheel").hexdigest()
     assert seen["mount"] != out and seen["empty"] and seen["network"] == "none" and not seen["mount"].exists()
     assert seen["user"] == f"{env.SDIST_BUILD_UID}:{env.SDIST_BUILD_UID}"
-    assert (seen["uid"], seen["mode"]) == (env.SDIST_BUILD_UID, 0o700) if os.geteuid() == 0 else seen["mode"] == 0o777
+    # Owned by the build user with mode 0o700 wherever chown to that user succeeds (as root, or as a user who is that uid
+    # and in its group, such as the CI runner's user 1001), else writable through the mode alone.
+    assert (seen["uid"], seen["mode"]) == (env.SDIST_BUILD_UID, 0o700) or (os.geteuid() != 0 and seen["mode"] == 0o777)
     assert (out / "pure-1.0-py3-none-any.whl").read_bytes() == b"wheel" and (out / "zz-9.0-py3-none-any.whl").read_bytes() == b"earlier"
 
     def run_link(cmd, **kw):  # a build that leaves a symbolic link instead of a wheel

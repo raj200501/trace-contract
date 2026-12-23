@@ -304,7 +304,7 @@ checked (D89), and [docs/limitations.md](docs/limitations.md#what-the-tasks-cove
 | [`paper/`](paper/README.md) | the manuscript's LaTeX source, generators, number checker and evidence ledgers |
 | `scripts/`, `tests/` | label proposals, checks, the publication scan and the frozen-input check; the tests |
 | [`THIRD_PARTY_LICENSES/`](THIRD_PARTY_LICENSES/README.md) | licence notices of the redistributed upstream code |
-| [`STATUS.md`](STATUS.md), [`docs/decision_log.md`](docs/decision_log.md) | the current state; every decision, deviation, correction and run (D1 to D99), append-only |
+| [`STATUS.md`](STATUS.md), [`docs/decision_log.md`](docs/decision_log.md) | the current state; every decision, deviation, correction and run (D1 to D100), append-only |
 
 The full layout: [docs/method.md](docs/method.md#layout).
 

@@ -4765,3 +4765,25 @@ Times are UTC, 2026-12-23. No frozen file, recorded label or result changed.
   `ValueError` where ruff prefers `TypeError` for a bad JSON type) and 17 implicit string concatenations inside lists,
   each of which the build session read: none is a missing comma. A ruff configuration for the repository is left to a
   later round. The PDF of the release is the build of D96.
+
+### D100. GitHub's first run of the checks, and the offline suite as an unprivileged user
+Times are UTC, 2026-12-23. No recorded result, label, task record, frozen file or generated output changed.
+* **What failed.** The workflow of D99 ran on GitHub for the first time, on the pushes of `52a71e5` to `main` and to
+  the working branch. Both runs of its offline job failed with exit status 2 after about four and a half minutes. The
+  GitHub API that serves job logs is refused to the build session, so it reproduced the job: a fresh clone from
+  GitHub, run as an unprivileged user with uid 1001 (as the runner's user is), with an empty cache, the four base
+  snapshots fetched from github.com as the job fetches them, and no TeX or poppler on the path. There `make check`
+  failed one step, `tests`: 4 tests failed, each only for an unprivileged user.
+  * `tests/test_compile_pr_task.py`: the directory of the sandboxed sdist build is owned by the build user (uid 1001)
+    with mode 0o700 wherever the change of owner succeeds, which it does for a user who is uid 1001; the test expected
+    mode 0o777 for every unprivileged user.
+  * `tests/test_third_party_records.py`: the recorded wheelhouses lie under `/root`, which an unprivileged user cannot
+    read; the check of their presence raised `PermissionError` where the test meant to skip.
+  * Two tests of `tests/test_natural_cli.py` checked that nothing was written under `/tmp/claude-0`, which raises
+    `PermissionError` where that directory exists and belongs to another user (in the build container; on a runner it
+    does not exist), and `evaluate` read the run directory's manifest before its refusal of a private location.
+* **The corrections.** The first test accepts either kind of ownership, the others treat a location that the user
+  cannot read as absent, and `evaluate` refuses a natural task's private location before it reads anything under the
+  run directory. With them, the simulated job's offline suite passes: 1,839 passed, 26 skipped (among them the 9 that
+  need pdflatex) and 22 deselected (the Docker tests, collected because the simulation's stand-in Docker daemon
+  answers). Whether the runs on GitHub pass is known only once they have run.

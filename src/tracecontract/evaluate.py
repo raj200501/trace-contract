@@ -380,16 +380,17 @@ def run_matrix(task_dirs: list[Path], *, run_id: str, out_root: Path, cache_dir:
     out = out_root / run_id
     import json as _json
 
-    prior = _json.loads((out / "manifest.json").read_text()) if (out / "manifest.json").exists() else None
-    names = list(dict.fromkeys(strata or []))
-    selected = select_strata(task_dirs, names, only_strata=only_strata, prior=prior)  # before anything is written
     natural = [td.name for td in task_dirs
                if load(td / "task.json", TaskManifest).population == Population.natural_pr_review]
     if natural:  # their results hold upstream code and check messages: never where git could commit them (§17.4)
+        # before anything under the run directory is read, so a refused place is never touched
         problem = private_location_problem(out, root, inside_repo=True)
         if problem:
             raise RunRefused(f"natural PR-review task(s) {', '.join(natural)}: the run directory {out} is refused: {problem}; "
                              "write the run under a git-ignored root such as data/natural/runs (--out-root)")
+    prior = _json.loads((out / "manifest.json").read_text()) if (out / "manifest.json").exists() else None
+    names = list(dict.fromkeys(strata or []))
+    selected = select_strata(task_dirs, names, only_strata=only_strata, prior=prior)  # before anything is written
     # Every task's snapshot, frozen verifiers and image, before anything is written, so that a run cannot
     # stop part-way on a missing or modified input.
     images = check_inputs(task_dirs, snapshot_root=snapshot_root, cache_dir=cache_dir, conditions=conditions,

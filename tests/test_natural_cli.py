@@ -67,6 +67,15 @@ RUN = {"run_id": "natural-test/contract-full", "config": "config-A", "prompt_sha
 # --------------------------------------------------------------------------- helpers
 
 
+def _absent(path: Path) -> bool:
+    """Whether nothing exists at ``path``; a path in a directory this user cannot read (another user's session
+    directory, such as /tmp/claude-0 when the suite runs unprivileged) was not written by the command either."""
+    try:
+        return not path.exists()
+    except PermissionError:
+        return True
+
+
 def _run(capsys, argv: list[str]) -> tuple[int | str, object]:
     """``(exit code, printed JSON)``: 0 when the command returns; a refusal's message string is its code."""
     try:
@@ -354,7 +363,7 @@ def _refused_run(capsys, nt: NaturalTask, *extra: str, out_root: Path | None = N
     code, _ = _run(capsys, ["evaluate", str(nt.task_dir), "--run-id", "refused", "--pilot", "--conditions", "repo_tests",
                             "--out-root", str(out_root), *extra])
     assert isinstance(code, str) and "refused" in code, code
-    assert not out_root.exists() and not (nt.root / "results").exists()  # nothing written, not even the out root
+    assert _absent(out_root) and not (nt.root / "results").exists()  # nothing written, not even the out root
     return code
 
 
@@ -577,7 +586,7 @@ def test_export_gen_workspace_refuses_natural_tasks_and_unsafe_outs(layout, caps
     for out, why in ((nt.root / "workspaces" / "w", "git does not ignore"), (EXT / "tc-ws-never-written", "third-party"),
                      (SESSION_TMP / "tc-ws-never-written", "Claude session")):
         code, _ = _run(capsys, ["export-gen-workspace", str(td), "--out", str(out), "--with-reference-patch"])
-        assert isinstance(code, str) and why in code and not out.exists()
+        assert isinstance(code, str) and why in code and _absent(out)
     # An existing directory that it did not write is refused and left as it was.
     existing = tmp_path / "theirs"
     (existing / "tests").mkdir(parents=True)

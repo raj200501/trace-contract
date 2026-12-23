@@ -542,7 +542,13 @@ def test_s10_wheelhouse_record_matches_the_wheelhouses_on_disk() -> None:
     cache, template = Path(rec["local_path"]).parent, Path(rec["local_path"]).name
     # The cache also holds the controlled tasks' wheelhouses once a sandbox image has been built, so the directory alone
     # does not mean that the natural arm was built here: skip only when none of the recorded wheelhouses is present.
-    if not any((cache / template.replace("<image hash>", i["image"].split(":", 1)[1])).is_dir() for i in rec["images"]):
+    def here(path: Path) -> bool:  # a wheelhouse under another user's home (/root, when unprivileged) is not here
+        try:
+            return path.is_dir()
+        except PermissionError:
+            return False
+
+    if not any(here(cache / template.replace("<image hash>", i["image"].split(":", 1)[1])) for i in rec["images"]):
         pytest.skip("no natural wheelhouse here (they are outside the repository, where the natural arm was built)")
     names: dict[str, set[str]] = {}
     differ = []
