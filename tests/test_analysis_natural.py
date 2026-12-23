@@ -19,7 +19,8 @@
   with 10 or more families, the CLI refuses the pilot rules for a natural run with a message, the records are read at
   the run's code revision, and D64's decisions 10 (a view clustered by repository) and 14 (correction requirements are
   scored and active; a reference contract that does not observe the correction is said to).
-* The frozen pilot and the recorded runs regenerate their analysis.md byte for byte.
+* The frozen pilot and the recorded runs regenerate their analysis.md byte for byte, and a copy of a run records the
+  revision of the code's checkout wherever the copy lies.
 
 Synthetic fixtures only: natural families laid out by tests/natural_task_layout.py under a scratch git repository's
 ``data/natural/`` (git-ignored there; the index and synthetic screening records are committed), each with a hand-written
@@ -44,7 +45,7 @@ from natural_task_layout import (
     AGENT_ONLY_MARKERS, BASE_TEST, COMMENT_TEXT, HUNK_TEXT, IMAGE, IMAGE_ID, ISSUE_TEXT, PR_TEXT, REFERENCE_TEST, REPLY_TEXT,
     T0, TEST_ARGS, NaturalTask, build_natural_task, git, init_git, write_index_row,
 )
-from tracecontract import analysis, cli
+from tracecontract import analysis, cli, roots
 from tracecontract.analysis import (
     INDEPENDENT_LABELER, INDEX_CHECK_RULE, NATURAL_FETCH_LOG, NATURAL_FUNNEL, NATURAL_INDEX, NATURAL_S9, NATURAL_SIZE_THRESHOLD,
     NO_CORRECTION_REQUIREMENT, ORDER_RULE, PILOT_LABELER, SECONDARY_CONDITIONS, NaturalRunError, analyze, independent_label,
@@ -1195,6 +1196,30 @@ def test_the_recorded_runs_regenerate_their_analysis_md(tmp_path, run_id):
         x["meta"]["inputs"].pop("git_revision")
         x["meta"]["inputs"]["files_sha256"] = {k: v for k, v in x["meta"]["inputs"]["files_sha256"].items() if not k.startswith("code/")}
     assert json.loads(json.dumps(a)) == recorded
+
+
+@pytest.mark.skipif(shutil.which("git") is None, reason="needs git")
+def test_the_recorded_revision_is_the_code_s_wherever_the_run_lies(tmp_path, monkeypatch):
+    """meta.inputs.git_revision is the revision of the checkout the package reads (roots.REPO): a copy of a run outside
+    any git work tree, and a copy inside another repository, record it, never null or that repository's HEAD."""
+    src = REPO / "results" / "runs" / "fresh-v1"
+    if not (src / "analysis.md").is_file():
+        pytest.skip("fresh-v1 is not in this checkout")
+    monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path))  # no repository above tmp_path is found
+    other = tmp_path / "repo"
+    other.mkdir()
+    init_git(other)
+    git(other, "commit", "-q", "--allow-empty", "--no-verify", "-m", "another repository")
+    head = git(other, "rev-parse", "HEAD").stdout.decode("utf-8").strip()
+    code = analysis._git_revision(roots.REPO)
+    assert code is None or not code.startswith(head)
+    for parent in (tmp_path / "plain", other):
+        copy = parent / "fresh-v1"
+        copy.mkdir(parents=True)
+        for name in ("manifest.json", "results.jsonl"):
+            shutil.copyfile(src / name, copy / name)
+        a = analyze(copy, REPO / "tasks", allow_proposed=True)
+        assert a["meta"]["inputs"]["git_revision"] == code, parent.name
 
 
 def test_the_module_exports_what_the_cli_reads():

@@ -122,7 +122,7 @@ deselected. `-m docker` selects those 23 tests: the 22 of 2026-12-15 passed that
 which is not published, and 2 need files kept outside the repository where the natural arm was built. At `69dc011`,
 24 more skip until the base snapshots are built (8 of them CMA-v2's probe tests), and 16 more in a shallow clone
 (`git clone --depth 1`): 15 that read the git history, and one that needs the revision before the natural arm.
-Without `pdflatex`, 9 more skip: the 7 tests of `tests/test_make_figures.py` and 2 of
+Without `pdflatex`, 10 more skip: the 8 tests of `tests/test_make_figures.py` and 2 of
 `tests/test_natural_template.py`. `.venv/bin/python -m pytest --collect-only -q` lists every test only with a
 reachable Docker daemon.
 

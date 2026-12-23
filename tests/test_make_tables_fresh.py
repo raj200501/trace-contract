@@ -8,7 +8,8 @@ rows only and the second labeler's view apart, the compact comparisons table, th
 and that no caption names a model, an agent tool or a model tier.
 
 The recorded run results/runs/fresh-v1 is read, never written: the generator's outputs (``GEN``, ``LEDGER``) point at a
-temporary directory. These tests check code behaviour on recorded data; all labels are model proposals.
+temporary directory. Run from paper/ with paths relative to it, the mode writes the committed ledger and tables. These
+tests check code behaviour on recorded data; all labels are model proposals.
 """
 
 from __future__ import annotations
@@ -693,3 +694,19 @@ def test_c3_and_c4_have_one_check_on_r_zero_step_the_one_every_cs04_violator_fai
         four = {n[f"mg.broken.{_fk(t)}.{s}{m}"] for s in ("c3", "c4") for m in ("", ".mapper2")}
         assert (n.get(f"mg.broken.{_fk(t)}") == four.pop()) if len(four) == 1 else f"mg.broken.{_fk(t)}" not in n, t
     assert (n["mg.broken.cs04"], n["mg.broken.cs04.w"]) == ("1", "one")
+
+
+def test_run_from_paper_the_fresh_ledger_and_tables_are_the_tracked_ones(tmp_path, monkeypatch):
+    """Paths given from paper/ (``../results/runs/...``) name the same runs: every source is named relative to the
+    repository, so the ledger and the tables are the committed ones (paths relative to paper/ failed: no such file)."""
+    paper = tmp_path / "paper"
+    (paper / "generated").mkdir(parents=True)
+    monkeypatch.setattr(mt, "GEN", paper / "generated")
+    monkeypatch.setattr(mt, "LEDGER", paper / "evidence_ledger.md")
+    monkeypatch.chdir(ROOT / "paper")
+    mt.main(["--fresh", "../results/runs/fresh-v1", "--regrade", "../results/runs/pilot-v0.3.5-regrade"])
+    assert (paper / "evidence_ledger_fresh.md").read_bytes() == (ROOT / "paper" / "evidence_ledger_fresh.md").read_bytes()
+    tracked = sorted((ROOT / "paper" / "generated" / "fresh").iterdir())
+    assert [p.name for p in sorted((paper / "generated" / "fresh").iterdir())] == [p.name for p in tracked]
+    for p in tracked:
+        assert (paper / "generated" / "fresh" / p.name).read_bytes() == p.read_bytes(), p.name

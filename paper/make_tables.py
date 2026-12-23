@@ -608,6 +608,7 @@ def _fa_fr(d: dict) -> str:
 
 def fresh_inputs(run: Path) -> dict:
     """Read a fresh-attempt run and the files its tables join with, and check what the captions take for granted."""
+    run = Path(run).resolve()  # the sources are named relative to the repository, from any working directory
     a = json.loads((run / "analysis.json").read_text(encoding="utf-8"))
     s = json.loads((run / "analysis_sensitivity.json").read_text(encoding="utf-8"))
     m = json.loads((run / "manifest.json").read_text(encoding="utf-8"))
@@ -4739,9 +4740,12 @@ def _cmd(parts: list[str]) -> str:
 
 def main(argv: list[str]) -> None:
     a = parse_args(argv)  # --help and argument errors exit here, before anything is written
-    new_modes = bool(a.fresh or a.natural or a.natural_run or a.pilot_numbers or a.design or a.common_mode)
-    # The pilot ledger names the pilot command only, so that adding a new-run mode never changes it.
-    pilot_argv = argv if not new_modes else [*a.runs, *(["--compare", *a.compare] if a.compare else [])]
+    # The pilot ledger names the pilot command only, so that adding a new-run mode never changes it, and names its
+    # directories relative to the repository, so that an absolute path, a trailing slash or a path given from another
+    # working directory writes the same ledger.
+    runs = [Path(x).resolve() for x in a.runs]
+    olds = [Path(x).resolve() for x in a.compare]
+    pilot_argv = [rel(p) for p in runs] + (["--compare", *(rel(p) for p in olds)] if olds else [])
     led = Ledger(pilot_argv)
     LEDGER.parent.mkdir(parents=True, exist_ok=True)
     # The temporary directory sits next to the outputs, so os.replace never crosses a file system.
@@ -4751,12 +4755,13 @@ def main(argv: list[str]) -> None:
         if a.runs:
             out = tmp / "generated"
             out.mkdir()
-            olds = [Path(x) for x in a.compare]
             tasks_and_scenarios(led, out)
-            for rd in a.runs:
-                results(Path(rd), led, out)
-                verifiers(Path(rd), led, out)
-                comparisons(Path(rd), olds, led, out)
+            for rd in runs:
+                results(rd, led, out)
+                verifiers(rd, led, out)
+                comparisons(rd, olds, led, out)
+            # The rule of the new modes' ledgers: a run directory outside the repository would put its path here.
+            _check_private("\n".join(led.lines), "evidence_ledger.md", digit_runs=False)
             (tmp / "evidence_ledger.md").write_text("\n".join(led.lines) + "\n", encoding="utf-8")
         subs = []
         if a.fresh:
@@ -4774,7 +4779,7 @@ def main(argv: list[str]) -> None:
             fresh_design_numbers(F, fled, fnums)
             fresh_tables(F, fled, fnums, fout)
             if a.regrade:
-                regrade_table(Path(a.regrade), fled, fnums, fout)
+                regrade_table(Path(a.regrade).resolve(), fled, fnums, fout)
             fresh_posthoc_numbers(F, fled, fnums)
             (fout / "numbers.tex").write_text(fnums.tex(cmd), encoding="utf-8")
             (tmp / "evidence_ledger_fresh.md").write_text(fled.text(), encoding="utf-8")

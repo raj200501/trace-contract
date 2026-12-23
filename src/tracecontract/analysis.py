@@ -2466,6 +2466,10 @@ def _input_hashes(run_dir: Path, task_dirs: list[Path], stratum_files: list[tupl
                   extra_code: tuple[str, ...] = (), extra_files: dict[str, str] | None = None) -> dict:
     """Revision and file hashes of every input the analysis read (labels, contracts, mappings, checks) and of its code.
 
+    The revision is that of the checkout the package reads (``roots.REPO``, whose revision the CLI's ``evaluate`` and
+    ``bench`` record too), never that of the repository, if any, that holds the run directory: a copy of a run outside
+    any git work tree, or inside another repository, records the code's revision all the same (None where that
+    checkout is no git work tree or has no commit: :func:`_git_revision`).
     ``stratum_files`` are the stratum candidates read, as ``(task_dir, file relative to it)``; with any,
     the hashes also cover them and ``strata.py``, which reads them (it reads nothing for a run without strata).
     ``extra_code`` names further modules that this analysis ran (``stats.py`` under the reporting rules of a new run).
@@ -2474,7 +2478,11 @@ def _input_hashes(run_dir: Path, task_dirs: list[Path], stratum_files: list[tupl
     repository's records (the natural index and the screening records as the run's code revision holds them, the fetch
     log, the S10 records of the families outside the run).
     """
-    rev = _git_revision(run_dir)
+    # Imported here, not with the module: scripts/build_training_selection.py records the package files that importing
+    # the analysis loads, and that list does not include roots.py.
+    from . import roots
+
+    rev = _git_revision(roots.REPO)
     files: dict[str, str] = {"results.jsonl": _sha(run_dir / "results.jsonl"), "manifest.json": _sha(run_dir / "manifest.json")}
     pkg = Path(__file__).resolve().parent
     code = ("analysis.py", "metrics.py", "schemas.py", "store.py", "patches.py") + (("strata.py",) if stratum_files else ())

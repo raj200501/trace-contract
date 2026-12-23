@@ -114,7 +114,7 @@ STEPS: tuple[Step, ...] = (
     Step("same-code", (PY, "scripts/same_code_view.py", "--check")),
     Step("attempts-table", (PY, "scripts/export_attempts.py", "--check")),
     Step("triage", (PY, "scripts/triage_controlled.py", "--check")),
-    Step("duplicates", (PY, "scripts/find_duplicates.py", "--check")),
+    Step("duplicates", (PY, "scripts/find_duplicates.py", *TASKS, "--check")),
     Step("leaderboard", (TC, "bench-leaderboard", "--check")),
     Step("bench-schemas", (TC, "bench-schemas", "--check")),
     Step("readme-figures", (PY, "scripts/render_readme_figures.py", "--check")),

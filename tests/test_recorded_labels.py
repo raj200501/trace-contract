@@ -210,3 +210,10 @@ def test_the_same_code_duplicates_are_reproduced(tmp_path):
         text = json.dumps(rec, indent=2, sort_keys=True) + "\n"
         assert text == (ROOT / "tasks" / tid / "labels" / "duplicates.json").read_text(), tid
     assert fd.main(*(str(ROOT / "tasks" / t) for t in TASKS), "--check") == 0  # --check writes nothing
+
+
+def test_find_duplicates_without_a_task_directory_is_a_usage_error(capsys):
+    fd = _script("find_duplicates")
+    assert fd.main("--check") == 2 and fd.main() == 2  # a check of no task is not a pass
+    captured = capsys.readouterr()
+    assert captured.out == "" and captured.err.count("Usage: python scripts/find_duplicates.py tasks/CS-01") == 2

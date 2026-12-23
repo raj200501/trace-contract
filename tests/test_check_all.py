@@ -53,6 +53,12 @@ def test_the_steps_are_named_once_and_their_scripts_exist():
     assert [s.name for s in ca.STEPS if s.full] == ["tests", "tree-tests"]
 
 
+def test_the_duplicates_step_checks_the_four_tasks():
+    # Without a task directory find_duplicates.py checked nothing and passed; it is now a usage error (exit status 2).
+    step = next(s for s in ca.STEPS if s.name == "duplicates")
+    assert all(t in step.command for t in ca.TASKS) and step.command[-1] == "--check"
+
+
 def test_every_generator_that_the_documentation_lists_is_a_step():
     steps = {tuple(s.command[1:]) for s in ca.STEPS if s.command and s.command[1].startswith("paper/make_")}
     documented = _generators((ROOT / "docs" / "reproduce.md").read_text(encoding="utf-8"))

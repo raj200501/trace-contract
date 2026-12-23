@@ -813,6 +813,8 @@ def _mapping_problem(path: Path) -> str | None:
 
 def cmd_schema_check(a) -> None:
     from . import schemas as S
+    from .strata import StratumManifest
+    from .triage import SIDECAR, read_sidecar
 
     kinds = {"task.json": S.TaskManifest, "provenance.json": S.ProvenanceRecord, "snapshot.json": S.Snapshot,
              "spec.json": S.VerifierSpec}
@@ -831,6 +833,28 @@ def cmd_schema_check(a) -> None:
             continue
         cls = kinds.get(p.name) or (S.Candidate if p.parent.name == "candidates" else
                                     S.TaskContract if p.parent.name == "contracts" else None)
+        # A stratum manifest (strata/<name>.json) and a triage sidecar (triage.json) are named by their directories,
+        # read from the resolved path: a bare name given in its own directory has no parent in the path as given.
+        q = p.resolve()
+        if cls is None and q.parent.name == "strata" and q.suffix == ".json":
+            try:
+                sm = load(p, StratumManifest)
+                if (sm.stratum, sm.task_id) != (q.stem, q.parent.parent.name):  # as strata.load_stratum checks
+                    raise ValueError(f"the manifest describes stratum {sm.stratum!r} of task {sm.task_id!r}, not "
+                                     f"{q.stem!r} of {q.parent.parent.name!r} (its file name and task directory)")
+                print(f"OK   {f} (StratumManifest)")
+            except Exception as exc:  # noqa: BLE001 - any problem with the file is one FAIL line, as for every file
+                bad += 1
+                print(f"FAIL {f}: {_problem(exc)}")
+            continue
+        if cls is None and q.name == SIDECAR:
+            try:
+                read_sidecar(q.parent)  # the sidecar's task must be its directory's; its proposal a TriageProposal
+                print(f"OK   {f} (TriageProposal)")
+            except Exception as exc:  # noqa: BLE001 - any problem with the file is one FAIL line, as for every file
+                bad += 1
+                print(f"FAIL {f}: {_problem(exc)}")
+            continue
         if cls is None:
             print(f"SKIP {f}")
             continue

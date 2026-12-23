@@ -5577,3 +5577,60 @@ version asked for are applied.
   not, fails there in a child process under the installed Latin-1 locale; the 2 new tests of
   `tests/test_b1_upstream_checks.py` end in a `UnicodeDecodeError` there in both locales; and
   `tests/test_science_posthoc.py` and `tests/test_scan_natural.py` give 3 failed and 25 errors there under Latin-1.
+
+### D113. Make check's duplicates step, the generators' paths, the analysis's revision, schema-check, a record check
+Times are UTC, 2026-12-23. Model agents audited the committed records of `1ae537c` as a data engineer would, in four
+parts (conformance to the schemas, integrity and lineage, the documentation of every field, the determinism of the
+derived files), and a second model agent tried to refute each finding: it judged 14 real and 4 not defects. A third
+model agent implemented the fixes of the code, from `2251522` in a separate git worktree, and they were merged without
+a further review. The findings on the documentation of the records are left open (below).
+* **What changed.** `make check`'s `duplicates` step runs `scripts/find_duplicates.py` on the four task directories;
+  without a task directory the script prints its usage and returns 2. `paper/make_tables.py` resolves its run
+  directories and names them relative to the repository in the evidence ledger, refuses a directory outside the
+  repository before it writes anything, and checks the ledger's text for private details before it writes it; its
+  fresh-run mode resolves its run and its `--regrade` directory, so that it gives the committed files from `paper/`
+  too. `tracecontract analyze` records the revision of the code's checkout (`roots.REPO`) instead of that of the
+  repository that holds the run directory. `tracecontract schema-check` validates a stratum manifest
+  (`strata/<name>.json`) as a `StratumManifest` of its own task and stratum, and a triage sidecar (`triage.json`) as
+  the `TriageProposal` of its own task, instead of skipping them: over the tracked task records it reports 244 OK and
+  49 SKIP, against 236 and 57 before. A new test file, `tests/test_record_integrity.py` (17 tests, under a second),
+  reads each of the 502 tracked JSON and JSONL files under `data/`, `results/`, `tasks/` and `docs/` (7953 records):
+  each is UTF-8 with no byte order mark and no carriage return and parses with no duplicate key, NaN or Infinity, each
+  JSONL file has no blank line and ends with a newline; and each kind of record that has a model validates in strict
+  mode, each kind matching at least one record: `TaskManifest`, `ProvenanceRecord` (and the 30 screening rows of the
+  natural tasks), `Snapshot`, `VerifierSpec`, `Candidate`, `TaskContract`, `StratumManifest`, `TriageProposal` (also
+  read with `read_sidecar`), `BenchRecord`, `ScoreReport`, and each line of each `results.jsonl` as a
+  `VerificationResult`. `docs/reproduce.md` counts the tests that skip without `pdflatex` as 10 and 8 (it said 9 and
+  7).
+* **Why.** The `duplicates` step ran the script with `--check` and no task directory, which compared nothing and
+  exited 0: the step passed with the duplicate detection disabled. The table generator wrote its command line into the
+  evidence ledger as typed, so an absolute path or a trailing slash changed the header of a committed file, and a run
+  from `paper/` changed 108 of its lines; from `paper/`, the fresh-run mode failed with `FileNotFoundError`. The
+  analysis recorded a null revision for a copy outside a git work tree and the other repository's revision for a copy
+  inside one. `schema-check` skipped two kinds of committed record that have a model. The audit checked the records
+  with scripts of its own; the new test makes those checks part of the offline suite.
+* **What did not change.** No record, task card, generated file or the paper. `roots` is imported inside
+  `_input_hashes`, not at the top of `src/tracecontract/analysis.py`: the hash-locked
+  `scripts/build_training_selection.py` records the package files that importing the analysis loads, and the frozen
+  selection manifest does not list `roots.py`; the selection never calls `analyze`. The bench JSON Schemas
+  (`docs/bench/*.schema.json`) are not applied by the new test, since the dev extra does not install `jsonschema`;
+  `tracecontract bench-schemas --check` compares them with the models the test applies. The final-newline rule covers
+  the JSONL files only, as 14 frozen single-record JSON files end without one. The three `results.jsonl` files of
+  `results/analyses/mutation-audit-v2/` hold the mutation probe's own records, which no model describes, and are left
+  out of the model check. Two dated sentences are now out of date and stay as written: D88 counts `triage.json` among
+  the files without a schema (8 such skips remain), and exercise E3 of `docs/questions_and_exercises.md` says that a
+  copy outside a git work tree records a null revision. Left open: the audit's findings on the documentation of the
+  records, which are not changed here. The documents say that the prompts are in the repository, but three sets are
+  not: those of the S9 and S9x screening judges (no hash is recorded for them), those of the controlled tasks'
+  independent labelers (only their sha256 is recorded) and the fresh agents' workflow scripts (their instructions are
+  in `data/fresh/fresh-v1/instructions.json`). The fields of `results.jsonl` (with 3 repeats, a line's checks are the
+  last repeat's and `wall_s` spans the workspace's preparation and every repeat) and the keys of `analysis.json` and
+  of `data/manifests/natural_tasks_index.json` have no table; the S9x screening record names an earlier version of the
+  natural tasks' index (sha256 `e5c155cd`, committed in `7f0501f`); `base_commit` in
+  `data/fresh/fresh-v1/instructions.json` names each workspace's one-commit repository, not the upstream commit; 41
+  entries of the controlled transcripts name a parent entry that the sanitised file does not keep; and the Harbor
+  grade script lists `removed_protected` in the order the file system lists it.
+* **Checks.** On this tree before this entry was added, `scripts/check_all.py` passed its 31 steps, `make lint` passed
+  and the 19 test files of the changed code gave 541 passed; each new test fails against the file it covers at
+  `2251522`. With this entry, `make lint` passes, and the changed test files, those of the changed code and every test
+  file that reads this log give 742 passed and 1 skipped (no local `tc-env` image).

@@ -6,8 +6,9 @@ invocation writes, and that it deletes the files it did not write; every plotted
 the fresh-v1 macros; that a family without correction violators says so and shows its regression-only units as hollow
 marks, so that its panel cannot read as the reverse of the finding; that the conditions that fail a family's reference
 are annotated there and nowhere else; that no labeler mark is drawn; the caption's length and labels; that the worked
-examples quote the scenario files exactly and state only numbers that are fresh-v1 macros; the privacy check; and that
-the PDFs' bytes are reproducible. Needs pdflatex with TikZ; skipped without it.
+examples quote the scenario files exactly and state only numbers that are fresh-v1 macros; the privacy check; that
+the PDFs' bytes are reproducible; and that a run directory given from paper/ names its sources as from the root. Needs
+pdflatex with TikZ; skipped without it.
 """
 
 from __future__ import annotations
@@ -149,3 +150,16 @@ def test_the_pdfs_are_reproducible(drawn, tmp_path):
     for n in NAMES:
         assert hashlib.sha256((fig / f"{n}.pdf").read_bytes()).digest() == \
             hashlib.sha256((drawn["fig"] / f"{n}.pdf").read_bytes()).digest(), n
+
+
+def test_run_from_paper_the_sources_are_named_as_from_the_root(drawn, tmp_path, monkeypatch):
+    """A run directory given from paper/ (``../results/runs/fresh-v1``) names the same run: the ledger and the worked
+    example's sources are relative to the repository (make_tables.fresh_inputs resolves the run), as from the root."""
+    monkeypatch.chdir(ROOT / "paper")
+    fig, ledger = tmp_path / "generated" / "figures", tmp_path / "evidence_ledger_figures.md"
+    fig.mkdir(parents=True)
+    monkeypatch.setattr(mf, "FIG", fig)
+    monkeypatch.setattr(mf, "LEDGER", ledger)
+    mf.main(["../results/runs/fresh-v1"])
+    assert ledger.read_bytes() == (drawn["fig"].parent.parent / "evidence_ledger_figures.md").read_bytes()
+    assert (fig / "design_example.json").read_bytes() == (drawn["fig"] / "design_example.json").read_bytes()

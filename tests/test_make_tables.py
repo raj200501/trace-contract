@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import importlib.util
+import shutil
 from pathlib import Path
 
 import pytest
@@ -112,6 +113,34 @@ def test_the_readme_command_reproduces_the_tracked_tables(outputs, monkeypatch):
     assert mt.LEDGER.read_bytes() == (ROOT / "paper" / "evidence_ledger.md").read_bytes()
     assert (mt.GEN / "exploratory" / "per_family_table.tex").read_text() == "written by scripts/exploratory_reanalysis.py\n"
     assert not list(outputs.glob(".make_tables-*"))
+
+
+@pytest.mark.parametrize("how", ["absolute", "trailing-slash", "from-paper"])
+def test_the_readme_command_spelt_otherwise_writes_the_same_ledger(outputs, monkeypatch, how):
+    """An absolute path, a trailing slash (as a shell completes a directory) or a path given from paper/ names the same
+    run directories, so the ledger's command and sources are the tracked ones: the ledger is frozen (check e)."""
+    tasks = sorted(p.parent.name for p in (ROOT / "tasks").glob("*/task.json"))
+    if tasks != ["CS-01", "CS-02", "CS-03", "CS-04"]:
+        pytest.skip("the tables cover every task directory; with tasks beyond the pilot's four they differ from the tracked ones")
+    monkeypatch.chdir(ROOT / "paper" if how == "from-paper" else ROOT)
+    spell = {"absolute": lambda a: str(ROOT / a), "trailing-slash": lambda a: a + "/", "from-paper": lambda a: "../" + a}[how]
+    mt.main([a if a == "--compare" else spell(a) for a in README_ARGS])
+    assert mt.LEDGER.read_bytes() == (ROOT / "paper" / "evidence_ledger.md").read_bytes()
+    tracked = ROOT / "paper" / "generated"
+    for p in sorted(tracked.glob("*.tex")):
+        assert (mt.GEN / p.name).read_bytes() == p.read_bytes(), p.name
+
+
+def test_a_run_directory_outside_the_repository_is_refused_before_anything_is_written(outputs, tmp_path):
+    """The ledger would name the copy's own path; the new modes' privacy rule refuses it before anything is replaced."""
+    run = tmp_path / "home" / "someone" / "pilot-v0.3.3"  # "/home/" is a session-local path wherever tmp_path lies
+    run.mkdir(parents=True)
+    for f in ("analysis.json", "manifest.json"):
+        shutil.copyfile(ROOT / "results" / "runs" / "pilot-v0.3.3" / f, run / f)
+    before = _tree(outputs)
+    with pytest.raises(ValueError, match="evidence_ledger.md: refusing to write a session-local path"):
+        mt.main([str(run)])
+    _unchanged(outputs, before)
 
 
 def test_the_new_number_modes_are_offered_and_their_bad_arguments_change_nothing(outputs, tmp_path, capsys):

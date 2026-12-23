@@ -6,7 +6,8 @@ Usage: python scripts/find_duplicates.py tasks/CS-01 [tasks/CS-02 ...] [--check]
 Writes ``<task dir>/labels/duplicates.json`` (see ``tracecontract.duplicates``). With
 ``--check`` nothing is written; the exit code is 1 if a recorded file is missing or
 differs from what the candidates and the base snapshot give now (used by
-``scripts/preflight_final_run.py``).
+``scripts/preflight_final_run.py``). Without a task directory the usage is printed and
+the exit code is 2: a check of no task is not a pass.
 
 Each task's base snapshot is the one ``roots.snapshot_root`` names, and it must match the
 task's ``snapshot.json``: ``snapshots/<id>`` (``tracecontract snapshot``), or
@@ -36,8 +37,12 @@ REPO = roots.REPO  # the repository under which roots.snapshot_root resolves a t
 
 def main(*args: str) -> int:
     check = "--check" in args
+    tasks = [a for a in args if a != "--check"]
+    if not tasks:
+        print(__doc__.split("\n\n")[1], file=sys.stderr)  # the usage lines
+        return 2
     bad = 0
-    for td in (Path(a) for a in args if a != "--check"):
+    for td in (Path(a) for a in tasks):
         try:
             root = roots.snapshot_root(td, repo=REPO)
         except roots.RootError as exc:
