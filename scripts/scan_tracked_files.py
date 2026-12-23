@@ -15,13 +15,61 @@ what a push publishes besides file contents: the file paths, the commit messages
 and committer fields of the same commits, and the names and messages of tags and of the
 current branch (decision log D46).
 
-Generic rules: credential formats, private-key headers, the session-local paths of the
-build environment, and e-mail addresses not on the allowlist below and not at a domain reserved
-for documentation (RFC 2606, RFC 6761: ``example.com``, ``.test``, ``.invalid`` ...). ``--private-markers``
-adds case-insensitive regexes from a JSON file kept outside the repository
+Generic rules, in every text:
+
+* credentials: private-key headers (``-----BEGIN ... PRIVATE KEY-----``, PGP's ``PRIVATE KEY BLOCK`` and ``SECRET
+  KEY BLOCK`` among them) and the formats that the natural sanitiser redacts by their shape
+  (``src/tracecontract/ingest/sanitize_natural.py``, whose patterns ``RULES`` copies; a test keeps the two the same):
+  GitHub, GitLab, Slack, AWS (``AKIA`` and ``ASIA`` key ids), Google, ``sk-``, Stripe, SendGrid, Twilio, npm, PyPI
+  and Hugging Face tokens, JWTs, Slack and Discord webhook URLs, Azure storage keys, and a user and a password before
+  the ``@`` of a URL. A match that ``ALLOW_MATCHES`` names, by file and text, is not reported;
+* the session-local paths of the build environment (``SESSION_PATH``): a path into the temporary directory of its
+  sessions, ``/tmp/<tool>-<uid>/`` (scratch directories, task outputs, its other files), or into the tool's hidden
+  directory in a home named by its user (``/root``, ``/home/<user>``, ``/Users/<user>``: the session records and the
+  configuration), also where escaped slashes (``\\/``, as JSON writes them, once or more) stand for its slashes. A
+  name of a file or directory, with a letter or digit, must follow the directory, so that a sentence, a placeholder or
+  a regex that names the directory itself is not a finding;
+* e-mail addresses not on the allowlist ``ALLOW`` and not at a domain reserved for documentation (RFC 2606, RFC
+  6761: ``example.com``, ``.test``, ``.invalid`` ...): a local part may hold ``_``, and a ``_`` after the address
+  ends it (a file name ``notes_<address>_x.md``). Only a decorator of pytest (``x@pytest.mark.slow``,
+  ``x@pytest.fixture``) and the anchor of a citation that biblatex names in a PDF (``cite.<n>@<key>``) are not
+  addresses. The domain of GitHub's no-reply addresses (``FIELD_DOMAINS``) is allowed
+  only in the author and committer fields of a commit, where a pull request from another account carries that
+  account's no-reply address; everywhere else, the author's own no-reply address is allowed and no other.
+
+``--private-markers`` adds case-insensitive regexes from a JSON file kept outside the repository
 (``{"forbidden": [...]}``, the format of the prompt export's private redactions, which
 also lists the build session id); their matches are reported by location and marker
 number only, so the output repeats nothing private. Exit code 1 if anything is found.
+
+A private marker, and an AIDev name (``--aidev-logins``), is found also where a line break of a text file splits it:
+the lines are joined by one space, without the trailing whitespace of a line and the leading whitespace and comment or quote marker
+(``#``, ``//``, ``%``, ``>``, ``*``, ``--``) of the next, within a paragraph (an empty line ends one); the finding
+names the line where the match starts.
+
+A binary file (one with a NUL byte) is read for its text, against the generic rules and the private markers; the AIDev
+logins, @handles and natural checks below read text files only. Read: a PDF's own text (its objects, dictionaries
+and trailer) and its streams, inflated where FlateDecode compresses them, and the strings of both decoded (octal
+escapes, hex strings, UTF-16 with a byte-order mark): the document information dictionary and the XMP metadata among
+them; a PNG's chunks, with the text of its tEXt, zTXt and iTXt chunks and its ICC profile inflated; and the runs of
+four or more printable ASCII characters of any other binary file, of a PNG whose chunks do not parse and of the bytes
+after a PNG's end. A stream or chunk that is not UTF-8 text is read as its printable runs too. Not read: a PNG's image
+data (IDAT and fdAT chunks), a PDF's images, its font programs (but the clear text of a Type 1 font, before
+``eexec``) and its cross-reference streams, which hold no text, and a stream with a filter other than FlateDecode
+alone (LZW, ASCII85, a chain of filters) or one that does not inflate; the last line of the output counts them. A page's text is matched as its content stream stores it: a word that kerning splits
+(``[(ab)-20(cd)]TJ``) or that a font draws with codes of its own is not put back together. A finding names the part
+of the file, as ``[PDF stream at byte <n>]`` (``[PDF stream at byte <n>, string at byte <m>]`` for a string decoded
+in it), ``[PDF text at byte <n>]``, ``[PDF string at byte <n>]``, ``[PNG <type> chunk at byte <n>]`` or ``[byte
+<n>]`` (a printable run), and the line within it.
+
+Not caught by these rules: a password or token without a shape of its own, which the natural sanitiser finds by its
+context (after ``Bearer`` or ``Basic``, or as the value of a setting such as ``PASSWORD=``): in prose and code that
+context also holds ordinary words (``basic tracecontract.verifier``) and placeholders; an address written another way
+(``name at example dot org``); a session-local path whose slashes are percent-encoded or written otherwise; the
+tool's hidden directory in a home written generically (``~``, ``$HOME``, ``/home/<you>``), as documentation names
+it; the tool's hidden directory inside a project (the build's worktrees lie in the repository's, under the generic machine
+path ``/home/user``, as in a frozen record of the CMA-v2 plan); and a name or marker that a hyphen splits over two
+lines.
 
 ``--aidev-logins <dir>`` adds the checks of the natural PR-review screening (decision log
 D47, D51). It reads the comment ids of the stage-S9 sample from
@@ -33,7 +81,8 @@ as accounts in AIDev (the ``{owner}`` rule), plus the git author names in their 
 contain a space. Bot and agent accounts and GitHub's web committer are left out: they are not
 people, and the study's own text names them. This needs DuckDB (the ``data`` extra); run the
 scan with ``python -I`` then, as the parquet files are third-party data. Any of these logins or
-names, as a whole word or phrase in any case, is reported by location and number only. It also
+names, as a whole word or phrase in any case (a name also where a line break splits it, above), is reported by
+location and number only. It also
 reports @handle patterns in files under ``tasks/`` and ``data/``, except code (a decorator or
 docstring tag, ``@name(``, ``@name.attr``, ``@name_x``, a template ``@NAME@``, a decorator line
 in a Python file; :func:`tracecontract.ingest.pseudonymize_pr.is_code_at`), an npm package scope
@@ -112,14 +161,18 @@ before each push (decision log D44).
 from __future__ import annotations
 
 import argparse
+import bisect
 import functools
 import hashlib
 import io
 import json
 import re
+import struct
 import subprocess
 import sys
 import tarfile
+import zlib
+from collections import Counter
 from collections.abc import Iterable, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -129,17 +182,66 @@ if TYPE_CHECKING:
 
 R = Path(__file__).resolve().parents[1]
 
-EMAIL = re.compile(r"[A-Za-z0-9._%+-]*[A-Za-z0-9]@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b")
+# A local part may hold "_" (and end with it); the address ends where no letter, digit or "-" follows, so that a "_"
+# after it (a file name notes_<address>_x.md) ends it too.
+EMAIL = re.compile(r"[A-Za-z0-9_.%+-]*[A-Za-z0-9_]@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}(?![A-Za-z0-9-])")
+# The forms of an address that are code: a decorator of pytest after a word character, "x@pytest.mark.slow", and the
+# name of a citation's anchor that biblatex gives hyperref in a PDF, "cite.<refsection>@<key>" (a key with a dot in it
+# would read as an address).
+PYTEST_DECORATOR = re.compile(r"pytest\.(?:fixture|mark(?:\.\w+)*)")
+BIBLATEX_ANCHOR = re.compile(r"cite\.\d+")
+# The session-local paths: a name of a file or directory (a letter or digit in it: not a regex, not a placeholder)
+# inside the temporary directory of the build's sessions or inside the build tool's hidden directory in a home named
+# by its user (not ~, not a placeholder such as <you>: documentation's generic forms). Split so that the rules' own
+# source does not match them.
+_NAME = r"[A-Za-z0-9_.-]*[A-Za-z0-9]"
+SESSION_PATH = re.compile("/tmp/claude-" + r"\d+/" + _NAME
+                          + r"|(?:/root|/home/[A-Za-z0-9._-]+|/Users/[A-Za-z0-9._-]+)/\." + "claude/" + _NAME)
+# The token formats that the natural sanitiser redacts by their shape (the provider tokens of
+# src/tracecontract/ingest/sanitize_natural.py), one rule per kind so that a finding names it; joined, they are the
+# sanitiser's pattern (TOKEN_FORMATS; tests/test_scan_tracked_files_rules.py compares the two).
+TOKEN_KINDS = (
+    ("GitHub token", r"gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{20,}"),
+    ("GitLab token", r"glpat-[A-Za-z0-9_-]{20,}"),
+    ("Slack token", r"xox[abprs]-[A-Za-z0-9-]{10,}"),
+    ("AWS access key", r"(?:AKIA|ASIA)[0-9A-Z]{16}"),
+    ("Google API key", r"AIza[0-9A-Za-z_-]{35}"),
+    ("Google OAuth token", r"ya29\.[0-9A-Za-z_-]{20,}"),
+    ("API key (sk-)", r"sk-(?:ant-|proj-)?[A-Za-z0-9_-]{20,}"),
+    ("Stripe key", r"(?:sk|rk|pk)_(?:live|test)_[A-Za-z0-9]{16,}"),
+    ("SendGrid key", r"SG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}"),
+    ("Twilio key", r"(?:SK|AC)[0-9a-fA-F]{32}"),
+    ("npm token", r"npm_[A-Za-z0-9]{36}"),
+    ("PyPI token", r"pypi-AgE[A-Za-z0-9_-]{50,}"),
+    ("Hugging Face token", r"hf_[A-Za-z0-9]{30,}"),
+)
+TOKEN_FORMATS = r"\b(?:" + "|".join(p for _, p in TOKEN_KINDS) + r")\b"
 RULES = [
-    # Split so that this rule's own source does not match it.
-    ("session-local path", re.compile("/tmp/claude-0/" + "-home|/root/" + r"\.claude/projects/")),
-    ("GitHub token", re.compile(r"\bgh[pousr]_[A-Za-z0-9]{30,}\b|\bgithub_pat_[A-Za-z0-9_]{20,}")),
-    ("API key (sk-)", re.compile(r"\bsk-(?:ant-)?[A-Za-z0-9_-]{20,}")),
-    ("AWS access key", re.compile(r"\bAKIA[0-9A-Z]{16}\b")),
-    ("Hugging Face token", re.compile(r"\bhf_[A-Za-z0-9]{30,}\b")),
-    ("Slack token", re.compile(r"\bxox[abprs]-[A-Za-z0-9-]{10,}")),
-    ("private key", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")),
+    ("session-local path", SESSION_PATH),
+    ("private key", re.compile(r"-----BEGIN [A-Z0-9 ]*(?:PRIVATE|SECRET) KEY(?: BLOCK)?-----")),
+    *((kind, re.compile(r"\b(?:" + p + r")\b")) for kind, p in TOKEN_KINDS),
+    # The sanitiser's other shapes, as it writes them: JWTs, webhook URLs, Azure storage keys, credentials in a URL.
+    ("JWT", re.compile(r"\beyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}")),
+    ("webhook URL", re.compile(r"https://(?:hooks\.slack\.com/services|(?:discord|discordapp)\.com/api/webhooks)/[\w/-]+")),
+    ("Azure storage key", re.compile(r"(AccountKey=)[A-Za-z0-9+/=]{40,}")),
+    ("credentials in a URL", re.compile(r"\b([a-z][a-z0-9+.-]{1,20}://)[^\s:/@'\"]+:[^\s@/'\"]+@")),
 ]
+# Every match of RULES holds one of these strings: a line without them is not searched (a substring test is much faster
+# than the rules, most of which start with \b, where the regex engine has no literal to skip to).
+RULE_HINTS = (
+    "/tmp/claude-", "/.claude/", "-----BEGIN ", "ghp_", "gho_", "ghu_", "ghs_", "ghr_", "github_pat_", "glpat-", "xoxa-",
+    "xoxb-", "xoxp-", "xoxr-", "xoxs-", "AKIA", "ASIA", "AIza", "ya29.", "sk-", "_live_", "_test_", "SG.", "SK", "AC",
+    "npm_", "pypi-AgE", "hf_", "eyJ", "hooks.slack.com/services/", "/api/webhooks/", "AccountKey=", "://",
+)
+_ANY_RULE = re.compile("|".join(f"(?:{p.pattern})" for _, p in RULES))  # one search per line before the rules
+_SLASHES = re.compile(r"\\+/")  # escaped slashes (JSON writes "\/", JSON inside JSON "\\\/")
+# Matches of RULES that may stay, by file and matched text, each with the reason (the text split, so that this
+# source does not match the rule).
+ALLOW_MATCHES = {
+    ("tests/test_sanitize_natural.py", "postgres://" + "admin:pa55word@"):
+        "the synthetic connection string of the natural sanitiser's test, which checks that the sanitiser removes its "
+        "credentials",
+}
 # Public strings that look like e-mail addresses, each with the reason it may stay.
 ALLOW = {
     "markus@m-siemens.de": "upstream copyright notice in THIRD_PARTY_LICENSES/tinydb.txt, embedded in the HTML reports "
@@ -152,16 +254,32 @@ ALLOW = {
     "rsk239@cornell.edu": "the author's published contact address, given by the owner for publication (decision "
                           "log D84): the author lines of the paper and README.md, CITATION.cff, pyproject.toml, "
                           "the records of that decision and the scan's test",
+    "65059626+raj200501@users.noreply.github.com": "the author's GitHub no-reply address: the author and committer of "
+                                                   "every commit of the repository, and the scan's tests",
 }
-# Allowed by domain: the git author's GitHub no-reply address in commit metadata.
-ALLOW_DOMAINS = ("users.noreply.github.com",)
+# Allowed by domain, in the author and committer fields of a commit only (the first two lines of its record): GitHub's
+# no-reply addresses, which a pull request from another account, and the merge commit that GitHub makes for its run of
+# the workflow, carry in those fields. In a commit message and in a file, an address there is reported unless ALLOW
+# names it.
+FIELD_DOMAINS = ("users.noreply.github.com",)
 # Domains reserved for documentation and testing (RFC 2606, RFC 6761): no address there belongs to anyone.
 RESERVED_DOMAINS = ("example.com", "example.org", "example.net", "example", "invalid", "test", "localhost")
 
 
-def _reserved(addr: str) -> bool:
+def _in_domains(addr: str, domains: Sequence[str]) -> bool:
+    """Whether the domain of ``addr`` is one of ``domains`` or a subdomain of one (a dot boundary: no look-alike)."""
     domain = addr.rsplit("@", 1)[1].lower()
-    return any(domain == d or domain.endswith("." + d) for d in RESERVED_DOMAINS)
+    return any(domain == d or domain.endswith("." + d) for d in domains)
+
+
+def _reserved(addr: str) -> bool:
+    return _in_domains(addr, RESERVED_DOMAINS)
+
+
+def _allowed_address(addr: str, *, field: bool = False) -> bool:
+    """Whether ``addr`` may stay: on ``ALLOW``, at a reserved domain, or (``field``: in a commit's author or committer
+    field) at a domain of ``FIELD_DOMAINS``."""
+    return addr.lower() in ALLOW or _reserved(addr) or (field and _in_domains(addr, FIELD_DOMAINS))
 # --aidev-logins: the screening manifest with the sampled comment ids, the files whose @handles are reported, and the
 # public forms of @name allowed there (code; an npm package scope in a registry URL).
 AIDEV_MANIFEST = R / "data" / "manifests" / "screening_natural_aidev.json"
@@ -229,9 +347,59 @@ def _emails(line: str):
             addr = addr[1:]  # an escape sequence such as "\nalice@..." in JSON text: drop the escape letter
             if not EMAIL.fullmatch(addr):
                 continue
-        if addr.split("@", 1)[1].lower().startswith("pytest."):
-            continue  # a decorator such as "x@pytest.mark.parametrize", not an address
+        local, domain = addr.split("@", 1)
+        if PYTEST_DECORATOR.fullmatch(domain) or BIBLATEX_ANCHOR.fullmatch(local):
+            continue  # a decorator such as "x@pytest.mark.parametrize", or the anchor "cite.0@key.x", not an address
         yield addr
+
+
+def _file_of(where: str) -> str:
+    """The repository path of a location (``path``, ``path (blob <id>)``, ``path [part]``), for ``ALLOW_MATCHES``."""
+    return where.split(" (blob ", 1)[0].split(" [", 1)[0]
+
+
+# The start of a line that continues the one before: whitespace, and a comment or quote marker.
+_CONTINUATION = re.compile(r"\s*(?:(?:#+|//+|%+|>+|\*+|-{2,})\s*)*")
+
+
+def _split_matches(lines: list[str], private: list[re.Pattern],
+                   logins: list[tuple[int, str, re.Pattern]]) -> dict[int, set[tuple[str, int]]]:
+    """The private markers and logins (index, prefilter, pattern) that a line break splits: the lines are joined by one
+    space, without the trailing whitespace of a line and the leading whitespace and comment or quote marker of the next
+    (``_CONTINUATION``), and by a NUL around an empty line (a paragraph's end), and a match over a join counts. Returns
+    {number of the line where the match starts: {("private" or "login", index)}}."""
+    parts: list[str] = []
+    joins: list[int] = []  # where the separator before each line after the first stands in the joined text
+    pos, blank_before = 0, False
+    for k, line in enumerate(lines):
+        s = line.rstrip()
+        if k:
+            s = s[_CONTINUATION.match(s).end():]
+        blank = not s.strip()
+        if k:
+            parts.append("\0" if blank or blank_before else " ")
+            joins.append(pos)
+            pos += 1
+        parts.append(s)
+        pos += len(s)
+        blank_before = blank
+    joined = "".join(parts)
+    found: dict[int, set[tuple[str, int]]] = {}
+
+    def note(m: re.Match, key: tuple[str, int]) -> None:
+        j = bisect.bisect_left(joins, m.start())  # the separators before the match's start: its line is j + 1
+        if j < len(joins) and joins[j] < m.end():  # it covers the separator after that line
+            found.setdefault(j + 1, set()).add(key)
+
+    for i, pat in enumerate(private):
+        for m in pat.finditer(joined):
+            note(m, ("private", i))
+    low = joined.lower() if logins else ""
+    for i, login, pat in logins:
+        if login in low:
+            for m in pat.finditer(joined):
+                note(m, ("login", i))
+    return found
 
 
 def _code_handle(line: str, m: re.Match, *, decorators: bool, allow: frozenset[str], css: bool = False,
@@ -261,29 +429,45 @@ def email_hash(addr: str) -> str:
 
 def scan_text(text: str, where: str, private: list[re.Pattern], logins: list[tuple[str, re.Pattern]] | None = None,
               handles: bool = False, *, decorators: bool = False, allow: frozenset[str] = frozenset(),
-              hash_emails: bool = False, css: bool = False, assignments: bool = False) -> int:
+              hash_emails: bool = False, css: bool = False, assignments: bool = False, fields: int = 0,
+              wrapped: bool = True) -> int:
     """Report and count the findings in ``text``; ``decorators``: a Python file, whose decorator lines are code.
+
+    ``fields``: how many first lines are a commit's author and committer fields, where an address at a domain of
+    ``FIELD_DOMAINS`` is allowed. ``wrapped``: also report a private marker or login that a line break splits
+    (:func:`_split_matches`); off for the text of a binary file, whose lines are not a paragraph's.
 
     ``hash_emails``, ``css`` and ``assignments`` are the refinements of --natural-texts: an e-mail address is named by
     :func:`email_hash`; a CSS at-rule and a template reference ``NAME=@ref`` are code (:func:`_code_handle`)."""
     hits = 0
-    logins = logins or []
-    for n, line in enumerate(text.splitlines(), 1):
-        for name, pat in RULES:
-            if pat.search(line):
-                print(f"{where}:{n}: {name}")
-                hits += 1
-        for addr in _emails(line):
-            if addr.lower() not in ALLOW and not addr.lower().endswith(ALLOW_DOMAINS) and not _reserved(addr):
+    lines = text.splitlines()
+    low_text = text.lower() if logins else ""
+    present = [(i, login, pat) for i, (login, pat) in enumerate(logins or []) if login in low_text]
+    # A login of one word cannot match over a line break, which the joined text replaces by a space; a name can.
+    names = [x for x in present if r"\s+" in x[2].pattern]
+    split = _split_matches(lines, private, names) if wrapped and len(lines) > 1 and (private or names) else {}
+    file = _file_of(where)
+    plain_text = _SLASHES.sub("/", text) if "\\" in text else text  # escaped slashes stand for slashes
+    hints = [h for h in RULE_HINTS if h in plain_text]
+    for n, line in enumerate(lines, 1):
+        plain = _SLASHES.sub("/", line) if "\\" in line else line
+        if hints and any(h in plain for h in hints) and _ANY_RULE.search(plain):
+            for name, pat in RULES:
+                if any((file, m.group(0)) not in ALLOW_MATCHES for m in pat.finditer(plain)):
+                    print(f"{where}:{n}: {name}")
+                    hits += 1
+        for addr in _emails(line) if "@" in line else ():
+            if not _allowed_address(addr, field=n <= fields):
                 print(f"{where}:{n}: e-mail address " + (f"(sha256 {email_hash(addr)})" if hash_emails else addr))
                 hits += 1
+        found = split.get(n, ())
         for i, pat in enumerate(private):
-            if pat.search(line):
+            if pat.search(line) or (plain is not line and pat.search(plain)) or ("private", i) in found:
                 print(f"{where}:{n}: private marker #{i}")
                 hits += 1
-        low = line.lower() if logins else ""
-        for i, (login, pat) in enumerate(logins):
-            if login in low and pat.search(line):
+        low = line.lower() if present else ""
+        for i, login, pat in present:
+            if (login in low and pat.search(line)) or ("login", i) in found:
                 print(f"{where}:{n}: aidev login #{i}")
                 hits += 1
         if handles:
@@ -445,16 +629,233 @@ def scan_natural(text: str, where: str, path: str | None, natural: NaturalMateri
     return hits
 
 
+# --------------------------------------------------------------------------------------------- the text of binary files
+
+PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+# The chunks of a PNG that hold its image data (compressed pixels, also an animated PNG's frames): not text.
+PNG_IMAGE_CHUNKS = (b"IDAT", b"fdAT")
+PRINTABLE_RUN = re.compile(rb"[\x20-\x7e]{4,}")  # as strings(1) reads a binary file: 4 or more printable ASCII bytes
+_CONTROL = re.compile(rb"[\x00-\x08\x0e-\x1f\x7f]")
+_PDF_STREAM = re.compile(rb">>\s*stream(?:\r\n|\r|\n)")  # a stream's data starts after its dictionary
+_PDF_OBJ = re.compile(rb"\b\d+\s+\d+\s+obj\b")  # the header of an object
+_PDF_LENGTH = re.compile(rb"/Length\s+(\d+)\b(?!\s+\d+\s+R\b)")  # a direct length (an indirect one is not read)
+_PDF_FILTER = re.compile(rb"/Filter\s*(\[[^\]]*\]|/[^\s/\[\]<>()]+)")
+_PDF_IMAGE = re.compile(rb"/Subtype\s*/Image\b")
+_PDF_FONT = re.compile(rb"/Length[123]\b|/Subtype\s*/(?:Type1C|CIDFontType0C|OpenType)\b")
+_PDF_XREF = re.compile(rb"/Type\s*/XRef\b")
+_PDF_LITERAL = re.compile(rb"\((?:\\.|[^\\()]|\((?:\\.|[^\\()])*\))*\)", re.DOTALL)  # one level of nested parentheses
+_PDF_HEX = re.compile(rb"(?<!<)<([0-9A-Fa-f\s]+)>(?!>)")
+_PDF_ESCAPES = {ord("n"): b"\n", ord("r"): b"\r", ord("t"): b"\t", ord("b"): b"\b", ord("f"): b"\f", 10: b"", 13: b""}
+# Counts of what the scan read in binary files and what it left out, for the last line of the output (main resets it).
+BINARY: Counter = Counter()
+
+
+def _text_of(data: bytes) -> str:
+    """``data`` as text: decoded, if it is UTF-8 (ASCII included) without control characters other than whitespace;
+    else its printable runs (``PRINTABLE_RUN``), one per line."""
+    if not _CONTROL.search(data):
+        try:
+            return data.decode("utf-8")
+        except UnicodeDecodeError:
+            pass
+    return "\n".join(m.group().decode("ascii") for m in PRINTABLE_RUN.finditer(data))
+
+
+def _inflate(data: bytes) -> bytes | None:
+    """zlib data inflated (bytes after its end are left out), or None if it does not inflate."""
+    try:
+        return zlib.decompressobj().decompress(data)
+    except zlib.error:
+        return None
+
+
+def _pdf_decode(raw: bytes) -> str:
+    """A PDF string's bytes as text: UTF-16 or UTF-8 after a byte-order mark, else PDFDocEncoding (read as Latin-1)."""
+    if raw.startswith((b"\xfe\xff", b"\xff\xfe")):
+        return raw[2:].decode("utf-16-be" if raw[0] == 0xFE else "utf-16-le", errors="replace")
+    if raw.startswith(b"\xef\xbb\xbf"):
+        return raw[3:].decode("utf-8", errors="replace")
+    return raw.decode("latin-1")
+
+
+def _pdf_literal(body: bytes) -> bytes:
+    """The bytes of a literal string (``body``: without its parentheses): its escapes resolved."""
+    out, i = bytearray(), 0
+    while i < len(body):
+        if body[i] != 0x5C or i + 1 == len(body):  # not a backslash
+            out.append(body[i])
+            i += 1
+            continue
+        j = i + 1
+        while j < len(body) and j < i + 4 and 0x30 <= body[j] <= 0x37:  # up to three octal digits
+            j += 1
+        if j > i + 1:
+            out.append(int(body[i + 1:j], 8) & 0xFF)
+            i = j
+        else:
+            out += _PDF_ESCAPES.get(body[i + 1], body[i + 1:i + 2])
+            i += 2
+    return bytes(out)
+
+
+def _pdf_strings(data: bytes, label: str, base: int | None) -> list[tuple[str, str]]:
+    """The strings of PDF syntax in ``data`` whose text differs from their bytes (a literal string with an escape, a hex
+    string), decoded: (location, text). ``base``: where ``data`` starts in the file (None in an inflated stream, whose
+    strings are named by the stream and their place in its data)."""
+    found = [(m.start(), _pdf_literal(m.group()[1:-1])) for m in _PDF_LITERAL.finditer(data) if b"\\" in m.group()]
+    for m in _PDF_HEX.finditer(data):
+        digits = re.sub(rb"\s", b"", m.group(1))
+        found.append((m.start(), bytes.fromhex((digits + b"0" * (len(digits) % 2)).decode("ascii"))))
+    out = []
+    for at, raw in sorted(found):
+        text = _pdf_decode(raw)
+        if text.strip():
+            out.append((f"PDF string at byte {base + at}" if base is not None else f"{label}, string at byte {at}",
+                        text))
+    return out
+
+
+def _pdf_texts(data: bytes) -> tuple[list[tuple[str, str]], list[str]]:
+    """The text of a PDF (see the module docstring), and what was left out."""
+    segments: list[tuple[str, str]] = []
+    skipped: list[str] = []
+
+    def own_text(start: int, end: int) -> None:  # the PDF's own text: objects, dictionaries, cross-reference, trailer
+        chunk = data[start:end]
+        if chunk.strip():
+            segments.append((f"PDF text at byte {start}", _text_of(chunk)))
+            segments.extend(_pdf_strings(chunk, "", start))
+
+    pos = 0
+    while (m := _PDF_STREAM.search(data, pos)) is not None:
+        start = m.end()
+        headers = list(_PDF_OBJ.finditer(data, pos, m.start()))
+        head = data[headers[-1].end() if headers else pos:m.end()]  # the stream's dictionary, after "<n> <g> obj"
+        end = None
+        if (length := _PDF_LENGTH.search(head)) is not None:
+            e = start + int(length.group(1))
+            if re.match(rb"\s*endstream", data[e:e + 32]):
+                end = e
+        if end is None:  # an indirect or wrong length: up to the next endstream, without the line break before it
+            e = data.find(b"endstream", start)
+            end = len(data) if e < 0 else e - (2 if data[e - 2:e] == b"\r\n" else 1 if data[e - 1:e] in b"\r\n" else 0)
+        own_text(pos, start)
+        _pdf_stream(head, data[start:end], start, segments, skipped)
+        pos = end
+    own_text(pos, len(data))
+    return segments, skipped
+
+
+def _pdf_stream(head: bytes, body: bytes, at: int, segments: list[tuple[str, str]], skipped: list[str]) -> None:
+    """Add the text of one stream (its dictionary ``head``, its data ``body`` at byte ``at``), or what it is that was
+    left out: an image, a font program (but a Type 1 font's clear text), a cross-reference stream, a filter that is not
+    FlateDecode alone, data that does not inflate."""
+    label = f"PDF stream at byte {at}"
+    if _PDF_IMAGE.search(head):
+        skipped.append("PDF image(s)")
+        return
+    if _PDF_XREF.search(head):
+        skipped.append("PDF cross-reference stream(s)")
+        return
+    f = _PDF_FILTER.search(head)
+    filters = re.findall(rb"/([^\s/\[\]<>()]+)", f.group(1)) if f else []
+    if filters not in ([], [b"FlateDecode"]):
+        skipped.append("PDF stream(s) with another filter")
+        return
+    decoded = _inflate(body) if filters else body
+    if decoded is None:
+        skipped.append("PDF stream(s) that do not inflate")
+        return
+    if _PDF_FONT.search(head):
+        cut = decoded.find(b"eexec")
+        if cut < 0:
+            skipped.append("PDF font program(s)")
+            return
+        skipped.append("PDF font program(s) past the clear text")
+        decoded = decoded[:cut]
+    segments.append((label, _text_of(decoded)))
+    segments.extend(_pdf_strings(decoded, label, None))
+
+
+def _png_chunk_text(kind: bytes, body: bytes) -> str | None:
+    """The text of one PNG chunk: a text chunk's keyword and text (inflated where compressed), an ICC profile's name and
+    inflated profile, any other chunk's data (:func:`_text_of`); None if compressed text does not inflate."""
+    key, _, rest = body.partition(b"\0")
+    if kind == b"tEXt":
+        return f"{key.decode('latin-1')}: {rest.decode('latin-1')}"
+    if kind in (b"zTXt", b"iCCP"):
+        inflated = _inflate(rest[1:])  # after the compression method
+        if inflated is None:
+            return None
+        return (f"{key.decode('latin-1')}: {inflated.decode('latin-1')}" if kind == b"zTXt"
+                else f"{key.decode('latin-1')}\n{_text_of(inflated)}")
+    if kind == b"iTXt":
+        compressed, rest = rest[:1] == b"\1", rest[2:]  # the compression flag and method
+        _lang, _, rest = rest.partition(b"\0")
+        translated, _, text = rest.partition(b"\0")
+        if compressed and (text := _inflate(text)) is None:
+            return None
+        name = key.decode("latin-1") + (f" ({translated.decode('utf-8', errors='replace')})" if translated else "")
+        return f"{name}: {text.decode('utf-8', errors='replace')}"
+    return _text_of(body)
+
+
+def _png_texts(data: bytes) -> tuple[list[tuple[str, str]], list[str]] | None:
+    """The text of a PNG's chunks (see the module docstring), and what was left out; None if the chunks do not parse."""
+    segments: list[tuple[str, str]] = []
+    skipped: list[str] = []
+    i = len(PNG_SIGNATURE)
+    while i < len(data):
+        if i + 12 > len(data):
+            return None
+        n, kind = struct.unpack(">I4s", data[i:i + 8])
+        if not kind.isalpha() or i + 12 + n > len(data):
+            return None
+        body = data[i + 8:i + 8 + n]
+        if kind in PNG_IMAGE_CHUNKS:
+            skipped.append("PNG image data chunk(s)")
+        elif (text := _png_chunk_text(kind, body)) is None:
+            skipped.append("PNG chunk(s) that do not inflate")
+        elif text.strip():
+            segments.append((f"PNG {kind.decode('ascii')} chunk at byte {i}", text))
+        i += 12 + n
+        if kind == b"IEND":
+            segments.extend(_runs(data, i))  # bytes after the end of the image
+            break
+    return segments, skipped
+
+
+def _runs(data: bytes, start: int = 0) -> list[tuple[str, str]]:
+    """The printable runs of ``data`` from byte ``start``, each named by the byte where it starts."""
+    return [(f"byte {m.start()}", m.group().decode("ascii")) for m in PRINTABLE_RUN.finditer(data, start)]
+
+
+def binary_texts(data: bytes) -> tuple[list[tuple[str, str]], list[str]]:
+    """The text that a binary file holds, as (location, text) parts, and the parts left out, one entry each (see the
+    module docstring): a PDF's text and streams, a PNG's chunks, the printable runs of any other binary file."""
+    if b"%PDF-" in data[:1024]:  # readers accept other bytes before the header, within the first 1024
+        return _pdf_texts(data)
+    if data.startswith(PNG_SIGNATURE) and (png := _png_texts(data)) is not None:
+        return png
+    return _runs(data), []
+
+
 def scan_file(where: str, data: bytes, private: list[re.Pattern], logins: list[tuple[str, re.Pattern]],
               natural: NaturalMaterial | None = None, *, aidev: bool = False) -> int:
     """Report and count the findings in one file version at ``where`` (a repository path, or a path and a blob id): its
-    path, then its text unless it is binary. ``aidev``: --aidev-logins was given; ``natural``: --natural-texts."""
+    path, then its text; the text of a binary file (:func:`binary_texts`) with the generic rules and the private
+    markers only. ``aidev``: --aidev-logins was given; ``natural``: --natural-texts."""
     path = where.split(" (blob ")[0]
     ext = natural is not None
     hits = scan_text(path, f"{where} [path]", private, logins, hash_emails=ext)
     if natural is not None:
         hits += scan_natural(path, f"{where} [path]", path, natural)
     if b"\0" in data:
+        segments, skipped = binary_texts(data)
+        BINARY["file"] += 1
+        BINARY.update(skipped)
+        for label, text in segments:
+            hits += scan_text(text, f"{where} [{label}]", private, hash_emails=ext, wrapped=False)
         return hits
     in_scope, allow = handle_scope(path, natural=ext)
     added = ext and path.startswith(NATURAL_HANDLE_SCOPES)  # the scopes --natural-texts adds, with their code forms
@@ -556,19 +957,20 @@ def _push_range(all_history: bool, since: str | None = None) -> list[str]:
     return [f"{up.stdout.strip()}..HEAD"] if up.returncode == 0 and up.stdout.strip() else ["HEAD"]
 
 
-def pushed_metadata(all_history: bool, since: str | None = None) -> list[tuple[str, str]]:
-    """Commit messages and author/committer fields of the pushed commits, tag names and messages, the branch name."""
+def pushed_metadata(all_history: bool, since: str | None = None) -> list[tuple[str, str, int]]:
+    """Commit messages and author/committer fields of the pushed commits, tag names and messages, the branch name, as
+    (location, text, number of first lines that are a commit's author and committer fields)."""
     out = []
     log = _git("log", "--format=%H%x00%an <%ae>%n%cn <%ce>%n%B%x01",
                *_push_range(all_history, since)).decode("utf-8", errors="replace")
     for rec in log.split("\x01"):
         if "\x00" in rec:
             sha, text = rec.strip().split("\x00", 1)
-            out.append((f"commit {sha[:10]} [message and author fields]", text))
+            out.append((f"commit {sha[:10]} [message and author fields]", text, 2))
     tags = _git("for-each-ref", "--format=%(refname)%0a%(contents)", "refs/tags").decode("utf-8", errors="replace")
     if tags.strip():
-        out.append(("tags [names and messages]", tags))
-    out.append(("current branch [name]", _git("rev-parse", "--abbrev-ref", "HEAD").decode().strip()))
+        out.append(("tags [names and messages]", tags, 0))
+    out.append(("current branch [name]", _git("rev-parse", "--abbrev-ref", "HEAD").decode().strip(), 0))
     return out
 
 
@@ -604,11 +1006,18 @@ def scan_repository(private: list[re.Pattern], logins: list[tuple[str, re.Patter
     hits = 0
     for where, data in working_tree() + pushed_blobs(all_history, since):
         hits += scan_file(where, data, private, logins, natural, aidev=aidev)
-    for where, text in pushed_metadata(all_history, since):
-        hits += scan_text(text, where, private, logins, hash_emails=natural is not None)
+    for where, text, fields in pushed_metadata(all_history, since):
+        hits += scan_text(text, where, private, logins, hash_emails=natural is not None, fields=fields)
         if natural is not None:
             hits += scan_natural(text, where, None, natural)
     return hits
+
+
+def binary_summary(counts: Counter) -> str:
+    """What the scan read in binary files and what it left out (``BINARY``), for the last line of the output."""
+    left = sorted((k, n) for k, n in counts.items() if k != "file")
+    return (f"; the text of {counts['file']} binary file version(s)"
+            + (" (not read: " + ", ".join(f"{n} {k}" for k, n in left) + ")" if left else ""))
 
 
 def natural_summary(natural: NaturalMaterial) -> str:
@@ -645,10 +1054,12 @@ def main(*args: str) -> int:
                                               capture_output=True, check=False).returncode != 0:
         raise SystemExit(f"scan_tracked_files: --since {a.since}: not a commit of this clone "
                          "(a shallow clone needs git fetch --unshallow)")
+    BINARY.clear()
     hits = scan_repository(private, logins, natural, aidev=aidev, all_history=a.all_history, since=a.since)
     commits = "the whole history" if a.all_history else \
         f"the commits since {a.since}" if a.since is not None else "the commits a push would send"
     scope = f"the working tree and {commits} (contents, paths, commit messages and author fields, tags)"
+    scope += binary_summary(BINARY) if BINARY["file"] else ""
     extra = (f"; {len(logins)} AIDev login(s) and name(s) connected to the sampled PRs, @handles in "
              f"{' and '.join(HANDLE_SCOPES)}") if aidev and natural is None else ""
     if aidev and natural is not None:

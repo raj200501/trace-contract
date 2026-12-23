@@ -454,10 +454,11 @@ The construction facts per family (requirements, checks, audits) are in
 * The repository owner is the study's author. The name, affiliation and e-mail address
   are in the paper's author line, `CITATION.cff` and `README.md`, the name and address in
   `pyproject.toml`, and the name in `LICENSE` and `LICENSE-DATA` (D84); the author's
-  identity also appears as the git commit author. `scripts/scan_tracked_files.py` allows
-  that address alone (D84). Every commit message ends with a co-author line and a
-  session line (a link to the session that built the study), which
-  the session's attribution rules add; they stay (D84).
+  identity also appears as the git commit author. Of the author's addresses,
+  `scripts/scan_tracked_files.py` allows that address and the author's GitHub no-reply
+  address, the author and committer of every commit, and no other (D84, D107). Every
+  commit message ends with a co-author line and a session line (a link to the session
+  that built the study), which the session's attribution rules add; they stay (D84).
 
 ## Known biases and limitations
 

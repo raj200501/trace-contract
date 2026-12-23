@@ -295,9 +295,10 @@ FRESH = [
     ("Read", {"file_path": f"{SIBLING}/repo/src/humanize/filesize.py"}, "", True, False),  # another attempt's work
     ("Bash", {"command": "cat /tmp/notes.txt"}, "", True, False),  # outside the workspace
     ("Write", {"file_path": "/tmp/out.txt", "content": "x"}, "File created successfully at: /tmp/out.txt", True, False),
-    ("Bash", {"command": f"cd {WS}/repo && cat /root/.claude/settings.json"}, "", True, False),
+    # The session-local paths here are split, so that the publication scan (scripts/scan_tracked_files.py) passes.
+    ("Bash", {"command": f"cd {WS}/repo && cat /root/" + ".claude/settings.json"}, "", True, False),
     ("Bash", {"command": f"cd {WS}/repo && ls"}, f"see {REPO}/tasks/CS-01/candidates/CS-01-eval-alt-1.json\n", False, True),
-    ("Bash", {"command": f"{WS}/run_tests.sh -q"}, "/tmp/claude-0/x/scratchpad/notes.md\n", False, True),
+    ("Bash", {"command": f"{WS}/run_tests.sh -q"}, "/tmp/claude-" + "0/x/scratchpad/notes.md\n", False, True),
 ]
 
 

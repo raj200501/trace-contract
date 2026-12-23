@@ -36,7 +36,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterator
 
-from ..patches import DEFAULT_PROTECTED, PatchApplyError, apply_patch, filter_patch
+from ..patches import DEFAULT_PROTECTED, PatchApplyError, PatchPolicyError, apply_patch, filter_patch
 from ..schemas import (
     Candidate,
     CheckResult,
@@ -304,7 +304,9 @@ def prepare_workspace(base_dir: Path, patch: str, protected: tuple[str, ...] = D
     if not rep.ok:
         return None, diags + [f"patch rejected: {e}" for e in rep.errors], "patch_rejected"
     try:
-        ws, log = apply_patch(base_dir, approved)
+        ws, log = apply_patch(base_dir, approved, allowed=rep.accepted_paths)
+    except PatchPolicyError as exc:  # apply_patch's second line of the policy: the patch's fault, as above
+        return None, diags + [f"patch rejected: {exc}"], "patch_rejected"
     except PatchApplyError as exc:
         return None, diags + [f"patch failed to apply: {exc}"], "patch_apply_failed"
     os.chmod(ws, 0o700)

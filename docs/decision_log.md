@@ -5035,3 +5035,67 @@ Times are UTC, 2026-12-23. *Post hoc, exploratory (not pre-specified).*
   second run gives the same bytes; the table fits the text width (456 pt of 470 pt).
   `tests/test_science_posthoc.py` ties the sentences of `docs/results.md` and `docs/limitations.md` to the generated
   numbers.
+
+### D106. The patch filter reads a patch as `git apply` does; two exact tests at larger sizes
+Times are UTC, 2026-12-23. A model agent implemented this from `0354890` in a separate git worktree; the build session
+merged it onto `28f3c7b` (D104).
+* **What changed.** `tracecontract.patches` reads each file section of a candidate patch as `git apply` (git 2.43)
+  reads it: lines end at "\n" only, C-quoted names are unquoted, the names of a `diff --git` line, of the `---` and
+  `+++` lines and of copy and rename lines are each read as git reads them, and a section ends where git's count of
+  its hunk lines ends. `filter_patch` refuses copy, rename and similarity lines, a symlink or gitlink mode wherever it
+  stands (new, old, deleted or on the index line), a mode number other than 100644, 100755, 120000 and 160000, and
+  every section that git might read otherwise; it removes a section when its old or its new name is protected, and
+  refuses a patch when git would read the approved patch otherwise than the sections kept. `apply_patch` runs git
+  without the caller's `GIT_*` variables and configuration and with `GIT_DIR=/dev/null`, so that git never looks for a
+  repository; a dry run comes first, whose list of files must be the filter's, and it refuses an unsafe name (the
+  source of a copy included), a skipped file and a symlink that no section declares. Its refusals of the patch itself
+  are a `PatchPolicyError` (a kind of `PatchApplyError`); the grader passes it the filter's accepted paths and records
+  such a refusal as `patch_rejected`, the candidate's fault (a task failure), like the filter's own refusals.
+  `diff_dirs` keeps the carriage returns of a CRLF file. The sign-flip counter keeps its packed integer up to 2^24
+  bits and counts exactly by halves above; the binomial CDF of the Clopper-Pearson interval keeps its expression up to
+  1,000 trials and sums logarithms above.
+* **Why.** The code review of D104 found that copy and rename lines let a candidate create a protected file, delete a
+  protected test, or copy a file of the host into the workspace; that quoted names hid protected names; that
+  `git apply` inside an enclosing work tree skipped every file and exited 0, so that a candidate would be graded as
+  the base; that a captured patch of a CRLF file lost its carriage returns; that the sign-flip test ran out of memory
+  at ten families with pairwise coprime denominators; and that the interval overflowed from 1,030 candidates.
+* **What did not change.** Each of the 166 recorded candidate patches (under `tasks/`, 8 of them empty, and the FX-01
+  fixture) gets the same report and the same approved text from the filter of `0354890` and from the new one, none has
+  a copy, rename or quoted-name line, and the 164 of the four controlled tasks give the same tree with either
+  `apply_patch`. The grader makes each workspace with Python's `tempfile`, under the system's temporary directory, and
+  in `fresh-v1` C3 passes all four reference solutions, whose changes its checks test, so those patches were applied.
+  Both sign-flip counters give exact counts. Every generated file regenerates byte for byte. No grading was rerun (no
+  Docker daemon here), and the natural arm's candidate patches, which are not published, were not compared.
+* **Checks.** 65 new tests, 54 of which fail on the code before the change (the 65th, added at the merge, on the
+  grader's handling of a `PatchPolicyError`); a comparison of the filter's reading with `git apply --check --verbose`
+  on 16,000 random patches and on 3,000 honest patches of random trees with 3,000 mutations of them found no approved
+  patch that git reads otherwise, where the old filter, on 4,000 random patches, approved 2,628, of which git could
+  not parse 1,537 and read 791 with other names.
+
+### D107. The publication scan's generic rules
+Times are UTC, 2026-12-23. A model agent implemented this from `0354890` in a separate git worktree; the build session
+merged it onto `28f3c7b`.
+* **What changed.** `scripts/scan_tracked_files.py` reports a session-local path anywhere under the build's temporary
+  root and the tool's hidden directory in a home named by its user, also with JSON-escaped slashes. It reads the text
+  of binary files (a PDF's objects, inflated streams, strings and metadata; a PNG's text chunks; other files'
+  printable runs), and leaves out, and counts, images, font programs past their clear text, cross-reference streams
+  and other filters. It allows the author's GitHub no-reply address exactly, and GitHub's no-reply domain only in a
+  commit's author and committer fields, which a pull request from another account carries. It adds PGP key blocks,
+  `ASIA` key ids and the natural sanitiser's token formats (one rule per kind; a test keeps them equal to the
+  sanitiser's). It reports a private marker or a name of the AIDev logins that a line break splits, makes the pytest
+  exception exact, and finds an address that holds or is followed by an underscore. The docstring lists what the scan
+  catches and what it does not (among the latter: secrets found only by their context, PDF text split by kerning or
+  drawn with font-specific codes, and generic home paths). `docs/data_card.md` says which addresses of the author it
+  allows.
+* **Why.** The public-hygiene audit of D104 planted examples that the scan missed: the scratch directories of the
+  sessions after `035d227`, an address and a token inside a PNG and a PDF, a third party's GitHub no-reply address,
+  PGP and `ASIA` keys, a name wrapped over two lines, and addresses at a `pytest.` domain or before an underscore. No
+  such path, address or token was in the repository; the scan gates `make check` and the release checklist's full
+  scan.
+* **What did not change.** On the tree and the commits since `035d227`, the new rules found three synthetic test
+  values: two fixture strings in `tests/test_generator_audit.py` were split (their values at run time are unchanged),
+  and the natural sanitiser test's connection string is allowed by its file and exact text. The scan of `make check`
+  reports no finding and takes 4.0 s (7.9 s before). Over the whole history, which `make check` does not scan, it
+  reports 20 findings, the 16 of the earlier rules and four in older versions of the same fixture file, all
+  session-local paths committed before `035d227`; the history is kept (D84, D93).
+* **Checks.** 69 new tests, 47 of which fail on the scanner before the change (the others are controls).

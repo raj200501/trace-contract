@@ -293,10 +293,12 @@ def test_scan_covers_every_person_connected_to_the_sampled_prs(tmp_path, capsys)
     pats = scan.login_patterns(logins)
     # The issue author of a sampled PR, who wrote no review comment, is reported.
     assert scan.scan_text("the bug was reported by FX-ISSUE-ONLY", "f.md", [], pats) == 1
-    assert scan.scan_text("fx-issue-only-2 is another account; fx name\n only is cut by a line", "f.md", [], pats) == 0
+    assert scan.scan_text("fx-issue-only-2 is another account; fx name only-x is a longer name", "f.md", [], pats) == 0
+    # A name that a line break splits is reported, at the line where it starts.
+    assert scan.scan_text("is fx name\n only cut by a line", "f.md", [], pats) == 1
     assert scan.scan_text("thanks to fx  name\tonly and fx-owner", "f.md", [], pats) == 2
     out = capsys.readouterr().out
-    assert "fx-" not in out.lower() and out.count("aidev login #") == 3
+    assert "fx-" not in out.lower() and out.count("aidev login #") == 4 and "f.md:1: aidev login #0" in out
 
 
 def test_handles_are_checked_in_tasks_and_data_except_code(capsys):

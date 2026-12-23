@@ -137,8 +137,7 @@ def test_normalised_matches_are_flagged_by_both(tmp_path):
 def test_crlf_files_follow_the_tools_line_endings(tmp_path):
     """The tool matches LF line breaks in a CRLF file and writes CRLF back; both replays agree on the result.
 
-    Checked through a later Read and a given expected state: a patch of a CRLF file made by
-    ``patches.diff_dirs`` loses its CRs, so the captured-state comparison cannot be used here.
+    Checked through a later Read and a given expected state.
     """
     base = _tree(tmp_path / "base", {"a.py": "a = 1\r\nb = 2\r\n"})
     calls = [_edit("a.py", "a = 1\nb", "a = 3\nb"), _read("a.py", "a = 3\nb = 2\n")]

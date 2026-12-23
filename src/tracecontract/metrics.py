@@ -137,7 +137,17 @@ def _degenerate(per_task: dict[str, dict[str, Rate]], key: str) -> bool:
 
 
 def _binom_cdf(k: int, n: int, p: float) -> float:
-    return sum(math.comb(n, i) * p ** i * (1 - p) ** (n - i) for i in range(k + 1))
+    # Up to 1000 candidates as the recorded intervals were computed; from 1030 on math.comb(n, i) can pass the largest
+    # float, so above 1000 the terms are summed from their logarithms.
+    if n <= 1000:
+        return sum(math.comb(n, i) * p ** i * (1 - p) ** (n - i) for i in range(k + 1))
+    if k < 0:
+        return 0.0
+    if p <= 0.0 or p >= 1.0:
+        return 1.0 if p <= 0.0 or k >= n else 0.0
+    log_p, log_q, log_n = math.log(p), math.log1p(-p), math.lgamma(n + 1)
+    return math.fsum(math.exp(log_n - math.lgamma(i + 1) - math.lgamma(n - i + 1) + i * log_p + (n - i) * log_q)
+                     for i in range(k + 1))
 
 
 def clopper_pearson(k: int, n: int, alpha: float = 0.05) -> tuple[float, float] | None:

@@ -10,15 +10,33 @@ the two agree and that this one matches full enumeration.
 
 from __future__ import annotations
 
+import bisect
+import itertools
 import math
 from fractions import Fraction
 from typing import Callable, Sequence
 
 
+# The packed counter holds (K + 2) * (2 * sum|v| + 1) bits; above this it takes the split one.
+PACKED_BITS_MAX = 1 << 24
+
+
 def signflip_counter(ints: Sequence[int]) -> Callable[[int], int]:
     """``ge(t)``: how many of the 2^K sign assignments of ``ints`` give a signed sum >= t.
 
-    The distribution is the generating function prod(x^-v + x^v), packed into one Python integer
+    Two exact counters give the same counts. :func:`_packed_counter` packs the generating function into one integer,
+    which is fast while the integers are small; the rates of a family_mean statistic, scaled by the least common
+    multiple of their denominators, can make that integer far too large to hold (ten families with pairwise coprime
+    denominators give integers near 10^12). :func:`_split_counter` takes over above ``PACKED_BITS_MAX`` bits.
+    """
+    k, total_v = len(ints), sum(abs(x) for x in ints)
+    if (k + 2) * (2 * total_v + 1) <= PACKED_BITS_MAX:
+        return _packed_counter(ints)
+    return _split_counter(ints)
+
+
+def _packed_counter(ints: Sequence[int]) -> Callable[[int], int]:
+    """The distribution is the generating function prod(x^-v + x^v), packed into one Python integer
     with B = K + 2 bits per coefficient. Coefficients are counts at most 2^K, so they never carry;
     the sum of the coefficients above an exponent is read off modulo 2^B - 1. Exact and fast.
     """
@@ -37,6 +55,33 @@ def signflip_counter(ints: Sequence[int]) -> Callable[[int], int]:
         if e > 2 * total_v:
             return 0
         return ((poly >> (e * bits)) % mask) << zeros
+    return ge
+
+
+def _sums(values: Sequence[int]) -> dict[int, int]:
+    """Every signed sum of ``values`` with the number of sign assignments that give it."""
+    dist = {0: 1}
+    for v in values:
+        nxt: dict[int, int] = {}
+        for s, c in dist.items():
+            nxt[s + v] = nxt.get(s + v, 0) + c
+            nxt[s - v] = nxt.get(s - v, 0) + c
+        dist = nxt
+    return dist
+
+
+def _split_counter(ints: Sequence[int]) -> Callable[[int], int]:
+    """The signed sums of each half of the nonzero values as a dictionary (a sum with its count); a sum of the whole is
+    one of each half, so ``ge(t)`` adds, over the sums a of the first half, a's count times the count of second-half
+    sums >= t - a. Exact; about 2^(K/2) dictionary entries per half at most, whatever the size of the values."""
+    nz = [abs(x) for x in ints if x]
+    zeros = len(ints) - len(nz)
+    left, right = _sums(nz[: len(nz) // 2]), _sums(nz[len(nz) // 2:])
+    keys = sorted(right)
+    above = list(itertools.accumulate((right[s] for s in reversed(keys)), initial=0))[::-1]  # above[i]: keys[i:]
+
+    def ge(t: int) -> int:
+        return sum(c * above[bisect.bisect_left(keys, t - a)] for a, c in left.items()) << zeros
     return ge
 
 
